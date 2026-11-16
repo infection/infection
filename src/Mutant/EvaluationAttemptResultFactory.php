@@ -33,50 +33,14 @@
 
 declare(strict_types=1);
 
-namespace Infection\Tests\Mutant;
+namespace Infection\Mutant;
 
-use Infection\Mutant\DetectionStatus;
 use Infection\Process\MutantProcess;
-use Infection\Tests\Mutation\MutationBuilder;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\CoversMethod;
-use PHPUnit\Framework\TestCase;
-use Symfony\Component\Process\Process;
 
-#[CoversClass(FixedMutantExecutionResultFactory::class)]
-#[CoversMethod(MutantProcess::class, 'getMutantExecutionResult')]
-final class FixedMutantExecutionResultFactoryTest extends TestCase
+/**
+ * @internal
+ */
+interface EvaluationAttemptResultFactory
 {
-    public function test_it_builds_a_result_for_a_process_that_has_not_run(): void
-    {
-        $process = new Process(['ptest']);
-        $mutation = MutationBuilder::withCompleteTestData()
-            ->withAttribute('startFilePos', 0)
-            ->withAttribute('endFilePos', 0)
-            ->build()
-        ;
-        $mutant = MutantBuilder::withCompleteTestData()
-            ->withMutation($mutation)
-            ->build()
-        ;
-        $factory = new FixedMutantExecutionResultFactory(
-            'test run output',
-            DetectionStatus::ERROR,
-        );
-
-        $mutantProcess = new MutantProcess($process, $mutant, $factory);
-
-        $expected = MutantExecutionResultBuilder::withCompleteTestData()
-            ->withProcessCommandLine($process->getCommandLine())
-            ->withProcessOutput('test run output')
-            ->withDetectionStatus(DetectionStatus::ERROR)
-            ->withMutantHash($mutation->getHash())
-            ->withProcessRuntime(0.0)
-            ->build()
-        ;
-
-        $actual = $mutantProcess->getMutantExecutionResult();
-
-        $this->assertEquals($expected, $actual);
-    }
+    public function createFromProcess(MutantProcess $mutantProcess): EvaluationAttemptResult;
 }

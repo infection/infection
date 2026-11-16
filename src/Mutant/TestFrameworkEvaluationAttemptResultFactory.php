@@ -33,54 +33,42 @@
 
 declare(strict_types=1);
 
-namespace Infection\TestFramework\PHPStan\Mutant;
+namespace Infection\Mutant;
 
-use Infection\Mutant\MutantExecutionResult;
-use Infection\Mutant\MutantExecutionResultFactory;
 use Infection\Process\MutantProcess;
 use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
 use function sprintf;
 use Symfony\Component\Process\Process;
-use function trim;
 use Webmozart\Assert\Assert;
 
 /**
  * @internal
  */
-final readonly class PHPStanMutantExecutionResultFactory implements MutantExecutionResultFactory
+final readonly class TestFrameworkEvaluationAttemptResultFactory implements EvaluationAttemptResultFactory
 {
     public function __construct(
+        private string $frameworkName,
         private MutantProcessDetectionStatusResolver $detectionStatusResolver,
     ) {
     }
 
-    public function createFromProcess(MutantProcess $mutantProcess): MutantExecutionResult
+    public function createFromProcess(MutantProcess $mutantProcess): EvaluationAttemptResult
     {
         $process = $mutantProcess->getProcess();
-        $mutant = $mutantProcess->getMutant();
-        $mutation = $mutant->getMutation();
+        $output = $this->retrieveProcessOutput($process);
 
-        return new MutantExecutionResult(
-            $process->getCommandLine(),
-            $this->retrieveProcessOutput($process),
+        return new EvaluationAttemptResult(
+            $this->frameworkName,
             $this->detectionStatusResolver->resolve(
-                $process->getOutput(),
+                $output,
                 $process->getExitCode(),
                 $mutantProcess->isTimedOut(),
             ),
-            $mutant->getDiff(),
-            $mutation->getHash(),
-            $mutation->getMutatorClass(),
-            $mutation->getMutatorName(),
-            $mutation->getOriginalFilePath(),
-            $mutation->getOriginalStartingLine(),
-            $mutation->getOriginalEndingLine(),
-            $mutation->getOriginalStartFilePosition(),
-            $mutation->getOriginalEndFilePosition(),
-            $mutant->getPrettyPrintedOriginalCode(),
-            $mutant->getMutatedCode(),
-            $mutant->getTests(),
-            $mutantProcess->getWallTimeInSeconds(),
+            $output,
+            new EvaluationProcessDetails(
+                $process->getCommandLine(),
+                $mutantProcess->getWallTimeInSeconds(),
+            ),
         );
     }
 
@@ -94,6 +82,6 @@ final readonly class PHPStanMutantExecutionResultFactory implements MutantExecut
             ),
         );
 
-        return trim($process->getOutput() . "\n\n" . $process->getErrorOutput());
+        return $process->getOutput();
     }
 }

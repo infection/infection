@@ -36,11 +36,11 @@ declare(strict_types=1);
 namespace Infection\Tests\Process;
 
 use Infection\Mutant\DetectionStatus;
+use Infection\Mutant\EvaluationAttemptResultFactory;
 use Infection\Mutant\Mutant;
-use Infection\Mutant\MutantExecutionResultFactory;
 use Infection\Process\DryRunProcess;
 use Infection\Process\MutantProcess;
-use Infection\Tests\Mutant\FixedMutantExecutionResultFactory;
+use Infection\Tests\Mutant\FixedEvaluationAttemptResultFactory;
 use Infection\Tests\Mutant\MutantBuilder;
 use Symfony\Component\Process\Process;
 
@@ -49,7 +49,7 @@ final class MutantProcessBuilder
     private function __construct(
         private Process $process,
         private Mutant $mutant,
-        private MutantExecutionResultFactory $mutantExecutionResultFactory,
+        private EvaluationAttemptResultFactory $evaluationAttemptResultFactory,
     ) {
     }
 
@@ -58,7 +58,7 @@ final class MutantProcessBuilder
         return new self(
             process: DryRunProcessBuilder::withMinimalTestData()->build(),
             mutant: MutantBuilder::withMinimalTestData()->build(),
-            mutantExecutionResultFactory: new FixedMutantExecutionResultFactory(
+            evaluationAttemptResultFactory: new FixedEvaluationAttemptResultFactory(
                 DryRunProcess::PASSING_TEST_OUTPUT,
                 DetectionStatus::NOT_COVERED,
             ),
@@ -70,7 +70,7 @@ final class MutantProcessBuilder
         return new self(
             process: DryRunProcessBuilder::withCompleteTestData()->build(),
             mutant: MutantBuilder::withCompleteTestData()->build(),
-            mutantExecutionResultFactory: new FixedMutantExecutionResultFactory(
+            evaluationAttemptResultFactory: new FixedEvaluationAttemptResultFactory(
                 processOutput: DryRunProcess::PASSING_TEST_OUTPUT,
             ),
         );
@@ -92,10 +92,10 @@ final class MutantProcessBuilder
         return $clone;
     }
 
-    public function withMutantExecutionResultFactory(MutantExecutionResultFactory $mutantExecutionResultFactory): self
+    public function withEvaluationAttemptResultFactory(EvaluationAttemptResultFactory $evaluationAttemptResultFactory): self
     {
         $clone = clone $this;
-        $clone->mutantExecutionResultFactory = $mutantExecutionResultFactory;
+        $clone->evaluationAttemptResultFactory = $evaluationAttemptResultFactory;
 
         return $clone;
     }
@@ -105,7 +105,7 @@ final class MutantProcessBuilder
         return new MutantProcess(
             $this->process,
             $this->mutant,
-            $this->mutantExecutionResultFactory,
+            $this->evaluationAttemptResultFactory,
         );
     }
 }

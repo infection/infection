@@ -39,6 +39,8 @@ use Infection\Event\EventDispatcher\EventDispatcher;
 use Infection\FileSystem\FileSystem;
 use Infection\FileSystem\Finder\StaticAnalysisToolExecutableFinder;
 use Infection\Process\DryRunProcess;
+use Infection\Process\MutantProcess;
+use Infection\Process\MutantProcessContainer;
 use Infection\StaticAnalysis\StaticAnalysisToolFactory;
 use Infection\StaticAnalysis\StaticAnalysisToolTypes;
 use Infection\TestFramework\Config\TestFrameworkConfigLocatorInterface;
@@ -87,12 +89,13 @@ final class StaticAnalysisToolFactoryTest extends TestCase
         string $expectedProcessClass,
     ): void {
         $framework = $this->createFactory($dryRun)->create($tool, 30);
+        $mutant = MutantBuilder::withMinimalTestData()->build();
 
-        $process = $framework
-            ->test(MutantBuilder::withMinimalTestData()->build())
-            ->getCurrent()
-            ->getProcess()
-        ;
+        $evaluation = $framework->test($mutant);
+        $this->assertInstanceOf(MutantProcessContainer::class, $evaluation);
+        $attempt = $evaluation->getCurrent();
+        $this->assertInstanceOf(MutantProcess::class, $attempt);
+        $process = $attempt->getProcess();
 
         $this->assertSame($expectedProcessClass, $process::class);
         $this->assertSame(30.0, $process->getTimeout());

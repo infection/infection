@@ -35,12 +35,17 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Process;
 
+use Infection\Mutant\DetectionStatus;
+use Infection\Mutant\EvaluationAttemptResult;
+use Infection\Mutant\EvaluationAttemptResultFactory;
+use Infection\Mutant\EvaluationProcessDetails;
 use Infection\Process\MutantProcess;
-use Infection\Tests\Mutant\FixedMutantExecutionResultFactory;
+use Infection\Tests\Mutant\FixedEvaluationAttemptResultFactory;
 use Infection\Tests\Mutant\MutantBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Process\Process;
+use Webmozart\Assert\InvalidArgumentException;
 
 #[CoversClass(MutantProcess::class)]
 final class MutantProcessTest extends TestCase
@@ -53,7 +58,7 @@ final class MutantProcessTest extends TestCase
         $mutantProcess = new MutantProcess(
             $process,
             $mutant,
-            new FixedMutantExecutionResultFactory(),
+            new FixedEvaluationAttemptResultFactory(),
         );
 
         $this->assertSame($process, $mutantProcess->getProcess());
@@ -98,5 +103,40 @@ final class MutantProcessTest extends TestCase
         $mutantProcess->markAsFinished();
 
         $this->assertSame(0.0, $mutantProcess->getWallTimeInSeconds());
+    }
+
+    public function test_it_classifies_a_completed_attempt_once_and_retains_the_same_result(): void
+    {
+        $expected = new EvaluationAttemptResult(
+            'PHPUnit',
+            DetectionStatus::ESCAPED,
+            'output',
+            new EvaluationProcessDetails('phpunit', 1.25),
+        );
+        $factory = $this->createMock(EvaluationAttemptResultFactory::class);
+        $process = MutantProcessBuilder::withMinimalTestData()
+            ->withEvaluationAttemptResultFactory($factory)
+            ->build()
+        ;
+        $factory->expects($this->once())->method('createFromProcess')->with($this->identicalTo($process))->willReturn($expected);
+        $process->markAsFinished();
+
+        $this->assertSame($expected, $process->getEvaluationAttemptResult());
+        $this->assertSame($expected, $process->getEvaluationAttemptResult());
+    }
+
+    public function test_it_cannot_classify_an_unfinished_attempt(): void
+    {
+        $factory = $this->createMock(EvaluationAttemptResultFactory::class);
+        $factory->expects($this->never())->method('createFromProcess');
+        $process = MutantProcessBuilder::withMinimalTestData()
+            ->withEvaluationAttemptResultFactory($factory)
+            ->build()
+        ;
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Cannot classify an evaluation before its process has finished.');
+
+        $process->getEvaluationAttemptResult();
     }
 }

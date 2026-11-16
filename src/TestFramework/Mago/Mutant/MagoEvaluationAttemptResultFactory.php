@@ -33,52 +33,46 @@
 
 declare(strict_types=1);
 
-namespace Infection\Mutant;
+namespace Infection\TestFramework\Mago\Mutant;
 
+use Infection\Mutant\EvaluationAttemptResult;
+use Infection\Mutant\EvaluationAttemptResultFactory;
+use Infection\Mutant\EvaluationProcessDetails;
 use Infection\Process\MutantProcess;
 use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
 use function sprintf;
 use Symfony\Component\Process\Process;
+use function trim;
 use Webmozart\Assert\Assert;
 
 /**
  * @internal
  */
-final readonly class TestFrameworkMutantExecutionResultFactory implements MutantExecutionResultFactory
+final readonly class MagoEvaluationAttemptResultFactory implements EvaluationAttemptResultFactory
 {
     public function __construct(
         private MutantProcessDetectionStatusResolver $detectionStatusResolver,
     ) {
     }
 
-    public function createFromProcess(MutantProcess $mutantProcess): MutantExecutionResult
+    public function createFromProcess(MutantProcess $mutantProcess): EvaluationAttemptResult
     {
         $process = $mutantProcess->getProcess();
-        $mutant = $mutantProcess->getMutant();
-        $mutation = $mutant->getMutation();
+
         $output = $this->retrieveProcessOutput($process);
 
-        return new MutantExecutionResult(
-            $process->getCommandLine(),
-            $output,
+        return new EvaluationAttemptResult(
+            'Mago',
             $this->detectionStatusResolver->resolve(
-                $output,
+                $process->getOutput(),
                 $process->getExitCode(),
                 $mutantProcess->isTimedOut(),
             ),
-            $mutant->getDiff(),
-            $mutation->getHash(),
-            $mutation->getMutatorClass(),
-            $mutation->getMutatorName(),
-            $mutation->getOriginalFilePath(),
-            $mutation->getOriginalStartingLine(),
-            $mutation->getOriginalEndingLine(),
-            $mutation->getOriginalStartFilePosition(),
-            $mutation->getOriginalEndFilePosition(),
-            $mutant->getPrettyPrintedOriginalCode(),
-            $mutant->getMutatedCode(),
-            $mutant->getTests(),
-            $mutantProcess->getWallTimeInSeconds(),
+            $output,
+            new EvaluationProcessDetails(
+                $process->getCommandLine(),
+                $mutantProcess->getWallTimeInSeconds(),
+            ),
         );
     }
 
@@ -92,6 +86,6 @@ final readonly class TestFrameworkMutantExecutionResultFactory implements Mutant
             ),
         );
 
-        return $process->getOutput();
+        return trim($process->getOutput() . "\n\n" . $process->getErrorOutput());
     }
 }
