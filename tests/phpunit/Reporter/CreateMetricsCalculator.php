@@ -99,7 +99,7 @@ trait CreateMetricsCalculator
         if ($withTestAttempt) {
             $history[] = self::createCompletedReporterProcess(
                 $mutant,
-                'PHPUnit',
+                "\r\nPHPUnit \r\n",
                 'vendor/bin/phpunit',
                 "\nPHPUnit output \r\nnext line \n",
             );

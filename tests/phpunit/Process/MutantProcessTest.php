@@ -75,9 +75,8 @@ final class MutantProcessTest extends TestCase
 
     public function test_it_reports_wall_time_in_seconds_from_start_to_observed_completion(): void
     {
-        $startedAt = 10.0;
         $process = $this->createStub(Process::class);
-        $process->method('getStartTime')->willReturn($startedAt);
+        $process->method('getStartTime')->willReturn(10.0);
         $mutantProcess = MutantProcessBuilder::withMinimalTestData()
             ->withProcess($process)
             ->build()
@@ -163,5 +162,16 @@ final class MutantProcessTest extends TestCase
         $this->expectExceptionMessage('Cannot resolve the detection status before the mutant process has finished.');
 
         $mutantProcess->getResult();
+    }
+
+    public function test_it_records_when_completion_is_observed(): void
+    {
+        $mutantProcess = MutantProcessBuilder::withMinimalTestData()->build();
+
+        $this->assertSame(0.0, $mutantProcess->getFinishedAt());
+
+        $mutantProcess->markAsFinished(100.25);
+
+        $this->assertSame(100.25, $mutantProcess->getFinishedAt());
     }
 }
