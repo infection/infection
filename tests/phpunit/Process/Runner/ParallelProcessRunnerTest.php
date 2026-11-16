@@ -39,7 +39,6 @@ use function array_search;
 use function count;
 use DuoClock\TimeSpy;
 use Infection\Mutant\MutantExecutionResultFactory;
-use Infection\Process\Factory\LazyMutantProcessFactory;
 use Infection\Process\MutantProcess;
 use Infection\Process\MutantProcessContainer;
 use Infection\Process\Runner\IndexedMutantProcessContainer;
@@ -507,7 +506,7 @@ final class ParallelProcessRunnerTest extends TestCase
                 false,
             );
 
-            $processes[] = new MutantProcessContainer($mutantProcess, []);
+            $processes[] = MutantProcessContainer::from(static fn (): MutantProcess => $mutantProcess);
         }
 
         // Run the processes - the while loop should execute because hasProcessesThatCouldBeFreed returns true
@@ -573,7 +572,7 @@ final class ParallelProcessRunnerTest extends TestCase
                 false,
             );
 
-            $processes[] = new MutantProcessContainer($mutantProcess, []);
+            $processes[] = MutantProcessContainer::from(static fn (): MutantProcess => $mutantProcess);
         }
 
         // Setup queue mock to return the processes
@@ -632,14 +631,13 @@ final class ParallelProcessRunnerTest extends TestCase
 
     private function createDummyMutantProcessContainer(Process $processMock): MutantProcessContainer
     {
-        return new MutantProcessContainer(
-            new DummyMutantProcess(
+        return MutantProcessContainer::from(
+            fn (): MutantProcess => new DummyMutantProcess(
                 $processMock,
                 MutantBuilder::withMinimalTestData()->build(),
                 $this->createStub(MutantExecutionResultFactory::class),
                 false,
             ),
-            [],
         );
     }
 
@@ -693,28 +691,21 @@ final class ParallelProcessRunnerTest extends TestCase
         ;
 
         $mutant = MutantBuilder::withMinimalTestData()->build();
-        $nextMutantProcess = MutantProcessBuilder::withMinimalTestData()
+        $nextMutantProcessBuilder = MutantProcessBuilder::withMinimalTestData()
             ->withProcess($nextProcessMock)
             ->withMutant($mutant)
-            ->build()
-        ;
-        $nextProcessFactory = $this->createMock(LazyMutantProcessFactory::class);
-        $nextProcessFactory
-            ->expects($this->once())
-            ->method('create')
-            ->with($this->identicalTo($mutant))
-            ->willReturn($nextMutantProcess)
         ;
 
-        return new MutantProcessContainer(
-            new DummyMutantProcess(
+        return MutantProcessContainer::from(
+            static fn (): MutantProcess => new DummyMutantProcess(
                 $phpUnitProcessMock,
                 $mutant,
                 $mutantExecutionResultFactoryMock,
                 false,
             ),
-            [$nextProcessFactory],
-        );
+        )
+            ->append($nextMutantProcessBuilder->build(...))
+        ;
     }
 
     private function createTimeOutMutantProcessContainer(): MutantProcessContainer
@@ -736,14 +727,13 @@ final class ParallelProcessRunnerTest extends TestCase
             ->willReturnOnConsecutiveCalls(true, false)
         ;
 
-        return new MutantProcessContainer(
-            new DummyMutantProcess(
+        return MutantProcessContainer::from(
+            fn (): MutantProcess => new DummyMutantProcess(
                 $processMock,
                 MutantBuilder::withMinimalTestData()->build(),
                 $this->createStub(MutantExecutionResultFactory::class),
                 true,
             ),
-            [],
         );
     }
 }

@@ -51,6 +51,7 @@ use Infection\Mutant\MutantFactory;
 use Infection\Mutation\Mutation;
 use Infection\Mutator\Loop\For_;
 use Infection\PhpParser\MutatedNode;
+use Infection\Process\MutantProcess;
 use Infection\Process\MutantProcessContainer;
 use Infection\Process\Runner\MutationTestingRunner;
 use Infection\Process\Runner\ProcessRunner;
@@ -799,7 +800,7 @@ final class MutationTestingRunnerTest extends TestCase
     public function test_container_to_finished_event(): void
     {
         $process = MutantProcessBuilder::withCompleteTestData()->build();
-        $container = new MutantProcessContainer($process, []);
+        $container = MutantProcessContainer::from(static fn (): MutantProcess => $process);
         $expectedEvent = new MutantProcessWasFinished($process->getMutantExecutionResult());
 
         $event = $this->invokeMethod('containerToFinishedEvent', $container);
