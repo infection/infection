@@ -35,12 +35,15 @@ declare(strict_types=1);
 
 namespace Infection\Mutant;
 
-use Infection\Process\MutantProcess;
-
 /**
+ * Locks in the final status independently of any individual observation.
+ *
  * @internal
  */
-interface MutantExecutionResultFactory
+final readonly class FinishEvaluation
 {
-    public function createFromProcess(MutantProcess $mutantProcess): MutantExecutionResult;
+    public function __construct(
+        public DetectionStatus $detectionStatus,
+    ) {
+    }
 }

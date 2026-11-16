@@ -38,7 +38,7 @@ namespace Infection\Tests\Process;
 use Infection\Mutant\DetectionStatus;
 use Infection\Process\DryRunProcess;
 use Infection\Process\MutantProcess;
-use Infection\Tests\Mutant\FixedMutantExecutionResultFactory;
+use Infection\Tests\Mutant\FixedEvaluationAttemptResultFactory;
 use Infection\Tests\Mutant\MutantBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -60,7 +60,7 @@ final class MutantProcessBuilderTest extends TestCase
             new MutantProcess(
                 new DryRunProcess(['ptest']),
                 MutantBuilder::withMinimalTestData()->build(),
-                new FixedMutantExecutionResultFactory(
+                new FixedEvaluationAttemptResultFactory(
                     DryRunProcess::PASSING_TEST_OUTPUT,
                     DetectionStatus::NOT_COVERED,
                 ),
@@ -72,7 +72,7 @@ final class MutantProcessBuilderTest extends TestCase
             new MutantProcess(
                 DryRunProcessBuilder::withCompleteTestData()->build(),
                 MutantBuilder::withCompleteTestData()->build(),
-                new FixedMutantExecutionResultFactory(
+                new FixedEvaluationAttemptResultFactory(
                     processOutput: DryRunProcess::PASSING_TEST_OUTPUT,
                 ),
             ),

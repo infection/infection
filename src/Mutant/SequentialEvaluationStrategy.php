@@ -33,46 +33,33 @@
 
 declare(strict_types=1);
 
-namespace Infection\Tests\Mutant;
+namespace Infection\Mutant;
 
-use Infection\Mutant\DetectionStatus;
-use Infection\Mutant\MutantExecutionResult;
-use Infection\Mutant\MutantExecutionResultFactory;
-use Infection\Process\MutantProcess;
+use Closure;
 use Override;
 
-final readonly class FixedMutantExecutionResultFactory implements MutantExecutionResultFactory
+/**
+ * Continues to the next configured evaluator after escape, otherwise keeps its status.
+ *
+ * @internal
+ */
+final readonly class SequentialEvaluationStrategy implements EvaluationStrategy
 {
-    public function __construct(
-        private string $processOutput = '',
-        private DetectionStatus $detectionStatus = DetectionStatus::ESCAPED,
-    ) {
-    }
-
     #[Override]
-    public function createFromProcess(MutantProcess $mutantProcess): MutantExecutionResult
-    {
-        $process = $mutantProcess->getProcess();
-        $mutant = $mutantProcess->getMutant();
-        $mutation = $mutant->getMutation();
+    public function decide(
+        array $history,
+        array $evaluations,
+        ?Closure $nextEvaluation,
+        DetectionStatus $currentStatus,
+    ): RunEvaluation|FinishEvaluation {
+        if ($currentStatus !== DetectionStatus::ESCAPED) {
+            return new FinishEvaluation($currentStatus);
+        }
 
-        return new MutantExecutionResult(
-            processCommandLine: $process->getCommandLine(),
-            processOutput: $this->processOutput,
-            detectionStatus: $this->detectionStatus,
-            mutantDiff: $mutant->getDiff(),
-            mutantHash: $mutation->getHash(),
-            mutatorClass: $mutation->getMutatorClass(),
-            mutatorName: $mutation->getMutatorName(),
-            originalFilePath: $mutation->getOriginalFilePath(),
-            originalStartingLine: $mutation->getOriginalStartingLine(),
-            originalEndingLine: $mutation->getOriginalEndingLine(),
-            originalStartFilePosition: $mutation->getOriginalStartFilePosition(),
-            originalEndFilePosition: $mutation->getOriginalEndFilePosition(),
-            originalCode: $mutant->getPrettyPrintedOriginalCode(),
-            mutatedCode: $mutant->getMutatedCode(),
-            tests: $mutant->getTests(),
-            processRuntime: 0.0,
-        );
+        if ($nextEvaluation !== null) {
+            return new RunEvaluation($nextEvaluation);
+        }
+
+        return new FinishEvaluation($currentStatus);
     }
 }
