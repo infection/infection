@@ -35,12 +35,14 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Process;
 
+use ArrayObject;
 use Infection\Mutant\DetectionStatus;
-use Infection\Process\DryRunProcess;
-use Infection\Process\Factory\LazyMutantProcessFactory;
+use Infection\Mutant\MutantExecutionResultFactory;
+use Infection\Process\MutantProcess;
 use Infection\Process\MutantProcessContainer;
 use Infection\Tests\Mutant\FixedMutantExecutionResultFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(MutantProcessContainer::class)]
@@ -48,61 +50,112 @@ final class MutantProcessContainerTest extends TestCase
 {
     public function test_it_exposes_the_initial_process_when_no_follow_up_is_configured(): void
     {
-        $initialProcess = MutantProcessBuilder::withMinimalTestData()->build();
-
-        $container = new MutantProcessContainer($initialProcess, []);
+        $resultFactory = $this->createMock(MutantExecutionResultFactory::class);
+        $resultFactory
+            ->expects($this->never())
+            ->method('createFromProcess')
+        ;
+        $initialProcess = MutantProcessBuilder::withMinimalTestData()
+            ->withMutantExecutionResultFactory($resultFactory)
+            ->build()
+        ;
+        $container = MutantProcessContainer::from(static fn (): MutantProcess => $initialProcess);
 
         $this->assertSame($initialProcess, $container->getCurrent());
         $this->assertFalse($container->hasNext());
     }
 
-    public function test_it_has_no_next_process_when_the_mutant_was_killed(): void
+    #[DataProvider('detectionStatusProvider')]
+    public function test_only_escaped_mutants_have_a_follow_up_process(DetectionStatus $status, bool $hasNext): void
     {
-        $initialProcess = MutantProcessBuilder::withMinimalTestData()
-            ->withMutantExecutionResultFactory(
-                new FixedMutantExecutionResultFactory(detectionStatus: DetectionStatus::KILLED_BY_TESTS),
-            )
+        $resultFactory = new FixedMutantExecutionResultFactory(detectionStatus: $status);
+        $process = MutantProcessBuilder::withMinimalTestData()
+            ->withMutantExecutionResultFactory($resultFactory)
             ->build()
         ;
-        $followUpFactory = $this->createMock(LazyMutantProcessFactory::class);
-        $followUpFactory
-            ->expects($this->never())
-            ->method('create')
+        $container = MutantProcessContainer::from(static fn (): MutantProcess => $process)
+            ->append(function (): MutantProcess {
+                $this->fail('Checking for a follow-up must not create its process.');
+            })
         ;
 
-        $container = new MutantProcessContainer($initialProcess, [$followUpFactory]);
-
-        $this->assertFalse($container->hasNext());
+        $this->assertSame($hasNext, $container->hasNext());
     }
 
-    public function test_it_advances_to_the_next_process_when_the_mutant_escaped(): void
+    public function test_it_creates_each_process_lazily_once_and_advances_in_order(): void
     {
         $builder = MutantProcessBuilder::withMinimalTestData()
             ->withMutantExecutionResultFactory(new FixedMutantExecutionResultFactory())
         ;
-        $initialProcess = $builder->build();
-        $nextProcess = $builder
-            ->withProcess(new DryRunProcess(['static-analysis']))
+        $first = $builder->build();
+        $second = $builder->build();
+        $killedResultFactory = new FixedMutantExecutionResultFactory(
+            detectionStatus: DetectionStatus::KILLED_BY_STATIC_ANALYSIS,
+        );
+        $third = $builder
+            ->withMutantExecutionResultFactory($killedResultFactory)
             ->build()
         ;
+        /** @var ArrayObject<int, string> $calls */
+        $calls = new ArrayObject();
 
-        $mutant = $initialProcess->getMutant();
-        $followUpFactory = $this->createMock(LazyMutantProcessFactory::class);
-        $followUpFactory
-            ->expects($this->once())
-            ->method('create')
-            ->with($this->identicalTo($mutant))
-            ->willReturn($nextProcess)
+        $container = MutantProcessContainer::from(static function () use ($first, $calls): MutantProcess {
+            $calls->append('first');
+
+            return $first;
+        });
+        $appended = $container->append(static function () use ($second, $calls): MutantProcess {
+            $calls->append('second');
+
+            return $second;
+        });
+        $container
+            ->append(static function () use ($third, $calls): MutantProcess {
+                $calls->append('third');
+
+                return $third;
+            })
+            ->append(function (): MutantProcess {
+                $this->fail('A killed mutant must not advance to the remaining process.');
+            })
         ;
 
-        $container = new MutantProcessContainer($initialProcess, [$followUpFactory]);
-
+        $this->assertSame($container, $appended);
+        $this->assertSame([], $calls->getArrayCopy());
+        $this->assertSame($first, $container->getCurrent());
+        $this->assertSame($first, $container->getCurrent());
         $this->assertTrue($container->hasNext());
+        $this->assertSame(['first'], $calls->getArrayCopy());
 
-        $createdProcess = $container->createNext();
+        $this->assertSame($second, $container->createNext());
+        $this->assertSame($second, $container->getCurrent());
+        $this->assertTrue($container->hasNext());
+        $this->assertSame(['first', 'second'], $calls->getArrayCopy());
 
-        $this->assertSame($nextProcess, $createdProcess);
-        $this->assertSame($nextProcess, $container->getCurrent());
+        $this->assertSame($third, $container->createNext());
+        $this->assertSame($third, $container->getCurrent());
         $this->assertFalse($container->hasNext());
+        $this->assertSame(['first', 'second', 'third'], $calls->getArrayCopy());
+    }
+
+    public static function detectionStatusProvider(): iterable
+    {
+        yield 'escaped' => [DetectionStatus::ESCAPED, true];
+
+        yield 'killed by tests' => [DetectionStatus::KILLED_BY_TESTS, false];
+
+        yield 'killed by static analysis' => [DetectionStatus::KILLED_BY_STATIC_ANALYSIS, false];
+
+        yield 'error' => [DetectionStatus::ERROR, false];
+
+        yield 'timeout' => [DetectionStatus::TIMED_OUT, false];
+
+        yield 'syntax error' => [DetectionStatus::SYNTAX_ERROR, false];
+
+        yield 'skipped' => [DetectionStatus::SKIPPED, false];
+
+        yield 'not covered' => [DetectionStatus::NOT_COVERED, false];
+
+        yield 'ignored' => [DetectionStatus::IGNORED, false];
     }
 }
