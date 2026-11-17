@@ -506,8 +506,7 @@ final class ParallelProcessRunnerTest extends TestCase
                 false,
             );
 
-            $mutant = $mutantProcess->getMutant();
-            $processes[] = MutantProcessContainer::from($mutant, static fn (): MutantProcess => $mutantProcess);
+            $processes[] = MutantProcessContainer::from(static fn (): MutantProcess => $mutantProcess);
         }
 
         // Run the processes - the while loop should execute because hasProcessesThatCouldBeFreed returns true
@@ -573,8 +572,7 @@ final class ParallelProcessRunnerTest extends TestCase
                 false,
             );
 
-            $mutant = $mutantProcess->getMutant();
-            $processes[] = MutantProcessContainer::from($mutant, static fn (): MutantProcess => $mutantProcess);
+            $processes[] = MutantProcessContainer::from(static fn (): MutantProcess => $mutantProcess);
         }
 
         // Setup queue mock to return the processes
@@ -633,13 +631,10 @@ final class ParallelProcessRunnerTest extends TestCase
 
     private function createDummyMutantProcessContainer(Process $processMock): MutantProcessContainer
     {
-        $mutant = MutantBuilder::withMinimalTestData()->build();
-
         return MutantProcessContainer::from(
-            $mutant,
             fn (): MutantProcess => new DummyMutantProcess(
                 $processMock,
-                $mutant,
+                MutantBuilder::withMinimalTestData()->build(),
                 $this->createStub(MutantExecutionResultFactory::class),
                 false,
             ),
@@ -702,7 +697,6 @@ final class ParallelProcessRunnerTest extends TestCase
         ;
 
         return MutantProcessContainer::from(
-            $mutant,
             static fn (): MutantProcess => new DummyMutantProcess(
                 $phpUnitProcessMock,
                 $mutant,
@@ -733,13 +727,10 @@ final class ParallelProcessRunnerTest extends TestCase
             ->willReturnOnConsecutiveCalls(true, false)
         ;
 
-        $mutant = MutantBuilder::withMinimalTestData()->build();
-
         return MutantProcessContainer::from(
-            $mutant,
             fn (): MutantProcess => new DummyMutantProcess(
                 $processMock,
-                $mutant,
+                MutantBuilder::withMinimalTestData()->build(),
                 $this->createStub(MutantExecutionResultFactory::class),
                 true,
             ),
