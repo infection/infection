@@ -51,7 +51,7 @@ final class MutantProcessContainerTest extends TestCase
     public function test_it_has_no_next_process_without_a_follow_up_factory(): void
     {
         $process = $this->createProcessWithoutResultRetrieval();
-        $container = MutantProcessContainer::from(static fn (): MutantProcess => $process);
+        $container = self::createContainer($process);
 
         $this->assertSame($process, $container->getCurrent());
         $this->assertFalse($container->hasNext());
@@ -61,7 +61,7 @@ final class MutantProcessContainerTest extends TestCase
     public function test_only_escaped_mutants_have_a_follow_up_process(DetectionStatus $status, bool $hasNext): void
     {
         $process = $this->createProcessWithStatus($status);
-        $container = MutantProcessContainer::from(static fn (): MutantProcess => $process)
+        $container = self::createContainer($process)
             ->append(function (): MutantProcess {
                 $this->fail('Checking for a follow-up must not create its process.');
             })
@@ -121,16 +121,14 @@ final class MutantProcessContainerTest extends TestCase
     {
         $first = $this->createProcessWithStatus(DetectionStatus::ESCAPED);
         $second = $this->createProcessWithoutResultRetrieval();
-        $nested = MutantProcessContainer::from(static fn (): MutantProcess => $first)
-            ->append(static fn (): MutantProcess => $second)
-        ;
-        $container = MutantProcessContainer::from(static fn (): MutantProcessContainer => $nested);
+        $nested = self::createContainer($first, $second);
 
-        $this->assertSame($first, $container->getCurrent());
-        $this->assertTrue($container->hasNext());
-        $this->assertSame($second, $container->createNext());
-        $this->assertSame($second, $container->getCurrent());
-        $this->assertFalse($container->hasNext());
+        $container = self::createContainer($nested);
+
+        $expected = [$first, $second];
+        $actual = self::collectProcesses($container);
+
+        $this->assertSame($expected, $actual);
     }
 
     #[DataProvider('detectionStatusProvider')]
@@ -142,29 +140,20 @@ final class MutantProcessContainerTest extends TestCase
         $second = $this->createProcessWithStatus($status);
         $third = $this->createProcessWithStatus(DetectionStatus::ESCAPED);
 
-        $nested = MutantProcessContainer::from(static fn (): MutantProcess => $first)
-            ->append(static fn (): MutantProcess => $second)
-        ;
-        $container = MutantProcessContainer::from(static fn (): MutantProcessContainer => $nested)
-            ->append(static fn (): MutantProcess => $third)
-        ;
+        $nested = self::createContainer($first, $second);
+        $container = self::createContainer($nested, $third);
 
-        $this->assertSame($first, $container->getCurrent());
-        $this->assertTrue($container->hasNext());
-        $this->assertSame($second, $container->createNext());
-        $this->assertSame($second, $container->getCurrent());
-        $this->assertEquals($second->getMutantExecutionResult(), $container->getMutantExecutionResult());
+        $expectedProcesses = $hasNext
+            ? [$first, $second, $third]
+            : [$first, $second];
+        $expectedResult = $hasNext
+            ? $third->getMutantExecutionResult()
+            : $second->getMutantExecutionResult();
+        $processes = self::collectProcesses($container);
+        $result = $container->getMutantExecutionResult();
 
-        if (!$hasNext) {
-            $this->assertFalse($container->hasNext());
-
-            return;
-        }
-
-        $this->assertTrue($container->hasNext());
-        $this->assertSame($third, $container->createNext());
-        $this->assertEquals($third->getMutantExecutionResult(), $container->getMutantExecutionResult());
-        $this->assertFalse($container->hasNext());
+        $this->assertSame($expectedProcesses, $processes);
+        $this->assertEquals($expectedResult, $result);
     }
 
     public static function detectionStatusProvider(): iterable
@@ -210,5 +199,32 @@ final class MutantProcessContainerTest extends TestCase
             ->withMutantExecutionResultFactory($resultFactory)
             ->build()
         ;
+    }
+
+    private static function createContainer(
+        MutantProcess|MutantProcessContainer $process,
+        MutantProcess|MutantProcessContainer ...$processes,
+    ): MutantProcessContainer {
+        $container = MutantProcessContainer::from(static fn (): MutantProcess|MutantProcessContainer => $process);
+
+        foreach ($processes as $process) {
+            $container->append(static fn (): MutantProcess|MutantProcessContainer => $process);
+        }
+
+        return $container;
+    }
+
+    /**
+     * @return non-empty-list<MutantProcess>
+     */
+    private static function collectProcesses(MutantProcessContainer $container): array
+    {
+        $processes = [$container->getCurrent()];
+
+        while ($container->hasNext()) {
+            $processes[] = $container->createNext();
+        }
+
+        return $processes;
     }
 }
