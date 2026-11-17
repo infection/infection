@@ -800,7 +800,8 @@ final class MutationTestingRunnerTest extends TestCase
     public function test_container_to_finished_event(): void
     {
         $process = MutantProcessBuilder::withCompleteTestData()->build();
-        $container = MutantProcessContainer::from(static fn (): MutantProcess => $process);
+        $mutant = $process->getMutant();
+        $container = MutantProcessContainer::from($mutant, static fn (): MutantProcess => $process);
         $expectedEvent = new MutantProcessWasFinished($process->getMutantExecutionResult());
 
         $event = $this->invokeMethod('containerToFinishedEvent', $container);
