@@ -48,6 +48,18 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(MutantProcessContainer::class)]
 final class MutantProcessContainerTest extends TestCase
 {
+    public function test_it_exposes_the_mutant_without_starting_evaluation(): void
+    {
+        $process = MutantProcessBuilder::withMinimalTestData()->build();
+        $mutant = $process->getMutant();
+        $container = MutantProcessContainer::from($mutant, static fn (): MutantProcess => $process);
+
+        $this->assertSame($mutant, $container->getMutant());
+        $this->assertTrue($container->isCold());
+        $this->assertSame($process, $container->getCurrent());
+        $this->assertFalse($container->isCold());
+    }
+
     public function test_it_exposes_the_initial_process_when_no_follow_up_is_configured(): void
     {
         $resultFactory = $this->createMock(MutantExecutionResultFactory::class);
@@ -60,7 +72,8 @@ final class MutantProcessContainerTest extends TestCase
             ->build()
         ;
 
-        $container = MutantProcessContainer::from(static fn (): MutantProcess => $initialProcess);
+        $mutant = $initialProcess->getMutant();
+        $container = MutantProcessContainer::from($mutant, static fn (): MutantProcess => $initialProcess);
 
         $this->assertSame($initialProcess, $container->getCurrent());
         $this->assertFalse($container->hasNext());
@@ -75,7 +88,8 @@ final class MutantProcessContainerTest extends TestCase
             ->build()
         ;
 
-        $container = MutantProcessContainer::from(static fn (): MutantProcess => $process)
+        $mutant = $process->getMutant();
+        $container = MutantProcessContainer::from($mutant, static fn (): MutantProcess => $process)
             ->append(function (): MutantProcess {
                 $this->fail('Checking for a follow-up must not create its process.');
             })
@@ -101,11 +115,15 @@ final class MutantProcessContainerTest extends TestCase
         /** @var ArrayObject<int, string> $calls */
         $calls = new ArrayObject();
 
-        $container = MutantProcessContainer::from(static function () use ($first, $calls): MutantProcess {
-            $calls->append('first');
+        $mutant = $first->getMutant();
+        $container = MutantProcessContainer::from(
+            $mutant,
+            static function () use ($first, $calls): MutantProcess {
+                $calls->append('first');
 
-            return $first;
-        });
+                return $first;
+            },
+        );
         $appended = $container->append(static function () use ($second, $calls): MutantProcess {
             $calls->append('second');
 
