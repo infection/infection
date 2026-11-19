@@ -2047,12 +2047,6 @@ message = 'Possible argument type mismatch for argument #1 of `Infection\Reflect
 count = 1
 
 [[issues]]
-file = "src/Process/Factory/InitialTestsRunProcessFactory.php"
-code = "ambiguous-instantiation-target"
-message = "Ambiguous instantiation: the expression used with `new` can resolve to multiple different classes."
-count = 1
-
-[[issues]]
 file = "src/Process/OriginalPhpProcess.php"
 code = "incompatible-parameter-type"
 message = 'Parameter `$env` of `Infection\Process\OriginalPhpProcess::start()` expects type `array<array-key, bool|string>|null` but parent `Symfony\Component\Process\Process::start()` expects type `array<array-key, mixed>`'
@@ -2344,6 +2338,12 @@ count = 1
 file = "src/TestFramework/Common/CommandLineBuilder.php"
 code = "unhandled-thrown-type"
 message = 'Potentially unhandled exception `Infection\FileSystem\Finder\Exception\FinderException` in `Infection\TestFramework\Common\CommandLineBuilder::findPhp`.'
+count = 1
+
+[[issues]]
+file = "src/TestFramework/Common/InitialRunProcessFactory.php"
+code = "ambiguous-instantiation-target"
+message = "Ambiguous instantiation: the expression used with `new` can resolve to multiple different classes."
 count = 1
 
 [[issues]]
