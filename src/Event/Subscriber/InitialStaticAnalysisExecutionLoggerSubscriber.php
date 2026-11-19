@@ -57,7 +57,10 @@ final readonly class InitialStaticAnalysisExecutionLoggerSubscriber implements I
     #[Override]
     public function onInitialStaticAnalysisRunWasStarted(InitialStaticAnalysisRunWasStarted $event): void
     {
-        $this->logger->start();
+        $this->logger->start(
+            $event->testFrameworkName,
+            $event->testFrameworkVersion,
+        );
     }
 
     #[Override]
