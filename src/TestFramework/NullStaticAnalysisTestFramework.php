@@ -69,7 +69,7 @@ final readonly class NullStaticAnalysisTestFramework implements StaticAnalysisTe
     }
 
     #[Override]
-    public function executeInitialRun(?Closure $onProgress = null): InitialRunResults
+    public function executeInitialRun(?Closure $onProgress = null, ?Closure $onStart = null): InitialRunResults
     {
         return new InitialRunResults('', null);
     }

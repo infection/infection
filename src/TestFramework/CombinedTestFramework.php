@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\TestFramework;
 
 use BadMethodCallException;
+use Closure;
 use Infection\Mutant\Mutant;
 use Infection\Process\MutantProcessContainer;
 use Infection\TestFramework\Contracts\InitialRunResults;
@@ -76,7 +77,7 @@ final readonly class CombinedTestFramework implements TestFramework
     }
 
     #[Override]
-    public function executeInitialRun(): InitialRunResults
+    public function executeInitialRun(?Closure $onProgress = null, ?Closure $onStart = null): InitialRunResults
     {
         throw new BadMethodCallException(self::UNSUPPORTED_OPERATION_MESSAGE);
     }

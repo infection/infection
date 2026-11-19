@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\StaticAnalysis;
 
-use Infection\Event\EventDispatcher\EventDispatcher;
 use Infection\FileSystem\FileSystem;
 use Infection\FileSystem\Finder\StaticAnalysisToolExecutableFinder;
 use Infection\Process\DryRunProcess;
@@ -43,6 +42,7 @@ use Infection\Process\MutantProcess;
 use Infection\Process\MutantProcessContainer;
 use Infection\StaticAnalysis\StaticAnalysisToolFactory;
 use Infection\StaticAnalysis\StaticAnalysisToolTypes;
+use Infection\TestFramework\Common\InitialRunProcessFactory;
 use Infection\TestFramework\Config\TestFrameworkConfigLocatorInterface;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
 use Infection\TestFramework\Contracts\TestFramework;
@@ -138,7 +138,7 @@ final class StaticAnalysisToolFactoryTest extends TestCase
             $this->createStub(ShellCommandRunner::class),
             $phpExecutableFinder,
             $this->createStub(FileSystem::class),
-            $this->createStub(EventDispatcher::class),
+            $this->createStub(InitialRunProcessFactory::class),
         );
     }
 }

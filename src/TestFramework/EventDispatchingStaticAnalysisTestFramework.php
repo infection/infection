@@ -33,87 +33,101 @@
 
 declare(strict_types=1);
 
-namespace Infection\Process\Runner;
+namespace Infection\TestFramework;
 
 use Closure;
+use Infection\AbstractTestFramework\InvalidVersion;
 use Infection\Event\EventDispatcher\EventDispatcher;
 use Infection\Event\Events\ArtefactCollection\InitialTestExecution\InitialTestCaseWasCompleted;
 use Infection\Event\Events\ArtefactCollection\InitialTestExecution\InitialTestSuiteWasFinished;
 use Infection\Event\Events\ArtefactCollection\InitialTestExecution\InitialTestSuiteWasStarted;
-use Infection\StaticAnalysis\StaticAnalysisToolAdapter;
-use Infection\TestFramework\Common\Throwable\InitialTestsFailed;
-use Infection\TestFramework\Contracts\ShellCommandRunner;
+use Infection\Mutant\Mutant;
+use Infection\Process\MutantProcessContainer;
+use Infection\TestFramework\Contracts\InitialRunResults;
+use Infection\TestFramework\Contracts\StaticAnalysisTestFramework;
+use Infection\TestFramework\Contracts\Throwable\InitialTestsFailed;
 use InvalidArgumentException;
-use Symfony\Component\Process\Process;
 
 /**
- * This is needed for 2 purposes:
- *
- * 1. To warm up the SA tool's cache
- * 2. To make sure SA passes before using it inside Infection to kill Mutants
- *
  * @internal
- * @final
  */
-readonly class InitialStaticAnalysisRunner
+final readonly class EventDispatchingStaticAnalysisTestFramework implements StaticAnalysisTestFramework
 {
     public function __construct(
-        private ShellCommandRunner $shellCommandRunner,
+        private StaticAnalysisTestFramework $decorated,
         private EventDispatcher $eventDispatcher,
-        private StaticAnalysisToolAdapter $staticAnalysisToolAdapter,
     ) {
     }
 
-    /**
-     * @param Closure(): void|null $onProgress
-     *
-     * @throws InitialTestsFailed
-     */
-    public function run(?Closure $onProgress = null): void
+    public function getName(): string
     {
-        $command = $this->staticAnalysisToolAdapter->getInitialRunCommandLine();
-        // TODO: unlike InitialTestsRunner, we do not use InitialTestsRunProcessFactory
-        //  here and we use ShellCommandRunner, resulting in requiring this
-        //  new Process to get the actual command line used. This should be normalized/fixed
-        //  but will be done in a future PR.
-        $commandLine = (new Process($command))->getCommandLine();
+        return $this->decorated->getName();
+    }
 
-        $testFrameworkName = $this->staticAnalysisToolAdapter->getName();
+    public function getVersion(): string
+    {
+        return $this->decorated->getVersion();
+    }
 
-        $this->eventDispatcher->dispatch(
-            new InitialTestSuiteWasStarted(
-                commandLine: $commandLine,
-                testFrameworkName: $testFrameworkName,
-                testFrameworkVersion: $this->getVersion(),
-            ),
-        );
+    public function checkRequirements(): void
+    {
+        $this->decorated->checkRequirements();
+    }
 
-        $process = $this->shellCommandRunner->run(
-            command: $command,
-            callback: function () use ($onProgress, $testFrameworkName): void {
+    /**
+     * @throws InitialTestsFailed
+     * @throws InvalidVersion
+     */
+    public function executeInitialRun(?Closure $onProgress = null, ?Closure $onStart = null): InitialRunResults
+    {
+        $testFrameworkName = $this->getName();
+
+        $result = $this->decorated->executeInitialRun(
+            function () use ($onProgress, $testFrameworkName): void {
                 $onProgress?->__invoke();
 
                 $this->eventDispatcher->dispatch(new InitialTestCaseWasCompleted($testFrameworkName));
             },
-            timeout: null,
+            /**
+             * @throws InvalidVersion
+             */
+            function (string $commandLine) use ($onStart, $testFrameworkName): void {
+                $onStart?->__invoke($commandLine);
+
+                $this->eventDispatcher->dispatch(
+                    new InitialTestSuiteWasStarted(
+                        commandLine: $commandLine,
+                        testFrameworkName: $testFrameworkName,
+                        testFrameworkVersion: $this->getInitialRunVersion(),
+                    ),
+                );
+            },
         );
 
-        $this->eventDispatcher->dispatch(new InitialTestSuiteWasFinished($testFrameworkName, $process->stdout));
+        $this->eventDispatcher->dispatch(
+            new InitialTestSuiteWasFinished($testFrameworkName, $result->output),
+        );
 
-        if (!$process->isSuccessful()) {
-            throw InitialTestsFailed::fromCompletedProcess(
-                $process,
-                $this->staticAnalysisToolAdapter->getName(),
-                'static analysis',
-                '',
-            );
-        }
+        return $result;
     }
 
-    private function getVersion(): string
+    public function test(Mutant $mutant): MutantProcessContainer
+    {
+        return $this->decorated->test($mutant);
+    }
+
+    public function hasJUnitReport(): bool
+    {
+        return $this->decorated->hasJUnitReport();
+    }
+
+    /**
+     * @throws InvalidVersion
+     */
+    private function getInitialRunVersion(): string
     {
         try {
-            return $this->staticAnalysisToolAdapter->getVersion();
+            return $this->getVersion();
         } catch (InvalidArgumentException) {
             return 'unknown';
         }
