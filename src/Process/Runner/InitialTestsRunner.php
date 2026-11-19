@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\Process\Runner;
 
+use Closure;
 use Infection\AbstractTestFramework\TestFrameworkAdapter;
 use Infection\Event\EventDispatcher\EventDispatcher;
 use Infection\Event\Events\ArtefactCollection\InitialTestExecution\InitialTestCaseWasCompleted;
@@ -58,12 +59,14 @@ class InitialTestsRunner
 
     /**
      * @param string[] $phpExtraOptions
+     * @param Closure(): void|null $onProgress
      */
     public function run(
         TestFrameworkAdapter $testFrameworkAdapter,
         string $testFrameworkExtraOptions,
         array $phpExtraOptions,
         bool $skipCoverage,
+        ?Closure $onProgress = null,
     ): Process {
         $process = $this->processBuilder->createProcess(
             $testFrameworkAdapter,
@@ -82,11 +85,13 @@ class InitialTestsRunner
             ),
         );
 
-        $process->run(function (string $type) use ($process, $testFrameworkName): void {
+        $process->run(function (string $type) use ($process, $testFrameworkName, $onProgress): void {
             if ($type === Process::ERR) {
                 // Stop on the first error encountered
                 $process->stop();
             }
+
+            $onProgress?->__invoke();
 
             $this->eventDispatcher->dispatch(new InitialTestCaseWasCompleted($testFrameworkName));
         });
