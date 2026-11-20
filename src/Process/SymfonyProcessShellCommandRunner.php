@@ -49,6 +49,14 @@ use Webmozart\Assert\Assert;
  */
 final readonly class SymfonyProcessShellCommandRunner implements ShellCommandRunner
 {
+    /**
+     * @param string[] $command
+     */
+    public static function formatCommandLine(array $command): string
+    {
+        return self::createProcess($command)->getCommandLine();
+    }
+
     public function mustRun(
         array $command,
         ?Closure $callback = null,
@@ -107,11 +115,11 @@ final readonly class SymfonyProcessShellCommandRunner implements ShellCommandRun
      */
     private static function createProcess(
         array $command,
-        ?string $cwd,
-        array $env,
-        mixed $input,
-        ?float $timeout,
-        ?float $idleTimeout,
+        ?string $cwd = null,
+        array $env = [],
+        mixed $input = null,
+        ?float $timeout = null,
+        ?float $idleTimeout = null,
     ): Process {
         $process = new Process(
             $command,
