@@ -36,39 +36,37 @@ declare(strict_types=1);
 namespace Infection\TestFramework\Mago\Adapter;
 
 use Infection\CannotBeInstantiated;
-use Infection\StaticAnalysis\StaticAnalysisToolAdapter;
-use Infection\StaticAnalysis\StaticAnalysisToolAdapterFactory;
+use Infection\Process\Runner\InitialStaticAnalysisRunner;
 use Infection\TestFramework\Common\CommandLineBuilder;
 use Infection\TestFramework\Common\Process\ProcessFactory;
 use Infection\TestFramework\Common\VersionParser;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
+use Infection\TestFramework\Contracts\TestFrameworkLogger;
 use Infection\TestFramework\Mago\Logger\PsrMagoLogger;
 use Infection\TestFramework\Mago\Mutant\MagoMutantDetectionStatusResolver;
-use Override;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Process\PhpExecutableFinder;
 
 /**
  * @internal
  */
-final class MagoAdapterFactory implements StaticAnalysisToolAdapterFactory
+final class MagoAdapterFactory
 {
     use CannotBeInstantiated;
 
     /**
      * @param list<string> $staticAnalysisToolOptions
      */
-    #[Override]
     public static function create(
         ProcessFactory $processFactory,
         string $staticAnalysisConfigPath,
         string $staticAnalysisToolExecutable,
         float $timeout,
-        string $tmpDir,
         array $staticAnalysisToolOptions,
         ShellCommandRunner $shellCommandRunner,
+        TestFrameworkLogger $testFrameworkLogger,
         LoggerInterface $logger,
-    ): StaticAnalysisToolAdapter {
+    ): MagoAdapter {
         return new MagoAdapter(
             $processFactory,
             new MagoMutantDetectionStatusResolver(),
@@ -81,6 +79,7 @@ final class MagoAdapterFactory implements StaticAnalysisToolAdapterFactory
             $timeout,
             $staticAnalysisToolOptions,
             $shellCommandRunner,
+            new InitialStaticAnalysisRunner($shellCommandRunner, $testFrameworkLogger),
             new PsrMagoLogger($logger),
         );
     }

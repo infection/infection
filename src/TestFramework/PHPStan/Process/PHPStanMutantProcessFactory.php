@@ -37,19 +37,17 @@ namespace Infection\TestFramework\PHPStan\Process;
 
 use function array_merge;
 use Infection\Mutant\Mutant;
-use Infection\Process\Factory\LazyMutantProcessFactory;
 use Infection\Process\MutantProcess;
 use Infection\TestFramework\Common\CommandLineBuilder;
 use Infection\TestFramework\Common\Process\ProcessFactory;
 use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
-use Override;
 use function sprintf;
 use Symfony\Component\Filesystem\Filesystem;
 
 /**
  * @internal
  */
-final readonly class PHPStanMutantProcessFactory implements LazyMutantProcessFactory
+final readonly class PHPStanMutantProcessFactory
 {
     private const array PHP_EXTRA_ARGS = ['-d memory_limit=-1'];
 
@@ -69,7 +67,6 @@ final readonly class PHPStanMutantProcessFactory implements LazyMutantProcessFac
     ) {
     }
 
-    #[Override]
     public function create(Mutant $mutant): MutantProcess
     {
         $process = $this->processFactory->create(
