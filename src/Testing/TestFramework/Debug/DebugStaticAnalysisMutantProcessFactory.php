@@ -37,14 +37,13 @@ namespace Infection\Testing\TestFramework\Debug;
 
 use Infection\Mutant\DetectionStatus;
 use Infection\Mutant\Mutant;
-use Infection\Process\Factory\LazyMutantProcessFactory;
 use Infection\Process\MutantProcess;
 use Infection\TestFramework\Common\Process\ProcessFactory;
 
 /**
  * @internal
  */
-final readonly class DebugStaticAnalysisMutantProcessFactory implements LazyMutantProcessFactory
+final readonly class DebugStaticAnalysisMutantProcessFactory
 {
     public function __construct(
         private ProcessFactory $processFactory,
