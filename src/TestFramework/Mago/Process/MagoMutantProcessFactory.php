@@ -37,7 +37,6 @@ namespace Infection\TestFramework\Mago\Process;
 
 use function array_merge;
 use Infection\Mutant\Mutant;
-use Infection\Process\Factory\LazyMutantProcessFactory;
 use Infection\Process\MutantProcess;
 use Infection\TestFramework\Common\CommandLineBuilder;
 use Infection\TestFramework\Common\Process\ProcessFactory;
@@ -46,7 +45,7 @@ use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolve
 /**
  * @internal
  */
-final readonly class MagoMutantProcessFactory implements LazyMutantProcessFactory
+final readonly class MagoMutantProcessFactory
 {
     /**
      * @param list<string> $staticAnalysisToolOptions
