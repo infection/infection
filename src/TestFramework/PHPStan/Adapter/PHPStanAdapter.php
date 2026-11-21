@@ -42,6 +42,7 @@ use Infection\Process\Factory\LazyMutantProcessFactory;
 use Infection\StaticAnalysis\StaticAnalysisToolAdapter;
 use Infection\TestFramework\Common\CommandLineBuilder;
 use Infection\TestFramework\Common\Process\ProcessFactory;
+use Infection\TestFramework\Common\Throwable\RequirementChecksFailed;
 use Infection\TestFramework\Common\VersionParser;
 use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
@@ -49,7 +50,6 @@ use Infection\TestFramework\Contracts\TestFramework;
 use Infection\TestFramework\PHPStan\Logger\PHPStanLogger;
 use Infection\TestFramework\PHPStan\Process\PHPStanMutantProcessFactory;
 use Override;
-use RuntimeException;
 use function sprintf;
 use function str_starts_with;
 use Symfony\Component\Filesystem\Filesystem;
@@ -161,7 +161,14 @@ final class PHPStanAdapter implements StaticAnalysisToolAdapter
     #[Override]
     public function assertMinimumVersionSatisfied(): void
     {
-        $version = $this->getVersion();
+        try {
+            $version = $this->getVersion();
+        } catch (InvalidVersion $exception) {
+            throw new RequirementChecksFailed(
+                $exception->getMessage(),
+                previous: $exception,
+            );
+        }
 
         if ($version === TestFramework::UNKNOWN_VERSION) {
             return;
@@ -199,7 +206,7 @@ final class PHPStanAdapter implements StaticAnalysisToolAdapter
             return;
         }
 
-        throw new RuntimeException(sprintf(
+        throw new RequirementChecksFailed(sprintf(
             'Infection requires PHPStan version >=1.12.27 or >=2.1.17, but "%s" is installed.',
             $version,
         ));
