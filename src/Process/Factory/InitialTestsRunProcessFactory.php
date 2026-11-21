@@ -35,9 +35,12 @@ declare(strict_types=1);
 
 namespace Infection\Process\Factory;
 
+use Composer\XdebugHandler\XdebugHandler;
+use function extension_loaded;
 use Infection\AbstractTestFramework\TestFrameworkAdapter;
 use Infection\Process\OriginalPhpProcess;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
+use const PHP_SAPI;
 use Symfony\Component\Process\Process;
 
 /**
@@ -66,8 +69,44 @@ class InitialTestsRunProcessFactory
                 $phpExtraOptions,
                 $skipCoverage,
             ),
-            env: ['SHELL_VERBOSITY' => ShellCommandRunner::DEFAULT_SHELL_VERBOSITY],
+            env: self::createEnvironment($skipCoverage),
             timeout: null, // Ignore the default timeout of 60 seconds
         );
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function createEnvironment(bool $skipCoverage): array
+    {
+        $env = ['SHELL_VERBOSITY' => ShellCommandRunner::DEFAULT_SHELL_VERBOSITY];
+
+        if (
+            !$skipCoverage
+            && self::shouldEnableXdebugCoverage()
+        ) {
+            $env['XDEBUG_MODE'] = 'coverage';
+        }
+
+        return $env;
+    }
+
+    private static function shouldEnableXdebugCoverage(): bool
+    {
+        // Prefer PCOV or phpdbg when either is available for coverage.
+        if (extension_loaded('pcov') || PHP_SAPI === 'phpdbg') {
+            return false;
+        }
+
+        // Xdebug can be loaded in a mode such as develop or off.
+        if (extension_loaded('xdebug')) {
+            return true;
+        }
+
+        // Composer records the Xdebug version it unloaded so we can enable coverage
+        // when the child restores the original PHP configuration.
+        // Users who load Xdebug only through the initial test PHP options can set
+        // XDEBUG_MODE=coverage explicitly.
+        return XdebugHandler::getSkippedVersion() !== '';
     }
 }
