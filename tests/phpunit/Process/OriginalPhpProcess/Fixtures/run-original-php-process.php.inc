@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Composer\XdebugHandler\XdebugHandler;
 use Infection\Console\XdebugHandler as InfectionXdebugHandler;
-use Infection\Process\Factory\InitialTestsRunProcessFactory;
+use Infection\Process\Runner\InitialTestsRunner;
 use Infection\Process\OriginalPhpProcess;
 use Psr\Log\NullLogger;
 
@@ -17,7 +17,7 @@ echo XdebugHandler::getSkippedVersion() !== '' ? 'Xdebug skipped' : 'Xdebug not 
 $phpConfiguration = [getenv('PHPRC'), getenv('PHP_INI_SCAN_DIR')];
 $process = new OriginalPhpProcess(
     [PHP_BINARY, '-r', $argv[1]],
-    env: InitialTestsRunProcessFactory::createEnvironment(false),
+    env: InitialTestsRunner::createEnvironment(false),
 );
 $process->mustRun();
 
