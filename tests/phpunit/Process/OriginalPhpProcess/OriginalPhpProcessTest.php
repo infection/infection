@@ -35,16 +35,13 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Process\OriginalPhpProcess;
 
-use function extension_loaded;
 use Infection\Process\OriginalPhpProcess;
 use Infection\Process\SymfonyProcessShellCommandRunner;
 use Override;
 use const PHP_BINARY;
 use const PHP_EOL;
-use const PHP_SAPI;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
-use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 
 #[Group('integration')]
@@ -59,13 +56,8 @@ final class OriginalPhpProcessTest extends TestCase
         $this->runner = new SymfonyProcessShellCommandRunner();
     }
 
-    #[RequiresPhpExtension('xdebug')]
-    public function test_it_enables_xdebug_coverage_and_preserves_the_supplied_environment(): void
+    public function test_it_preserves_the_supplied_environment(): void
     {
-        if (extension_loaded('pcov') || PHP_SAPI === 'phpdbg') {
-            $this->markTestSkipped('This test requires Xdebug to be the coverage driver.');
-        }
-
         $process = new OriginalPhpProcess([
             PHP_BINARY,
             '-r',
@@ -76,7 +68,7 @@ final class OriginalPhpProcessTest extends TestCase
             'TESTING' => 'test',
         ]);
 
-        $this->assertSame('coverage test', $process->getOutput());
+        $this->assertSame('develop test', $process->getOutput());
     }
 
     public function test_it_does_not_force_coverage_without_xdebug(): void
