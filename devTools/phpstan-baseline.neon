@@ -538,12 +538,6 @@ parameters:
 			path: ../src/Process/OriginalPhpProcess.php
 
 		-
-			rawMessage: Dead catch - InvalidArgumentException is never thrown in the try block.
-			identifier: catch.neverThrown
-			count: 1
-			path: ../src/Process/Runner/InitialTestsRunner.php
-
-		-
 			rawMessage: Infection\Process\Runner\InitialTestsRunner should not depend on Infection\AbstractTestFramework\TestFrameworkAdapter
 			identifier: phpat.testLegacyTestFrameworkAdaptersAreOnlyUsedInTheLegacyDirectory
 			count: 2
