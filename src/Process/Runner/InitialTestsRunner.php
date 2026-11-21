@@ -73,13 +73,11 @@ class InitialTestsRunner
             $skipCoverage,
         );
 
-        $commandLine = $this->formatCommandLine($command);
         $testFrameworkName = $testFrameworkAdapter->getName();
 
         $testFrameworkLogger->initialRunStarted(
             $testFrameworkName,
             $this->getVersion($testFrameworkAdapter),
-            $commandLine,
         );
 
         $process = $this->shellCommandRunner->run(
@@ -90,7 +88,11 @@ class InitialTestsRunner
             useOriginalPhpConfiguration: !$skipCoverage,
         );
 
-        $testFrameworkLogger->initialRunFinished($testFrameworkName, $process->stdout);
+        $testFrameworkLogger->initialRunFinished(
+            $testFrameworkName,
+            $process->command,
+            $process->stdout,
+        );
 
         return $process;
     }

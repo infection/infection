@@ -84,13 +84,11 @@ final class InitialTestsRunnerTest extends TestCase
 
         $testFrameworkExtraOptions = '--stop-on-failure';
         $phpExtraOptions = ['-d', 'memory_limit=-1'];
-        $command = ['./php', '-d', 'memory_limit=-1', 'phpunit', '--configuration=some config.xml'];
-        $commandLine = OperatingSystem::isWindows()
-            ? './php -d "memory_limit=-1" phpunit "--configuration=some config.xml"'
-            : "'./php' '-d' 'memory_limit=-1' 'phpunit' '--configuration=some config.xml'";
+        $command = ['php', '-d', 'memory_limit=-1', 'phpunit', '--configuration=some config.xml'];
+        $executedCommand = ['/usr/bin/php', '-d', 'memory_limit=-1', 'phpunit', '--configuration=some config.xml'];
 
         $expected = CompletedProcessBuilder::withMinimalTestData()
-            ->withCommand($command)
+            ->withCommand($executedCommand)
             ->withExitCode($exitCode)
             ->withStdout('pingpong')
             ->withStderr('warning')
@@ -116,7 +114,7 @@ final class InitialTestsRunnerTest extends TestCase
             ->expects($this->once())
             ->id('started')
             ->method('initialRunStarted')
-            ->with('PHPUnit', $expectedVersion, $commandLine)
+            ->with('PHPUnit', $expectedVersion)
         ;
         $logger
             ->expects($this->exactly(3))
@@ -129,7 +127,7 @@ final class InitialTestsRunnerTest extends TestCase
             ->expects($this->once())
             ->after('progressed')
             ->method('initialRunFinished')
-            ->with('PHPUnit', 'pingpong')
+            ->with('PHPUnit', $executedCommand, 'pingpong')
         ;
 
         $shellCommandRunner
