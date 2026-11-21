@@ -35,12 +35,16 @@ declare(strict_types=1);
 
 namespace Infection\Process\Runner;
 
+use Composer\XdebugHandler\XdebugHandler;
+use function extension_loaded;
 use Infection\AbstractTestFramework\InvalidVersion;
 use Infection\AbstractTestFramework\TestFrameworkAdapter;
-use Infection\Process\Factory\InitialTestsRunProcessFactory;
+use Infection\Process\SymfonyProcessShellCommandRunner;
+use Infection\TestFramework\Contracts\CompletedProcess;
+use Infection\TestFramework\Contracts\ShellCommandRunner;
 use Infection\TestFramework\Contracts\TestFramework;
 use Infection\TestFramework\Contracts\TestFrameworkLogger;
-use Symfony\Component\Process\Process;
+use const PHP_SAPI;
 
 /**
  * @internal
@@ -49,7 +53,7 @@ use Symfony\Component\Process\Process;
 class InitialTestsRunner
 {
     public function __construct(
-        private readonly InitialTestsRunProcessFactory $processBuilder,
+        private readonly ShellCommandRunner $shellCommandRunner,
     ) {
     }
 
@@ -62,29 +66,58 @@ class InitialTestsRunner
         array $phpExtraOptions,
         bool $skipCoverage,
         TestFrameworkLogger $testFrameworkLogger,
-    ): Process {
-        $process = $this->processBuilder->createProcess(
-            $testFrameworkAdapter,
+    ): CompletedProcess {
+        $command = $testFrameworkAdapter->getInitialTestRunCommandLine(
             $testFrameworkExtraOptions,
             $phpExtraOptions,
             $skipCoverage,
         );
 
+        $commandLine = $this->formatCommandLine($command);
         $testFrameworkName = $testFrameworkAdapter->getName();
 
         $testFrameworkLogger->initialRunStarted(
             $testFrameworkName,
             $this->getVersion($testFrameworkAdapter),
-            $process->getCommandLine(),
+            $commandLine,
         );
 
-        $process->run(
-            static fn () => $testFrameworkLogger->initialRunProgressed($testFrameworkName),
+        $process = $this->shellCommandRunner->run(
+            command: $command,
+            callback: static fn () => $testFrameworkLogger->initialRunProgressed($testFrameworkName),
+            env: self::createEnvironment($skipCoverage),
+            timeout: null,
+            useOriginalPhpConfiguration: !$skipCoverage,
         );
 
-        $testFrameworkLogger->initialRunFinished($testFrameworkName, $process->getOutput());
+        $testFrameworkLogger->initialRunFinished($testFrameworkName, $process->stdout);
 
         return $process;
+    }
+
+    /**
+     * @param string[] $command
+     */
+    public function formatCommandLine(array $command): string
+    {
+        return SymfonyProcessShellCommandRunner::formatCommandLine($command);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function createEnvironment(bool $skipCoverage): array
+    {
+        $env = [];
+
+        if (
+            !$skipCoverage
+            && self::shouldEnableXdebugCoverage()
+        ) {
+            $env['XDEBUG_MODE'] = 'coverage';
+        }
+
+        return $env;
     }
 
     private function getVersion(TestFrameworkAdapter $testFrameworkAdapter): string
@@ -94,5 +127,24 @@ class InitialTestsRunner
         } catch (InvalidVersion) {
             return TestFramework::UNKNOWN_VERSION;
         }
+    }
+
+    private static function shouldEnableXdebugCoverage(): bool
+    {
+        // Prefer PCOV or phpdbg when either is available for coverage.
+        if (extension_loaded('pcov') || PHP_SAPI === 'phpdbg') {
+            return false;
+        }
+
+        // Xdebug can be loaded in a mode such as develop or off.
+        if (extension_loaded('xdebug')) {
+            return true;
+        }
+
+        // Composer records the Xdebug version it unloaded so we can enable coverage
+        // when the child restores the original PHP configuration.
+        // Users who load Xdebug only through the initial test PHP options can set
+        // XDEBUG_MODE=coverage explicitly.
+        return XdebugHandler::getSkippedVersion() !== '';
     }
 }

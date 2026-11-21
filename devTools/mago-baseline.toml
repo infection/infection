@@ -2047,12 +2047,6 @@ message = 'Possible argument type mismatch for argument #1 of `Infection\Reflect
 count = 1
 
 [[issues]]
-file = "src/Process/Factory/InitialTestsRunProcessFactory.php"
-code = "ambiguous-instantiation-target"
-message = "Ambiguous instantiation: the expression used with `new` can resolve to multiple different classes."
-count = 1
-
-[[issues]]
 file = "src/Process/OriginalPhpProcess.php"
 code = "incompatible-parameter-type"
 message = 'Parameter `$env` of `Infection\Process\OriginalPhpProcess::start()` expects type `array<array-key, bool|string>|null` but parent `Symfony\Component\Process\Process::start()` expects type `array<array-key, mixed>`'
@@ -2080,12 +2074,6 @@ count = 1
 file = "src/Process/Runner/InitialTestsRunner.php"
 code = "unhandled-thrown-type"
 message = 'Potentially unhandled exception `Symfony\Component\Process\Exception\ProcessSignaledException` in `Infection\Process\Runner\InitialTestsRunner::run`.'
-count = 1
-
-[[issues]]
-file = "src/Process/Runner/InitialTestsRunner.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Symfony\Component\Process\Exception\ProcessStartFailedException` in `Infection\Process\Runner\InitialTestsRunner::run`.'
 count = 1
 
 [[issues]]
