@@ -4051,12 +4051,6 @@ message = 'Class `Infection\TestFramework\LegacyTestFrameworkBridge` is deprecat
 count = 1
 
 [[issues]]
-file = "tests/phpunit/TestFramework/LegacyTestFrameworkBridgeTest.php"
-code = "invalid-return-statement"
-message = 'Invalid return type for function `Infection\Tests\TestFramework\LegacyTestFrameworkBridgeTest::createInitialRunOnlyOptionsAdapter`: expected `Infection\AbstractTestFramework\TestFrameworkAdapter&Infection\TestFramework\ProvidesInitialRunOnlyOptions`, but found `PHPUnit\Framework\MockObject\MockObject`.'
-count = 1
-
-[[issues]]
 file = "tests/phpunit/TestFramework/NullStaticAnalysisTestFrameworkTest.php"
 code = "deprecated-class"
 message = 'Class `Infection\TestFramework\NullStaticAnalysisTestFramework` is deprecated and should no longer be used.'
