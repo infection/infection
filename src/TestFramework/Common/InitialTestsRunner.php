@@ -33,85 +33,79 @@
 
 declare(strict_types=1);
 
-namespace Infection\Process\Runner;
+namespace Infection\TestFramework\Common;
 
+use Closure;
 use Composer\XdebugHandler\XdebugHandler;
 use function extension_loaded;
 use Infection\AbstractTestFramework\InvalidVersion;
-use Infection\AbstractTestFramework\TestFrameworkAdapter;
-use Infection\Process\SymfonyProcessShellCommandRunner;
+use Infection\TestFramework\Common\Throwable\InitialTestsFailed;
 use Infection\TestFramework\Contracts\CompletedProcess;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
 use Infection\TestFramework\Contracts\TestFramework;
 use Infection\TestFramework\Contracts\TestFrameworkLogger;
 use const PHP_SAPI;
+use Symfony\Component\Process\Exception\RuntimeException;
 
 /**
  * @internal
  * @final
  */
-class InitialTestsRunner
+readonly class InitialTestsRunner
 {
     public function __construct(
-        private readonly ShellCommandRunner $shellCommandRunner,
+        private ShellCommandRunner $shellCommandRunner,
+        private TestFrameworkLogger $testFrameworkLogger,
     ) {
     }
 
     /**
-     * @param string[] $phpExtraOptions
+     * @param string[] $command
+     * @param (Closure(string): string)|null $buildFailureRecommendations
+     *
+     * @throws InitialTestsFailed
+     * @throws RuntimeException When the initial command cannot complete.
      */
     public function run(
-        TestFrameworkAdapter $testFrameworkAdapter,
-        string $testFrameworkExtraOptions,
-        array $phpExtraOptions,
-        bool $skipCoverage,
-        TestFrameworkLogger $testFrameworkLogger,
+        TestFramework $testFramework,
+        array $command,
+        bool $skipCoverage = true,
+        string $testFrameworkType = 'tests',
+        ?Closure $buildFailureRecommendations = null,
     ): CompletedProcess {
-        $command = $testFrameworkAdapter->getInitialTestRunCommandLine(
-            $testFrameworkExtraOptions,
-            $phpExtraOptions,
-            $skipCoverage,
-        );
+        $testFrameworkName = $testFramework->getName();
 
-        $testFrameworkName = $testFrameworkAdapter->getName();
-
-        $testFrameworkLogger->initialRunStarted(
+        $this->testFrameworkLogger->initialRunStarted(
             $testFrameworkName,
-            $this->getVersion($testFrameworkAdapter),
+            $this->getVersion($testFramework),
         );
 
-        $process = $this->shellCommandRunner->run(
+        $result = $this->shellCommandRunner->run(
             command: $command,
-            callback: static fn () => $testFrameworkLogger->initialRunProgressed($testFrameworkName),
+            callback: fn () => $this->testFrameworkLogger->initialRunProgressed($testFrameworkName),
             env: self::createEnvironment($skipCoverage),
             timeout: null,
             useOriginalPhpConfiguration: !$skipCoverage,
         );
 
-        $testFrameworkLogger->initialRunFinished(
+        $this->testFrameworkLogger->initialRunFinished(
             $testFrameworkName,
-            $process->command,
-            $process->stdout,
+            $result->command,
+            $result->stdout,
         );
 
-        return $process;
-    }
-
-    public function getVersion(TestFrameworkAdapter $testFrameworkAdapter): string
-    {
-        try {
-            return $testFrameworkAdapter->getVersion();
-        } catch (InvalidVersion) {
-            return TestFramework::UNKNOWN_VERSION;
+        if (!$result->isSuccessful()) {
+            throw InitialTestsFailed::fromCompletedProcess(
+                $result,
+                $testFrameworkName,
+                $testFrameworkType,
+                $buildFailureRecommendations === null
+                    ? ''
+                    : $buildFailureRecommendations($result->commandLine),
+            );
         }
-    }
 
-    /**
-     * @param string[] $command
-     */
-    public function formatCommandLine(array $command): string
-    {
-        return SymfonyProcessShellCommandRunner::formatCommandLine($command);
+        return $result;
     }
 
     /**
@@ -129,6 +123,15 @@ class InitialTestsRunner
         }
 
         return $env;
+    }
+
+    private function getVersion(TestFramework $testFramework): string
+    {
+        try {
+            return $testFramework->getVersion();
+        } catch (InvalidVersion) {
+            return TestFramework::UNKNOWN_VERSION;
+        }
     }
 
     private static function shouldEnableXdebugCoverage(): bool

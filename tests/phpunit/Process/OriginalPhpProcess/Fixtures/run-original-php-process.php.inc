@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Composer\XdebugHandler\XdebugHandler;
 use Infection\Console\XdebugHandler as InfectionXdebugHandler;
-use Infection\Process\Runner\InitialTestsRunner;
+use Infection\TestFramework\Common\InitialTestsRunner;
 use Infection\Process\OriginalPhpProcess;
 use Psr\Log\NullLogger;
 
