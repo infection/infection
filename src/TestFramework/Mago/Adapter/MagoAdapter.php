@@ -43,7 +43,6 @@ use Infection\Process\MutantProcessContainer;
 use Infection\TestFramework\Common\CommandLineBuilder;
 use Infection\TestFramework\Common\InitialTestsRunner;
 use Infection\TestFramework\Common\Process\ProcessFactory;
-use Infection\TestFramework\Common\Throwable\InitialTestsFailed;
 use Infection\TestFramework\Common\Throwable\UnsupportedVersion;
 use Infection\TestFramework\Common\VersionParser;
 use Infection\TestFramework\Contracts\InitialRunResults;
@@ -88,10 +87,6 @@ final class MagoAdapter implements StaticAnalysisTestFramework
         return 'Mago';
     }
 
-    /**
-     * @throws InitialTestsFailed
-     * @throws SymfonyProcessRuntimeException When the initial command cannot complete.
-     */
     #[Override]
     public function executeInitialRun(): InitialRunResults
     {
