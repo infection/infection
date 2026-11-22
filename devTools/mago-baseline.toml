@@ -2079,12 +2079,6 @@ count = 1
 [[issues]]
 file = "src/Process/Runner/InitialTestsRunner.php"
 code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\AbstractTestFramework\InvalidVersion` in `Infection\Process\Runner\InitialTestsRunner::getVersion`.'
-count = 1
-
-[[issues]]
-file = "src/Process/Runner/InitialTestsRunner.php"
-code = "unhandled-thrown-type"
 message = 'Potentially unhandled exception `Symfony\Component\Process\Exception\ProcessSignaledException` in `Infection\Process\Runner\InitialTestsRunner::run`.'
 count = 1
 
