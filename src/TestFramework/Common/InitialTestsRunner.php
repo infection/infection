@@ -45,6 +45,7 @@ use Infection\TestFramework\Contracts\ShellCommandRunner;
 use Infection\TestFramework\Contracts\TestFramework;
 use Infection\TestFramework\Contracts\TestFrameworkLogger;
 use const PHP_SAPI;
+use Stringable;
 use Symfony\Component\Process\Exception\RuntimeException;
 
 /**
@@ -83,7 +84,7 @@ readonly class InitialTestsRunner
         $result = $this->shellCommandRunner->run(
             command: $command,
             callback: fn () => $this->testFrameworkLogger->initialRunProgressed($testFrameworkName),
-            env: self::createEnvironment($skipCoverage),
+            env: $this->buildProcessEnvironmentOverrides($skipCoverage),
             timeout: null,
             useOriginalPhpConfiguration: !$skipCoverage,
         );
@@ -109,22 +110,13 @@ readonly class InitialTestsRunner
     }
 
     /**
-     * @return array<string, string>
+     * @return array<string, string|Stringable|false>
      */
-    private static function createEnvironment(bool $skipCoverage): array
+    private function buildProcessEnvironmentOverrides(bool $skipCoverage): array
     {
-        $env = [];
-
-        if (
-            !$skipCoverage
-            && self::shouldEnableXdebugCoverage()
-        ) {
-            $env['XDEBUG_MODE'] = 'coverage';
-        }
-
-        // The environment contains at most one entry.
-        // @infection-ignore ArrayOneItem
-        return $env;
+        return !$skipCoverage && self::shouldEnableXdebugCoverage()
+            ? ['XDEBUG_MODE' => 'coverage']
+            : [];
     }
 
     private function getVersion(TestFramework $testFramework): string
