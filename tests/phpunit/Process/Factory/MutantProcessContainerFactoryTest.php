@@ -36,7 +36,6 @@ declare(strict_types=1);
 namespace Infection\Tests\Process\Factory;
 
 use Infection\AbstractTestFramework\Coverage\TestLocation;
-use Infection\AbstractTestFramework\TestFrameworkAdapter;
 use Infection\Mutation\Mutation;
 use Infection\Mutator\Loop\For_;
 use Infection\PhpParser\MutatedNode;
@@ -68,9 +67,9 @@ final class MutantProcessContainerFactoryTest extends TestCase
         bool $dryRun = false,
     ): void {
         $mutant = MutantBuilder::withMinimalTestData()
-            ->withMutantFilePath($mutantFilePath = '/path/to/mutant')
+            ->withMutantFilePath('/path/to/mutant')
             ->withMutation(new Mutation(
-                $originalFilePath = 'path/to/Foo.php',
+                'path/to/Foo.php',
                 [],
                 For_::class,
                 MutatorName::getName(For_::class),
@@ -85,7 +84,7 @@ final class MutantProcessContainerFactoryTest extends TestCase
                 'Unknown',
                 MutatedNode::wrap(new Node\Stmt\Nop()),
                 0,
-                $tests = [
+                [
                     new TestLocation(
                         'FooTest::test_it_can_instantiate',
                         '/path/to/acme/FooTest.php',
@@ -109,20 +108,7 @@ final class MutantProcessContainerFactoryTest extends TestCase
             ->build()
         ;
 
-        $testFrameworkExtraOptions = '--verbose';
-
-        $testFrameworkAdapterMock = $this->createMock(TestFrameworkAdapter::class);
-        $testFrameworkAdapterMock
-            ->method('getMutantCommandLine')
-            ->with(
-                $tests,
-                $mutantFilePath,
-                $this->isString(),
-                $originalFilePath,
-                $testFrameworkExtraOptions,
-            )
-            ->willReturn(['/usr/bin/php', 'bin/phpunit', '--filter', '/path/to/acme/FooTest.php'])
-        ;
+        $command = ['/usr/bin/php', 'bin/phpunit', '--filter', '/path/to/acme/FooTest.php'];
 
         $eventDispatcher = new EventDispatcherCollector();
 
@@ -132,10 +118,10 @@ final class MutantProcessContainerFactoryTest extends TestCase
         );
 
         $mutantProcess = $factory->create(
-            $testFrameworkAdapterMock,
+            $command,
             $mutant,
             $this->createStub(MutantProcessDetectionStatusResolver::class),
-            $testFrameworkExtraOptions,
+            'PHPUnit',
         );
 
         $attempt = $mutantProcess->getCurrent();
@@ -196,9 +182,10 @@ final class MutantProcessContainerFactoryTest extends TestCase
         $factory = new MutantProcessContainerFactory(30.0, $processFactory);
 
         $container = $factory->create(
-            $this->createStub(TestFrameworkAdapter::class),
+            ['phpunit'],
             MutantBuilder::withMinimalTestData()->build(),
             $this->createStub(MutantProcessDetectionStatusResolver::class),
+            'PHPUnit',
         );
 
         $actual = $container->getCurrent()->getResultOutput();
