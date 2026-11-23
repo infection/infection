@@ -37,6 +37,7 @@ namespace Infection\Tests\TestFramework\PHPStan\Adapter;
 
 use Infection\FileSystem\FileSystem;
 use Infection\Process\Factory\MutantProcessContainerFactory;
+use Infection\Process\MutantProcess;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
 use Infection\TestFramework\Contracts\TestFrameworkLogger;
 use Infection\TestFramework\Coverage\CoverageCheckerFactory;
@@ -97,7 +98,9 @@ final class PHPStanAdapterFactoryTest extends TestCase
             $this->createStub(TestFrameworkLogger::class),
         );
         $mutant = MutantBuilder::withMinimalTestData()->build();
-        $process = $adapter->test($mutant)->getCurrent()->getProcess();
+        $attempt = $adapter->test($mutant)->getCurrent();
+        $this->assertInstanceOf(MutantProcess::class, $attempt);
+        $process = $attempt->getProcess();
 
         $this->assertSame(32.3, $process->getTimeout());
     }

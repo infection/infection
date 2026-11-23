@@ -126,6 +126,7 @@ final class MutantProcessContainerFactoryTest extends TestCase
 
         $attempt = $mutantProcess->getCurrent();
         $this->assertInstanceOf(MutantProcess::class, $attempt);
+        $this->assertInstanceOf(MutantProcess::class, $attempt);
         $process = $attempt->getProcess();
 
         $this->assertContains($process->getCommandLine(), [
@@ -188,7 +189,9 @@ final class MutantProcessContainerFactoryTest extends TestCase
             'PHPUnit',
         );
 
-        $actual = $container->getCurrent()->getResultOutput();
+        $attempt = $container->getCurrent();
+        $this->assertInstanceOf(MutantProcess::class, $attempt);
+        $actual = $attempt->getResultOutput();
 
         $this->assertSame($expected, $actual);
     }

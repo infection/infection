@@ -38,25 +38,28 @@ namespace Infection\Process;
 use function array_key_last;
 use Closure;
 use Infection\Mutant\DetectionStatus;
+use Infection\Mutant\EvaluationAttemptResult;
 use Infection\Mutant\Mutant;
 use Infection\Mutant\MutantExecutionResult;
 use Webmozart\Assert\Assert;
 use Webmozart\Assert\InvalidArgumentException;
 
 /**
- * @phpstan-type MutantProcessFactory = Closure(): (MutantProcess|self)
+ * @phpstan-type MutantProcessFactory = Closure(): (MutantProcess|EvaluationAttemptResult|self)
  *
  * @internal
  * @final
  */
 class MutantProcessContainer
 {
+    private ?float $directResultFinishedAt = null;
+
     private ?float $scheduledAt = null;
 
-    private MutantProcess|self|null $current = null;
+    private MutantProcess|EvaluationAttemptResult|self|null $current = null;
 
     /**
-     * @var list<MutantProcess>
+     * @var list<MutantProcess|EvaluationAttemptResult>
      */
     private array $evaluationHistory = [];
 
@@ -105,7 +108,7 @@ class MutantProcessContainer
         return $this->current === null;
     }
 
-    public function getCurrent(): MutantProcess
+    public function getCurrent(): MutantProcess|EvaluationAttemptResult
     {
         $this->current ??= $this->evaluate(0);
 
@@ -125,7 +128,7 @@ class MutantProcessContainer
         return $this->hasNextEvaluation();
     }
 
-    public function createNext(): MutantProcess
+    public function createNext(): MutantProcess|EvaluationAttemptResult
     {
         $this->assertResultNotRetrieved();
 
@@ -139,6 +142,11 @@ class MutantProcessContainer
         $this->completedStatus = null;
 
         return $this->getCurrent();
+    }
+
+    public function markDirectResultFinished(float $finishedAt): void
+    {
+        $this->directResultFinishedAt = $finishedAt;
     }
 
     public function markAsScheduled(float $scheduledAt): void
@@ -164,10 +172,11 @@ class MutantProcessContainer
             $status,
             $history,
             $scheduledAt,
+            $this->directResultFinishedAt,
         );
     }
 
-    private function evaluate(int $index): MutantProcess|self
+    private function evaluate(int $index): MutantProcess|EvaluationAttemptResult|self
     {
         $attempt = ($this->factories[$index])();
         $this->nextEvaluationIndex = $index + 1;
@@ -190,7 +199,7 @@ class MutantProcessContainer
     }
 
     /**
-     * @return array{DetectionStatus, non-empty-list<MutantProcess>}
+     * @return array{DetectionStatus, non-empty-list<MutantProcess|EvaluationAttemptResult>}
      */
     private function recordCompletedEvaluation(): array
     {
@@ -198,7 +207,9 @@ class MutantProcessContainer
 
         if ($this->completedStatus === null) {
             $lastProcess = $history[array_key_last($history)];
-            $status = $lastProcess->getResult();
+            $status = $lastProcess instanceof EvaluationAttemptResult
+                ? $lastProcess->detectionStatus
+                : $lastProcess->getResult();
 
             $this->evaluationHistory = $history;
             $this->completedStatus = $status;
@@ -208,7 +219,7 @@ class MutantProcessContainer
     }
 
     /**
-     * @return non-empty-list<MutantProcess>
+     * @return non-empty-list<MutantProcess|EvaluationAttemptResult>
      */
     private function computeHistory(): array
     {
