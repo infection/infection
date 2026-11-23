@@ -48,6 +48,7 @@ use Infection\Event\Events\MutationAnalysis\MutationEvaluation\MutationEvaluatio
 use Infection\Event\Events\MutationAnalysis\MutationTestingWasFinished;
 use Infection\Event\Events\MutationAnalysis\MutationTestingWasStarted;
 use Infection\Mutant\DetectionStatus;
+use Infection\Mutant\EvaluationAttemptResult;
 use Infection\Mutant\Mutant;
 use Infection\Mutant\MutantExecutionResult;
 use Infection\Mutant\MutantFactory;
@@ -1085,7 +1086,7 @@ final class MutationTestingRunnerTest extends TestCase
             }
 
             $currents = array_map(
-                static fn (MutantProcessContainer $pipe): MutantProcess => $pipe->getCurrent(),
+                static fn (MutantProcessContainer $pipe): MutantProcess|EvaluationAttemptResult => $pipe->getCurrent(),
                 $expected,
             );
 

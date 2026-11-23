@@ -201,7 +201,11 @@ The phase encompassing [mutant materialisation][mutant-materialisation] and [mut
 
 ### Mutant Evaluation
 
-The execution of tests against the mutant process(es) and recording of the outcome.
+The execution of tests and optional static analysis against a mutant and the recording of their results.
+A framework can return an `EvaluationAttemptResult` directly or supply a cold
+`MutantProcessContainer`. Direct results consume no process thread. The container
+retains direct results and completed processes in execution order, including nested
+evaluations. Only subprocesses contribute to the sum of process wall times.
 
 
 ### Mutant Materialisation

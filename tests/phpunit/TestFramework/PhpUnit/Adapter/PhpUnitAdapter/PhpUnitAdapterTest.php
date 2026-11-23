@@ -47,6 +47,7 @@ use Infection\Configuration\Configuration;
 use Infection\FileSystem\FileSystem;
 use Infection\Mutant\DetectionStatus;
 use Infection\Process\Factory\MutantProcessContainerFactory;
+use Infection\Process\MutantProcess;
 use Infection\Process\MutantProcessContainer;
 use Infection\TestFramework\Common\CommandLineBuilder;
 use Infection\TestFramework\Common\InitialTestsRunner;
@@ -2321,6 +2322,7 @@ final class PhpUnitAdapterTest extends TestCase
         );
 
         $attempt = $adapter->test($mutant)->getCurrent();
+        $this->assertInstanceOf(MutantProcess::class, $attempt);
         $attempt->markAsFinished(1.0);
 
         return $attempt->getResult();

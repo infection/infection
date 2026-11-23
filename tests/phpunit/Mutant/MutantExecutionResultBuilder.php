@@ -37,6 +37,7 @@ namespace Infection\Tests\Mutant;
 
 use Infection\AbstractTestFramework\Coverage\TestLocation;
 use Infection\Mutant\DetectionStatus;
+use Infection\Mutant\EvaluationAttemptResult;
 use Infection\Mutant\MutantExecutionResult;
 use Infection\Mutator\Loop\For_;
 use Infection\Process\MutantProcess;
@@ -53,7 +54,7 @@ final class MutantExecutionResultBuilder
      * @param Deferred<string> $mutantDiff
      * @param Deferred<string> $mutatedCode
      * @param TestLocation[] $tests
-     * @param list<MutantProcess> $evaluationHistory
+     * @param list<MutantProcess|EvaluationAttemptResult> $evaluationHistory
      */
     private function __construct(
         private string $processCommandLine,
@@ -275,7 +276,7 @@ final class MutantExecutionResultBuilder
     }
 
     /**
-     * @param list<MutantProcess> $evaluationHistory
+     * @param list<MutantProcess|EvaluationAttemptResult> $evaluationHistory
      */
     public function withEvaluationHistory(array $evaluationHistory): self
     {

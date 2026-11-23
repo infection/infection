@@ -36,6 +36,8 @@ declare(strict_types=1);
 namespace Infection\Tests\Architecture\PHPat\Selector;
 
 use Infection\CannotBeInstantiated;
+use Infection\Mutant\DetectionStatus;
+use Infection\Mutant\EvaluationAttemptResult;
 use Infection\Process\DryRunProcess;
 use Infection\Testing\SingletonContainer;
 use Infection\Tests\Architecture\PHPat\Selector\Support\Analyser\Analyser;
@@ -97,7 +99,14 @@ final class InfectionSelector
 
     public static function testFrameworkContractCandidate(): SelectorInterface
     {
-        return Selector::inNamespace('Infection\TestFramework\Contracts');
+        return Selector::AnyOf(
+            Selector::inNamespace('Infection\TestFramework\Contracts'),
+            // These values cross the framework boundary for direct and process-backed evaluations.
+            new ClassNamedAny([
+                DetectionStatus::class,
+                EvaluationAttemptResult::class,
+            ]),
+        );
     }
 
     public static function phpUnitAdapterCandidate(): SelectorInterface

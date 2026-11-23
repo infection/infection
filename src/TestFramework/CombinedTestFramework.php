@@ -40,6 +40,7 @@ use function array_reduce;
 use function array_slice;
 use function array_values;
 use function implode;
+use Infection\Mutant\EvaluationAttemptResult;
 use Infection\Mutant\Mutant;
 use Infection\Process\MutantProcessContainer;
 use Infection\TestFramework\Contracts\InitialRunResults;
@@ -122,11 +123,11 @@ final readonly class CombinedTestFramework implements TestFramework
                 MutantProcessContainer $evaluation,
                 TestFramework $framework,
             ): MutantProcessContainer => $evaluation->append(
-                static fn (): MutantProcessContainer => $framework->test($mutant),
+                static fn (): MutantProcessContainer|EvaluationAttemptResult => $framework->test($mutant),
             ),
             MutantProcessContainer::from(
                 $mutant,
-                fn (): MutantProcessContainer => $this->testFrameworks[0]->test($mutant),
+                fn (): MutantProcessContainer|EvaluationAttemptResult => $this->testFrameworks[0]->test($mutant),
             ),
         );
     }

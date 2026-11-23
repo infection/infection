@@ -559,12 +559,6 @@ parameters:
 			path: ../src/TestFramework/Config/TestFrameworkConfigLocator.php
 
 		-
-			rawMessage: Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver should not depend on Infection\Mutant\DetectionStatus
-			identifier: phpat.testTestFrameworkContractsStayWithinFuturePackageBoundary
-			count: 1
-			path: ../src/TestFramework/Contracts/Mutant/MutantProcessDetectionStatusResolver.php
-
-		-
 			rawMessage: Infection\TestFramework\Contracts\TestFramework should not depend on Infection\Mutant\Mutant
 			identifier: phpat.testTestFrameworkContractsStayWithinFuturePackageBoundary
 			count: 1
@@ -719,12 +713,6 @@ parameters:
 			identifier: phpat.testMagoAdapterStaysWithinFuturePackageBoundary
 			count: 1
 			path: ../src/TestFramework/Mago/Adapter/MagoAdapterFactory.php
-
-		-
-			rawMessage: Infection\TestFramework\Mago\Mutant\MagoMutantDetectionStatusResolver should not depend on Infection\Mutant\DetectionStatus
-			identifier: phpat.testMagoAdapterStaysWithinFuturePackageBoundary
-			count: 5
-			path: ../src/TestFramework/Mago/Mutant/MagoMutantDetectionStatusResolver.php
 
 		-
 			rawMessage: Infection\TestFramework\Mago\Process\MagoMutantProcessFactory should not depend on Infection\Mutant\Mutant
@@ -887,12 +875,6 @@ parameters:
 			identifier: phpat.testPHPUnitAdapterStaysWithinFuturePackageBoundary
 			count: 2
 			path: ../src/TestFramework/PhpUnit/Config/XmlConfigurationVersionProvider.php
-
-		-
-			rawMessage: Infection\TestFramework\PhpUnit\Mutant\PHPUnitMutantDetectionStatusResolver should not depend on Infection\Mutant\DetectionStatus
-			identifier: phpat.testPHPUnitAdapterStaysWithinFuturePackageBoundary
-			count: 6
-			path: ../src/TestFramework/PhpUnit/Mutant/PHPUnitMutantDetectionStatusResolver.php
 
 		-
 			rawMessage: Infection\TestFramework\TestFrameworkTypes should not depend on Infection\AbstractTestFramework\TestFrameworkAdapterFactory

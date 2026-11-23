@@ -37,6 +37,7 @@ namespace Infection\Tests\TestFramework\Mago\Adapter;
 
 use Infection\AbstractTestFramework\InvalidVersion;
 use Infection\Framework\OperatingSystem;
+use Infection\Process\MutantProcess;
 use Infection\TestFramework\Common\CommandLineBuilder;
 use Infection\TestFramework\Common\InitialTestsRunner;
 use Infection\TestFramework\Common\Process\DryRunAwareProcessFactory;
@@ -450,6 +451,7 @@ final class MagoAdapterTest extends TestCase
         $container = $this->adapter->test($mutant);
         $this->assertTrue($container->isCold());
         $mutantProcess = $container->getCurrent();
+        $this->assertInstanceOf(MutantProcess::class, $mutantProcess);
         $process = $mutantProcess->getProcess();
 
         $expectedCommandLine = OperatingSystem::isWindows()

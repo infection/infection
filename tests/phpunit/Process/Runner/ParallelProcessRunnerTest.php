@@ -39,6 +39,7 @@ use function array_search;
 use DuoClock\TimeSpy;
 use Generator;
 use Infection\Mutant\DetectionStatus;
+use Infection\Mutant\EvaluationAttemptResult;
 use Infection\Mutant\Mutant;
 use Infection\Process\DryRunProcess;
 use Infection\Process\MutantProcess;
@@ -850,6 +851,8 @@ final class ParallelProcessRunnerTest extends TestCase
 
         $this->assertSame([$combined], $finished);
         $this->assertCount(4, $history);
+        $this->assertInstanceOf(MutantProcess::class, $history[1]);
+        $this->assertInstanceOf(MutantProcess::class, $history[3]);
         $this->assertSame($firstProcess, $history[0]);
         $this->assertSame('Nested follow-up', $history[1]->getTestFrameworkName());
         $this->assertSame($thirdProcess, $history[2]);
@@ -891,6 +894,78 @@ final class ParallelProcessRunnerTest extends TestCase
         $this->assertSame(2.5, $result->getEvaluationTimeExcludingQueueTimeInSeconds());
         $this->assertSame(7.5, $result->getEvaluationTimeIncludingQueueTimeInSeconds());
         $this->assertSame(DetectionStatus::ERROR, $result->getDetectionStatus());
+    }
+
+    public function test_it_yields_a_direct_result_without_using_a_worker(): void
+    {
+        $mutant = MutantBuilder::withCompleteTestData()->build();
+        $result = new EvaluationAttemptResult('In-memory analyser', DetectionStatus::ESCAPED);
+        $evaluation = MutantProcessContainer::from($mutant, static fn (): EvaluationAttemptResult => $result);
+        $clock = new TimeSpy(100.0);
+        $runner = new ParallelProcessRunner(1, 0, $clock, new ProcessQueue($clock));
+
+        $finished = iterator_to_array($runner->run([$evaluation]), false);
+
+        $this->assertSame([$evaluation], $finished);
+        $this->assertSame([$result], $finished[0]->getMutantExecutionResult()->getEvaluationHistory());
+        $this->assertSame(0.0, $finished[0]->getMutantExecutionResult()->getEvaluationTimeIncludingQueueTimeInSeconds());
+    }
+
+    #[DataProvider('mixedAttemptsProvider')]
+    public function test_it_finishes_mixed_attempts_once_in_execution_order(bool $firstUsesProcess, bool $lastUsesProcess): void
+    {
+        $mutant = MutantBuilder::withCompleteTestData()->build();
+        $first = new EvaluationAttemptResult('First evaluator', DetectionStatus::ESCAPED);
+        $last = new EvaluationAttemptResult('Second evaluator', DetectionStatus::KILLED_BY_STATIC_ANALYSIS);
+        $createAttempt = function (EvaluationAttemptResult $result, bool $usesProcess, string $output) use ($mutant): MutantProcess|EvaluationAttemptResult {
+            if (!$usesProcess) {
+                return $result;
+            }
+
+            $process = $this->createMock(Process::class);
+            $process->method('getExitCode')->willReturn(0);
+            $process->expects($this->once())->method('start')->with(null, ['INFECTION' => '1', 'TEST_TOKEN' => 1]);
+            $process->expects($this->once())->method('isRunning')->willReturn(false);
+            $process->expects($this->never())->method('checkTimeout');
+            $factory = $this->createMock(MutantProcessDetectionStatusResolver::class);
+            $factory->expects($this->once())->method('resolve')->willReturn($result->detectionStatus);
+
+            $process->method('getOutput')->willReturn($output);
+
+            return new MutantProcess($process, $mutant, $result->evaluatorName, $factory, includeErrorOutput: false);
+        };
+
+        $firstAttempt = $createAttempt($first, $firstUsesProcess, 'First output');
+        $evaluation = MutantProcessContainer::from($mutant, static fn (): MutantProcess|EvaluationAttemptResult => $firstAttempt);
+        $evaluation->append(static fn (): MutantProcess|EvaluationAttemptResult => $createAttempt($last, $lastUsesProcess, 'Second output'));
+        $clock = new TimeSpy(100.0);
+        $runner = new ParallelProcessRunner(1, 0, $clock, new ProcessQueue($clock));
+
+        $finished = iterator_to_array($runner->run([$evaluation]), false);
+
+        $this->assertSame([$evaluation], $finished);
+        $result = $finished[0]->getMutantExecutionResult();
+        $expectedOutput = $lastUsesProcess
+            ? 'Second output'
+            : '';
+
+        $history = $result->getEvaluationHistory();
+        $this->assertCount(2, $history);
+        $this->assertSame($firstAttempt, $history[0]);
+        $this->assertSame($lastUsesProcess ? $evaluation->getCurrent() : $last, $history[1]);
+        $this->assertSame($expectedOutput, $result->getProcessOutput());
+        $this->assertSame(DetectionStatus::KILLED_BY_STATIC_ANALYSIS, $result->getDetectionStatus());
+    }
+
+    public static function mixedAttemptsProvider(): iterable
+    {
+        yield 'direct result then another direct result' => [false, false];
+
+        yield 'direct result then a process' => [false, true];
+
+        yield 'process then another process' => [true, true];
+
+        yield 'process then a direct result' => [true, false];
     }
 
     private function createAttempt(Mutant $mutant, string $framework, DetectionStatus $status): MutantProcess

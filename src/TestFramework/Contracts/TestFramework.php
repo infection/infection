@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\TestFramework\Contracts;
 
 use Infection\AbstractTestFramework\InvalidVersion;
+use Infection\Mutant\EvaluationAttemptResult;
 use Infection\Mutant\Mutant;
 use Infection\Process\MutantProcessContainer;
 use Infection\TestFramework\Contracts\Throwable\InitialTestsFailed;
@@ -84,9 +85,10 @@ interface TestFramework
     public function executeInitialRun(): InitialRunResults;
 
     /**
-     * Supplies a cold evaluation container. The runner executes its processes on demand.
+     * Supplies a cold evaluation container or a fresh result from direct evaluation.
+     * The runner executes the container's processes on demand.
      */
-    public function test(Mutant $mutant): MutantProcessContainer;
+    public function test(Mutant $mutant): MutantProcessContainer|EvaluationAttemptResult;
 
     /**
      * @deprecated This is only for making the migration easier, to be removed.
