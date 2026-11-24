@@ -41,6 +41,7 @@ use function array_slice;
 use function array_values;
 use function implode;
 use Infection\Mutant\EvaluationAttemptResult;
+use Infection\Mutant\EvaluationStrategy\EvaluationStrategy;
 use Infection\Mutant\Mutant;
 use Infection\Process\MutantProcessContainer;
 use Infection\TestFramework\Contracts\InitialRunResults;
@@ -60,6 +61,7 @@ final readonly class CombinedTestFramework implements TestFramework
     private array $testFrameworks;
 
     public function __construct(
+        private EvaluationStrategy $strategy,
         TestFramework $firstTestFramework,
         TestFramework ...$followUpTestFrameworks,
     ) {
@@ -128,7 +130,7 @@ final readonly class CombinedTestFramework implements TestFramework
             MutantProcessContainer::from(
                 $mutant,
                 fn (): MutantProcessContainer|EvaluationAttemptResult => $this->testFrameworks[0]->test($mutant),
-            ),
+            )->withStrategy($this->strategy),
         );
     }
 
