@@ -37,7 +37,6 @@ namespace Infection\TestFramework\PHPStan\Adapter;
 
 use Infection\CannotBeInstantiated;
 use Infection\Configuration\Configuration;
-use Infection\Process\Factory\MutantProcessContainerFactory;
 use Infection\TestFramework\Common\CommandLineBuilder;
 use Infection\TestFramework\Common\InitialTestsRunner;
 use Infection\TestFramework\Common\Process\DryRunAwareProcessFactory;
@@ -82,7 +81,6 @@ final class PHPStanAdapterFactory implements TestFrameworkFactory
         LoggerInterface $logger,
         CoverageCheckerFactory $coverageCheckerFactory,
         Configuration $configuration,
-        MutantProcessContainerFactory $processFactory,
         TestFrameworkExtraOptionsFilter $testFrameworkExtraOptionsFilter,
     ): PHPStanAdapter {
         return new PHPStanAdapter(

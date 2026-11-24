@@ -45,9 +45,9 @@ use Infection\Config\ValueProvider\PCOVDirectoryProvider;
 use Infection\Configuration\Configuration;
 use Infection\FileSystem\FileSystem;
 use Infection\Mutant\DetectionStatus;
+use Infection\Mutant\EvaluationAttemptResult;
 use Infection\Process\Factory\MutantProcessContainerFactory;
 use Infection\Process\MutantProcess;
-use Infection\Process\MutantProcessContainer;
 use Infection\TestFramework\Common\CommandLineBuilder;
 use Infection\TestFramework\Common\InitialTestsRunner;
 use Infection\TestFramework\Common\Process\ProcessFactory;
@@ -65,6 +65,7 @@ use Infection\TestFramework\MapSourceClassToTestStrategy;
 use Infection\TestFramework\PhpUnit\Adapter\PhpUnitAdapter;
 use Infection\TestFramework\PhpUnit\Adapter\TurbocovCollectPathsProvider;
 use Infection\TestFramework\PhpUnit\CommandLine\ArgumentsAndOptionsBuilder;
+use Infection\TestFramework\PhpUnit\CommandLine\MutantCommandLineBuilder;
 use Infection\TestFramework\PhpUnit\Config\Builder\InitialConfigBuilder;
 use Infection\TestFramework\PhpUnit\Config\Builder\MutationConfigBuilder;
 use Infection\TestFramework\PhpUnit\Config\InvalidPhpUnitConfiguration;
@@ -84,7 +85,6 @@ use Infection\Tests\TestFramework\Contracts\CompletedProcessBuilder;
 use Infection\Tests\TestingUtility\PHPUnit\ExpectsThrowables;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -95,8 +95,7 @@ use Symfony\Component\Process\Process;
 
 #[AllowMockObjectsWithoutExpectations]
 #[CoversClass(PhpUnitAdapter::class)]
-#[CoversMethod(PHPUnitMutantDetectionStatusResolver::class, 'testsPass')]
-#[CoversMethod(PHPUnitMutantDetectionStatusResolver::class, 'isSyntaxError')]
+#[CoversClass(PHPUnitMutantDetectionStatusResolver::class)]
 final class PhpUnitAdapterTest extends TestCase
 {
     use ExpectsThrowables;
@@ -337,11 +336,29 @@ final class PhpUnitAdapterTest extends TestCase
         ];
     }
 
+    public function test_it_does_not_create_a_process_for_an_uncovered_mutant(): void
+    {
+        $processFactory = $this->createMock(ProcessFactory::class);
+        $processFactory->expects($this->never())->method('create');
+        $adapter = $this->createAdapter(
+            '<phpunit/>',
+            executeOnlyCoveringTestCases: true,
+            processFactory: $processFactory,
+        );
+
+        $container = $adapter->test(MutantBuilder::withMinimalTestData()->build());
+
+        $this->assertEquals(
+            new EvaluationAttemptResult('PHPUnit', DetectionStatus::NOT_COVERED),
+            $container->getCurrent(),
+        );
+    }
+
     public function test_it_filters_initial_run_only_options_from_mutant_evaluation(): void
     {
-        $mutant = MutantBuilder::withMinimalTestData()->build();
-        $processContainer = $this->createStub(MutantProcessContainer::class);
-        $processFactory = $this->createMock(MutantProcessContainerFactory::class);
+        $mutant = MutantBuilder::withCompleteTestData()->build();
+        $symfonyProcess = $this->createStub(Process::class);
+        $processFactory = $this->createMock(ProcessFactory::class);
         $adapter = $this->createAdapter(
             '<phpunit/>',
             configuration: ConfigurationBuilder::withMinimalTestData()
@@ -360,18 +377,14 @@ final class PhpUnitAdapterTest extends TestCase
                     '/tmp/phpunitConfiguration.' . $mutant->getMutation()->getHash() . '.infection.xml',
                     '--verbose',
                 ],
-                $mutant,
-                $this->isInstanceOf(PHPUnitMutantDetectionStatusResolver::class),
-                'PHPUnit',
             )
-            ->willReturn($processContainer)
+            ->willReturn($symfonyProcess)
         ;
 
-        $this->assertSame(
-            $processContainer,
-            $adapter->test($mutant),
-            'Mutant evaluation must use the process factory with initial-run options removed.',
-        );
+        $attempt = $adapter->test($mutant)->getCurrent();
+        $this->assertInstanceOf(MutantProcess::class, $attempt);
+
+        $this->assertSame($symfonyProcess, $attempt->getProcess());
     }
 
     #[DataProvider('mutantOutputProvider')]
@@ -753,18 +766,13 @@ final class PhpUnitAdapterTest extends TestCase
             )
             ->build()
         ;
-        $processContainer = $this->createStub(MutantProcessContainer::class);
-        $processFactory = $this->createMock(MutantProcessContainerFactory::class);
+        $symfonyProcess = $this->createStub(Process::class);
+        $processFactory = $this->createMock(ProcessFactory::class);
         $processFactory
             ->expects($this->once())
             ->method('create')
-            ->with(
-                $scenario->expected,
-                $mutant,
-                $this->isInstanceOf(PHPUnitMutantDetectionStatusResolver::class),
-                'PHPUnit',
-            )
-            ->willReturn($processContainer)
+            ->with($scenario->expected)
+            ->willReturn($symfonyProcess)
         ;
 
         $adapter = $this->createAdapter(
@@ -779,7 +787,10 @@ final class PhpUnitAdapterTest extends TestCase
 
         $actual = $adapter->test($mutant);
 
-        $this->assertSame($processContainer, $actual);
+        $this->assertTrue($actual->isCold());
+        $attempt = $actual->getCurrent();
+        $this->assertInstanceOf(MutantProcess::class, $attempt);
+        $this->assertSame($symfonyProcess, $attempt->getProcess());
     }
 
     public function test_it_applies_the_initial_run_memory_usage_to_mutant_commands(): void
@@ -795,15 +806,15 @@ final class PhpUnitAdapterTest extends TestCase
         $environment = $this->createMock(MemoryLimiterEnvironment::class);
         $environment->expects($this->once())->method('hasMemoryLimitSet')->willReturn(false);
         $memoryLimiter = new MemoryLimiter($environment);
-        $processFactory = $this->createMock(MutantProcessContainerFactory::class);
-        $processContainer = $this->createStub(MutantProcessContainer::class);
+        $processFactory = $this->createMock(ProcessFactory::class);
+        $symfonyProcess = $this->createStub(Process::class);
         $processFactory
             ->expects($this->once())
             ->method('create')
-            ->willReturnCallback(function (array $command) use ($processContainer): MutantProcessContainer {
+            ->willReturnCallback(function (array $command) use ($symfonyProcess): Process {
                 $this->assertSame(['-d', 'memory_limit=25M'], array_slice($command, 1, 2));
 
-                return $processContainer;
+                return $symfonyProcess;
             })
         ;
         $adapter = $this->createAdapter(
@@ -828,7 +839,7 @@ final class PhpUnitAdapterTest extends TestCase
         ;
         $adapter->executeInitialRun();
 
-        $adapter->test(MutantBuilder::withMinimalTestData()->build());
+        $adapter->test(MutantBuilder::withCompleteTestData()->build())->getCurrent();
     }
 
     public static function passOutputProvider(): iterable
@@ -1973,18 +1984,6 @@ final class PhpUnitAdapterTest extends TestCase
                 ]),
         ];
 
-        yield 'with empty coverage tests and only covering test cases enabled' => [
-            $default
-                ->withExecuteOnlyCoveringTestCases(true)
-                ->withCoverageTests([])
-                ->withExpected([
-                    self::PHP_EXECUTABLE,
-                    '/path/to/phpunit',
-                    '--configuration',
-                    '/tmp/phpunitConfiguration.mutation-hash.infection.xml',
-                ]),
-        ];
-
         yield 'with only covering test cases disabled' => [
             $default
                 ->withExecuteOnlyCoveringTestCases(false)
@@ -2197,18 +2196,21 @@ final class PhpUnitAdapterTest extends TestCase
         $process->method('getOutput')->willReturn($output);
         $process->method('getExitCode')->willReturn($exitCode);
         $process->method('getStartTime')->willReturn(0.0);
-        $processFactory = $this->createStub(ProcessFactory::class);
-        $processFactory->method('create')->willReturn($process);
-        $adapter = $this->createAdapter(
-            '<phpunit/>',
-            processFactory: new MutantProcessContainerFactory(10, $processFactory),
-        );
+        $processFactory = $this->createMock(ProcessFactory::class);
+        $processFactory
+            ->expects($this->once())
+            ->method('create')
+            ->willReturn($process)
+        ;
+        $adapter = $this->createAdapter('<phpunit/>', processFactory: $processFactory);
 
         $attempt = $adapter->test($mutant)->getCurrent();
         $this->assertInstanceOf(MutantProcess::class, $attempt);
         $attempt->markAsFinished(1.0);
+        $result = $attempt->getResult();
+        $this->assertInstanceOf(DetectionStatus::class, $result);
 
-        return $attempt->getResult();
+        return $result;
     }
 
     /**
@@ -2225,7 +2227,7 @@ final class PhpUnitAdapterTest extends TestCase
         ?MemoryLimiter $memoryLimiter = null,
         ?Configuration $configuration = null,
         ?InitialTestsRunner $initialTestsRunner = null,
-        ?MutantProcessContainerFactory $processFactory = null,
+        ?ProcessFactory $processFactory = null,
         ?PhpUnitLogger $logger = null,
     ): PhpUnitAdapter {
         $configuration ??= ConfigurationBuilder::withMinimalTestData()->build();
@@ -2245,7 +2247,32 @@ final class PhpUnitAdapterTest extends TestCase
             $testFrameworkConfigDir,
         );
 
+        $commandLineBuilder = new CommandLineBuilder($this->phpExecutableFinderMock);
+        $memoryLimiter ??= new MemoryLimiter($this->createStub(MemoryLimiterEnvironment::class));
+        $argumentsAndOptionsBuilder = new ArgumentsAndOptionsBuilder(
+            $executeOnlyCoveringTestCases,
+            $filteredSourceFilesToMutate,
+            $mapSourceClassToTestStrategy,
+            false,
+        );
+        $mutantProcessFactory = new MutantProcessContainerFactory($configuration->processTimeout, $processFactory ?? $this->createStub(ProcessFactory::class));
+        $mutantCommandLineBuilder = new MutantCommandLineBuilder(
+            '/path/to/phpunit',
+            $commandLineBuilder,
+            new MutationConfigBuilder(
+                $tmpDir,
+                $testFrameworkConfigContent,
+                $configManipulator,
+                $projectDir,
+                new TestRunOrderResolver(),
+                $this->fileSystemMock,
+            ),
+            $argumentsAndOptionsBuilder,
+            $memoryLimiter,
+        );
+
         return new PhpUnitAdapter(
+            'PHPUnit',
             '/path/to/phpunit',
             $tmpDir,
             '/tmp/infection/junit.xml',
@@ -2260,23 +2287,10 @@ final class PhpUnitAdapterTest extends TestCase
                 ['bin', 'src'],
                 $filteredSourceFilePathsToMutate,
             ),
-            new MutationConfigBuilder(
-                $tmpDir,
-                $testFrameworkConfigContent,
-                $configManipulator,
-                $projectDir,
-                new TestRunOrderResolver(),
-                $this->fileSystemMock,
-            ),
-            new ArgumentsAndOptionsBuilder(
-                $executeOnlyCoveringTestCases,
-                $filteredSourceFilesToMutate,
-                $mapSourceClassToTestStrategy,
-                false,
-            ),
+            $argumentsAndOptionsBuilder,
             $shellCommandRunner ?? $this->createStub(ShellCommandRunner::class),
             new VersionParser('PHPUnit'),    // won't be used since we pass the version
-            new CommandLineBuilder($this->phpExecutableFinderMock),
+            $commandLineBuilder,
             '/path/to/project/tools/phpunit/phpunit.xml',
             $logger ?? $this->createStub(PhpUnitLogger::class),
             new CoverageCheckerFactory(
@@ -2292,9 +2306,10 @@ final class PhpUnitAdapterTest extends TestCase
             ),
             $initialTestsRunner ?? $this->createStub(InitialTestsRunner::class),
             $configuration,
-            $processFactory ?? $this->createStub(MutantProcessContainerFactory::class),
+            $mutantProcessFactory,
+            $mutantCommandLineBuilder,
             new TestFrameworkExtraOptionsFilter(),
-            $memoryLimiter ?? new MemoryLimiter($this->createStub(MemoryLimiterEnvironment::class)),
+            $memoryLimiter,
             $version,
         );
     }

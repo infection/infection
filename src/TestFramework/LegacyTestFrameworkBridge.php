@@ -140,10 +140,8 @@ final class LegacyTestFrameworkBridge implements TestFramework
 
     public function test(Mutant $mutant): MutantProcessContainer
     {
-        $adapter = $this->adapter;
-
         return $this->processFactory->create(
-            $adapter->getMutantCommandLine(
+            fn (): array => $this->adapter->getMutantCommandLine(
                 $mutant->getTests(),
                 $mutant->getFilePath(),
                 $mutant->getMutation()->getHash(),
@@ -151,8 +149,8 @@ final class LegacyTestFrameworkBridge implements TestFramework
                 $this->getFilteredExtraOptionsForMutant(),
             ),
             $mutant,
-            new LegacyMutantDetectionStatusResolver($adapter),
-            $adapter->getName(),
+            new LegacyMutantDetectionStatusResolver($this->adapter),
+            $this->getName(),
         );
     }
 

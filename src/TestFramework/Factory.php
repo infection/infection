@@ -49,6 +49,7 @@ use Infection\Framework\OperatingSystem;
 use Infection\Process\Factory\MutantProcessContainerFactory;
 use Infection\Source\Collector\SourceCollector;
 use Infection\TestFramework\Common\InitialTestsRunner;
+use Infection\TestFramework\Common\Process\ProcessFactory;
 use Infection\TestFramework\Config\TestFrameworkConfigLocatorInterface;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
 use Infection\TestFramework\Contracts\TestFramework;
@@ -94,7 +95,7 @@ final readonly class Factory
         private TestFrameworkLogger $testFrameworkLogger,
         private LoggerInterface $logger,
         private CoverageCheckerFactory $coverageCheckerFactory,
-        private MutantProcessContainerFactory $containerFactory,
+        private ProcessFactory $legacyProcessFactory,
         private TestFrameworkExtraOptionsFilter $extraOptionsFilter,
         private StaticAnalysisToolExecutableFinder $staticAnalysisExecutableFinder,
         private TestFrameworkConfigLocatorInterface $staticAnalysisConfigLocator,
@@ -116,7 +117,7 @@ final readonly class Factory
                 ),
                 new InitialTestsRunner($this->shellCommandRunner, $this->testFrameworkLogger),
                 $this->infectionConfig,
-                $this->containerFactory,
+                new MutantProcessContainerFactory($this->infectionConfig->processTimeout, $this->legacyProcessFactory),
                 $this->extraOptionsFilter,
                 new PsrLegacyTestFrameworkLogger($this->logger),
             );
@@ -203,7 +204,6 @@ final readonly class Factory
                         $this->logger,
                         $this->coverageCheckerFactory,
                         $configuration,
-                        $this->containerFactory,
                         $this->extraOptionsFilter,
                     )
                     : $factory::create(

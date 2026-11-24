@@ -38,7 +38,6 @@ namespace Infection\TestFramework\PhpUnit\Adapter;
 use function array_key_exists;
 use function explode;
 use function implode;
-use Infection\AbstractTestFramework\Coverage\TestLocation;
 use Infection\AbstractTestFramework\InvalidVersion;
 use Infection\Config\ValueProvider\PCOVDirectoryProvider;
 use Infection\Configuration\Configuration;
@@ -55,8 +54,8 @@ use Infection\TestFramework\Contracts\Throwable\InitialTestsFailed as InitialTes
 use Infection\TestFramework\Coverage\CoverageChecker;
 use Infection\TestFramework\Coverage\CoverageCheckerFactory;
 use Infection\TestFramework\PhpUnit\CommandLine\ArgumentsAndOptionsBuilder;
+use Infection\TestFramework\PhpUnit\CommandLine\MutantCommandLineBuilder;
 use Infection\TestFramework\PhpUnit\Config\Builder\InitialConfigBuilder;
-use Infection\TestFramework\PhpUnit\Config\Builder\MutationConfigBuilder;
 use Infection\TestFramework\PhpUnit\Config\InvalidPhpUnitConfiguration;
 use Infection\TestFramework\PhpUnit\Log\PhpUnitLogger;
 use Infection\TestFramework\PhpUnit\MemoryLimiter;
@@ -82,13 +81,13 @@ final class PhpUnitAdapter implements TestFramework
     private readonly CoverageChecker $coverageChecker;
 
     public function __construct(
+        private readonly string $name,
         private readonly string $testFrameworkExecutable,
         private readonly string $tmpDir,
         private readonly string $jUnitFilePath,
         private readonly PCOVDirectoryProvider $pcovDirectoryProvider,
         private readonly TurbocovCollectPathsProvider $turbocovCollectPathsProvider,
         private readonly InitialConfigBuilder $initialConfigBuilder,
-        private readonly MutationConfigBuilder $mutationConfigBuilder,
         private readonly ArgumentsAndOptionsBuilder $argumentsAndOptionsBuilder,
         private readonly ShellCommandRunner $shellCommandRunner,
         private readonly VersionParser $versionParser,
@@ -99,11 +98,12 @@ final class PhpUnitAdapter implements TestFramework
         private readonly InitialTestsRunner $initialTestsRunner,
         private readonly Configuration $config,
         private readonly MutantProcessContainerFactory $processFactory,
+        private readonly MutantCommandLineBuilder $mutantCommandLineBuilder,
         private readonly TestFrameworkExtraOptionsFilter $testFrameworkExtraOptionsFilter,
         private readonly MemoryLimiter $memoryLimiter,
         private ?string $version = null,
     ) {
-        $this->coverageChecker = $coverageCheckerFactory->create($this->getName(), true);
+        $this->coverageChecker = $coverageCheckerFactory->create($this->name, true);
     }
 
     #[Override]
@@ -127,7 +127,8 @@ final class PhpUnitAdapter implements TestFramework
     #[Override]
     public function executeInitialRun(): InitialRunResults
     {
-        $command = $this->getInitialTestRunCommandLine(
+        // TODO: rename ::getInitialTestsRunCommandLine() to ::getInitialRunCommandLine() separately.
+        $command = $this->getInitialRunCommandLine(
             $this->config->testFrameworkExtraOptions,
             explode(
                 ' ',
@@ -161,22 +162,33 @@ final class PhpUnitAdapter implements TestFramework
         return $results;
     }
 
+    /**
+     * @throws InvalidVersion
+     */
     #[Override]
     public function test(Mutant $mutant): MutantProcessContainer
     {
-        $command = $this->getMutantCommandLine(
-            $mutant->getTests(),
-            $mutant->getFilePath(),
-            $mutant->getMutation()->getHash(),
-            $mutant->getMutation()->getOriginalFilePath(),
-            $this->testFrameworkExtraOptionsFilter->filterForMutantProcess(
-                $this->config->testFrameworkExtraOptions,
-                $this->getInitialRunOnlyOptions(),
-                ['--warn-when-php-is-not-configured-for-development'],
-            ),
+        $extraOptions = $this->testFrameworkExtraOptionsFilter->filterForMutantProcess(
+            $this->config->testFrameworkExtraOptions,
+            $this->getInitialRunOnlyOptions(),
+            ['--warn-when-php-is-not-configured-for-development'],
         );
 
-        return $this->processFactory->create($command, $mutant, new PHPUnitMutantDetectionStatusResolver(), $this->getName());
+        $version = $this->getVersion();
+
+        return $this->processFactory->create(
+            fn (): array => $this->mutantCommandLineBuilder->build(
+                $mutant->getTests(),
+                $mutant->getFilePath(),
+                $mutant->getMutation()->getHash(),
+                $mutant->getMutation()->getOriginalFilePath(),
+                $version,
+                $extraOptions,
+            ),
+            $mutant,
+            new PHPUnitMutantDetectionStatusResolver(),
+            $this->name,
+        );
     }
 
     public function hasJUnitReport(): bool
@@ -186,7 +198,7 @@ final class PhpUnitAdapter implements TestFramework
 
     public function getName(): string
     {
-        return 'PHPUnit';
+        return $this->name;
     }
 
     public static function supportsExecutionOrderDefectsRandom(string $version): bool
@@ -229,7 +241,7 @@ final class PhpUnitAdapter implements TestFramework
      *
      * @return string[]
      */
-    private function getInitialTestRunCommandLine(
+    private function getInitialRunCommandLine(
         string $extraOptions,
         array $phpExtraArgs,
         bool $skipCoverage,
@@ -280,35 +292,6 @@ final class PhpUnitAdapter implements TestFramework
             $this->argumentsAndOptionsBuilder->buildForInitialTestsRun(
                 $this->initialConfigBuilder->build($this->getVersion()),
                 $extraOptions,
-            ),
-        );
-    }
-
-    /**
-     * @param TestLocation[] $coverageTests
-     *
-     * @return string[]
-     */
-    private function getMutantCommandLine(
-        array $coverageTests,
-        string $mutatedFilePath,
-        string $mutationHash,
-        string $mutationOriginalFilePath,
-        string $extraOptions,
-    ): array {
-        return $this->getCommandLine(
-            $this->memoryLimiter->getPhpExtraArguments(),
-            $this->argumentsAndOptionsBuilder->buildForMutant(
-                $this->mutationConfigBuilder->build(
-                    $coverageTests,
-                    $mutatedFilePath,
-                    $mutationHash,
-                    $mutationOriginalFilePath,
-                    $this->getVersion(),
-                ),
-                $extraOptions,
-                $coverageTests,
-                $this->getVersion(),
             ),
         );
     }
