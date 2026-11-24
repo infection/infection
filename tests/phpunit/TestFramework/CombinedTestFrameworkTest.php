@@ -37,6 +37,10 @@ namespace Infection\Tests\TestFramework;
 
 use function array_map;
 use Infection\Mutant\DetectionStatus;
+use Infection\Mutant\EvaluationAttemptResult;
+use Infection\Mutant\EvaluationStrategy\Action\FinishEvaluation;
+use Infection\Mutant\EvaluationStrategy\Action\RunEvaluation;
+use Infection\Mutant\EvaluationStrategy\EvaluationStrategy;
 use Infection\Mutant\EvaluationStrategy\SequentialEvaluationStrategy;
 use Infection\Process\MutantProcess;
 use Infection\Process\MutantProcessContainer;
@@ -387,5 +391,136 @@ final class CombinedTestFrameworkTest extends TestCase
         $this->assertSame($fourth, $pipe->createNext());
         $this->assertFalse($pipe->hasNext());
         $this->assertSame([$first, $second, $third, $fourth], $pipe->getMutantExecutionResult()->getEvaluationHistory());
+    }
+
+    public function test_it_uses_the_configured_strategy_to_finalize_before_the_follow_up_evaluation(): void
+    {
+        $mutant = MutantBuilder::withCompleteTestData()->build();
+        $attempt = new EvaluationAttemptResult('Evaluator', DetectionStatus::ESCAPED);
+        $firstTestFramework = $this->createStub(TestFramework::class);
+        $firstTestFramework
+            ->method('test')
+            ->willReturn($attempt)
+        ;
+        $followUpTestFramework = $this->createMock(TestFramework::class);
+        $followUpTestFramework
+            ->expects($this->never())
+            ->method('test')
+        ;
+        $strategy = $this->createMock(EvaluationStrategy::class);
+        $strategy
+            ->expects($this->once())
+            ->method('decide')
+            ->willReturn(new FinishEvaluation(DetectionStatus::ERROR))
+        ;
+        $framework = new CombinedTestFramework($strategy, $firstTestFramework, $followUpTestFramework);
+
+        $evaluation = $framework->test($mutant);
+        $evaluation->markAsScheduled(1.0);
+        $evaluation->getCurrent();
+        $final = $evaluation->getMutantExecutionResult();
+
+        $this->assertSame(DetectionStatus::ERROR, $final->getDetectionStatus());
+        $this->assertSame([$attempt], $final->getEvaluationHistory());
+    }
+
+    #[DataProvider('evaluationStatusProvider')]
+    public function test_it_composes_direct_results_using_the_same_continuation_rule(DetectionStatus $status, DetectionStatus $followUpStatus, bool $hasNext, bool $_hasLast): void
+    {
+        $mutant = MutantBuilder::withCompleteTestData()->build();
+        $first = new EvaluationAttemptResult('First evaluator', $status);
+        $last = new EvaluationAttemptResult('Second evaluator', $followUpStatus);
+        $firstTestFramework = $this->createStub(TestFramework::class);
+        $firstTestFramework
+            ->method('test')
+            ->willReturn($first)
+        ;
+        $followUpTestFramework = $this->createMock(TestFramework::class);
+        $followUpTestFramework
+            ->expects(
+                $hasNext
+                    ? $this->once()
+                    : $this->never(),
+            )
+            ->method('test')
+            ->with($this->identicalTo($mutant))
+            ->willReturn($last)
+        ;
+        $framework = new CombinedTestFramework(new SequentialEvaluationStrategy(), $firstTestFramework, $followUpTestFramework);
+
+        $evaluation = $framework->test($mutant);
+        $evaluation->markAsScheduled(1.0);
+
+        $this->assertSame($first, $evaluation->getCurrent());
+        $this->assertSame($hasNext, $evaluation->hasNext());
+
+        if ($hasNext) {
+            $this->assertSame($last, $evaluation->createNext());
+            $this->assertSame([$first, $last], $evaluation->getMutantExecutionResult()->getEvaluationHistory());
+
+            return;
+        }
+
+        $this->assertSame([$first], $evaluation->getMutantExecutionResult()->getEvaluationHistory());
+    }
+
+    public function test_it_finalizes_a_direct_result_when_no_other_evaluator_is_configured(): void
+    {
+        $mutant = MutantBuilder::withCompleteTestData()->build();
+        $result = new EvaluationAttemptResult('Evaluator', DetectionStatus::ESCAPED);
+        $firstTestFramework = $this->createStub(TestFramework::class);
+        $firstTestFramework
+            ->method('test')
+            ->willReturn($result)
+        ;
+        $framework = new CombinedTestFramework(new SequentialEvaluationStrategy(), $firstTestFramework);
+
+        $evaluation = $framework->test($mutant);
+        $evaluation->markAsScheduled(1.0);
+        $evaluation->getCurrent();
+        $this->assertSame([$result], $evaluation->getMutantExecutionResult()->getEvaluationHistory());
+    }
+
+    public function test_the_strategy_can_continue_after_timeout_and_select_an_earlier_status(): void
+    {
+        $mutant = MutantBuilder::withCompleteTestData()->build();
+        $first = new EvaluationAttemptResult('First evaluator', DetectionStatus::TIMED_OUT);
+        $last = new EvaluationAttemptResult('Follow-up evaluator', DetectionStatus::ERROR);
+        $firstTestFramework = $this->createMock(TestFramework::class);
+        $firstTestFramework
+            ->expects($this->once())
+            ->method('test')
+            ->with($mutant)
+            ->willReturn($first)
+        ;
+        $followUpTestFramework = $this->createMock(TestFramework::class);
+        $followUpTestFramework
+            ->expects($this->once())
+            ->method('test')
+            ->with($mutant)
+            ->willReturn($last)
+        ;
+        $strategy = $this->createMock(EvaluationStrategy::class);
+        $strategy
+            ->expects($this->exactly(2))
+            ->method('decide')
+            ->willReturnMap([
+                [[$first], true, new RunEvaluation()],
+                [[$first, $last], false, new FinishEvaluation(DetectionStatus::TIMED_OUT)],
+            ])
+        ;
+        $framework = new CombinedTestFramework($strategy, $firstTestFramework, $followUpTestFramework);
+        $pipe = $framework->test($mutant);
+        $pipe->markAsScheduled(1.0);
+
+        $this->assertSame($first, $pipe->getCurrent());
+        $this->assertTrue($pipe->hasNext());
+        $this->assertSame($last, $pipe->createNext());
+        $this->assertFalse($pipe->hasNext());
+        $result = $pipe->getMutantExecutionResult();
+
+        $this->assertSame([$first, $last], $result->getEvaluationHistory());
+        $this->assertSame(DetectionStatus::TIMED_OUT, $result->getDetectionStatus());
+        $this->assertSame($result, $pipe->getMutantExecutionResult());
     }
 }

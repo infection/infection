@@ -99,6 +99,7 @@ final class MutantProcessTest extends TestCase
         $mutantProcess->markAsFinished(1.0);
 
         $this->assertSame($process, $mutantProcess->getProcess());
+        $this->assertNull($mutantProcess->getStopSignal());
         $this->assertSame(0.0, $mutantProcess->getWallTimeInSeconds());
     }
 
@@ -124,6 +125,7 @@ final class MutantProcessTest extends TestCase
         ;
         $mutantProcess->markAsTimedOut();
         $mutantProcess->markAsFinished(1.0);
+        $this->assertSame(19, $mutantProcess->getStopSignal());
 
         $this->assertSame(DetectionStatus::ESCAPED, $mutantProcess->getResult());
         $this->assertSame(DetectionStatus::ESCAPED, $mutantProcess->getResult());

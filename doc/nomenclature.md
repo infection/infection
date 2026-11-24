@@ -211,6 +211,10 @@ Each container's `EvaluationStrategy` receives the ordered observations and whet
 another evaluation is available. The default `SequentialEvaluationStrategy` runs the
 next evaluator only after an escape. It treats a `SuspiciousResult` as an error.
 A strategy can choose a final detection status that differs from the last observation.
+The final `MutantExecutionResult` exposes the observations used by the strategy through
+`getEvaluationObservations()`. Its `getEvaluationHistory()` also retains subprocesses
+for reporting commands, output, and wall time. Ignored and skipped mutants that
+never ran have no observations.
 
 
 ### Mutant Materialisation
