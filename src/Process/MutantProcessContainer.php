@@ -41,6 +41,7 @@ use Infection\Mutant\DetectionStatus;
 use Infection\Mutant\EvaluationAttemptResult;
 use Infection\Mutant\Mutant;
 use Infection\Mutant\MutantExecutionResult;
+use Infection\TestFramework\Contracts\Mutant\SuspiciousResult;
 use Webmozart\Assert\Assert;
 use Webmozart\Assert\InvalidArgumentException;
 
@@ -212,7 +213,7 @@ class MutantProcessContainer
                 : $lastProcess->getResult();
 
             $this->evaluationHistory = $history;
-            $this->completedStatus = $status;
+            $this->completedStatus = $status instanceof SuspiciousResult ? DetectionStatus::ERROR : $status;
         }
 
         return [$this->completedStatus, $history];

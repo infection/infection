@@ -54,8 +54,13 @@ final readonly class LegacyMutantDetectionStatusResolver implements MutantProces
     }
 
     #[Override]
-    public function resolve(string $stdout, ?int $exitCode, bool $timedOut): DetectionStatus
-    {
+    public function tryToResolve(
+        string $stdout,
+        string $stderr,
+        ?int $exitCode,
+        bool $timedOut,
+        ?int $stopSignal,
+    ): DetectionStatus {
         if ($timedOut) {
             return DetectionStatus::TIMED_OUT;
         }

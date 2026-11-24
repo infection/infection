@@ -55,11 +55,11 @@ final class TestSuiteMutantDetectionStatusResolverTest extends TestCase
     {
         $mutant = MutantBuilder::withMinimalTestData()->build();
         $frameworkResolver = $this->createMock(MutantProcessDetectionStatusResolver::class);
-        $frameworkResolver->expects($this->never())->method('resolve');
+        $frameworkResolver->expects($this->never())->method('tryToResolve');
 
         $resolver = new TestSuiteMutantDetectionStatusResolver($frameworkResolver, $mutant, 10.0);
 
-        $detectionStatus = $resolver->resolve('test output', 17, timedOut: true);
+        $detectionStatus = $resolver->tryToResolve('test output', '', 17, true, null);
 
         $this->assertSame(DetectionStatus::NOT_COVERED, $detectionStatus);
     }
@@ -83,20 +83,20 @@ final class TestSuiteMutantDetectionStatusResolverTest extends TestCase
         if ($expected === DetectionStatus::SKIPPED) {
             $frameworkResolver
                 ->expects($this->never())
-                ->method('resolve')
+                ->method('tryToResolve')
             ;
         } else {
             $frameworkResolver
                 ->expects($this->once())
-                ->method('resolve')
-                ->with('test output', 17, $timedOut)
+                ->method('tryToResolve')
+                ->with('test output', '', 17, $timedOut, null)
                 ->willReturn($expected)
             ;
         }
 
         $resolver = new TestSuiteMutantDetectionStatusResolver($frameworkResolver, $mutant, $timeout);
 
-        $detectionStatus = $resolver->resolve('test output', 17, $timedOut);
+        $detectionStatus = $resolver->tryToResolve('test output', '', 17, $timedOut, null);
 
         $this->assertSame($expected, $detectionStatus);
     }

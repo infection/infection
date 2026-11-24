@@ -38,6 +38,7 @@ namespace Infection\Process;
 use Infection\Mutant\DetectionStatus;
 use Infection\Mutant\Mutant;
 use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
+use Infection\TestFramework\Contracts\Mutant\SuspiciousResult;
 use function sprintf;
 use Symfony\Component\Process\Process;
 use function trim;
@@ -49,7 +50,7 @@ use Webmozart\Assert\Assert;
  */
 class MutantProcess
 {
-    private ?DetectionStatus $result = null;
+    private DetectionStatus|SuspiciousResult|null $result = null;
 
     private bool $timedOut = false;
 
@@ -106,7 +107,7 @@ class MutantProcess
             : $this->finishedAt - $this->process->getStartTime();
     }
 
-    public function getResult(): DetectionStatus
+    public function getResult(): DetectionStatus|SuspiciousResult
     {
         // @infection-ignore OneZeroFloat
         Assert::greaterThan(
@@ -115,11 +116,16 @@ class MutantProcess
             'Cannot resolve the detection status before the mutant process has finished.',
         );
 
-        return $this->result ??= $this->detectionStatusResolver->resolve(
-            $this->process->getOutput(),
-            $this->process->getExitCode(),
-            $this->timedOut,
-        );
+        return $this->result ??= $this->resolveResult();
+    }
+
+    public function getStopSignal(): ?int
+    {
+        if ($this->process instanceof DryRunProcess || !$this->process->hasBeenStopped()) {
+            return null;
+        }
+
+        return $this->process->getStopSignal();
     }
 
     public function getResultOutput(): string
@@ -135,5 +141,19 @@ class MutantProcess
                 ),
             )
             : $output;
+    }
+
+    private function resolveResult(): DetectionStatus|SuspiciousResult
+    {
+        $exitCode = $this->process->getExitCode();
+        Assert::notNull($exitCode, 'A completed process must have an exit code.');
+
+        return $this->detectionStatusResolver->tryToResolve(
+            $this->process->getOutput(),
+            $this->process->getErrorOutput(),
+            $exitCode,
+            $this->timedOut,
+            $this->getStopSignal(),
+        );
     }
 }

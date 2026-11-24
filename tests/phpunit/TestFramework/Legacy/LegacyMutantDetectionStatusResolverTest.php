@@ -53,7 +53,7 @@ final class LegacyMutantDetectionStatusResolverTest extends TestCase
             $this->createStub(TestFrameworkAdapter::class),
         );
 
-        $detectionStatus = $resolver->resolve('', 0, true);
+        $detectionStatus = $resolver->tryToResolve('', '', 0, true, null);
 
         $this->assertSame(DetectionStatus::TIMED_OUT, $detectionStatus);
     }
@@ -68,7 +68,7 @@ final class LegacyMutantDetectionStatusResolverTest extends TestCase
 
         $resolver = new LegacyMutantDetectionStatusResolver($adapter);
 
-        $detectionStatus = $resolver->resolve('passed', 100, false);
+        $detectionStatus = $resolver->tryToResolve('passed', '', 100, false, null);
 
         $this->assertSame(DetectionStatus::KILLED_BY_TESTS, $detectionStatus);
     }
@@ -79,7 +79,7 @@ final class LegacyMutantDetectionStatusResolverTest extends TestCase
             $this->createStub(TestFrameworkAdapter::class),
         );
 
-        $detectionStatus = $resolver->resolve('', 101, false);
+        $detectionStatus = $resolver->tryToResolve('', '', 101, false, null);
 
         $this->assertSame(DetectionStatus::ERROR, $detectionStatus);
     }
@@ -96,7 +96,7 @@ final class LegacyMutantDetectionStatusResolverTest extends TestCase
 
         $resolver = new LegacyMutantDetectionStatusResolver($adapter);
 
-        $detectionStatus = $resolver->resolve('output', 0, false);
+        $detectionStatus = $resolver->tryToResolve('output', '', 0, false, null);
 
         $this->assertSame(DetectionStatus::ESCAPED, $detectionStatus);
     }
@@ -117,7 +117,7 @@ final class LegacyMutantDetectionStatusResolverTest extends TestCase
 
         $resolver = new LegacyMutantDetectionStatusResolver($adapter);
 
-        $detectionStatus = $resolver->resolve('output', 1, false);
+        $detectionStatus = $resolver->tryToResolve('output', '', 1, false, null);
 
         $this->assertSame(DetectionStatus::SYNTAX_ERROR, $detectionStatus);
     }
@@ -141,7 +141,7 @@ final class LegacyMutantDetectionStatusResolverTest extends TestCase
 
         $resolver = new LegacyMutantDetectionStatusResolver($adapter);
 
-        $detectionStatus = $resolver->resolve('output', null, false);
+        $detectionStatus = $resolver->tryToResolve('output', '', null, false, null);
 
         $this->assertSame($expected, $detectionStatus);
     }
@@ -169,7 +169,7 @@ final class LegacyMutantDetectionStatusResolverTest extends TestCase
 
         $resolver = new LegacyMutantDetectionStatusResolver($adapter);
 
-        $detectionStatus = $resolver->resolve('output', 1, false);
+        $detectionStatus = $resolver->tryToResolve('output', '', 1, false, null);
 
         $this->assertSame(DetectionStatus::KILLED_BY_TESTS, $detectionStatus);
     }
