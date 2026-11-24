@@ -36,7 +36,6 @@ declare(strict_types=1);
 namespace Infection\Tests\TestFramework\Mago\Adapter;
 
 use Infection\FileSystem\FileSystem;
-use Infection\Process\Factory\MutantProcessContainerFactory;
 use Infection\Process\MutantProcess;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
 use Infection\TestFramework\Contracts\TestFrameworkLogger;
@@ -150,7 +149,6 @@ final class MagoAdapterFactoryTest extends TestCase
                 IndexXmlCoverageLocator::create($fileSystem, ''),
             ),
             configuration: $configuration,
-            processFactory: $this->createStub(MutantProcessContainerFactory::class),
             testFrameworkExtraOptionsFilter: $this->createStub(TestFrameworkExtraOptionsFilter::class),
         );
     }

@@ -35,6 +35,9 @@ declare(strict_types=1);
 
 namespace Infection\Process\Factory;
 
+use Closure;
+use Infection\Mutant\DetectionStatus;
+use Infection\Mutant\EvaluationAttemptResult;
 use Infection\Mutant\Mutant;
 use Infection\Mutant\TestSuiteMutantDetectionStatusResolver;
 use Infection\Process\MutantProcess;
@@ -59,34 +62,47 @@ class MutantProcessContainerFactory
     ) {
     }
 
-    /** @param string[] $command */
+    /**
+     * @param Closure(): string[] $buildCommand
+     */
     public function create(
-        array $command,
+        Closure $buildCommand,
         Mutant $mutant,
         MutantProcessDetectionStatusResolver $detectionStatusResolver,
         string $testFrameworkName,
     ): MutantProcessContainer {
-        // getNominalTestExecutionTime() returns the time the test-suite requires to run the test, excluding process creation and test-framework bootstrapping.
-        $timeout = min(self::TEST_FRAMEWORK_BOOTSTRAP_THRESHOLD + (self::TIMEOUT_FACTOR * $mutant->getMutation()->getNominalTestExecutionTime()), $this->timeout);
-
-        $process = $this->processFactory->create(
-            command: $command,
-            timeout: $timeout,
-        );
+        if (!$mutant->isCoveredByTest()) {
+            return MutantProcessContainer::from(
+                $mutant,
+                static fn (): EvaluationAttemptResult => new EvaluationAttemptResult(
+                    $testFrameworkName,
+                    DetectionStatus::NOT_COVERED,
+                ),
+            );
+        }
 
         return MutantProcessContainer::from(
             $mutant,
-            static fn (): MutantProcess => new MutantProcess(
-                $process,
-                $mutant,
-                $testFrameworkName,
-                new TestSuiteMutantDetectionStatusResolver(
-                    $detectionStatusResolver,
+            function () use ($buildCommand, $mutant, $testFrameworkName, $detectionStatusResolver): MutantProcess {
+                // Nominal test time excludes process creation and framework bootstrap.
+                $timeout = min(
+                    self::TEST_FRAMEWORK_BOOTSTRAP_THRESHOLD + self::TIMEOUT_FACTOR * $mutant->getMutation()->getNominalTestExecutionTime(),
+                    $this->timeout,
+                );
+                $process = $this->processFactory->create($buildCommand(), $timeout);
+
+                return new MutantProcess(
+                    $process,
                     $mutant,
-                    $process->getTimeout(),
-                ),
-                includeErrorOutput: false,
-            ),
+                    $testFrameworkName,
+                    new TestSuiteMutantDetectionStatusResolver(
+                        $detectionStatusResolver,
+                        $mutant,
+                        $process->getTimeout(),
+                    ),
+                    includeErrorOutput: false,
+                );
+            },
         );
     }
 }

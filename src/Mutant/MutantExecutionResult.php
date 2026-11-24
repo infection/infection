@@ -101,7 +101,7 @@ class MutantExecutionResult
         $mutation = $mutant->getMutation();
         $lastAttempt = $evaluationHistory[array_key_last($evaluationHistory)];
         $lastProcess = $lastAttempt instanceof MutantProcess ? $lastAttempt : null;
-        $finishedAt = $lastProcess === null ? $directResultFinishedAt : $lastProcess->getFinishedAt();
+        $finishedAt = $lastProcess?->getFinishedAt() ?? $directResultFinishedAt;
         $timeIncludingQueueTime = $finishedAt === null ? null : $finishedAt - $scheduledAt;
 
         return new self(

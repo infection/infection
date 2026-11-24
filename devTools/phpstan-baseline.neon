@@ -577,12 +577,6 @@ parameters:
 			path: ../src/TestFramework/Contracts/TestFrameworkFactory.php
 
 		-
-			rawMessage: Infection\TestFramework\Contracts\TestFrameworkFactory should not depend on Infection\Process\Factory\MutantProcessContainerFactory
-			identifier: phpat.testTestFrameworkContractsStayWithinFuturePackageBoundary
-			count: 1
-			path: ../src/TestFramework/Contracts/TestFrameworkFactory.php
-
-		-
 			rawMessage: Infection\TestFramework\Contracts\TestFrameworkFactory should not depend on Infection\TestFramework\Coverage\CoverageCheckerFactory
 			identifier: phpat.testTestFrameworkContractsStayWithinFuturePackageBoundary
 			count: 1
@@ -692,12 +686,6 @@ parameters:
 
 		-
 			rawMessage: Infection\TestFramework\Mago\Adapter\MagoAdapterFactory should not depend on Infection\Configuration\Configuration
-			identifier: phpat.testMagoAdapterStaysWithinFuturePackageBoundary
-			count: 1
-			path: ../src/TestFramework/Mago/Adapter/MagoAdapterFactory.php
-
-		-
-			rawMessage: Infection\TestFramework\Mago\Adapter\MagoAdapterFactory should not depend on Infection\Process\Factory\MutantProcessContainerFactory
 			identifier: phpat.testMagoAdapterStaysWithinFuturePackageBoundary
 			count: 1
 			path: ../src/TestFramework/Mago/Adapter/MagoAdapterFactory.php

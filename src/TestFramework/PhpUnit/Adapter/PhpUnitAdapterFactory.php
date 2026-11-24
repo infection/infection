@@ -43,6 +43,7 @@ use Infection\Configuration\Configuration;
 use Infection\Process\Factory\MutantProcessContainerFactory;
 use Infection\TestFramework\Common\CommandLineBuilder;
 use Infection\TestFramework\Common\InitialTestsRunner;
+use Infection\TestFramework\Common\Process\DryRunAwareProcessFactory;
 use Infection\TestFramework\Common\VersionParser;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
 use Infection\TestFramework\Contracts\TestFramework;
@@ -50,6 +51,7 @@ use Infection\TestFramework\Contracts\TestFrameworkFactory;
 use Infection\TestFramework\Contracts\TestFrameworkLogger;
 use Infection\TestFramework\Coverage\CoverageCheckerFactory;
 use Infection\TestFramework\PhpUnit\CommandLine\ArgumentsAndOptionsBuilder;
+use Infection\TestFramework\PhpUnit\CommandLine\MutantCommandLineBuilder;
 use Infection\TestFramework\PhpUnit\Config\Builder\InitialConfigBuilder;
 use Infection\TestFramework\PhpUnit\Config\Builder\MutationConfigBuilder;
 use Infection\TestFramework\PhpUnit\Config\Path\PathReplacer;
@@ -74,6 +76,8 @@ final class PhpUnitAdapterFactory implements TestFrameworkFactory
 {
     use CannotBeInstantiated;
 
+    private const string ADAPTER_NAME = 'PHPUnit';
+
     #[Override]
     public static function create(
         string $testFrameworkExecutable,
@@ -95,7 +99,6 @@ final class PhpUnitAdapterFactory implements TestFrameworkFactory
         LoggerInterface $logger,
         CoverageCheckerFactory $coverageCheckerFactory,
         Configuration $configuration,
-        MutantProcessContainerFactory $processFactory,
         TestFrameworkExtraOptionsFilter $testFrameworkExtraOptionsFilter,
     ): TestFramework {
         Assert::string($testFrameworkConfigDir, 'Config dir is not allowed to be `null` for the adapter');
@@ -111,7 +114,34 @@ final class PhpUnitAdapterFactory implements TestFrameworkFactory
             $testFrameworkConfigDir,
         );
 
+        $processFactory = new DryRunAwareProcessFactory($configuration->isDryRun);
+
+        $commandLineBuilder = new CommandLineBuilder(new PhpExecutableFinder());
+        $memoryLimiter = new MemoryLimiter(new MemoryLimiterEnvironment());
+        $argumentsAndOptionsBuilder = new ArgumentsAndOptionsBuilder(
+            $executeOnlyCoveringTestCases,
+            $filteredSourceFilesToMutate,
+            $mapSourceClassToTestStrategy,
+            $useWindowsFilterLimit,
+        );
+        $mutantProcessFactory = new MutantProcessContainerFactory($configuration->processTimeout, $processFactory);
+        $mutantCommandLineBuilder = new MutantCommandLineBuilder(
+            $testFrameworkExecutable,
+            $commandLineBuilder,
+            new MutationConfigBuilder(
+                $tmpDir,
+                $testFrameworkConfigContent,
+                $configManipulator,
+                $projectDir,
+                new TestRunOrderResolver(),
+                $fileSystem,
+            ),
+            $argumentsAndOptionsBuilder,
+            $memoryLimiter,
+        );
+
         return new PhpUnitAdapter(
+            self::ADAPTER_NAME,
             $testFrameworkExecutable,
             $tmpDir,
             $jUnitFilePath,
@@ -140,33 +170,19 @@ final class PhpUnitAdapterFactory implements TestFrameworkFactory
                     $filteredSourceFilesToMutate,
                 ),
             ),
-            new MutationConfigBuilder(
-                $tmpDir,
-                $testFrameworkConfigContent,
-                $configManipulator,
-                $projectDir,
-                new TestRunOrderResolver(),
-                $fileSystem,
-            ),
-            new ArgumentsAndOptionsBuilder(
-                $executeOnlyCoveringTestCases,
-                $filteredSourceFilesToMutate,
-                $mapSourceClassToTestStrategy,
-                $useWindowsFilterLimit,
-            ),
+            $argumentsAndOptionsBuilder,
             $shellCommandRunner,
-            new VersionParser('PHPUnit'),
-            new CommandLineBuilder(
-                new PhpExecutableFinder(),
-            ),
+            new VersionParser(self::ADAPTER_NAME),
+            $commandLineBuilder,
             $testFrameworkConfigPath,
             new PsrPhpUnitLogger($logger),
             $coverageCheckerFactory,
             new InitialTestsRunner($shellCommandRunner, $testFrameworkLogger),
             $configuration,
-            $processFactory,
+            $mutantProcessFactory,
+            $mutantCommandLineBuilder,
             $testFrameworkExtraOptionsFilter,
-            new MemoryLimiter(new MemoryLimiterEnvironment()),
+            $memoryLimiter,
         );
     }
 

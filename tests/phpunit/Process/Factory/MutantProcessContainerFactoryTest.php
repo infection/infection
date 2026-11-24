@@ -36,6 +36,8 @@ declare(strict_types=1);
 namespace Infection\Tests\Process\Factory;
 
 use Infection\AbstractTestFramework\Coverage\TestLocation;
+use Infection\AbstractTestFramework\TestFrameworkAdapter;
+use Infection\Mutant\DetectionStatus;
 use Infection\Mutation\Mutation;
 use Infection\Mutator\Loop\For_;
 use Infection\PhpParser\MutatedNode;
@@ -45,9 +47,11 @@ use Infection\Process\MutantProcess;
 use Infection\TestFramework\Common\Process\DryRunAwareProcessFactory;
 use Infection\TestFramework\Common\Process\ProcessFactory;
 use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
+use Infection\TestFramework\Legacy\LegacyMutantDetectionStatusResolver;
 use Infection\Testing\MutatorName;
 use Infection\Tests\Fixtures\Event\EventDispatcherCollector;
 use Infection\Tests\Mutant\MutantBuilder;
+use Infection\Tests\Mutation\MutationBuilder;
 use PhpParser\Node;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -118,14 +122,13 @@ final class MutantProcessContainerFactoryTest extends TestCase
         );
 
         $mutantProcess = $factory->create(
-            $command,
+            static fn (): array => $command,
             $mutant,
             $this->createStub(MutantProcessDetectionStatusResolver::class),
             'PHPUnit',
         );
 
         $attempt = $mutantProcess->getCurrent();
-        $this->assertInstanceOf(MutantProcess::class, $attempt);
         $this->assertInstanceOf(MutantProcess::class, $attempt);
         $process = $attempt->getProcess();
 
@@ -183,8 +186,8 @@ final class MutantProcessContainerFactoryTest extends TestCase
         $factory = new MutantProcessContainerFactory(30.0, $processFactory);
 
         $container = $factory->create(
-            ['phpunit'],
-            MutantBuilder::withMinimalTestData()->build(),
+            static fn (): array => ['phpunit'],
+            MutantBuilder::withCompleteTestData()->build(),
             $this->createStub(MutantProcessDetectionStatusResolver::class),
             'PHPUnit',
         );
@@ -194,5 +197,66 @@ final class MutantProcessContainerFactoryTest extends TestCase
         $actual = $attempt->getResultOutput();
 
         $this->assertSame($expected, $actual);
+    }
+
+    public function test_it_uses_the_legacy_adapters_name_and_output_check(): void
+    {
+        $adapter = $this->createStub(TestFrameworkAdapter::class);
+        $adapter->method('getName')->willReturn('Legacy framework');
+        $adapter->method('testsPass')->willReturn(false);
+        $factory = new MutantProcessContainerFactory(6.0, new DryRunAwareProcessFactory(true));
+        $mutation = MutationBuilder::withMinimalTestData()
+            ->withTests([new TestLocation('FooTest::test_it_works', '/project/tests/FooTest.php', 1.0)])
+            ->build()
+        ;
+        $mutant = MutantBuilder::withMinimalTestData()->withMutation($mutation)->build();
+
+        $attempt = $factory->create(
+            static fn (): array => ['php', 'tests.php'],
+            $mutant,
+            new LegacyMutantDetectionStatusResolver($adapter),
+            $adapter->getName(),
+        )->getCurrent();
+        $this->assertInstanceOf(MutantProcess::class, $attempt);
+        $attempt->getProcess()->start();
+        $attempt->markAsFinished(1.0);
+
+        $this->assertSame($mutant, $attempt->getMutant());
+        $this->assertSame('Legacy framework', $attempt->getTestFrameworkName());
+        $this->assertSame(6.0, $attempt->getProcess()->getTimeout());
+        $this->assertSame(DetectionStatus::KILLED_BY_TESTS, $attempt->getResult());
+    }
+
+    #[DataProvider('expectedTimeoutProvider')]
+    public function test_it_compares_the_nominal_test_time_to_the_process_timeout(float $nominalTime, DetectionStatus $expected): void
+    {
+        $mutation = MutationBuilder::withMinimalTestData()
+            ->withTests([new TestLocation('FooTest::test_it_works', '/project/tests/FooTest.php', $nominalTime)])
+            ->build()
+        ;
+        $mutant = MutantBuilder::withMinimalTestData()->withMutation($mutation)->build();
+        $adapter = $this->createStub(TestFrameworkAdapter::class);
+        $factory = new MutantProcessContainerFactory(10.0, new DryRunAwareProcessFactory(true));
+        $attempt = $factory->create(
+            static fn (): array => ['php', 'tests.php'],
+            $mutant,
+            new LegacyMutantDetectionStatusResolver($adapter),
+            $adapter->getName(),
+        )->getCurrent();
+        $this->assertInstanceOf(MutantProcess::class, $attempt);
+        $attempt->markAsTimedOut();
+        $attempt->getProcess()->start();
+        $attempt->markAsFinished(1.0);
+
+        $this->assertSame($expected, $attempt->getResult());
+    }
+
+    public static function expectedTimeoutProvider(): iterable
+    {
+        yield 'finishes within the limit' => [9.0, DetectionStatus::TIMED_OUT];
+
+        yield 'takes the full limit' => [10.0, DetectionStatus::SKIPPED];
+
+        yield 'exceeds the limit' => [11.0, DetectionStatus::SKIPPED];
     }
 }
