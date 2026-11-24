@@ -49,6 +49,7 @@ use Infection\Event\Events\MutationAnalysis\MutationTestingWasFinished;
 use Infection\Event\Events\MutationAnalysis\MutationTestingWasStarted;
 use Infection\Mutant\DetectionStatus;
 use Infection\Mutant\EvaluationAttemptResult;
+use Infection\Mutant\EvaluationStrategy\SequentialEvaluationStrategy;
 use Infection\Mutant\Mutant;
 use Infection\Mutant\MutantExecutionResult;
 use Infection\Mutant\MutantFactory;
@@ -876,7 +877,7 @@ final class MutationTestingRunnerTest extends TestCase
             )
         ;
 
-        $framework = new CombinedTestFramework($this->testFrameworkMock, $analysis);
+        $framework = new CombinedTestFramework(new SequentialEvaluationStrategy(), $this->testFrameworkMock, $analysis);
 
         $runner = new MutationTestingRunner(
             $framework,

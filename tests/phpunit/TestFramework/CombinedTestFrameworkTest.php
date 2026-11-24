@@ -37,6 +37,7 @@ namespace Infection\Tests\TestFramework;
 
 use function array_map;
 use Infection\Mutant\DetectionStatus;
+use Infection\Mutant\EvaluationStrategy\SequentialEvaluationStrategy;
 use Infection\Process\MutantProcess;
 use Infection\Process\MutantProcessContainer;
 use Infection\TestFramework\CombinedTestFramework;
@@ -67,7 +68,7 @@ final class CombinedTestFrameworkTest extends TestCase
             ->willReturn($firstEvaluation)
         ;
 
-        $framework = new CombinedTestFramework($firstTestFramework);
+        $framework = new CombinedTestFramework(new SequentialEvaluationStrategy(), $firstTestFramework);
 
         $evaluation = $framework->test($mutant);
 
@@ -146,7 +147,7 @@ final class CombinedTestFrameworkTest extends TestCase
             })
         ;
 
-        $framework = new CombinedTestFramework($firstTestFramework, $followUpTestFramework, $lastTestFramework);
+        $framework = new CombinedTestFramework(new SequentialEvaluationStrategy(), $firstTestFramework, $followUpTestFramework, $lastTestFramework);
         $evaluation = $framework->test($mutant);
 
         $this->assertTrue($evaluation->isCold());
@@ -194,7 +195,7 @@ final class CombinedTestFrameworkTest extends TestCase
             },
             $identities,
         );
-        $framework = new CombinedTestFramework(...$frameworks);
+        $framework = new CombinedTestFramework(new SequentialEvaluationStrategy(), ...$frameworks);
 
         $this->assertSame($expectedName, $framework->getName());
         $this->assertSame($expectedVersion, $framework->getVersion());
@@ -237,7 +238,7 @@ final class CombinedTestFrameworkTest extends TestCase
             $frameworks[] = $framework;
         }
 
-        $framework = new CombinedTestFramework(...$frameworks);
+        $framework = new CombinedTestFramework(new SequentialEvaluationStrategy(), ...$frameworks);
 
         if ($failureIndex !== null) {
             $this->expectExceptionObject($failure);
@@ -272,7 +273,7 @@ final class CombinedTestFrameworkTest extends TestCase
             },
             $reports,
         );
-        $framework = new CombinedTestFramework(...$frameworks);
+        $framework = new CombinedTestFramework(new SequentialEvaluationStrategy(), ...$frameworks);
 
         // @phpstan-ignore method.deprecated (Exercise the legacy capability while it remains in the contract.)
         $this->assertSame($expected, $framework->hasJUnitReport());
@@ -376,7 +377,7 @@ final class CombinedTestFrameworkTest extends TestCase
                 return $followUpEvaluation;
             })
         ;
-        $framework = new CombinedTestFramework($firstTestFramework, $followUpTestFramework);
+        $framework = new CombinedTestFramework(new SequentialEvaluationStrategy(), $firstTestFramework, $followUpTestFramework);
         $pipe = $framework->test($mutant);
         $pipe->markAsScheduled(0.0);
 

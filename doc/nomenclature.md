@@ -207,6 +207,11 @@ A framework can return an `EvaluationAttemptResult` directly or supply a cold
 retains direct results and completed processes in execution order, including nested
 evaluations. Only subprocesses contribute to the sum of process wall times.
 
+Each container's `EvaluationStrategy` receives the ordered observations and whether
+another evaluation is available. The default `SequentialEvaluationStrategy` runs the
+next evaluator only after an escape. It treats a `SuspiciousResult` as an error.
+A strategy can choose a final detection status that differs from the last observation.
+
 
 ### Mutant Materialisation
 
