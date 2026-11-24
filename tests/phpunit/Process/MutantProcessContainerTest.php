@@ -45,6 +45,7 @@ use Infection\Mutant\EvaluationStrategy\EvaluationStrategy;
 use Infection\Mutant\Mutant;
 use Infection\Process\MutantProcess;
 use Infection\Process\MutantProcessContainer;
+use Infection\TestFramework\Contracts\Mutant\SuspiciousResult;
 use Infection\Testing\TestFramework\Debug\FixedMutantProcessDetectionStatusResolver;
 use Infection\Tests\Mutant\MutantBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -502,6 +503,24 @@ final class MutantProcessContainerTest extends TestCase
         $this->assertSame(DetectionStatus::KILLED_BY_TESTS, $final->getDetectionStatus());
         $this->assertSame([$attempt], $final->getEvaluationHistory());
         $this->assertSame($final, $evaluation->getMutantExecutionResult());
+    }
+
+    public function test_it_records_a_suspicious_process_as_an_error(): void
+    {
+        $mutant = MutantBuilder::withCompleteTestData()->build();
+        $process = $this->createStub(MutantProcess::class);
+        $process->method('getFinishedAt')->willReturn(2.0);
+        $suspicious = new SuspiciousResult();
+        $process->method('getResult')->willReturn($suspicious);
+        $container = MutantProcessContainer::from($mutant, static fn (): MutantProcess => $process);
+        $process->method('getProcess')->willReturn($this->createStub(Process::class));
+        $container->markAsScheduled(1.0);
+        $container->getCurrent();
+
+        $result = $container->getMutantExecutionResult();
+
+        $this->assertSame(DetectionStatus::ERROR, $result->getDetectionStatus());
+        $this->assertSame([$suspicious], $result->getEvaluationObservations());
     }
 
     private function stubCompletedProcess(

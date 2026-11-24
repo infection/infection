@@ -40,6 +40,7 @@ use function array_map;
 use function array_values;
 use ArrayIterator;
 use function count;
+use DuoClock\TimeSpy;
 use function implode;
 use Infection\AbstractTestFramework\Coverage\TestLocation;
 use Infection\Differ\DiffSourceCodeMatcher;
@@ -49,6 +50,9 @@ use Infection\Event\Events\MutationAnalysis\MutationTestingWasFinished;
 use Infection\Event\Events\MutationAnalysis\MutationTestingWasStarted;
 use Infection\Mutant\DetectionStatus;
 use Infection\Mutant\EvaluationAttemptResult;
+use Infection\Mutant\EvaluationStrategy\Action\FinishEvaluation;
+use Infection\Mutant\EvaluationStrategy\Action\RunEvaluation;
+use Infection\Mutant\EvaluationStrategy\EvaluationStrategy;
 use Infection\Mutant\EvaluationStrategy\SequentialEvaluationStrategy;
 use Infection\Mutant\Mutant;
 use Infection\Mutant\MutantExecutionResult;
@@ -61,6 +65,7 @@ use Infection\Process\MutantProcess;
 use Infection\Process\MutantProcessContainer;
 use Infection\Process\Runner\MutationTestingRunner;
 use Infection\Process\Runner\ParallelProcessRunner;
+use Infection\Process\Runner\ProcessQueue;
 use Infection\Process\Runner\ProcessRunner;
 use Infection\TestFramework\CombinedTestFramework;
 use Infection\TestFramework\Contracts\TestFramework;
@@ -907,6 +912,100 @@ final class MutationTestingRunnerTest extends TestCase
 
         $this->assertSame([$firstMutantProcess, $lastMutantProcess], $finishedEvent->executionResult->getEvaluationHistory());
         $this->assertSame(DetectionStatus::ERROR, $finishedEvent->executionResult->getDetectionStatus());
+    }
+
+    public function test_it_emits_a_final_result_when_the_framework_evaluates_without_a_process(): void
+    {
+        $mutation = $this->createMutation(0);
+        $mutant = MutantBuilder::withCompleteTestData()->withMutation($mutation)->build();
+        $attempt = new EvaluationAttemptResult('In-memory analyser', DetectionStatus::KILLED_BY_STATIC_ANALYSIS);
+        $this->mutantFactoryMock->method('create')->willReturn($mutant);
+        $this->testFrameworkMock->expects($this->once())->method('test')->with($this->identicalTo($mutant))->willReturn($attempt);
+        $this->processRunnerMock->method('run')->willReturnCallback(
+            /** @param iterable<MutantProcessContainer> $evaluations */
+            static function (iterable $evaluations): iterable {
+                foreach ($evaluations as $evaluation) {
+                    $evaluation->markAsScheduled(1.0);
+                    $evaluation->getCurrent();
+
+                    yield $evaluation;
+                }
+            },
+        );
+
+        $this->runner->run([$mutation]);
+
+        $finished = array_values(array_filter(
+            $this->eventDispatcher->getEvents(),
+            static fn (object $event): bool => $event instanceof MutantProcessWasFinished,
+        ));
+
+        $this->assertCount(1, $finished);
+        $this->assertSame([$attempt], $finished[0]->executionResult->getEvaluationHistory());
+        $this->assertSame(DetectionStatus::KILLED_BY_STATIC_ANALYSIS, $finished[0]->executionResult->getDetectionStatus());
+    }
+
+    public function test_it_emits_one_final_event_after_the_strategy_finishes_all_attempts(): void
+    {
+        $mutation = $this->createMutation(0);
+        $mutant = MutantBuilder::withCompleteTestData()->withMutation($mutation)->build();
+        $first = new EvaluationAttemptResult('Tests', DetectionStatus::ESCAPED);
+        $last = new EvaluationAttemptResult('Analysis', DetectionStatus::ERROR);
+        $this->mutantFactoryMock->method('create')->willReturn($mutant);
+        $assertNoFinalEvent = function (): void {
+            $finished = array_filter(
+                $this->eventDispatcher->getEvents(),
+                static fn (object $event): bool => $event instanceof MutantProcessWasFinished,
+            );
+            $this->assertSame([], $finished);
+        };
+        $this->testFrameworkMock->expects($this->once())->method('test')->willReturnCallback(
+            static function () use ($assertNoFinalEvent, $first): EvaluationAttemptResult {
+                $assertNoFinalEvent();
+
+                return $first;
+            },
+        );
+        $analysis = $this->createMock(TestFramework::class);
+        $analysis->expects($this->once())->method('test')->willReturnCallback(
+            static function () use ($assertNoFinalEvent, $last): EvaluationAttemptResult {
+                $assertNoFinalEvent();
+
+                return $last;
+            },
+        );
+        $strategy = $this->createMock(EvaluationStrategy::class);
+        $strategy
+            ->expects($this->exactly(2))
+            ->method('decide')
+            ->willReturnMap([
+                [[$first], true, new RunEvaluation()],
+                [[$first, $last], false, new FinishEvaluation(DetectionStatus::ESCAPED)],
+            ])
+        ;
+        $framework = new CombinedTestFramework($strategy, $this->testFrameworkMock, $analysis);
+        $clock = new TimeSpy(100.0);
+        $runner = new MutationTestingRunner(
+            $framework,
+            $this->mutantFactoryMock,
+            new ParallelProcessRunner(1, 0, $clock, new ProcessQueue($clock)),
+            $this->eventDispatcher,
+            $this->fileSystemMock,
+            $this->diffSourceCodeMatcher,
+            false,
+            self::TIMEOUT,
+            [],
+        );
+
+        $runner->run([$mutation]);
+
+        $finished = array_values(array_filter(
+            $this->eventDispatcher->getEvents(),
+            static fn (object $event): bool => $event instanceof MutantProcessWasFinished,
+        ));
+        $this->assertCount(1, $finished);
+        $this->assertSame([$first, $last], $finished[0]->executionResult->getEvaluationHistory());
+        $this->assertSame(DetectionStatus::ESCAPED, $finished[0]->executionResult->getDetectionStatus());
     }
 
     private function createDryRunMutantProcess(Mutant $mutant, string $testFrameworkName, DetectionStatus $status): MutantProcess

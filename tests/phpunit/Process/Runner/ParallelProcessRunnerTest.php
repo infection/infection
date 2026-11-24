@@ -40,6 +40,9 @@ use DuoClock\TimeSpy;
 use Generator;
 use Infection\Mutant\DetectionStatus;
 use Infection\Mutant\EvaluationAttemptResult;
+use Infection\Mutant\EvaluationStrategy\Action\FinishEvaluation;
+use Infection\Mutant\EvaluationStrategy\Action\RunEvaluation;
+use Infection\Mutant\EvaluationStrategy\EvaluationStrategy;
 use Infection\Mutant\Mutant;
 use Infection\Process\DryRunProcess;
 use Infection\Process\MutantProcess;
@@ -955,6 +958,7 @@ final class ParallelProcessRunnerTest extends TestCase
 
         $history = $result->getEvaluationHistory();
         $this->assertCount(2, $history);
+        $this->assertEquals([$first, $last], $result->getEvaluationObservations());
         $this->assertSame($firstAttempt, $history[0]);
         $this->assertSame($lastUsesProcess ? $evaluation->getCurrent() : $last, $history[1]);
         $this->assertSame($expectedOutput, $result->getProcessOutput());
@@ -970,6 +974,34 @@ final class ParallelProcessRunnerTest extends TestCase
         yield 'process then another process' => [true, true];
 
         yield 'process then a direct result' => [true, false];
+    }
+
+    public function test_it_follows_the_strategy_and_yields_only_the_final_evaluation(): void
+    {
+        $mutant = MutantBuilder::withCompleteTestData()->build();
+        $first = new EvaluationAttemptResult('Evaluator', DetectionStatus::TIMED_OUT);
+        $last = new EvaluationAttemptResult('Follow-up', DetectionStatus::ESCAPED);
+        $strategy = $this->createMock(EvaluationStrategy::class);
+        $strategy
+            ->expects($this->exactly(2))
+            ->method('decide')
+            ->willReturnMap([
+                [[$first], true, new RunEvaluation()],
+                [[$first, $last], false, new FinishEvaluation(DetectionStatus::ESCAPED)],
+            ])
+        ;
+        $evaluation = MutantProcessContainer::from($mutant, static fn (): EvaluationAttemptResult => $first)
+            ->append(static fn (): EvaluationAttemptResult => $last)
+            ->withStrategy($strategy)
+        ;
+        $clock = new TimeSpy(100.0);
+        $runner = new ParallelProcessRunner(1, 0, $clock, new ProcessQueue($clock));
+
+        $finished = iterator_to_array($runner->run([$evaluation]), false);
+
+        $this->assertSame([$evaluation], $finished);
+        $this->assertSame([$first, $last], $finished[0]->getMutantExecutionResult()->getEvaluationHistory());
+        $this->assertSame(DetectionStatus::ESCAPED, $finished[0]->getMutantExecutionResult()->getDetectionStatus());
     }
 
     private function createAttempt(Mutant $mutant, string $framework, DetectionStatus $status): MutantProcess

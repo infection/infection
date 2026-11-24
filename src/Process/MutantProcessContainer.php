@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Process;
 
-use function array_map;
 use Closure;
 use Infection\Mutant\EvaluationAttemptResult;
 use Infection\Mutant\EvaluationStrategy\Action\FinishEvaluation;
@@ -66,6 +65,11 @@ class MutantProcessContainer
      * @var list<MutantProcess|EvaluationAttemptResult>
      */
     private array $evaluationHistory = [];
+
+    /**
+     * @var list<EvaluationAttemptResult|SuspiciousResult>
+     */
+    private array $observations = [];
 
     private RunEvaluation|FinishEvaluation|null $decision = null;
 
@@ -191,6 +195,7 @@ class MutantProcessContainer
             $history,
             $scheduledAt,
             $this->directResultFinishedAt,
+            $this->observations,
         );
     }
 
@@ -212,14 +217,14 @@ class MutantProcessContainer
         Assert::notNull($attempt, 'Cannot record an evaluation before its first attempt has been created.');
 
         // A nested container owns its follow-ups. Its complete history contributes to the outer decision.
-        $history = [
-            ...$this->evaluationHistory,
-            ...($attempt instanceof self ? $attempt->evaluationHistory : [$attempt]),
+        $observations = [
+            ...$this->observations,
+            ...($attempt instanceof self ? $attempt->observations : [MutantExecutionResult::observe($attempt)]),
         ];
-        Assert::notEmpty($history, 'A completed evaluation must retain at least one attempt.');
+        Assert::notEmpty($observations, 'A completed evaluation must retain at least one observation.');
 
         $hasNextEvaluation = isset($this->factories[$this->nextEvaluationIndex]);
-        $decision = $this->strategy->decide(array_map(self::observe(...), $history), $hasNextEvaluation);
+        $decision = $this->strategy->decide($observations, $hasNextEvaluation);
         Assert::true(
             $decision instanceof FinishEvaluation || $decision instanceof RunEvaluation,
             'The evaluation strategy returned an unsupported action.',
@@ -229,22 +234,13 @@ class MutantProcessContainer
             Assert::true($hasNextEvaluation, 'The strategy requested another evaluation after the configured sequence ended.');
         }
 
-        $this->evaluationHistory = $history;
+        $this->observations = $observations;
+        $this->evaluationHistory = [
+            ...$this->evaluationHistory,
+            ...($attempt instanceof self ? $attempt->evaluationHistory : [$attempt]),
+        ];
 
         return $this->decision = $decision;
-    }
-
-    private static function observe(MutantProcess|EvaluationAttemptResult $attempt): EvaluationAttemptResult|SuspiciousResult
-    {
-        if ($attempt instanceof EvaluationAttemptResult) {
-            return $attempt;
-        }
-
-        $result = $attempt->getResult();
-
-        return $result instanceof SuspiciousResult
-            ? $result
-            : new EvaluationAttemptResult($attempt->getTestFrameworkName(), $result);
     }
 
     private function assertCanAppend(): void
