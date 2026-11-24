@@ -107,11 +107,14 @@ final class MutantProcessTest extends TestCase
         $process = $this->createStub(Process::class);
         $process->method('getOutput')->willReturn('output');
         $process->method('getExitCode')->willReturn(0);
+        $process->method('getErrorOutput')->willReturn('stderr');
+        $process->method('hasBeenStopped')->willReturn(true);
+        $process->method('getStopSignal')->willReturn(19);
         $resolver = $this->createMock(MutantProcessDetectionStatusResolver::class);
         $resolver
             ->expects($this->once())
-            ->method('resolve')
-            ->with('output', 0, true)
+            ->method('tryToResolve')
+            ->with('output', 'stderr', 0, true, 19)
             ->willReturn(DetectionStatus::ESCAPED)
         ;
         $mutantProcess = MutantProcessBuilder::withMinimalTestData()
@@ -152,7 +155,7 @@ final class MutantProcessTest extends TestCase
     public function test_it_cannot_resolve_detection_status_before_the_process_finishes(): void
     {
         $resolver = $this->createMock(MutantProcessDetectionStatusResolver::class);
-        $resolver->expects($this->never())->method('resolve');
+        $resolver->expects($this->never())->method('tryToResolve');
         $mutantProcess = MutantProcessBuilder::withMinimalTestData()
             ->withDetectionStatusResolver($resolver)
             ->build()
@@ -173,5 +176,18 @@ final class MutantProcessTest extends TestCase
         $mutantProcess->markAsFinished(100.25);
 
         $this->assertSame(100.25, $mutantProcess->getFinishedAt());
+    }
+
+    public function test_it_rejects_a_completed_process_with_no_exit_code(): void
+    {
+        $process = $this->createStub(Process::class);
+        $process->method('getExitCode')->willReturn(null);
+        $attempt = MutantProcessBuilder::withMinimalTestData()->withProcess($process)->build();
+        $attempt->markAsFinished(1.0);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('A completed process must have an exit code.');
+
+        $attempt->getResult();
     }
 }

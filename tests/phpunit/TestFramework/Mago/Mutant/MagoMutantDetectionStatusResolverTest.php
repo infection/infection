@@ -50,7 +50,7 @@ final class MagoMutantDetectionStatusResolverTest extends TestCase
     {
         $resolver = new MagoMutantDetectionStatusResolver();
 
-        $actual = $resolver->resolve($scenario->stdout, $scenario->exitCode, $scenario->timedOut);
+        $actual = $resolver->tryToResolve($scenario->stdout, '', $scenario->exitCode, $scenario->timedOut, null);
 
         $this->assertSame($scenario->expected, $actual);
     }

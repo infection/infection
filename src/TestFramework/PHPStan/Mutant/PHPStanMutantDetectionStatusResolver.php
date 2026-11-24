@@ -47,10 +47,12 @@ final class PHPStanMutantDetectionStatusResolver implements MutantProcessDetecti
     private const int PROCESS_MIN_ERROR_CODE = 100;
 
     #[Override]
-    public function resolve(
+    public function tryToResolve(
         string $stdout,
+        string $stderr,
         ?int $exitCode,
         bool $timedOut,
+        ?int $stopSignal,
     ): DetectionStatus {
         if ($timedOut) {
             return DetectionStatus::TIMED_OUT;

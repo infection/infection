@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Mutant;
 
 use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
+use Infection\TestFramework\Contracts\Mutant\SuspiciousResult;
 use Override;
 
 /**
@@ -53,11 +54,13 @@ final readonly class TestSuiteMutantDetectionStatusResolver implements MutantPro
     }
 
     #[Override]
-    public function resolve(
+    public function tryToResolve(
         string $stdout,
+        string $stderr,
         ?int $exitCode,
         bool $timedOut,
-    ): DetectionStatus {
+        ?int $stopSignal,
+    ): DetectionStatus|SuspiciousResult {
         if (!$this->mutant->isCoveredByTest()) {
             return DetectionStatus::NOT_COVERED;
         }
@@ -70,6 +73,6 @@ final readonly class TestSuiteMutantDetectionStatusResolver implements MutantPro
             return DetectionStatus::SKIPPED;
         }
 
-        return $this->resolver->resolve($stdout, $exitCode, $timedOut);
+        return $this->resolver->tryToResolve($stdout, $stderr, $exitCode, $timedOut, $stopSignal);
     }
 }

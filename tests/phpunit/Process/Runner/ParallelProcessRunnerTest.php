@@ -510,12 +510,14 @@ final class ParallelProcessRunnerTest extends TestCase
         $reflection = new ReflectionClass($runner);
 
         $runningProcessMock = $this->createMock(Process::class);
+        $runningProcessMock->method('getExitCode')->willReturn(0);
         $runningProcessMock->expects($this->once())
             ->method('isRunning')
             ->willReturn(true)
         ;
 
         $finishedProcessMock = $this->createMock(Process::class);
+        $finishedProcessMock->method('getExitCode')->willReturn(0);
         $finishedProcessMock->expects($this->once())
             ->method('isRunning')
             ->willReturn(false)
@@ -619,6 +621,7 @@ final class ParallelProcessRunnerTest extends TestCase
 
         for ($i = 0; $i < 3; ++$i) {
             $process = $this->createMock(Process::class);
+            $process->method('getExitCode')->willReturn(0);
             $process->expects($this->once())->method('start');
             $process->method('isRunning')->willReturn(false);
 
@@ -688,6 +691,7 @@ final class ParallelProcessRunnerTest extends TestCase
 
         for ($i = 0; $i < 2; ++$i) {
             $process = $this->createMock(Process::class);
+            $process->method('getExitCode')->willReturn(0);
             $process->method('start'); // May or may not be called depending on mock behavior
             $process->method('isRunning')->willReturn(false);
 
@@ -931,7 +935,7 @@ final class ParallelProcessRunnerTest extends TestCase
             $process->expects($this->once())->method('isRunning')->willReturn(false);
             $process->expects($this->never())->method('checkTimeout');
             $factory = $this->createMock(MutantProcessDetectionStatusResolver::class);
-            $factory->expects($this->once())->method('resolve')->willReturn($result->detectionStatus);
+            $factory->expects($this->once())->method('tryToResolve')->willReturn($result->detectionStatus);
 
             $process->method('getOutput')->willReturn($output);
 
@@ -989,6 +993,7 @@ final class ParallelProcessRunnerTest extends TestCase
         float $wallTimeInSeconds,
     ): MutantProcess {
         $process = $this->createMock(Process::class);
+        $process->method('getExitCode')->willReturn(0);
         $startedAt = 0.0;
         $process
             ->expects($this->once())
@@ -1020,7 +1025,7 @@ final class ParallelProcessRunnerTest extends TestCase
         $resolver = $this->createMock(MutantProcessDetectionStatusResolver::class);
         $resolver
             ->expects($this->once())
-            ->method('resolve')
+            ->method('tryToResolve')
             ->willReturn($status)
         ;
 
@@ -1062,6 +1067,7 @@ final class ParallelProcessRunnerTest extends TestCase
     private function createProcessThatFinishesImmediately(int $threadIndex): Process
     {
         $process = $this->createMock(Process::class);
+        $process->method('getExitCode')->willReturn(0);
         $process
             ->expects($this->once())
             ->method('start')
@@ -1112,7 +1118,7 @@ final class ParallelProcessRunnerTest extends TestCase
 
         $resolver
             ->expects($this->once())
-            ->method('resolve')
+            ->method('tryToResolve')
             ->willReturn(DetectionStatus::ESCAPED)
         ;
 
@@ -1140,6 +1146,7 @@ final class ParallelProcessRunnerTest extends TestCase
     private function createTimeOutMutantProcessContainer(): MutantProcessContainer
     {
         $processMock = $this->createMock(Process::class);
+        $processMock->method('getExitCode')->willReturn(1);
         $processMock
             ->expects($this->once())
             ->method('start')
