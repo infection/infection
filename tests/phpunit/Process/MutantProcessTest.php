@@ -93,6 +93,7 @@ final class MutantProcessTest extends TestCase
             ->withProcess($process)
             ->build()
         ;
+        $process->start();
         $mutantProcess->markAsFinished();
 
         $this->assertSame(0.0, $mutantProcess->getWallTimeInSeconds());
