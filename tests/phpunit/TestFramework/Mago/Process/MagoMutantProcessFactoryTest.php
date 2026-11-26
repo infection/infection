@@ -36,13 +36,13 @@ declare(strict_types=1);
 namespace Infection\Tests\TestFramework\Mago\Process;
 
 use Infection\AbstractTestFramework\Coverage\TestLocation;
-use Infection\Mutant\EvaluationAttemptResultFactory;
 use Infection\Mutation\Mutation;
 use Infection\Mutator\Loop\For_;
 use Infection\PhpParser\MutatedNode;
 use Infection\Process\DryRunProcess;
 use Infection\TestFramework\Common\CommandLineBuilder;
 use Infection\TestFramework\Common\Process\DryRunAwareProcessFactory;
+use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
 use Infection\TestFramework\Mago\Process\MagoMutantProcessFactory;
 use Infection\Testing\MutatorName;
 use Infection\Tests\Mutant\MutantBuilder;
@@ -101,7 +101,7 @@ final class MagoMutantProcessFactoryTest extends TestCase
             ->build()
         ;
 
-        $evaluationAttemptResultFactory = $this->createStub(EvaluationAttemptResultFactory::class);
+        $detectionStatusResolver = $this->createStub(MutantProcessDetectionStatusResolver::class);
         $commandLineBuilder = $this->createMock(CommandLineBuilder::class);
         $commandLineBuilder
             ->expects($this->once())
@@ -125,7 +125,7 @@ final class MagoMutantProcessFactoryTest extends TestCase
 
         $factory = new MagoMutantProcessFactory(
             new DryRunAwareProcessFactory($dryRun),
-            $evaluationAttemptResultFactory,
+            $detectionStatusResolver,
             '/path/to/mago',
             $commandLineBuilder,
             100.0,
@@ -196,7 +196,7 @@ final class MagoMutantProcessFactoryTest extends TestCase
             ->build()
         ;
 
-        $evaluationAttemptResultFactory = $this->createStub(EvaluationAttemptResultFactory::class);
+        $detectionStatusResolver = $this->createStub(MutantProcessDetectionStatusResolver::class);
         $commandLineBuilder = $this->createMock(CommandLineBuilder::class);
         $commandLineBuilder
             ->expects($this->once())
@@ -221,7 +221,7 @@ final class MagoMutantProcessFactoryTest extends TestCase
 
         $factory = new MagoMutantProcessFactory(
             new DryRunAwareProcessFactory(false),
-            $evaluationAttemptResultFactory,
+            $detectionStatusResolver,
             '/path/to/mago',
             $commandLineBuilder,
             100.0,
@@ -286,7 +286,7 @@ final class MagoMutantProcessFactoryTest extends TestCase
             ->build()
         ;
 
-        $evaluationAttemptResultFactory = $this->createStub(EvaluationAttemptResultFactory::class);
+        $detectionStatusResolver = $this->createStub(MutantProcessDetectionStatusResolver::class);
         $commandLineBuilder = $this->createMock(CommandLineBuilder::class);
         $commandLineBuilder
             ->expects($this->once())
@@ -309,7 +309,7 @@ final class MagoMutantProcessFactoryTest extends TestCase
 
         $factory = new MagoMutantProcessFactory(
             new DryRunAwareProcessFactory(false),
-            $evaluationAttemptResultFactory,
+            $detectionStatusResolver,
             '/path/to/mago',
             $commandLineBuilder,
             100.0,
