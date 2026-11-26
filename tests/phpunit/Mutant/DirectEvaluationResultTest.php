@@ -33,33 +33,22 @@
 
 declare(strict_types=1);
 
-namespace Infection\Mutant;
+namespace Infection\Tests\Mutant;
 
-use Closure;
-use Override;
+use Infection\Mutant\DetectionStatus;
+use Infection\Mutant\DirectEvaluationResult;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
-/**
- * Continues to the next configured evaluator after escape, otherwise keeps its status.
- *
- * @internal
- */
-final readonly class SequentialEvaluationStrategy implements EvaluationStrategy
+#[CoversClass(DirectEvaluationResult::class)]
+final class DirectEvaluationResultTest extends TestCase
 {
-    #[Override]
-    public function decide(
-        array $history,
-        array $evaluations,
-        ?Closure $nextEvaluation,
-        DetectionStatus $currentStatus,
-    ): RunEvaluation|FinishEvaluation {
-        if ($currentStatus !== DetectionStatus::ESCAPED) {
-            return new FinishEvaluation($currentStatus);
-        }
+    public function test_it_can_retain_a_result_produced_without_a_process(): void
+    {
+        $result = new DirectEvaluationResult('In-memory analyser', DetectionStatus::ESCAPED, 'No issues');
 
-        if ($nextEvaluation !== null) {
-            return new RunEvaluation($nextEvaluation);
-        }
-
-        return new FinishEvaluation($currentStatus);
+        $this->assertSame('In-memory analyser', $result->evaluatorName);
+        $this->assertSame(DetectionStatus::ESCAPED, $result->detectionStatus);
+        $this->assertSame('No issues', $result->output);
     }
 }

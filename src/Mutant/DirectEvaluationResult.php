@@ -35,12 +35,17 @@ declare(strict_types=1);
 
 namespace Infection\Mutant;
 
-use Infection\Process\MutantProcess;
-
 /**
+ * Result of an evaluator that did not start a subprocess.
+ *
  * @internal
  */
-interface EvaluationAttemptResultFactory
+final readonly class DirectEvaluationResult
 {
-    public function createFromProcess(MutantProcess $mutantProcess): EvaluationAttemptResult;
+    public function __construct(
+        public string $evaluatorName,
+        public DetectionStatus $detectionStatus,
+        public string $output,
+    ) {
+    }
 }

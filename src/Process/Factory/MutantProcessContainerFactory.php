@@ -37,7 +37,6 @@ namespace Infection\Process\Factory;
 
 use Infection\AbstractTestFramework\TestFrameworkAdapter;
 use Infection\Mutant\Mutant;
-use Infection\Mutant\TestFrameworkEvaluationAttemptResultFactory;
 use Infection\Mutant\TestSuiteMutantDetectionStatusResolver;
 use Infection\Process\MutantProcess;
 use Infection\Process\MutantProcessContainer;
@@ -86,14 +85,13 @@ class MutantProcessContainerFactory
             static fn (): MutantProcess => new MutantProcess(
                 $process,
                 $mutant,
-                new TestFrameworkEvaluationAttemptResultFactory(
-                    $testFrameworkAdapter->getName(),
-                    new TestSuiteMutantDetectionStatusResolver(
-                        $detectionStatusResolver,
-                        $mutant,
-                        $process->getTimeout(),
-                    ),
+                new TestSuiteMutantDetectionStatusResolver(
+                    $detectionStatusResolver,
+                    $mutant,
+                    $process->getTimeout(),
                 ),
+                $testFrameworkAdapter->getName(),
+                includeErrorOutput: false,
             ),
         );
     }
