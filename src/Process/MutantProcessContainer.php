@@ -85,15 +85,13 @@ class MutantProcessContainer
     }
 
     /**
-     * Completes nested follow-ups before advancing to another factory after escape.
+     * The next evaluator in this container is eligible only after an ESCAPED result.
      */
     public function hasNext(): bool
     {
         $current = $this->getCurrentEvaluation();
 
-        if ($current instanceof self
-            && $current->hasNext()
-        ) {
+        if ($current instanceof self && $current->hasNext()) {
             return true;
         }
 
@@ -105,9 +103,7 @@ class MutantProcessContainer
     {
         $current = $this->getCurrentEvaluation();
 
-        if ($current instanceof self
-            && $current->hasNext()
-        ) {
+        if ($current instanceof self && $current->hasNext()) {
             return $current->createNext();
         }
 
