@@ -59,7 +59,11 @@ final class FixedMutantExecutionResultFactoryTest extends TestCase
             ->withMutation($mutation)
             ->build()
         ;
-        $factory = new FixedMutantExecutionResultFactory('test run output', DetectionStatus::ERROR);
+        $factory = new FixedMutantExecutionResultFactory(
+            'test run output',
+            DetectionStatus::ERROR,
+        );
+
         $mutantProcess = new MutantProcess($process, $mutant, $factory);
 
         $expected = MutantExecutionResultBuilder::withCompleteTestData()
@@ -71,6 +75,8 @@ final class FixedMutantExecutionResultFactoryTest extends TestCase
             ->build()
         ;
 
-        $this->assertEquals($expected, $mutantProcess->getMutantExecutionResult());
+        $actual = $mutantProcess->getMutantExecutionResult();
+
+        $this->assertEquals($expected, $actual);
     }
 }
