@@ -102,6 +102,7 @@ final class CombinedTestFrameworkTest extends TestCase
 
         $state = new stdClass();
         $state->firstEvaluationFinished = false;
+
         $followUpTestFramework
             ->expects(
                 $hasNext
@@ -123,6 +124,7 @@ final class CombinedTestFrameworkTest extends TestCase
         $this->assertSame($firstEvaluation, $evaluation);
         $this->assertSame($firstProcess, $evaluation->getCurrent());
         $this->assertSame($hasNext, $evaluation->hasNext());
+
         $state->firstEvaluationFinished = true;
 
         if ($hasNext) {
@@ -138,9 +140,16 @@ final class CombinedTestFrameworkTest extends TestCase
     #[DataProvider('unsupportedOperationProvider')]
     public function test_it_rejects_operations_that_still_use_the_individual_frameworks(Closure $operation): void
     {
-        $framework = new CombinedTestFramework($this->createStub(TestFramework::class), null);
+        $framework = new CombinedTestFramework(
+            $this->createStub(TestFramework::class),
+            null,
+        );
 
-        $this->expectExceptionObject(new BadMethodCallException('CombinedTestFramework only supports mutant evaluation.'));
+        $this->expectExceptionObject(
+            new BadMethodCallException(
+                'CombinedTestFramework only supports mutant evaluation.',
+            ),
+        );
 
         $operation($framework);
     }
