@@ -48,8 +48,8 @@ final class MutantProcessBuilder
     private function __construct(
         private Process $process,
         private Mutant $mutant,
-        private MutantProcessDetectionStatusResolver $detectionStatusResolver,
         private string $testFrameworkName,
+        private MutantProcessDetectionStatusResolver $detectionStatusResolver,
         private bool $includeErrorOutput,
     ) {
     }
@@ -59,8 +59,8 @@ final class MutantProcessBuilder
         return new self(
             process: DryRunProcessBuilder::withMinimalTestData()->build(),
             mutant: MutantBuilder::withMinimalTestData()->build(),
-            detectionStatusResolver: new FixedMutantProcessDetectionStatusResolver(DetectionStatus::NOT_COVERED),
-            testFrameworkName: 'PHPUnit',
+            testFrameworkName: 'DummyTestFramework',
+            detectionStatusResolver: new FixedMutantProcessDetectionStatusResolver(DetectionStatus::ESCAPED),
             includeErrorOutput: false,
         );
     }
@@ -70,9 +70,9 @@ final class MutantProcessBuilder
         return new self(
             process: DryRunProcessBuilder::withCompleteTestData()->build(),
             mutant: MutantBuilder::withCompleteTestData()->build(),
-            detectionStatusResolver: new FixedMutantProcessDetectionStatusResolver(DetectionStatus::ESCAPED),
             testFrameworkName: 'PHPUnit',
-            includeErrorOutput: false,
+            detectionStatusResolver: new FixedMutantProcessDetectionStatusResolver(DetectionStatus::ESCAPED),
+            includeErrorOutput: true,
         );
     }
 
@@ -92,18 +92,18 @@ final class MutantProcessBuilder
         return $clone;
     }
 
-    public function withDetectionStatusResolver(MutantProcessDetectionStatusResolver $detectionStatusResolver): self
-    {
-        $clone = clone $this;
-        $clone->detectionStatusResolver = $detectionStatusResolver;
-
-        return $clone;
-    }
-
     public function withTestFrameworkName(string $testFrameworkName): self
     {
         $clone = clone $this;
         $clone->testFrameworkName = $testFrameworkName;
+
+        return $clone;
+    }
+
+    public function withDetectionStatusResolver(MutantProcessDetectionStatusResolver $detectionStatusResolver): self
+    {
+        $clone = clone $this;
+        $clone->detectionStatusResolver = $detectionStatusResolver;
 
         return $clone;
     }
@@ -121,8 +121,8 @@ final class MutantProcessBuilder
         return new MutantProcess(
             process: $this->process,
             mutant: $this->mutant,
-            detectionStatusResolver: $this->detectionStatusResolver,
             testFrameworkName: $this->testFrameworkName,
+            detectionStatusResolver: $this->detectionStatusResolver,
             includeErrorOutput: $this->includeErrorOutput,
         );
     }

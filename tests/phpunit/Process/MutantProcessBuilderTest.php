@@ -58,10 +58,10 @@ final class MutantProcessBuilderTest extends TestCase
         yield 'minimal test data' => [
             MutantProcessBuilder::withMinimalTestData(),
             new MutantProcess(
-                process: new DryRunProcess(['ptest']),
+                process: new DryRunProcess(['phpunit']),
                 mutant: MutantBuilder::withMinimalTestData()->build(),
-                detectionStatusResolver: new FixedMutantProcessDetectionStatusResolver(DetectionStatus::NOT_COVERED),
-                testFrameworkName: 'PHPUnit',
+                testFrameworkName: 'DummyTestFramework',
+                detectionStatusResolver: new FixedMutantProcessDetectionStatusResolver(DetectionStatus::ESCAPED),
                 includeErrorOutput: false,
             ),
         ];
@@ -71,9 +71,9 @@ final class MutantProcessBuilderTest extends TestCase
             new MutantProcess(
                 process: DryRunProcessBuilder::withCompleteTestData()->build(),
                 mutant: MutantBuilder::withCompleteTestData()->build(),
-                detectionStatusResolver: new FixedMutantProcessDetectionStatusResolver(DetectionStatus::ESCAPED),
                 testFrameworkName: 'PHPUnit',
-                includeErrorOutput: false,
+                detectionStatusResolver: new FixedMutantProcessDetectionStatusResolver(DetectionStatus::ESCAPED),
+                includeErrorOutput: true,
             ),
         ];
     }

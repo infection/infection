@@ -18,7 +18,13 @@ final class DummyMutantProcess extends MutantProcess
         MutantProcessDetectionStatusResolver $resolver,
         private readonly bool $expectTimeOut
     ) {
-        parent::__construct($process, $mutant, 'Evaluator', $resolver, includeErrorOutput: false);
+        parent::__construct(
+            $process,
+            $mutant,
+            'DummyEvaluator',
+            $resolver,
+            includeErrorOutput: false,
+        );
     }
 
     #[\Override]
