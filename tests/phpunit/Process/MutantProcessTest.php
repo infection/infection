@@ -35,68 +35,36 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Process;
 
-use Infection\Mutant\Mutant;
-use Infection\Mutant\MutantExecutionResultFactory;
 use Infection\Process\MutantProcess;
-use Infection\Process\MutantProcessContainer;
+use Infection\Tests\Mutant\FixedMutantExecutionResultFactory;
 use Infection\Tests\Mutant\MutantBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Process\Process;
 
-#[CoversClass(MutantProcessContainer::class)]
+#[CoversClass(MutantProcess::class)]
 final class MutantProcessTest extends TestCase
 {
-    private Stub&Process $processStub;
-
-    private Mutant $mutant;
-
-    private MutantProcess $mutantProcess;
-
-    protected function setUp(): void
-    {
-        $this->processStub = $this->createStub(Process::class);
-        $this->mutant = MutantBuilder::withMinimalTestData()->build();
-        $mutantExecutionResultFactory = $this->createStub(MutantExecutionResultFactory::class);
-
-        $this->mutantProcess = new MutantProcess(
-            $this->processStub,
-            $this->mutant,
-            $mutantExecutionResultFactory,
-        );
-    }
-
     public function test_it_exposes_its_state(): void
     {
-        $this->assertMutantProcessStateIs(
-            $this->mutantProcess,
-            $this->processStub,
-            $this->mutant,
-            false,
+        $process = DryRunProcessBuilder::withMinimalTestData()->build();
+        $mutant = MutantBuilder::withMinimalTestData()->build();
+
+        $mutantProcess = new MutantProcess(
+            $process,
+            $mutant,
+            new FixedMutantExecutionResultFactory(),
         );
+
+        $this->assertSame($process, $mutantProcess->getProcess());
+        $this->assertSame($mutant, $mutantProcess->getMutant());
+        $this->assertFalse($mutantProcess->isTimedOut());
     }
 
     public function test_it_can_be_marked_as_timed_out(): void
     {
-        $this->mutantProcess->markAsTimedOut();
+        $mutantProcess = MutantProcessBuilder::withMinimalTestData()->build();
+        $mutantProcess->markAsTimedOut();
 
-        $this->assertMutantProcessStateIs(
-            $this->mutantProcess,
-            $this->processStub,
-            $this->mutant,
-            true,
-        );
-    }
-
-    private function assertMutantProcessStateIs(
-        MutantProcess $mutantProcess,
-        Process $expectedProcess,
-        Mutant $expectedMutant,
-        bool $expectedTimedOut,
-    ): void {
-        $this->assertSame($expectedProcess, $mutantProcess->getProcess());
-        $this->assertSame($expectedMutant, $mutantProcess->getMutant());
-        $this->assertSame($expectedTimedOut, $mutantProcess->isTimedOut());
+        $this->assertTrue($mutantProcess->isTimedOut());
     }
 }

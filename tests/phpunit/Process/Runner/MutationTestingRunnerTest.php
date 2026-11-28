@@ -51,7 +51,6 @@ use Infection\Mutant\MutantFactory;
 use Infection\Mutation\Mutation;
 use Infection\Mutator\Loop\For_;
 use Infection\PhpParser\MutatedNode;
-use Infection\Process\MutantProcess;
 use Infection\Process\MutantProcessContainer;
 use Infection\Process\Runner\MutationTestingRunner;
 use Infection\Process\Runner\ProcessRunner;
@@ -60,6 +59,7 @@ use Infection\Testing\MutatorName;
 use Infection\Tests\Fixtures\Event\EventDispatcherCollector;
 use Infection\Tests\Mutant\MutantBuilder;
 use Infection\Tests\Mutant\MutantExecutionResultBuilder;
+use Infection\Tests\Process\MutantProcessBuilder;
 use Infection\Tests\WithConsecutive;
 use PhpParser\Node\Stmt\Nop;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
@@ -798,22 +798,13 @@ final class MutationTestingRunnerTest extends TestCase
 
     public function test_container_to_finished_event(): void
     {
-        $result = $this->createStub(MutantExecutionResult::class);
+        $process = MutantProcessBuilder::withCompleteTestData()->build();
+        $container = new MutantProcessContainer($process, []);
+        $expectedEvent = new MutantProcessWasFinished($process->getMutantExecutionResult());
 
-        $process = $this->createMock(MutantProcess::class);
-        $process->expects($this->once())
-            ->method('getMutantExecutionResult')
-            ->willReturn($result)
-        ;
+        $event = $this->invokeMethod('containerToFinishedEvent', $container);
 
-        $container = $this->createMock(MutantProcessContainer::class);
-        $container->expects($this->once())
-            ->method('getCurrent')
-            ->willReturn($process)
-        ;
-
-        $result = $this->invokeMethod('containerToFinishedEvent', $container);
-        $this->assertInstanceOf(MutantProcessWasFinished::class, $result);
+        $this->assertEquals($expectedEvent, $event);
     }
 
     private function invokeMethod(string $methodName, mixed ...$args): mixed
