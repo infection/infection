@@ -51,6 +51,7 @@ final class MutantProcessContainerTest extends TestCase
     public function test_it_has_no_next_process_without_a_follow_up_factory(): void
     {
         $process = $this->createProcessWithoutResultRetrieval();
+
         $container = self::createContainer($process);
 
         $this->assertSame($process, $container->getCurrent());
@@ -61,6 +62,7 @@ final class MutantProcessContainerTest extends TestCase
     public function test_only_escaped_mutants_have_a_follow_up_process(DetectionStatus $status, bool $hasNext): void
     {
         $process = $this->createProcessWithStatus($status);
+
         $container = self::createContainer($process)
             ->append(function (): MutantProcess {
                 $this->fail('Checking for a follow-up must not create its process.');
@@ -75,6 +77,7 @@ final class MutantProcessContainerTest extends TestCase
         $first = $this->createProcessWithStatus(DetectionStatus::ESCAPED);
         $second = $this->createProcessWithStatus(DetectionStatus::ESCAPED);
         $third = $this->createProcessWithStatus(DetectionStatus::KILLED_BY_STATIC_ANALYSIS);
+
         /** @var ArrayObject<int, string> $calls */
         $calls = new ArrayObject();
 
@@ -149,11 +152,12 @@ final class MutantProcessContainerTest extends TestCase
         $expectedResult = $hasNext
             ? $third->getMutantExecutionResult()
             : $second->getMutantExecutionResult();
-        $processes = self::collectProcesses($container);
-        $result = $container->getMutantExecutionResult();
 
-        $this->assertSame($expectedProcesses, $processes);
-        $this->assertEquals($expectedResult, $result);
+        $actualProcesses = self::collectProcesses($container);
+        $actualResult = $container->getMutantExecutionResult();
+
+        $this->assertSame($expectedProcesses, $actualProcesses);
+        $this->assertEquals($expectedResult, $actualResult);
     }
 
     public static function detectionStatusProvider(): iterable

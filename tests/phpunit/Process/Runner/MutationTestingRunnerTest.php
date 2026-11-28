@@ -801,7 +801,8 @@ final class MutationTestingRunnerTest extends TestCase
         $process = MutantProcessBuilder::withCompleteTestData()->build();
         $result = $process->getMutantExecutionResult();
         $container = $this->createMock(MutantProcessContainer::class);
-        $container->expects($this->once())
+        $container
+            ->expects($this->once())
             ->method('getMutantExecutionResult')
             ->willReturn($result)
         ;
