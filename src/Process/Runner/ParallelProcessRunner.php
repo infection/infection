@@ -218,8 +218,11 @@ class ParallelProcessRunner implements ProcessRunner
         }
     }
 
-    private function startProcess(MutantProcessContainer $mutantProcessContainer, MutantProcess $attempt, int $threadIndex): void
-    {
+    private function startProcess(
+        MutantProcessContainer $mutantProcessContainer,
+        MutantProcess $attempt,
+        int $threadIndex,
+    ): void {
         $attempt->getProcess()->start(null, [
             'INFECTION' => '1',
             'TEST_TOKEN' => $threadIndex,

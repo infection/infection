@@ -89,8 +89,11 @@ class MutantExecutionResult
      *
      * @param non-empty-list<MutantProcess> $evaluationHistory
      */
-    public static function createFromEvaluation(Mutant $mutant, DetectionStatus $detectionStatus, array $evaluationHistory): self
-    {
+    public static function createFromEvaluation(
+        Mutant $mutant,
+        DetectionStatus $detectionStatus,
+        array $evaluationHistory,
+    ): self {
         $mutation = $mutant->getMutation();
         $lastProcess = $evaluationHistory[array_key_last($evaluationHistory)];
 

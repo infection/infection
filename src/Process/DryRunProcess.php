@@ -39,9 +39,9 @@ use Override;
 use Symfony\Component\Process\Process;
 
 /**
- * @internal
- *
  * Completes successfully on start without launching a subprocess.
+ *
+ * @internal
  */
 final class DryRunProcess extends Process
 {
