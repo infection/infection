@@ -59,6 +59,7 @@ final class MutantProcessContainerTest extends TestCase
             ->withMutantExecutionResultFactory($resultFactory)
             ->build()
         ;
+
         $container = MutantProcessContainer::from(static fn (): MutantProcess => $initialProcess);
 
         $this->assertSame($initialProcess, $container->getCurrent());
@@ -73,6 +74,7 @@ final class MutantProcessContainerTest extends TestCase
             ->withMutantExecutionResultFactory($resultFactory)
             ->build()
         ;
+
         $container = MutantProcessContainer::from(static fn (): MutantProcess => $process)
             ->append(function (): MutantProcess {
                 $this->fail('Checking for a follow-up must not create its process.');
