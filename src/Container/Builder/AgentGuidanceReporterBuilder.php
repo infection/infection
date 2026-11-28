@@ -35,7 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\Container\Builder;
 
-use Infection\Environment\MemoizedAgentDetector;
+use Infection\Framework\AgentDetector\MemoizedAgentDetector;
 use Infection\Metrics\MetricsCalculator;
 use Infection\Reporter\AgentGuidanceReporter;
 use Symfony\Component\Console\Output\OutputInterface;
