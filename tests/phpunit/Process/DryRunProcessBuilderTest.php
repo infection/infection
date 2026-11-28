@@ -46,7 +46,9 @@ final class DryRunProcessBuilderTest extends TestCase
     #[DataProvider('processProvider')]
     public function test_it_builds_with_test_data(DryRunProcessBuilder $builder, DryRunProcess $expected): void
     {
-        $this->assertEquals($expected, $builder->build());
+        $actual = $builder->build();
+
+        $this->assertEquals($expected, $actual);
     }
 
     public static function processProvider(): iterable
