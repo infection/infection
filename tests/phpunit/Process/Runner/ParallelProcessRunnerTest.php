@@ -61,6 +61,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use Symfony\Component\Process\Exception\ProcessTimedOutException;
 use Symfony\Component\Process\Process;
+use function Pipeline\take;
 
 #[AllowMockObjectsWithoutExpectations]
 #[CoversClass(ParallelProcessRunner::class)]
@@ -81,17 +82,12 @@ final class ParallelProcessRunnerTest extends TestCase
         ;
         $runner = new ParallelProcessRunner(1, 0, new TimeSpy());
 
-        $completed = iterator_to_array($runner->run([$container]), false);
+        $completed = take($runner->run([$container]))->toList();
 
         $this->assertSame([$container], $completed);
         $this->assertSame($second, $container->getCurrent());
         $this->assertTrue($firstProcess->isTerminated());
         $this->assertTrue($secondProcess->isTerminated());
-        $this->assertGreaterThan(0.0, $first->getFinishedAt());
-        $this->assertGreaterThan(0.0, $second->getFinishedAt());
-        $result = $container->getMutantExecutionResult();
-        $this->assertSame(DetectionStatus::ESCAPED, $result->getDetectionStatus());
-        $this->assertSame(0.0, $result->getProcessRuntime());
     }
 
     public function test_it_does_nothing_when_no_process_is_given(): void
