@@ -495,6 +495,7 @@ final class StrykerHtmlReportBuilderTest extends TestCase
             $testLocations,
             0.0,
             [],
+            evaluationElapsedTime: null,
         );
     }
 }

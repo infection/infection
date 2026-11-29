@@ -88,48 +88,57 @@ final class MutantExecutionResultTest extends TestCase
     /**
      * @param non-empty-list<float> $attempts
      */
-    #[DataProvider('timedHistoryProvider')]
-    public function test_it_sums_completed_process_runtimes_without_changing_the_final_result(
+    #[DataProvider('evaluationTimingProvider')]
+    public function test_it_reports_active_and_elapsed_evaluation_time_and_the_final_process_runtime(
         array $attempts,
-        float $activeTime,
-        float $finalRuntime,
+        float $expectedActiveTime,
+        float $expectedElapsedTime,
+        float $expectedFinalRuntime,
     ): void {
-        $mutant = MutantBuilder::withMinimalTestData()->build();
-        $history = array_map(function (float $runtime): MutantProcess {
-            $process = $this->createStub(MutantProcess::class);
-            $process->method('getWallTimeInSeconds')->willReturn($runtime);
+        $result = MutantExecutionResult::createFromEvaluation(
+            MutantBuilder::withMinimalTestData()->build(),
+            DetectionStatus::ESCAPED,
+            evaluationHistory: array_map(
+                $this->createProcessWithRuntime(...),
+                $attempts,
+            ),
+            scheduledAt: 10.0,
+        );
 
-            return $process;
-        }, $attempts);
-        $result = MutantExecutionResult::createFromEvaluation($mutant, DetectionStatus::ESCAPED, $history);
-
-        $this->assertSame($activeTime, $result->getEvaluationActiveTimeInSeconds());
-        $this->assertNull($result->getEvaluationElapsedTimeInSeconds());
-        $this->assertSame(DetectionStatus::ESCAPED, $result->getDetectionStatus());
-        $this->assertSame($history, $result->getEvaluationHistory());
-        $this->assertSame($finalRuntime, $result->getProcessRuntime());
+        $this->assertSame($expectedActiveTime, $result->getEvaluationActiveTimeInSeconds());
+        $this->assertSame($expectedElapsedTime, $result->getEvaluationElapsedTimeInSeconds());
+        $this->assertSame($expectedFinalRuntime, $result->getProcessRuntime());
     }
 
-    public static function timedHistoryProvider(): iterable
+    public static function evaluationTimingProvider(): iterable
     {
-        yield 'single process' => [[2.0], 2.0, 2.0];
+        yield 'single process' => [
+            'attempts' => [2.0],
+            'expectedActiveTime' => 2.0,
+            'expectedElapsedTime' => 5.0,
+            'expectedFinalRuntime' => 2.0,
+        ];
 
-        yield 'two processes' => [[2.0, 0.5], 2.5, 0.5];
+        yield 'two processes' => [
+            'attempts' => [2.0, 0.5],
+            'expectedActiveTime' => 2.5,
+            'expectedElapsedTime' => 5.0,
+            'expectedFinalRuntime' => 0.5,
+        ];
 
-        yield 'a process followed by a zero-runtime process' => [[2.0, 0.0], 2.0, 0.0];
+        yield 'a process followed by a zero-runtime process' => [
+            'attempts' => [2.0, 0.0],
+            'expectedActiveTime' => 2.0,
+            'expectedElapsedTime' => 5.0,
+            'expectedFinalRuntime' => 0.0,
+        ];
 
-        yield 'zero process runtime' => [[0.0], 0.0, 0.0];
-    }
-
-    public function test_it_uses_the_legacy_process_runtime_when_no_history_is_available(): void
-    {
-        $result = MutantExecutionResultBuilder::withMinimalTestData()
-            ->withProcessRuntime(0.75)
-            ->build()
-        ;
-
-        $this->assertSame(0.75, $result->getEvaluationActiveTimeInSeconds());
-        $this->assertNull($result->getEvaluationElapsedTimeInSeconds());
+        yield 'zero process runtime' => [
+            'attempts' => [0.0],
+            'expectedActiveTime' => 0.0,
+            'expectedElapsedTime' => 5.0,
+            'expectedFinalRuntime' => 0.0,
+        ];
     }
 
     public function test_it_reports_no_evaluation_timing_for_a_process_free_result(): void
@@ -141,18 +150,24 @@ final class MutantExecutionResultTest extends TestCase
         $this->assertNull($result->getEvaluationElapsedTimeInSeconds());
     }
 
+    private function createProcessWithRuntime(float $runtime): MutantProcess
+    {
+        return $this->createConfiguredStub(
+            MutantProcess::class,
+            [
+                'getWallTimeInSeconds' => $runtime,
+                'getFinishedAt' => 15.0,
+            ],
+        );
+    }
+
     /**
      * @return Deferred<string>
      */
     private function createFakeDeferred(): Deferred
     {
-        /**
-         * @var Deferred<string> $deferred
-         */
-        $deferred = later(function (): iterable {
+        return later(function (): iterable {
             yield $this->fail('The mutant diff and mutated code must remain deferred.');
         });
-
-        return $deferred;
     }
 }

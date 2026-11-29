@@ -115,7 +115,7 @@ trait CreateMetricsCalculator
 
         $collector = new ResultsCollector();
         $collector->collect(
-            MutantExecutionResult::createFromEvaluation($mutant, $status, $history),
+            MutantExecutionResult::createFromEvaluation($mutant, $status, $history, scheduledAt: 0.0),
         );
 
         return $collector;
@@ -290,6 +290,7 @@ trait CreateMetricsCalculator
             [],
             0.0,
             [],
+            evaluationElapsedTime: null,
         );
     }
 

@@ -80,7 +80,7 @@ class MutantExecutionResult
         private readonly array $tests,
         private readonly float $processRuntime,
         private readonly array $evaluationHistory,
-        private readonly ?float $evaluationElapsedTime = null,
+        private readonly ?float $evaluationElapsedTime,
     ) {
         Assert::true(MutatorResolver::isValidMutator($mutatorClass), sprintf('Unknown mutator "%s"', $mutatorClass));
 
@@ -96,13 +96,11 @@ class MutantExecutionResult
         Mutant $mutant,
         DetectionStatus $detectionStatus,
         array $evaluationHistory,
-        ?float $scheduledAt = null,
+        float $scheduledAt,
     ): self {
         $mutation = $mutant->getMutation();
         $lastProcess = $evaluationHistory[array_key_last($evaluationHistory)];
-        $elapsedTime = $scheduledAt === null
-            ? null
-            : $lastProcess->getFinishedAt() - $scheduledAt;
+        $elapsedTime = $lastProcess->getFinishedAt() - $scheduledAt;
 
         return new self(
             $lastProcess->getProcess()->getCommandLine(),
@@ -242,7 +240,7 @@ class MutantExecutionResult
     }
 
     /**
-     * Seconds from first enqueue to final completion, or null when not observed.
+     * Seconds from first enqueue to final completion, or null for results without an evaluation history.
      */
     public function getEvaluationElapsedTimeInSeconds(): ?float
     {
@@ -297,6 +295,7 @@ class MutantExecutionResult
             $mutant->getTests(),
             0.0,
             [],
+            null,
         );
     }
 }
