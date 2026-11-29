@@ -54,8 +54,6 @@ use Webmozart\Assert\Assert;
  */
 class MutantExecutionResult
 {
-    private ?float $evaluationElapsedTime = null;
-
     private readonly string $mutatorClass;
 
     /**
@@ -82,6 +80,7 @@ class MutantExecutionResult
         private readonly array $tests,
         private readonly float $processRuntime,
         private readonly array $evaluationHistory,
+        private readonly ?float $evaluationElapsedTime = null,
     ) {
         Assert::true(MutatorResolver::isValidMutator($mutatorClass), sprintf('Unknown mutator "%s"', $mutatorClass));
 
@@ -97,9 +96,13 @@ class MutantExecutionResult
         Mutant $mutant,
         DetectionStatus $detectionStatus,
         array $evaluationHistory,
+        ?float $scheduledAt = null,
     ): self {
         $mutation = $mutant->getMutation();
         $lastProcess = $evaluationHistory[array_key_last($evaluationHistory)];
+        $elapsedTime = $scheduledAt === null
+            ? null
+            : $lastProcess->getFinishedAt() - $scheduledAt;
 
         return new self(
             $lastProcess->getProcess()->getCommandLine(),
@@ -119,6 +122,7 @@ class MutantExecutionResult
             $mutant->getTests(),
             $lastProcess->getWallTimeInSeconds(),
             $evaluationHistory,
+            $elapsedTime,
         );
     }
 
@@ -243,14 +247,6 @@ class MutantExecutionResult
     public function getEvaluationElapsedTimeInSeconds(): ?float
     {
         return $this->evaluationElapsedTime;
-    }
-
-    public function withEvaluationElapsedTime(float $evaluationElapsedTime): self
-    {
-        $clone = clone $this;
-        $clone->evaluationElapsedTime = $evaluationElapsedTime;
-
-        return $clone;
     }
 
     /**

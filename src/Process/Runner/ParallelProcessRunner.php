@@ -69,8 +69,6 @@ class ParallelProcessRunner implements ProcessRunner
 
     private bool $shouldStop = false;
 
-    private readonly ProcessQueue $queue;
-
     /**
      * @param non-negative-int $poll Delay (in milliseconds) to wait in-between two polls
      */
@@ -78,9 +76,8 @@ class ParallelProcessRunner implements ProcessRunner
         private readonly int $threadCount,
         private readonly int $poll = self::POLL_WAIT_IN_MS,
         private readonly DuoClock $clock = new DuoClock(),
-        ?ProcessQueue $queue = null,
+        private readonly ProcessQueue $queue = new ProcessQueue(),
     ) {
-        $this->queue = $queue ?? new ProcessQueue($clock);
     }
 
     public function stop(): void
@@ -201,8 +198,7 @@ class ParallelProcessRunner implements ProcessRunner
                 continue;
             }
 
-            $finishedAt = $this->clock->microtime();
-            $mutantProcess->markAsFinished($finishedAt);
+            $mutantProcess->markAsFinished($this->clock->microtime());
 
             $this->availableThreadIndexes[] = $indexedMutantProcess->threadIndex;
 
@@ -219,8 +215,6 @@ class ParallelProcessRunner implements ProcessRunner
             }
 
             // Only pass along processes that are completely done
-            $mutantProcessContainer->markAsFinished($finishedAt);
-
             yield $mutantProcessContainer;
         }
     }

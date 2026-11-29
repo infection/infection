@@ -59,6 +59,7 @@ final class MutantExecutionResultTest extends TestCase
                 'getProcess' => Process::fromShellCommandline('phpstan'),
                 'getResultOutput' => 'analysis failed',
                 'getWallTimeInSeconds' => 0.5,
+                'getFinishedAt' => 16.5,
             ],
         );
         $history = [
@@ -73,6 +74,7 @@ final class MutantExecutionResultTest extends TestCase
                 ->build(),
             DetectionStatus::ERROR,
             $history,
+            scheduledAt: 10.0,
         );
 
         $this->assertSame(DetectionStatus::ERROR, $result->getDetectionStatus());
@@ -80,6 +82,7 @@ final class MutantExecutionResultTest extends TestCase
         $this->assertSame('phpstan', $result->getProcessCommandLine());
         $this->assertSame('analysis failed', $result->getProcessOutput());
         $this->assertSame(0.5, $result->getProcessRuntime());
+        $this->assertSame(6.5, $result->getEvaluationElapsedTimeInSeconds());
     }
 
     /**
@@ -98,16 +101,13 @@ final class MutantExecutionResultTest extends TestCase
 
             return $process;
         }, $attempts);
-        $original = MutantExecutionResult::createFromEvaluation($mutant, DetectionStatus::ESCAPED, $history);
-        $result = $original->withEvaluationElapsedTime(6.5);
+        $result = MutantExecutionResult::createFromEvaluation($mutant, DetectionStatus::ESCAPED, $history);
 
         $this->assertSame($activeTime, $result->getEvaluationActiveTimeInSeconds());
-        $this->assertSame(6.5, $result->getEvaluationElapsedTimeInSeconds());
+        $this->assertNull($result->getEvaluationElapsedTimeInSeconds());
         $this->assertSame(DetectionStatus::ESCAPED, $result->getDetectionStatus());
-        $this->assertNull($original->getEvaluationElapsedTimeInSeconds());
         $this->assertSame($history, $result->getEvaluationHistory());
         $this->assertSame($finalRuntime, $result->getProcessRuntime());
-        $this->assertSame($original->getProcessOutput(), $result->getProcessOutput());
     }
 
     public static function timedHistoryProvider(): iterable
