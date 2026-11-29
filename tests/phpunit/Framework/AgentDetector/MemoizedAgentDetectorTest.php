@@ -33,10 +33,10 @@
 
 declare(strict_types=1);
 
-namespace Infection\Tests\Environment;
+namespace Infection\Tests\Framework\AgentDetector;
 
 use Ergebnis\AgentDetector\Detector as AgentDetectorContract;
-use Infection\Environment\MemoizedAgentDetector;
+use Infection\Framework\AgentDetector\MemoizedAgentDetector;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
