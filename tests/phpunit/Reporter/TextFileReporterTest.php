@@ -90,7 +90,7 @@ final class TextFileReporterTest extends TestCase
         bool $debugVerbosity,
         bool $debugMode,
         bool $withTestAttempt,
-        string $expectedSection,
+        string $expected,
     ): void {
         $reporter = new TextFileReporter(
             self::createEvaluationHistoryResultsCollector($withTestAttempt),
@@ -99,9 +99,12 @@ final class TextFileReporterTest extends TestCase
             $debugMode,
         );
 
-        $sections = array_map(Str::toUnixLineEndings(...), $reporter->getLines());
+        $sections = array_map(
+            Str::toUnixLineEndings(...),
+            $reporter->getLines(),
+        );
 
-        $this->assertContains($expectedSection, $sections);
+        $this->assertContains($expected, $sections);
     }
 
     public static function evaluationHistoryProvider(): iterable

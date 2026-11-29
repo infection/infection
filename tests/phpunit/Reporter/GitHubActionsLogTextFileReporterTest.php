@@ -94,6 +94,7 @@ final class GitHubActionsLogTextFileReporterTest extends TestCase
             false,
             true,
         );
+
         $expected = <<<'TXT'
             ::group::Killed by Static Analysis mutants
             1) src/Foo.php:10    [M] For_ [ID] abc123def456
@@ -112,9 +113,12 @@ final class GitHubActionsLogTextFileReporterTest extends TestCase
 
             TXT;
 
-        $sections = array_map(Str::toUnixLineEndings(...), $reporter->getLines());
+        $actual = array_map(
+            Str::toUnixLineEndings(...),
+            $reporter->getLines(),
+        );
 
-        $this->assertContains($expected, $sections);
+        $this->assertContains($expected, $actual);
     }
 
     public static function emptyMetricsProvider(): iterable
