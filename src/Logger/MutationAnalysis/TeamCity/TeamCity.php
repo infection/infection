@@ -255,13 +255,10 @@ final readonly class TeamCity
      */
     private static function escapeValue(string|int|float $value): string
     {
-        $escapedValue = sprintf(
-            '\'%s\'',
-            str_replace(
-                self::CHARACTERS_TO_ESCAPE,
-                self::ESCAPED_CHARACTERS,
-                (string) $value,
-            ),
+        $escapedValue = str_replace(
+            self::CHARACTERS_TO_ESCAPE,
+            self::ESCAPED_CHARACTERS,
+            (string) $value,
         );
 
         if (is_string($value) && str_contains($value, '\u')) {
@@ -272,6 +269,6 @@ final readonly class TeamCity
             );
         }
 
-        return $escapedValue;
+        return sprintf('\'%s\'', $escapedValue);
     }
 }
