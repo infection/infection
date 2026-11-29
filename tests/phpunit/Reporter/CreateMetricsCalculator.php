@@ -35,21 +35,28 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Reporter;
 
-use function array_key_last;
 use Infection\Framework\Str;
 use Infection\Metrics\Collector;
 use Infection\Metrics\MetricsCalculator;
 use Infection\Metrics\ResultsCollector;
 use Infection\Mutant\DetectionStatus;
-use Infection\Mutant\EvaluationAttemptResult;
-use Infection\Mutant\EvaluationProcessDetails;
+use Infection\Mutant\Mutant;
 use Infection\Mutant\MutantExecutionResult;
 use Infection\Mutator\Loop\For_;
 use Infection\Mutator\Regex\PregQuote;
+use Infection\Process\MutantProcess;
 use Infection\Testing\MutatorName;
-use Infection\Tests\Mutant\MutantExecutionResultBuilder;
+use Infection\Testing\TestFramework\Debug\FixedMutantProcessDetectionStatusResolver;
+use Infection\Tests\Mutant\MutantBuilder;
+use Infection\Tests\Mutation\MutationBuilder;
+use Infection\Tests\Process\MutantProcessBuilder;
 use function Later\now;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Process\Process;
 
+/**
+ * @phpstan-require-extends TestCase
+ */
 trait CreateMetricsCalculator
 {
     private static string $originalFilePrefix = '';
@@ -72,49 +79,56 @@ trait CreateMetricsCalculator
         return $collector;
     }
 
-    /**
-     * @param non-empty-list<EvaluationAttemptResult>|null $history
-     */
     private static function createEvaluationHistoryResultsCollector(
         bool $withTestAttempt = true,
         DetectionStatus $status = DetectionStatus::ESCAPED,
-        ?array $history = null,
     ): ResultsCollector {
-        if ($history === null) {
-            $history = [new EvaluationAttemptResult(
-                'PHPStan',
-                $status,
-                'PHPStan output',
-                new EvaluationProcessDetails('vendor/bin/phpstan', 0.25),
-            )];
-
-            if ($withTestAttempt) {
-                $history = [
-                    new EvaluationAttemptResult(
-                        'PHPUnit',
-                        DetectionStatus::ESCAPED,
-                        "\nPHPUnit output \r\nnext line \n",
-                        new EvaluationProcessDetails('vendor/bin/phpunit', 1.0),
-                    ),
-                    ...$history,
-                ];
-            }
-        }
-
-        $lastAttempt = $history[array_key_last($history)];
-        $result = MutantExecutionResultBuilder::withMinimalTestData()
-            ->withMutantDiff('mutant diff')
-            ->withProcessCommandLine($lastAttempt->process?->commandLine ?? '')
-            ->withProcessOutput($lastAttempt->output)
-            ->withProcessRuntime($lastAttempt->process?->runtime ?? 0.0)
-            ->withDetectionStatus($status)
-            ->withEvaluationHistory($history)
+        $mutation = MutationBuilder::withMinimalTestData()->withHash('abc123def456')->build();
+        $mutant = MutantBuilder::withMinimalTestData()
+            ->withMutation($mutation)
+            ->withDiff('mutant diff')
             ->build()
         ;
+        $history = [];
+
+        if ($withTestAttempt) {
+            $history[] = self::createCompletedReporterProcess(
+                $mutant,
+                'PHPUnit',
+                'vendor/bin/phpunit',
+                "\nPHPUnit output \r\nnext line \n",
+            );
+        }
+
+        $history[] = self::createCompletedReporterProcess($mutant, 'PHPStan', 'vendor/bin/phpstan', 'PHPStan output', $status);
+
         $collector = new ResultsCollector();
-        $collector->collect($result);
+        $collector->collect(MutantExecutionResult::createFromEvaluation($mutant, $status, $history));
 
         return $collector;
+    }
+
+    private static function createCompletedReporterProcess(
+        Mutant $mutant,
+        string $framework,
+        string $command,
+        string $output,
+        DetectionStatus $status = DetectionStatus::ESCAPED,
+    ): MutantProcess {
+        $process = self::createConfiguredStub(
+            Process::class,
+            ['getCommandLine' => $command, 'getOutput' => $output],
+        );
+        $attempt = MutantProcessBuilder::withMinimalTestData()
+            ->withMutant($mutant)
+            ->withProcess($process)
+            ->withTestFrameworkName($framework)
+            ->withDetectionStatusResolver(new FixedMutantProcessDetectionStatusResolver($status))
+            ->build()
+        ;
+        $attempt->markAsFinished();
+
+        return $attempt;
     }
 
     private static function feedCollector(Collector $collector): void
