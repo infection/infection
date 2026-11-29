@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Reporter;
 
 use function array_map;
+use function array_merge;
 use function array_push;
 use function count;
 use function explode;
@@ -192,27 +193,33 @@ abstract readonly class BaseTextFileReporter implements LineMutationTestingResul
         $history = $result->getEvaluationHistory();
 
         if (count($history) <= 1) {
-            return $this->getProcessLines($result->getProcessCommandLine(), $result->getProcessOutput());
+            return $this->getProcessLines(
+                $result->getProcessCommandLine(),
+                $result->getProcessOutput(),
+            );
         }
 
-        $lines = [];
+        $historiesLines = [];
 
         foreach ($history as $process) {
-            $processLines = $this->getProcessLines(
+            $historiesLines[] = $this->getProcessLines(
                 $process->getProcess()->getCommandLine(),
                 $process->getResultOutput(),
                 $process->getTestFrameworkName(),
             );
-            array_push($lines, ...$processLines);
         }
 
-        return $lines;
+        return array_merge(...$historiesLines);
     }
 
     /**
      * @return list<string>
      */
-    private function getProcessLines(string $commandLine, string $output, ?string $evaluator = null): array
+    private function getProcessLines(
+        string $commandLine,
+        string $output,
+        ?string $evaluator = null,
+    ): array
     {
         $lines = [''];
 
