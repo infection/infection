@@ -829,10 +829,20 @@ final class MutationTestingRunnerTest extends TestCase
     public function test_it_emits_one_final_event_after_all_evaluators_finish(): void
     {
         $mutation = $this->createMutation(0);
-        $mutant = MutantBuilder::withCompleteTestData()->withMutation($mutation)->build();
-        $first = $this->createDryRunMutantProcess($mutant, 'PHPUnit', DetectionStatus::ESCAPED);
-        $last = $this->createDryRunMutantProcess($mutant, 'PHPStan', DetectionStatus::ERROR);
-        $this->mutantFactoryMock->method('create')->willReturn($mutant);
+
+        $mutant = MutantBuilder::withCompleteTestData()
+            ->withMutation($mutation)
+            ->build()
+        ;
+
+        $firstMutantProcess = $this->createDryRunMutantProcess($mutant, 'PHPUnit', DetectionStatus::ESCAPED);
+        $lastMutantProcess = $this->createDryRunMutantProcess($mutant, 'PHPStan', DetectionStatus::ERROR);
+
+        $this->mutantFactoryMock
+            ->method('create')
+            ->willReturn($mutant)
+        ;
+
         $assertNoFinalEvent = function (): void {
             $finished = array_filter(
                 $this->eventDispatcher->getEvents(),
@@ -840,22 +850,33 @@ final class MutationTestingRunnerTest extends TestCase
             );
             $this->assertSame([], $finished);
         };
-        $this->testFrameworkMock->expects($this->once())->method('test')->willReturnCallback(
-            static function () use ($assertNoFinalEvent, $mutant, $first): MutantProcessContainer {
-                $assertNoFinalEvent();
 
-                return MutantProcessContainer::from($mutant, static fn (): MutantProcess => $first);
-            },
-        );
+        $this->testFrameworkMock
+            ->expects($this->once())
+            ->method('test')
+            ->willReturnCallback(
+                static function () use ($assertNoFinalEvent, $mutant, $firstMutantProcess): MutantProcessContainer {
+                    $assertNoFinalEvent();
+
+                    return MutantProcessContainer::from($mutant, static fn (): MutantProcess => $firstMutantProcess);
+                },
+            )
+        ;
+
         $analysis = $this->createMock(TestFramework::class);
-        $analysis->expects($this->once())->method('test')->willReturnCallback(
-            static function () use ($assertNoFinalEvent, $mutant, $last): MutantProcessContainer {
-                $assertNoFinalEvent();
+        $analysis
+            ->expects($this->once())
+            ->method('test')->willReturnCallback(
+                static function () use ($assertNoFinalEvent, $mutant, $lastMutantProcess): MutantProcessContainer {
+                    $assertNoFinalEvent();
 
-                return MutantProcessContainer::from($mutant, static fn (): MutantProcess => $last);
-            },
-        );
+                    return MutantProcessContainer::from($mutant, static fn (): MutantProcess => $lastMutantProcess);
+                },
+            )
+        ;
+
         $framework = new CombinedTestFramework($this->testFrameworkMock, $analysis);
+
         $runner = new MutationTestingRunner(
             $framework,
             $this->mutantFactoryMock,
@@ -870,13 +891,18 @@ final class MutationTestingRunnerTest extends TestCase
 
         $runner->run([$mutation]);
 
-        $finished = array_values(array_filter(
-            $this->eventDispatcher->getEvents(),
-            static fn (object $event): bool => $event instanceof MutantProcessWasFinished,
-        ));
-        $this->assertCount(1, $finished);
-        $this->assertSame([$first, $last], $finished[0]->executionResult->getEvaluationHistory());
-        $this->assertSame(DetectionStatus::ERROR, $finished[0]->executionResult->getDetectionStatus());
+        $finishedEvents = array_values(
+            array_filter(
+                $this->eventDispatcher->getEvents(),
+                static fn (object $event): bool => $event instanceof MutantProcessWasFinished,
+            ),
+        );
+
+        $this->assertCount(1, $finishedEvents);
+        $finishedEvent = $finishedEvents[0];
+
+        $this->assertSame([$firstMutantProcess, $lastMutantProcess], $finishedEvent->executionResult->getEvaluationHistory());
+        $this->assertSame(DetectionStatus::ERROR, $finishedEvent->executionResult->getDetectionStatus());
     }
 
     private function createDryRunMutantProcess(Mutant $mutant, string $testFrameworkName, DetectionStatus $status): MutantProcess
@@ -1006,7 +1032,10 @@ final class MutationTestingRunnerTest extends TestCase
     private function buildCoveredMutantProcessContainer(): MutantProcessContainer
     {
         $process = $this->createStub(MutantProcess::class);
-        $process->method('getResult')->willReturn(DetectionStatus::ESCAPED);
+        $process
+            ->method('getResult')
+            ->willReturn(DetectionStatus::ESCAPED)
+        ;
 
         return MutantProcessContainer::from(
             MutantBuilder::withMinimalTestData()->build(),
@@ -1048,7 +1077,12 @@ final class MutationTestingRunnerTest extends TestCase
                 $actual[] = $value->getCurrent();
             }
 
-            return array_map(static fn (MutantProcessContainer $pipe) => $pipe->getCurrent(), $expected) === $actual;
+            $currents = array_map(
+                static fn (MutantProcessContainer $pipe) => $pipe->getCurrent(),
+                $expected,
+            );
+
+            return $currents === $actual;
         });
     }
 
