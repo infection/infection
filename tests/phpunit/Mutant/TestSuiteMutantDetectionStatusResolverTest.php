@@ -56,12 +56,12 @@ final class TestSuiteMutantDetectionStatusResolverTest extends TestCase
         $mutant = MutantBuilder::withMinimalTestData()->build();
         $frameworkResolver = $this->createMock(MutantProcessDetectionStatusResolver::class);
         $frameworkResolver->expects($this->never())->method('resolve');
+
         $resolver = new TestSuiteMutantDetectionStatusResolver($frameworkResolver, $mutant, 10.0);
 
-        $this->assertSame(
-            DetectionStatus::NOT_COVERED,
-            $resolver->resolve('test output', 17, timedOut: true),
-        );
+        $detectionStatus = $resolver->resolve('test output', 17, timedOut: true);
+
+        $this->assertSame(DetectionStatus::NOT_COVERED, $detectionStatus);
     }
 
     #[DataProvider('timeoutProvider')]
@@ -81,9 +81,13 @@ final class TestSuiteMutantDetectionStatusResolverTest extends TestCase
         $frameworkResolver = $this->createMock(MutantProcessDetectionStatusResolver::class);
 
         if ($expected === DetectionStatus::SKIPPED) {
-            $frameworkResolver->expects($this->never())->method('resolve');
+            $frameworkResolver
+                ->expects($this->never())
+                ->method('resolve')
+            ;
         } else {
-            $frameworkResolver->expects($this->once())
+            $frameworkResolver
+                ->expects($this->once())
                 ->method('resolve')
                 ->with('test output', 17, $timedOut)
                 ->willReturn($expected)
@@ -92,7 +96,9 @@ final class TestSuiteMutantDetectionStatusResolverTest extends TestCase
 
         $resolver = new TestSuiteMutantDetectionStatusResolver($frameworkResolver, $mutant, $timeout);
 
-        $this->assertSame($expected, $resolver->resolve('test output', 17, $timedOut));
+        $detectionStatus = $resolver->resolve('test output', 17, $timedOut);
+
+        $this->assertSame($expected, $detectionStatus);
     }
 
     public static function timeoutProvider(): iterable
@@ -117,13 +123,16 @@ final class TestSuiteMutantDetectionStatusResolverTest extends TestCase
             ->with(DryRunProcess::PASSING_TEST_OUTPUT)
             ->willReturn(true)
         ;
+
         $mutant = MutantBuilder::withCompleteTestData()->build();
         $dryRunProcess = new DryRunProcess(['phpunit']);
+
         $resolver = new TestSuiteMutantDetectionStatusResolver(
             new LegacyMutantDetectionStatusResolver($adapter),
             $mutant,
             $dryRunProcess->getTimeout(),
         );
+
         $process = new MutantProcess(
             $dryRunProcess,
             $mutant,

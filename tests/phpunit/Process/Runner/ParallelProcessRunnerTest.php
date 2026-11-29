@@ -48,6 +48,7 @@ use Infection\Process\Runner\ParallelProcessRunner;
 use Infection\Process\Runner\ProcessQueue;
 use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
 use Infection\TestFramework\Mago\Mutant\MagoMutantDetectionStatusResolver;
+use Infection\Testing\TestFramework\Debug\FixedMutantProcessDetectionStatusResolver;
 use Infection\Tests\Fixtures\Process\DummyMutantProcess;
 use Infection\Tests\Mutant\MutantBuilder;
 use Infection\Tests\Process\MutantProcessBuilder;
@@ -531,11 +532,14 @@ final class ParallelProcessRunnerTest extends TestCase
             $mutantProcess = new DummyMutantProcess(
                 $process,
                 MutantBuilder::withMinimalTestData()->build(),
-                $this->createDetectionStatusResolver(),
+                new FixedMutantProcessDetectionStatusResolver(DetectionStatus::KILLED_BY_TESTS),
                 false,
             );
 
-            $processes[] = MutantProcessContainer::from(MutantBuilder::withMinimalTestData()->build(), static fn (): MutantProcess => $mutantProcess);
+            $processes[] = MutantProcessContainer::from(
+                MutantBuilder::withMinimalTestData()->build(),
+                static fn (): MutantProcess => $mutantProcess,
+            );
         }
 
         // Run the processes - the while loop should execute because hasProcessesThatCouldBeFreed returns true
@@ -597,11 +601,14 @@ final class ParallelProcessRunnerTest extends TestCase
             $mutantProcess = new DummyMutantProcess(
                 $process,
                 MutantBuilder::withMinimalTestData()->build(),
-                $this->createDetectionStatusResolver(),
+                new FixedMutantProcessDetectionStatusResolver(DetectionStatus::KILLED_BY_TESTS),
                 false,
             );
 
-            $processes[] = MutantProcessContainer::from(MutantBuilder::withMinimalTestData()->build(), static fn (): MutantProcess => $mutantProcess);
+            $processes[] = MutantProcessContainer::from(
+                MutantBuilder::withMinimalTestData()->build(),
+                static fn (): MutantProcess => $mutantProcess,
+            );
         }
 
         // Setup queue mock to return the processes
@@ -618,29 +625,35 @@ final class ParallelProcessRunnerTest extends TestCase
     public function test_it_yields_once_after_running_each_process_in_order(): void
     {
         $mutant = MutantBuilder::withCompleteTestData()->build();
-        $createAttempt = function (string $framework, DetectionStatus $status) use ($mutant): MutantProcess {
-            $process = $this->createMock(Process::class);
-            $process->expects($this->once())->method('start')->with(null, ['INFECTION' => '1', 'TEST_TOKEN' => 1]);
-            $process->expects($this->once())->method('isRunning')->willReturn(false);
-            $process->expects($this->never())->method('checkTimeout');
-            $resolver = $this->createMock(MutantProcessDetectionStatusResolver::class);
-            $resolver->expects($this->once())->method('resolve')->willReturn($status);
 
-            return new MutantProcess($process, $mutant, $framework, $resolver, includeErrorOutput: false);
-        };
+        $firstAttempt = $this->createAttempt($mutant, 'PHPUnit', DetectionStatus::ESCAPED);
+        $lastAttempt = $this->createAttempt($mutant, 'Mago', DetectionStatus::KILLED_BY_STATIC_ANALYSIS);
 
-        $firstAttempt = $createAttempt('PHPUnit', DetectionStatus::ESCAPED);
-        $lastAttempt = $createAttempt('Mago', DetectionStatus::KILLED_BY_STATIC_ANALYSIS);
         $evaluation = MutantProcessContainer::from($mutant, static fn (): MutantProcess => $firstAttempt)
             ->append(static fn (): MutantProcess => $lastAttempt)
         ;
+
         $runner = new ParallelProcessRunner(1, 0, new TimeSpy());
 
-        $finished = iterator_to_array($runner->run([$evaluation]), false);
+        $completedEvaluations = take($runner->run([$evaluation]))->toList();
 
-        $this->assertSame([$evaluation], $finished);
-        $this->assertSame([$firstAttempt, $lastAttempt], $finished[0]->getMutantExecutionResult()->getEvaluationHistory());
-        $this->assertSame(DetectionStatus::KILLED_BY_STATIC_ANALYSIS, $finished[0]->getMutantExecutionResult()->getDetectionStatus());
+        $this->assertSame([$evaluation], $completedEvaluations);
+
+        $completedEvaluation = $completedEvaluations[0];
+
+        $this->assertSame([$firstAttempt, $lastAttempt], $completedEvaluation->getMutantExecutionResult()->getEvaluationHistory());
+        $this->assertSame(DetectionStatus::KILLED_BY_STATIC_ANALYSIS, $completedEvaluation->getMutantExecutionResult()->getDetectionStatus());
+    }
+
+    private function createAttempt(Mutant $mutant, string $framework, DetectionStatus $status): MutantProcess
+    {
+        return new MutantProcess(
+            $this->createProcessThatFinishesImmediately(1),
+            $mutant,
+            $framework,
+            new FixedMutantProcessDetectionStatusResolver($status),
+            includeErrorOutput: false,
+        );
     }
 
     private function runWithAllKindsOfProcesses(int $threadCount): void
@@ -662,46 +675,48 @@ final class ParallelProcessRunnerTest extends TestCase
         $this->assertSame(10, iterator_count($executedProcesses));
     }
 
-    private function createDetectionStatusResolver(): MutantProcessDetectionStatusResolver
-    {
-        $resolver = $this->createStub(MutantProcessDetectionStatusResolver::class);
-        $resolver->method('resolve')->willReturn(DetectionStatus::KILLED_BY_TESTS);
-
-        return $resolver;
-    }
-
     private function createMutantProcessContainer(int $threadIndex): MutantProcessContainer
     {
-        $processMock = $this->createMock(Process::class);
-        $processMock
+        $process = $this->createProcessThatFinishesImmediately($threadIndex);
+
+        return $this->createDummyMutantProcessContainer($process);
+    }
+
+    private function createProcessThatFinishesImmediately(int $threadIndex): Process
+    {
+        $process = $this->createMock(Process::class);
+        $process
             ->expects($this->once())
             ->method('start')
-            ->with(null, [
-                'INFECTION' => '1',
-                'TEST_TOKEN' => $threadIndex,
-            ])
+            ->with(
+                null,
+                [
+                    'INFECTION' => '1',
+                    'TEST_TOKEN' => $threadIndex,
+                ],
+            )
         ;
-        $processMock
+        $process
             ->expects($this->never())
             ->method('checkTimeout')
         ;
-        $processMock
+        $process
             ->expects($this->once())
             ->method('isRunning')
             ->willReturn(false)
         ;
 
-        return $this->createDummyMutantProcessContainer($processMock);
+        return $process;
     }
 
     private function createDummyMutantProcessContainer(Process $processMock): MutantProcessContainer
     {
         return MutantProcessContainer::from(
             MutantBuilder::withMinimalTestData()->build(),
-            fn (): MutantProcess => new DummyMutantProcess(
+            static fn (): MutantProcess => new DummyMutantProcess(
                 $processMock,
                 MutantBuilder::withMinimalTestData()->build(),
-                $this->createDetectionStatusResolver(),
+                new FixedMutantProcessDetectionStatusResolver(DetectionStatus::KILLED_BY_TESTS),
                 false,
             ),
         );
@@ -709,43 +724,12 @@ final class ParallelProcessRunnerTest extends TestCase
 
     private function createMutantProcessContainerWithNextMutantProcess(int $threadCount): MutantProcessContainer
     {
-        $phpUnitProcessMock = $this->createMock(Process::class);
-        $phpUnitProcessMock
-            ->expects($this->once())
-            ->method('start')
-            ->with(null, [
-                'INFECTION' => '1',
-                'TEST_TOKEN' => 1,
-            ])
-        ;
-        $phpUnitProcessMock
-            ->expects($this->never())
-            ->method('checkTimeout')
-        ;
-        $phpUnitProcessMock
-            ->expects($this->once())
-            ->method('isRunning')
-            ->willReturn(false)
-        ;
+        $phpUnitProcessMock = $this->createProcessThatFinishesImmediately(1);
 
-        $nextProcessMock = $this->createMock(Process::class);
-        $nextProcessMock
-            ->expects($this->once())
-            ->method('start')
-            ->with(null, [
-                'INFECTION' => '1',
-                'TEST_TOKEN' => $threadCount === 0 ? 1 : (1 % $threadCount) + 1,
-            ])
-        ;
-        $nextProcessMock
-            ->expects($this->never())
-            ->method('checkTimeout')
-        ;
-        $nextProcessMock
-            ->expects($this->once())
-            ->method('isRunning')
-            ->willReturn(false)
-        ;
+        $nextThreadIndex = $threadCount === 0
+            ? 1
+            : (1 % $threadCount) + 1;
+        $nextProcessMock = $this->createProcessThatFinishesImmediately($nextThreadIndex);
 
         $resolver = $this->createMock(MutantProcessDetectionStatusResolver::class);
 
@@ -759,7 +743,7 @@ final class ParallelProcessRunnerTest extends TestCase
         $nextMutantProcessBuilder = MutantProcessBuilder::withMinimalTestData()
             ->withProcess($nextProcessMock)
             ->withMutant($mutant)
-            ->withDetectionStatusResolver($this->createDetectionStatusResolver())
+            ->withDetectionStatusResolver(new FixedMutantProcessDetectionStatusResolver(DetectionStatus::KILLED_BY_TESTS))
             ->withTestFrameworkName('Evaluator')
         ;
 
@@ -797,10 +781,10 @@ final class ParallelProcessRunnerTest extends TestCase
 
         return MutantProcessContainer::from(
             MutantBuilder::withMinimalTestData()->build(),
-            fn (): MutantProcess => new DummyMutantProcess(
+            static fn (): MutantProcess => new DummyMutantProcess(
                 $processMock,
                 MutantBuilder::withMinimalTestData()->build(),
-                $this->createDetectionStatusResolver(),
+                new FixedMutantProcessDetectionStatusResolver(DetectionStatus::KILLED_BY_TESTS),
                 true,
             ),
         );

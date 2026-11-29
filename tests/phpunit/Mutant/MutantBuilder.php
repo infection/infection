@@ -39,15 +39,21 @@ use Infection\Mutant\Mutant;
 use Infection\Mutation\Mutation;
 use Infection\Tests\Mutation\MutationBuilder;
 use InvalidArgumentException;
+use function is_string;
+use Later\Interfaces\Deferred;
 use function Later\now;
 
 final class MutantBuilder
 {
+    /**
+     * @param Deferred<string>|string $mutatedCode
+     * @param Deferred<string>|string $diff
+     */
     private function __construct(
         private string $mutantFilePath,
         private Mutation $mutation,
-        private string $mutatedCode,
-        private string $diff,
+        private Deferred|string $mutatedCode,
+        private Deferred|string $diff,
         private string $prettyPrintedOriginalCode,
     ) {
     }
@@ -171,7 +177,10 @@ final class MutantBuilder
         return $clone;
     }
 
-    public function withMutatedCode(string $mutatedCode): self
+    /**
+     * @param Deferred<string>|string $mutatedCode
+     */
+    public function withMutatedCode(Deferred|string $mutatedCode): self
     {
         $clone = clone $this;
         $clone->mutatedCode = $mutatedCode;
@@ -179,7 +188,10 @@ final class MutantBuilder
         return $clone;
     }
 
-    public function withDiff(string $diff): self
+    /**
+     * @param Deferred<string>|string $diff
+     */
+    public function withDiff(Deferred|string $diff): self
     {
         $clone = clone $this;
         $clone->diff = $diff;
@@ -197,11 +209,18 @@ final class MutantBuilder
 
     public function build(): Mutant
     {
+        $mutatedCode = is_string($this->mutatedCode)
+            ? now($this->mutatedCode)
+            : $this->mutatedCode;
+        $diff = is_string($this->diff)
+            ? now($this->diff)
+            : $this->diff;
+
         return new Mutant(
             $this->mutantFilePath,
             $this->mutation,
-            now($this->mutatedCode),
-            now($this->diff),
+            $mutatedCode,
+            $diff,
             $this->prettyPrintedOriginalCode,
         );
     }
