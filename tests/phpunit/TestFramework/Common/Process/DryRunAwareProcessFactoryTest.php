@@ -47,6 +47,7 @@ final class DryRunAwareProcessFactoryTest extends TestCase
     public function test_it_creates_an_unstarted_process(): void
     {
         $factory = new DryRunAwareProcessFactory(false);
+
         $process = $factory->create(['php', 'tests with spaces.php'], 20.0);
 
         $this->assertSame(Process::class, $process::class);
@@ -59,8 +60,9 @@ final class DryRunAwareProcessFactoryTest extends TestCase
     {
         $command = ['php', 'tests with spaces.php'];
         $factory = new DryRunAwareProcessFactory(true);
-        $process = $factory->create($command, 20.0);
         $expectedCommandLine = (new Process($command))->getCommandLine();
+
+        $process = $factory->create($command, 20.0);
 
         $this->assertInstanceOf(DryRunProcess::class, $process);
         $this->assertTrue($process->isTerminated());
