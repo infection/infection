@@ -9,12 +9,6 @@ parameters:
 		-
 			rawMessage: 'Inject a clock instead of using microtime().'
 			identifier: infection.directTimeFunction
-			count: 1
-			path: ../src/Process/MutantProcess.php
-
-		-
-			rawMessage: 'Inject a clock instead of using microtime().'
-			identifier: infection.directTimeFunction
 			count: 2
 			path: ../src/Resource/Time/Stopwatch.php
 

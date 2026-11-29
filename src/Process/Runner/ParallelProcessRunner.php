@@ -87,6 +87,7 @@ class ParallelProcessRunner implements ProcessRunner
 
     /**
      * @param iterable<MutantProcessContainer> $processContainers
+     *
      * @return iterable<MutantProcessContainer>
      */
     public function run(iterable $processContainers): iterable
@@ -197,7 +198,7 @@ class ParallelProcessRunner implements ProcessRunner
                 continue;
             }
 
-            $mutantProcess->markAsFinished();
+            $mutantProcess->markAsFinished($this->clock->microtime());
 
             $this->availableThreadIndexes[] = $indexedMutantProcess->threadIndex;
 
