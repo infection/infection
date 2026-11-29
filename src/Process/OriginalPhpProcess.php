@@ -83,6 +83,10 @@ final class OriginalPhpProcess extends Process
             return false;
         }
 
+        if (!extension_loaded('xdebug')) {
+            return false;
+        }
+
         // The last case: Xdebug 3+ running inactive.
         return true;
 
