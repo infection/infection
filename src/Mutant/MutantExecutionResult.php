@@ -223,23 +223,24 @@ class MutantExecutionResult
     /**
      * Sum of completed process runtimes in seconds, excluding queue time.
      */
-    public function getEvaluationActiveTime(): float
+    public function getEvaluationActiveTimeInSeconds(): float
     {
         if ($this->evaluationHistory === []) {
             return $this->processRuntime;
         }
 
-        return array_sum(array_map(
-            static fn (MutantProcess $attempt): float => $attempt->getWallTimeInSeconds(),
-            $this->evaluationHistory,
-        ));
+        return array_sum(
+            array_map(
+                static fn (MutantProcess $attempt): float => $attempt->getWallTimeInSeconds(),
+                $this->evaluationHistory,
+            ),
+        );
     }
 
     /**
      * Seconds from first enqueue to final completion, or null when not observed.
-     * This excludes mutation generation and heuristic suppression.
      */
-    public function getEvaluationElapsedTime(): ?float
+    public function getEvaluationElapsedTimeInSeconds(): ?float
     {
         return $this->evaluationElapsedTime;
     }

@@ -182,11 +182,11 @@ final class MutantProcessContainerTest extends TestCase
         $actual = $container->getMutantExecutionResult();
 
         $this->assertSame($expectedHistory, $actual->getEvaluationHistory());
-        $this->assertSame(5.0, $actual->getEvaluationElapsedTime());
+        $this->assertSame(5.0, $actual->getEvaluationElapsedTimeInSeconds());
         $expectedActiveTime = $secondStatus === null
             ? 1.25
             : 1.5;
-        $this->assertSame($expectedActiveTime, $actual->getEvaluationActiveTime());
+        $this->assertSame($expectedActiveTime, $actual->getEvaluationActiveTimeInSeconds());
         $this->assertSame($expectedStatus, $actual->getDetectionStatus());
         $this->assertSame($expectedCommand, $actual->getProcessCommandLine());
         $this->assertSame($expectedOutput, $actual->getProcessOutput());
@@ -203,7 +203,7 @@ final class MutantProcessContainerTest extends TestCase
         );
         $container->getCurrent();
 
-        $this->assertNull($container->getMutantExecutionResult()->getEvaluationElapsedTime());
+        $this->assertNull($container->getMutantExecutionResult()->getEvaluationElapsedTimeInSeconds());
     }
 
     public function test_it_cannot_report_elapsed_time_before_final_completion(): void

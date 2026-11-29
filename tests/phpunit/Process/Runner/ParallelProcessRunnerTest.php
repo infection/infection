@@ -100,8 +100,8 @@ final class ParallelProcessRunnerTest extends TestCase
 
         $result = $container->getMutantExecutionResult();
 
-        $this->assertSame(0.0, $result->getEvaluationActiveTime());
-        $this->assertSame(1.0, $result->getEvaluationElapsedTime());
+        $this->assertSame(0.0, $result->getEvaluationActiveTimeInSeconds());
+        $this->assertSame(1.0, $result->getEvaluationElapsedTimeInSeconds());
         $this->assertSame([$first, $second], $result->getEvaluationHistory());
     }
 
@@ -160,8 +160,8 @@ final class ParallelProcessRunnerTest extends TestCase
             ? 6.0
             : 7.5;
         $this->assertSame($expectedRuntime, $result->getProcessRuntime());
-        $this->assertSame($expectedActiveTime, $result->getEvaluationActiveTime());
-        $this->assertSame($expectedElapsedTime, $result->getEvaluationElapsedTime());
+        $this->assertSame($expectedActiveTime, $result->getEvaluationActiveTimeInSeconds());
+        $this->assertSame($expectedElapsedTime, $result->getEvaluationElapsedTimeInSeconds());
     }
 
     public static function timedEvaluationProvider(): iterable
@@ -757,8 +757,8 @@ final class ParallelProcessRunnerTest extends TestCase
         $this->assertCount(2, $history);
         $this->assertNotSame($history[0], $history[1]);
         $this->assertSame(DetectionStatus::ERROR, $result->getDetectionStatus());
-        $this->assertSame(2.5, $result->getEvaluationActiveTime());
-        $this->assertSame(3.0, $result->getEvaluationElapsedTime());
+        $this->assertSame(2.5, $result->getEvaluationActiveTimeInSeconds());
+        $this->assertSame(3.0, $result->getEvaluationElapsedTimeInSeconds());
         $this->assertSame($result, $evaluation->getMutantExecutionResult());
     }
 
@@ -803,8 +803,8 @@ final class ParallelProcessRunnerTest extends TestCase
         $this->assertSame($thirdProcess, $history[2]);
         $this->assertSame('Last process', $history[3]->getTestFrameworkName());
         $this->assertSame(DetectionStatus::KILLED_BY_STATIC_ANALYSIS, $result->getDetectionStatus());
-        $this->assertSame(3.0, $result->getEvaluationActiveTime());
-        $this->assertSame(4.75, $result->getEvaluationElapsedTime());
+        $this->assertSame(3.0, $result->getEvaluationActiveTimeInSeconds());
+        $this->assertSame(4.75, $result->getEvaluationElapsedTimeInSeconds());
         $this->assertSame($result, $combined->getMutantExecutionResult());
     }
 
@@ -826,8 +826,8 @@ final class ParallelProcessRunnerTest extends TestCase
         $result = $evaluation->getMutantExecutionResult();
 
         $this->assertSame([$competitor, $evaluation], $finished);
-        $this->assertSame(2.5, $result->getEvaluationActiveTime());
-        $this->assertSame(7.5, $result->getEvaluationElapsedTime());
+        $this->assertSame(2.5, $result->getEvaluationActiveTimeInSeconds());
+        $this->assertSame(7.5, $result->getEvaluationElapsedTimeInSeconds());
         $this->assertSame(0.5, $result->getProcessRuntime());
         $this->assertSame(DetectionStatus::ERROR, $result->getDetectionStatus());
     }
