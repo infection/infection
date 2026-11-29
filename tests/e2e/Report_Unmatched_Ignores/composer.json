@@ -1,0 +1,18 @@
+{
+    "require-dev": {
+        "phpunit/phpunit": "^12.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "Report_Unmatched_Ignores\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Report_Unmatched_Ignores\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

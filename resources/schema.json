@@ -195,6 +195,11 @@
                 }
             }
         },
+        "unmatchedIgnores": {
+            "type": "string",
+            "enum": ["warn", "fail", "off"],
+            "description": "What to do with ignore patterns and annotations that excluded no mutation in a complete run: \"warn\" (default) lists them, \"fail\" lists them and makes the run fail, \"off\" does not check them."
+        },
         "ignoreMsiWithNoMutations": {
             "type": "boolean",
             "description": "Ignore MSI violations with zero mutations."

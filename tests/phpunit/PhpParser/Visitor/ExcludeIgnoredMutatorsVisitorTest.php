@@ -215,6 +215,11 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                         expr: Expr_ConstFetch(
                             name: Name(
                                 eligible: true
+                                ignoredMutatorLines: array(
+                                    FalseValue: array(
+                                        0: 3
+                                    )
+                                )
                                 ignoredMutators: array(
                                     0: FalseValue
                                 )
@@ -222,6 +227,11 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                                 parent: nodeId(1)
                             )
                             eligible: true
+                            ignoredMutatorLines: array(
+                                FalseValue: array(
+                                    0: 3
+                                )
+                            )
                             ignoredMutators: array(
                                 0: FalseValue
                             )
@@ -229,6 +239,11 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                             parent: nodeId(0)
                         )
                         eligible: true
+                        ignoredMutatorLines: array(
+                            FalseValue: array(
+                                0: 3
+                            )
+                        )
                         ignoredMutators: array(
                             0: FalseValue
                         )
@@ -254,6 +269,11 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                         expr: Expr_ConstFetch(
                             name: Name(
                                 eligible: true
+                                ignoredMutatorLines: array(
+                                    FalseValue: array(
+                                        0: 5
+                                    )
+                                )
                                 ignoredMutators: array(
                                     0: FalseValue
                                 )
@@ -261,6 +281,11 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                                 parent: nodeId(1)
                             )
                             eligible: true
+                            ignoredMutatorLines: array(
+                                FalseValue: array(
+                                    0: 5
+                                )
+                            )
                             ignoredMutators: array(
                                 0: FalseValue
                             )
@@ -268,6 +293,11 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                             parent: nodeId(0)
                         )
                         eligible: true
+                        ignoredMutatorLines: array(
+                            FalseValue: array(
+                                0: 5
+                            )
+                        )
                         ignoredMutators: array(
                             0: FalseValue
                         )
@@ -297,6 +327,11 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                         expr: Expr_ConstFetch(
                             name: Name(
                                 eligible: true
+                                ignoredMutatorLines: array(
+                                    FalseValue: array(
+                                        0: 3
+                                    )
+                                )
                                 ignoredMutators: array(
                                     0: FalseValue
                                 )
@@ -304,6 +339,11 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                                 parent: nodeId(1)
                             )
                             eligible: true
+                            ignoredMutatorLines: array(
+                                FalseValue: array(
+                                    0: 3
+                                )
+                            )
                             ignoredMutators: array(
                                 0: FalseValue
                             )
@@ -311,6 +351,11 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                             parent: nodeId(0)
                         )
                         eligible: true
+                        ignoredMutatorLines: array(
+                            FalseValue: array(
+                                0: 3
+                            )
+                        )
                         ignoredMutators: array(
                             0: FalseValue
                         )
@@ -333,6 +378,11 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                         expr: Expr_ConstFetch(
                             name: Name(
                                 eligible: true
+                                ignoredMutatorLines: array(
+                                    FalseValue: array(
+                                        0: 3
+                                    )
+                                )
                                 ignoredMutators: array(
                                     0: FalseValue
                                 )
@@ -340,6 +390,11 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                                 parent: nodeId(1)
                             )
                             eligible: true
+                            ignoredMutatorLines: array(
+                                FalseValue: array(
+                                    0: 3
+                                )
+                            )
                             ignoredMutators: array(
                                 0: FalseValue
                             )
@@ -347,6 +402,11 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                             parent: nodeId(0)
                         )
                         eligible: true
+                        ignoredMutatorLines: array(
+                            FalseValue: array(
+                                0: 3
+                            )
+                        )
                         ignoredMutators: array(
                             0: FalseValue
                         )
@@ -369,6 +429,11 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                         expr: Expr_ConstFetch(
                             name: Name(
                                 eligible: true
+                                ignoredMutatorLines: array(
+                                    FalseValue: array(
+                                        0: 3
+                                    )
+                                )
                                 ignoredMutators: array(
                                     0: FalseValue
                                 )
@@ -376,6 +441,11 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                                 parent: nodeId(1)
                             )
                             eligible: true
+                            ignoredMutatorLines: array(
+                                FalseValue: array(
+                                    0: 3
+                                )
+                            )
                             ignoredMutators: array(
                                 0: FalseValue
                             )
@@ -383,6 +453,11 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                             parent: nodeId(0)
                         )
                         eligible: true
+                        ignoredMutatorLines: array(
+                            FalseValue: array(
+                                0: 3
+                            )
+                        )
                         ignoredMutators: array(
                             0: FalseValue
                         )
@@ -405,6 +480,14 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                         expr: Expr_ConstFetch(
                             name: Name(
                                 eligible: true
+                                ignoredMutatorLines: array(
+                                    ArrayItemRemoval: array(
+                                        0: 3
+                                    )
+                                    FalseValue: array(
+                                        0: 3
+                                    )
+                                )
                                 ignoredMutators: array(
                                     0: ArrayItemRemoval
                                     1: FalseValue
@@ -413,6 +496,14 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                                 parent: nodeId(1)
                             )
                             eligible: true
+                            ignoredMutatorLines: array(
+                                ArrayItemRemoval: array(
+                                    0: 3
+                                )
+                                FalseValue: array(
+                                    0: 3
+                                )
+                            )
                             ignoredMutators: array(
                                 0: ArrayItemRemoval
                                 1: FalseValue
@@ -421,6 +512,14 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                             parent: nodeId(0)
                         )
                         eligible: true
+                        ignoredMutatorLines: array(
+                            ArrayItemRemoval: array(
+                                0: 3
+                            )
+                            FalseValue: array(
+                                0: 3
+                            )
+                        )
                         ignoredMutators: array(
                             0: ArrayItemRemoval
                             1: FalseValue
@@ -444,6 +543,12 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                         expr: Expr_ConstFetch(
                             name: Name(
                                 eligible: true
+                                ignoredMutatorLines: array(
+                                    FalseValue: array(
+                                        0: 3
+                                        1: 3
+                                    )
+                                )
                                 ignoredMutators: array(
                                     0: FalseValue
                                 )
@@ -451,6 +556,12 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                                 parent: nodeId(1)
                             )
                             eligible: true
+                            ignoredMutatorLines: array(
+                                FalseValue: array(
+                                    0: 3
+                                    1: 3
+                                )
+                            )
                             ignoredMutators: array(
                                 0: FalseValue
                             )
@@ -458,6 +569,12 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                             parent: nodeId(0)
                         )
                         eligible: true
+                        ignoredMutatorLines: array(
+                            FalseValue: array(
+                                0: 3
+                                1: 3
+                            )
+                        )
                         ignoredMutators: array(
                             0: FalseValue
                         )
@@ -480,6 +597,15 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                         expr: Expr_ConstFetch(
                             name: Name(
                                 eligible: true
+                                ignoredMutatorLines: array(
+                                    FalseValue: array(
+                                        0: 3
+                                        1: 3
+                                    )
+                                    ArrayItemRemoval: array(
+                                        0: 3
+                                    )
+                                )
                                 ignoredMutators: array(
                                     0: FalseValue
                                     1: ArrayItemRemoval
@@ -488,6 +614,15 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                                 parent: nodeId(1)
                             )
                             eligible: true
+                            ignoredMutatorLines: array(
+                                FalseValue: array(
+                                    0: 3
+                                    1: 3
+                                )
+                                ArrayItemRemoval: array(
+                                    0: 3
+                                )
+                            )
                             ignoredMutators: array(
                                 0: FalseValue
                                 1: ArrayItemRemoval
@@ -496,6 +631,15 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                             parent: nodeId(0)
                         )
                         eligible: true
+                        ignoredMutatorLines: array(
+                            FalseValue: array(
+                                0: 3
+                                1: 3
+                            )
+                            ArrayItemRemoval: array(
+                                0: 3
+                            )
+                        )
                         ignoredMutators: array(
                             0: FalseValue
                             1: ArrayItemRemoval
@@ -587,6 +731,14 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                         expr: Expr_ConstFetch(
                             name: Name(
                                 eligible: true
+                                ignoredMutatorLines: array(
+                                    Acme\CustomMutator: array(
+                                        0: 3
+                                    )
+                                    falsevalue: array(
+                                        0: 3
+                                    )
+                                )
                                 ignoredMutators: array(
                                     0: Acme\CustomMutator
                                     1: falsevalue
@@ -595,6 +747,14 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                                 parent: nodeId(1)
                             )
                             eligible: true
+                            ignoredMutatorLines: array(
+                                Acme\CustomMutator: array(
+                                    0: 3
+                                )
+                                falsevalue: array(
+                                    0: 3
+                                )
+                            )
                             ignoredMutators: array(
                                 0: Acme\CustomMutator
                                 1: falsevalue
@@ -603,6 +763,14 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                             parent: nodeId(0)
                         )
                         eligible: true
+                        ignoredMutatorLines: array(
+                            Acme\CustomMutator: array(
+                                0: 3
+                            )
+                            falsevalue: array(
+                                0: 3
+                            )
+                        )
                         ignoredMutators: array(
                             0: Acme\CustomMutator
                             1: falsevalue
@@ -645,6 +813,14 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                         expr: Expr_ConstFetch(
                             name: Name(
                                 eligible: true
+                                ignoredMutatorLines: array(
+                                    ArrayItemRemoval: array(
+                                        0: 4
+                                    )
+                                    FalseValue: array(
+                                        0: 5
+                                    )
+                                )
                                 ignoredMutators: array(
                                     0: ArrayItemRemoval
                                     1: FalseValue
@@ -653,6 +829,14 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                                 parent: nodeId(1)
                             )
                             eligible: true
+                            ignoredMutatorLines: array(
+                                ArrayItemRemoval: array(
+                                    0: 4
+                                )
+                                FalseValue: array(
+                                    0: 5
+                                )
+                            )
                             ignoredMutators: array(
                                 0: ArrayItemRemoval
                                 1: FalseValue
@@ -661,6 +845,14 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                             parent: nodeId(0)
                         )
                         eligible: true
+                        ignoredMutatorLines: array(
+                            ArrayItemRemoval: array(
+                                0: 4
+                            )
+                            FalseValue: array(
+                                0: 5
+                            )
+                        )
                         ignoredMutators: array(
                             0: ArrayItemRemoval
                             1: FalseValue
@@ -685,6 +877,14 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                         expr: Expr_ConstFetch(
                             name: Name(
                                 eligible: true
+                                ignoredMutatorLines: array(
+                                    ArrayItemRemoval: array(
+                                        0: 3
+                                    )
+                                    FalseValue: array(
+                                        0: 4
+                                    )
+                                )
                                 ignoredMutators: array(
                                     0: ArrayItemRemoval
                                     1: FalseValue
@@ -693,6 +893,14 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                                 parent: nodeId(1)
                             )
                             eligible: true
+                            ignoredMutatorLines: array(
+                                ArrayItemRemoval: array(
+                                    0: 3
+                                )
+                                FalseValue: array(
+                                    0: 4
+                                )
+                            )
                             ignoredMutators: array(
                                 0: ArrayItemRemoval
                                 1: FalseValue
@@ -701,6 +909,14 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                             parent: nodeId(0)
                         )
                         eligible: true
+                        ignoredMutatorLines: array(
+                            ArrayItemRemoval: array(
+                                0: 3
+                            )
+                            FalseValue: array(
+                                0: 4
+                            )
+                        )
                         ignoredMutators: array(
                             0: ArrayItemRemoval
                             1: FalseValue
@@ -770,6 +986,11 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                     0: Stmt_Function(
                         name: Identifier(
                             eligible: true
+                            ignoredMutatorLines: array(
+                                ArrayItemRemoval: array(
+                                    0: 3
+                                )
+                            )
                             ignoredMutators: array(
                                 0: ArrayItemRemoval
                             )
@@ -784,6 +1005,14 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                                             value: Expr_ConstFetch(
                                                 name: Name(
                                                     eligible: true
+                                                    ignoredMutatorLines: array(
+                                                        ArrayItemRemoval: array(
+                                                            0: 3
+                                                        )
+                                                        FalseValue: array(
+                                                            0: 5
+                                                        )
+                                                    )
                                                     ignoredMutators: array(
                                                         0: ArrayItemRemoval
                                                         1: FalseValue
@@ -792,6 +1021,14 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                                                     parent: nodeId(5)
                                                 )
                                                 eligible: true
+                                                ignoredMutatorLines: array(
+                                                    ArrayItemRemoval: array(
+                                                        0: 3
+                                                    )
+                                                    FalseValue: array(
+                                                        0: 5
+                                                    )
+                                                )
                                                 ignoredMutators: array(
                                                     0: ArrayItemRemoval
                                                     1: FalseValue
@@ -800,6 +1037,14 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                                                 parent: nodeId(4)
                                             )
                                             eligible: true
+                                            ignoredMutatorLines: array(
+                                                ArrayItemRemoval: array(
+                                                    0: 3
+                                                )
+                                                FalseValue: array(
+                                                    0: 5
+                                                )
+                                            )
                                             ignoredMutators: array(
                                                 0: ArrayItemRemoval
                                                 1: FalseValue
@@ -809,6 +1054,14 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                                         )
                                     )
                                     eligible: true
+                                    ignoredMutatorLines: array(
+                                        ArrayItemRemoval: array(
+                                            0: 3
+                                        )
+                                        FalseValue: array(
+                                            0: 5
+                                        )
+                                    )
                                     ignoredMutators: array(
                                         0: ArrayItemRemoval
                                         1: FalseValue
@@ -818,6 +1071,14 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                                     parent: nodeId(2)
                                 )
                                 eligible: true
+                                ignoredMutatorLines: array(
+                                    ArrayItemRemoval: array(
+                                        0: 3
+                                    )
+                                    FalseValue: array(
+                                        0: 5
+                                    )
+                                )
                                 ignoredMutators: array(
                                     0: ArrayItemRemoval
                                     1: FalseValue
@@ -829,6 +1090,11 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                                 expr: Expr_ConstFetch(
                                     name: Name(
                                         eligible: true
+                                        ignoredMutatorLines: array(
+                                            ArrayItemRemoval: array(
+                                                0: 3
+                                            )
+                                        )
                                         ignoredMutators: array(
                                             0: ArrayItemRemoval
                                         )
@@ -836,6 +1102,11 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                                         parent: nodeId(8)
                                     )
                                     eligible: true
+                                    ignoredMutatorLines: array(
+                                        ArrayItemRemoval: array(
+                                            0: 3
+                                        )
+                                    )
                                     ignoredMutators: array(
                                         0: ArrayItemRemoval
                                     )
@@ -843,6 +1114,11 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                                     parent: nodeId(7)
                                 )
                                 eligible: true
+                                ignoredMutatorLines: array(
+                                    ArrayItemRemoval: array(
+                                        0: 3
+                                    )
+                                )
                                 ignoredMutators: array(
                                     0: ArrayItemRemoval
                                 )
@@ -851,6 +1127,11 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                             )
                         )
                         eligible: true
+                        ignoredMutatorLines: array(
+                            ArrayItemRemoval: array(
+                                0: 3
+                            )
+                        )
                         ignoredMutators: array(
                             0: ArrayItemRemoval
                         )
@@ -899,6 +1180,27 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                         expr: Expr_ConstFetch(
                             name: Name(
                                 eligible: true
+                                ignoredMutatorLines: array(
+                                    FalseValue: array(
+                                        0: 3
+                                    )
+                                    CustomAlias: array(
+                                        0: 3
+                                    )
+                                    UnknownMutator: array(
+                                        0: 3
+                                        1: 3
+                                    )
+                                    falsevalue: array(
+                                        0: 3
+                                    )
+                                    *: array(
+                                        0: 3
+                                    )
+                                    False: array(
+                                        0: 3
+                                    )
+                                )
                                 ignoredMutators: array(
                                     0: FalseValue
                                     1: CustomAlias
@@ -911,6 +1213,27 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                                 parent: nodeId(1)
                             )
                             eligible: true
+                            ignoredMutatorLines: array(
+                                FalseValue: array(
+                                    0: 3
+                                )
+                                CustomAlias: array(
+                                    0: 3
+                                )
+                                UnknownMutator: array(
+                                    0: 3
+                                    1: 3
+                                )
+                                falsevalue: array(
+                                    0: 3
+                                )
+                                *: array(
+                                    0: 3
+                                )
+                                False: array(
+                                    0: 3
+                                )
+                            )
                             ignoredMutators: array(
                                 0: FalseValue
                                 1: CustomAlias
@@ -923,6 +1246,27 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                             parent: nodeId(0)
                         )
                         eligible: true
+                        ignoredMutatorLines: array(
+                            FalseValue: array(
+                                0: 3
+                            )
+                            CustomAlias: array(
+                                0: 3
+                            )
+                            UnknownMutator: array(
+                                0: 3
+                                1: 3
+                            )
+                            falsevalue: array(
+                                0: 3
+                            )
+                            *: array(
+                                0: 3
+                            )
+                            False: array(
+                                0: 3
+                            )
+                        )
                         ignoredMutators: array(
                             0: FalseValue
                             1: CustomAlias

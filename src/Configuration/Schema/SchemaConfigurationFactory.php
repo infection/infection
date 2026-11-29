@@ -95,6 +95,7 @@ class SchemaConfigurationFactory
             dotsPerRow: $rawConfig->dotsPerRow ?? null,
             staticAnalysisTool: self::getStaticAnalysisTool($rawConfig),
             debugTestFrameworkLogFile: self::normalizeString($rawConfig->debug->logFile ?? null),
+            unmatchedIgnores: $rawConfig->unmatchedIgnores ?? null,
         );
     }
 

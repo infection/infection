@@ -1,0 +1,4 @@
+infection.json5: mutators.global-ignoreSourceCodeByRegex: "legacyValues.*" matched no mutations.
+infection.json5: mutators.FalseValue.ignore: "Report_Unmatched_Ignores\RemovedClass" matched no mutations.
+src/SourceClass.php:14: @infection-ignore TrueValue matched no mutations.
+src/SourceClass.php:20: @infection-ignore-all matched no mutations.

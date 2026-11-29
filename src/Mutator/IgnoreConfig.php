@@ -87,4 +87,27 @@ class IgnoreConfig
 
         return false;
     }
+
+    /**
+     * Unlike isIgnored(), checks every pattern: each pattern that excludes the element is used,
+     * even when an earlier pattern already excludes it.
+     *
+     * @return list<string>
+     */
+    public function findMatchingPatterns(string $class, string $method, ?int $lineNumber): array
+    {
+        $classMethod = $class . '::' . $method;
+        $matchingPatterns = [];
+
+        foreach ($this->patterns as $ignorePattern) {
+            if (fnmatch($ignorePattern, $class, FNM_NOESCAPE)
+                || fnmatch($ignorePattern, $classMethod, FNM_NOESCAPE)
+                || ($lineNumber !== null && fnmatch($ignorePattern, $classMethod . '::' . $lineNumber, FNM_NOESCAPE))
+            ) {
+                $matchingPatterns[] = $ignorePattern;
+            }
+        }
+
+        return $matchingPatterns;
+    }
 }

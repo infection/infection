@@ -35,62 +35,92 @@ declare(strict_types=1);
 
 namespace Infection\PhpParser\Visitor;
 
-use PhpParser\Comment;
+use function array_column;
+use function array_key_last;
+use function array_pop;
 use PhpParser\Node;
 use PhpParser\NodeVisitorAbstract;
-use function str_contains;
+use function strpos;
+use function substr;
+use function substr_count;
 
 /**
+ * Marks the nodes annotated with `@infection-ignore-all`, and their descendants, as ineligible.
+ *
  * @internal
  */
 final class ExcludeIgnoredNodesVisitor extends NodeVisitorAbstract
 {
+    /**
+     * Lines of the `@infection-ignore-all` annotations excluding the node: its own and the ones
+     * of its ancestors. Used to report the annotations that excluded no mutation.
+     */
+    public const string IGNORE_ALL_LINES = 'ignoreAllLines';
+
     private const string IGNORE_ALL_MUTATIONS_ANNOTATION = '@infection-ignore-all';
 
-    private ?Node $excludedStartNode = null;
+    /**
+     * Annotated nodes the traversal is currently in, outermost first, with their annotation line.
+     *
+     * @var list<array{Node, int}>
+     */
+    private array $annotatedNodes = [];
+
+    public function beforeTraverse(array $nodes): ?array
+    {
+        $this->annotatedNodes = [];
+
+        return null;
+    }
 
     public function enterNode(Node $node): ?Node
     {
-        if ($this->excludedStartNode !== null) {
-            LabelNodesAsEligibleVisitor::markAsIneligible($node);
+        $annotationLine = self::findAnnotationLine($node);
 
+        if ($annotationLine !== null) {
+            $this->annotatedNodes[] = [$node, $annotationLine];
+        }
+
+        if ($this->annotatedNodes === []) {
             return null;
         }
 
-        if (self::hasIgnoreAnnotation($node)) {
-            $this->excludedStartNode = $node;
-
-            LabelNodesAsEligibleVisitor::markAsIneligible($node);
-        }
+        LabelNodesAsEligibleVisitor::markAsIneligible($node);
+        $node->setAttribute(self::IGNORE_ALL_LINES, array_column($this->annotatedNodes, 1));
 
         return null;
     }
 
     public function leaveNode(Node $node): ?Node
     {
-        if ($node === $this->excludedStartNode) {
-            $this->excludedStartNode = null;
+        $lastKey = array_key_last($this->annotatedNodes);
+
+        if ($lastKey !== null && $this->annotatedNodes[$lastKey][0] === $node) {
+            array_pop($this->annotatedNodes);
         }
 
         return null;
     }
 
-    private static function hasIgnoreAnnotation(Node $node): bool
+    /**
+     * @return list<int>
+     */
+    public static function getIgnoreAllLines(Node $node): array
+    {
+        return $node->getAttribute(self::IGNORE_ALL_LINES, []);
+    }
+
+    private static function findAnnotationLine(Node $node): ?int
     {
         foreach ($node->getComments() as $comment) {
-            if (self::commentContainsAnnotation($comment)) {
-                return true;
+            $text = $comment->getText();
+            $position = strpos($text, self::IGNORE_ALL_MUTATIONS_ANNOTATION);
+
+            if ($position !== false) {
+                return $comment->getStartLine() + substr_count(substr($text, 0, $position), "\n");
             }
         }
 
-        return false;
-    }
-
-    private static function commentContainsAnnotation(Comment $comment): bool
-    {
-        return str_contains(
-            $comment->getText(),
-            self::IGNORE_ALL_MUTATIONS_ANNOTATION,
-        );
+        return null;
     }
 }

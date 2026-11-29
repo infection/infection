@@ -37,6 +37,7 @@ namespace Infection\PhpParser\Visitor;
 
 use function array_flip;
 use function array_key_exists;
+use function array_keys;
 use function array_unique;
 use function array_values;
 use function explode;
@@ -48,8 +49,11 @@ use PhpParser\Comment;
 use PhpParser\Node;
 use PhpParser\NodeVisitorAbstract;
 use function Pipeline\take;
+use const PREG_OFFSET_CAPTURE;
 use function Safe\preg_match_all;
 use function sprintf;
+use function substr;
+use function substr_count;
 use function trim;
 
 /**
@@ -62,6 +66,12 @@ use function trim;
 final class ExcludeIgnoredMutatorsVisitor extends NodeVisitorAbstract
 {
     public const string IGNORED_MUTATORS = 'ignoredMutators';
+
+    /**
+     * Lines of the annotations excluding each mutator, inherited ones included. Used to report
+     * the annotations that excluded no mutation.
+     */
+    public const string IGNORED_MUTATOR_LINES = 'ignoredMutatorLines';
 
     private const string IGNORE_ANNOTATION_PATTERN = '/@infection-ignore(?=[ \t\r\n]|\*\/|$)[ \t]*([^\r\n]*?)(?=\*\/|[\r\n]|$)/';
 
@@ -84,11 +94,22 @@ final class ExcludeIgnoredMutatorsVisitor extends NodeVisitorAbstract
     #[Override]
     public function enterNode(Node $node): null
     {
-        $annotatedMutators = $this->findIgnoredMutators($node);
+        $annotatedMutatorLines = $this->findIgnoredMutatorLines($node);
+        $annotatedMutators = array_keys($annotatedMutatorLines);
 
         $this->warnAboutUnknownMutators($node, $annotatedMutators);
 
-        $inheritedMutators = self::getInheritedIgnoredMutators($node);
+        $parent = ParentConnector::findParent($node);
+        $inheritedMutators = $parent === null ? [] : self::getIgnoredMutators($parent);
+        $ignoredMutatorLines = $parent === null ? [] : self::getIgnoredMutatorLines($parent);
+
+        foreach ($annotatedMutatorLines as $mutatorName => $lines) {
+            $ignoredMutatorLines[$mutatorName] = [...$ignoredMutatorLines[$mutatorName] ?? [], ...$lines];
+        }
+
+        if ($ignoredMutatorLines !== []) {
+            $node->setAttribute(self::IGNORED_MUTATOR_LINES, $ignoredMutatorLines);
+        }
 
         $ignoredMutators = array_values(
             array_unique([
@@ -113,9 +134,17 @@ final class ExcludeIgnoredMutatorsVisitor extends NodeVisitorAbstract
     }
 
     /**
-     * @return list<string>
+     * @return array<string, list<int>>
      */
-    private function findIgnoredMutators(Node $node): array
+    public static function getIgnoredMutatorLines(Node $node): array
+    {
+        return $node->getAttribute(self::IGNORED_MUTATOR_LINES, []);
+    }
+
+    /**
+     * @return array<string, list<int>> Lines of the annotations, keyed by mutator name.
+     */
+    private function findIgnoredMutatorLines(Node $node): array
     {
         $comments = $node->getComments();
 
@@ -125,42 +154,43 @@ final class ExcludeIgnoredMutatorsVisitor extends NodeVisitorAbstract
             return [];
         }
 
-        return take($comments)
-            ->map(self::findAnnotationsInComment(...))
-            ->map(fn (string $names) => $this->parseMutatorNames($node, $names))
-            ->toList()
-        ;
-    }
+        $linesByMutator = [];
 
-    /**
-     * @return list<string>
-     */
-    private static function getInheritedIgnoredMutators(Node $node): array
-    {
-        $parent = ParentConnector::findParent($node);
-
-        if ($parent === null) {
-            return [];
+        foreach ($comments as $comment) {
+            foreach (self::findAnnotationsInComment($comment) as [$line, $names]) {
+                foreach ($this->parseMutatorNames($node, $names) as $mutatorName) {
+                    $linesByMutator[$mutatorName][] = $line;
+                }
+            }
         }
 
-        return self::getIgnoredMutators($parent);
+        return $linesByMutator;
     }
 
     /**
-     * @return Generator<int, string>
+     * The line is the one of the annotation itself: in a multi-line docblock, it differs from
+     * the line where the comment starts.
+     *
+     * @return Generator<array{int, string}> The annotation line and its mutator names.
      */
     private static function findAnnotationsInComment(Comment $comment): Generator
     {
         $matches = [];
+        $text = $comment->getText();
 
         preg_match_all(
             self::IGNORE_ANNOTATION_PATTERN,
-            $comment->getText(),
+            $text,
             $matches,
+            PREG_OFFSET_CAPTURE,
         );
 
-        /** @var array{list<string>, list<string>} $matches */
-        yield from $matches[1];
+        foreach ($matches[1] as [$names, $offset]) {
+            yield [
+                $comment->getStartLine() + substr_count(substr($text, 0, $offset), "\n"),
+                $names,
+            ];
+        }
     }
 
     /**

@@ -45,6 +45,7 @@ use Infection\Metrics\MetricsCalculator;
 use Infection\Metrics\MinMsiChecker;
 use Infection\Metrics\MinMsiCheckFailed;
 use Infection\Mutation\MutationGenerator;
+use Infection\Mutator\IgnoreUsage\UnmatchedIgnoresChecker;
 use Infection\Process\Runner\MutationTestingRunner;
 use Infection\Source\PreloadedSourceChecker;
 use Infection\StaticAnalysis\StaticAnalysisToolTypes;
@@ -500,6 +501,7 @@ final class EngineTest extends TestCase
             metricsCalculator: $this->metricsCalculator,
             preloadedSourceChecker: $this->preloadedSourceChecker,
             staticAnalysisTestFramework: $staticAnalysisTestFramework ?? new NullStaticAnalysisTestFramework(),
+            unmatchedIgnoresChecker: $this->createStub(UnmatchedIgnoresChecker::class),
         );
     }
 }

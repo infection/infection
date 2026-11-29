@@ -2804,6 +2804,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
             'dotsPerRow' => null,
             'staticAnalysisTool' => null,
             'debugTestFrameworkLogFile' => null,
+            'unmatchedIgnores' => null,
         ];
 
         $args = array_values(array_merge($defaultArgs, $args));

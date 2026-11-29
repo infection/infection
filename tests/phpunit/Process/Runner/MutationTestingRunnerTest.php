@@ -49,6 +49,7 @@ use Infection\Mutant\DetectionStatus;
 use Infection\Mutant\MutantExecutionResult;
 use Infection\Mutant\MutantFactory;
 use Infection\Mutation\Mutation;
+use Infection\Mutator\IgnoreUsage\IgnoreUsageTracker;
 use Infection\Mutator\Loop\For_;
 use Infection\PhpParser\MutatedNode;
 use Infection\Process\MutantProcess;
@@ -109,6 +110,7 @@ final class MutationTestingRunnerTest extends TestCase
             $this->diffSourceCodeMatcher,
             false,
             self::TIMEOUT,
+            new IgnoreUsageTracker(enabled: false),
             [],
         );
     }
@@ -365,6 +367,7 @@ final class MutationTestingRunnerTest extends TestCase
             $this->diffSourceCodeMatcher,
             false,
             self::TIMEOUT,
+            new IgnoreUsageTracker(enabled: false),
             [],
             ['fd952823181329ed33260b45eb3aa956'], // mutation with index 0
         );
@@ -452,6 +455,7 @@ final class MutationTestingRunnerTest extends TestCase
             $this->diffSourceCodeMatcher,
             false,
             self::TIMEOUT,
+            new IgnoreUsageTracker(enabled: false),
             [],
             $mutantIds,
         );
@@ -538,6 +542,7 @@ final class MutationTestingRunnerTest extends TestCase
             new DiffSourceCodeMatcher(),
             true,
             100.0,
+            new IgnoreUsageTracker(enabled: false),
             [],
         );
 
@@ -601,6 +606,7 @@ final class MutationTestingRunnerTest extends TestCase
             new DiffSourceCodeMatcher(),
             true,
             100.0,
+            new IgnoreUsageTracker(enabled: false),
             [
                 'For_' => ['Assert::.*'],
             ],
@@ -666,6 +672,7 @@ final class MutationTestingRunnerTest extends TestCase
             new DiffSourceCodeMatcher(),
             true,
             100.0,
+            new IgnoreUsageTracker(enabled: false),
             [
                 'For_' => ['Assert::.*'],
             ],
@@ -700,6 +707,7 @@ final class MutationTestingRunnerTest extends TestCase
             $this->diffSourceCodeMatcher,
             true,
             100.0,
+            new IgnoreUsageTracker(enabled: false),
             [
                 'For_' => ['Assert::.*'],
             ],
@@ -748,6 +756,7 @@ final class MutationTestingRunnerTest extends TestCase
             new DiffSourceCodeMatcher(),
             true,
             100.0,
+            new IgnoreUsageTracker(enabled: false),
             [],
         );
 

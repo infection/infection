@@ -164,6 +164,11 @@ final class EnrichmentTraverseIntegrationTest extends VisitorTestCase
                                             eligible: true
                                             functionName: first
                                             functionScope: nodeId(8)
+                                            ignoredMutatorLines: array(
+                                                ArrayItemRemoval: array(
+                                                    0: 40
+                                                )
+                                            )
                                             ignoredMutators: array(
                                                 0: ArrayItemRemoval
                                             )
@@ -179,6 +184,11 @@ final class EnrichmentTraverseIntegrationTest extends VisitorTestCase
                                             eligible: true
                                             functionName: first
                                             functionScope: nodeId(8)
+                                            ignoredMutatorLines: array(
+                                                ArrayItemRemoval: array(
+                                                    0: 40
+                                                )
+                                            )
                                             ignoredMutators: array(
                                                 0: ArrayItemRemoval
                                             )
@@ -200,6 +210,17 @@ final class EnrichmentTraverseIntegrationTest extends VisitorTestCase
                                                                     eligible: true
                                                                     functionName: first
                                                                     functionScope: nodeId(8)
+                                                                    ignoredMutatorLines: array(
+                                                                        ArrayItemRemoval: array(
+                                                                            0: 40
+                                                                        )
+                                                                        FalseValue: array(
+                                                                            0: 43
+                                                                        )
+                                                                        TrueValue: array(
+                                                                            0: 43
+                                                                        )
+                                                                    )
                                                                     ignoredMutators: array(
                                                                         0: ArrayItemRemoval
                                                                         1: FalseValue
@@ -217,6 +238,17 @@ final class EnrichmentTraverseIntegrationTest extends VisitorTestCase
                                                                 eligible: true
                                                                 functionName: first
                                                                 functionScope: nodeId(8)
+                                                                ignoredMutatorLines: array(
+                                                                    ArrayItemRemoval: array(
+                                                                        0: 40
+                                                                    )
+                                                                    FalseValue: array(
+                                                                        0: 43
+                                                                    )
+                                                                    TrueValue: array(
+                                                                        0: 43
+                                                                    )
+                                                                )
                                                                 ignoredMutators: array(
                                                                     0: ArrayItemRemoval
                                                                     1: FalseValue
@@ -233,6 +265,17 @@ final class EnrichmentTraverseIntegrationTest extends VisitorTestCase
                                                             eligible: true
                                                             functionName: first
                                                             functionScope: nodeId(8)
+                                                            ignoredMutatorLines: array(
+                                                                ArrayItemRemoval: array(
+                                                                    0: 40
+                                                                )
+                                                                FalseValue: array(
+                                                                    0: 43
+                                                                )
+                                                                TrueValue: array(
+                                                                    0: 43
+                                                                )
+                                                            )
                                                             ignoredMutators: array(
                                                                 0: ArrayItemRemoval
                                                                 1: FalseValue
@@ -252,6 +295,17 @@ final class EnrichmentTraverseIntegrationTest extends VisitorTestCase
                                                                     eligible: true
                                                                     functionName: first
                                                                     functionScope: nodeId(8)
+                                                                    ignoredMutatorLines: array(
+                                                                        ArrayItemRemoval: array(
+                                                                            0: 40
+                                                                        )
+                                                                        FalseValue: array(
+                                                                            0: 43
+                                                                        )
+                                                                        TrueValue: array(
+                                                                            0: 43
+                                                                        )
+                                                                    )
                                                                     ignoredMutators: array(
                                                                         0: ArrayItemRemoval
                                                                         1: FalseValue
@@ -269,6 +323,17 @@ final class EnrichmentTraverseIntegrationTest extends VisitorTestCase
                                                                 eligible: true
                                                                 functionName: first
                                                                 functionScope: nodeId(8)
+                                                                ignoredMutatorLines: array(
+                                                                    ArrayItemRemoval: array(
+                                                                        0: 40
+                                                                    )
+                                                                    FalseValue: array(
+                                                                        0: 43
+                                                                    )
+                                                                    TrueValue: array(
+                                                                        0: 43
+                                                                    )
+                                                                )
                                                                 ignoredMutators: array(
                                                                     0: ArrayItemRemoval
                                                                     1: FalseValue
@@ -285,6 +350,17 @@ final class EnrichmentTraverseIntegrationTest extends VisitorTestCase
                                                             eligible: true
                                                             functionName: first
                                                             functionScope: nodeId(8)
+                                                            ignoredMutatorLines: array(
+                                                                ArrayItemRemoval: array(
+                                                                    0: 40
+                                                                )
+                                                                FalseValue: array(
+                                                                    0: 43
+                                                                )
+                                                                TrueValue: array(
+                                                                    0: 43
+                                                                )
+                                                            )
                                                             ignoredMutators: array(
                                                                 0: ArrayItemRemoval
                                                                 1: FalseValue
@@ -302,6 +378,17 @@ final class EnrichmentTraverseIntegrationTest extends VisitorTestCase
                                                     eligible: true
                                                     functionName: first
                                                     functionScope: nodeId(8)
+                                                    ignoredMutatorLines: array(
+                                                        ArrayItemRemoval: array(
+                                                            0: 40
+                                                        )
+                                                        FalseValue: array(
+                                                            0: 43
+                                                        )
+                                                        TrueValue: array(
+                                                            0: 43
+                                                        )
+                                                    )
                                                     ignoredMutators: array(
                                                         0: ArrayItemRemoval
                                                         1: FalseValue
@@ -319,6 +406,17 @@ final class EnrichmentTraverseIntegrationTest extends VisitorTestCase
                                                 eligible: true
                                                 functionName: first
                                                 functionScope: nodeId(8)
+                                                ignoredMutatorLines: array(
+                                                    ArrayItemRemoval: array(
+                                                        0: 40
+                                                    )
+                                                    FalseValue: array(
+                                                        0: 43
+                                                    )
+                                                    TrueValue: array(
+                                                        0: 43
+                                                    )
+                                                )
                                                 ignoredMutators: array(
                                                     0: ArrayItemRemoval
                                                     1: FalseValue
@@ -335,6 +433,11 @@ final class EnrichmentTraverseIntegrationTest extends VisitorTestCase
                                         )
                                         eligible: true
                                         functionName: first
+                                        ignoredMutatorLines: array(
+                                            ArrayItemRemoval: array(
+                                                0: 40
+                                            )
+                                        )
                                         ignoredMutators: array(
                                             0: ArrayItemRemoval
                                         )
@@ -2536,23 +2639,35 @@ final class EnrichmentTraverseIntegrationTest extends VisitorTestCase
                                     0: UseItem(
                                         name: Name(
                                             eligible: false
+                                            ignoreAllLines: array(
+                                                0: 39
+                                            )
                                             nodeId: 12
                                             origNode: nodeId(12)
                                             parent: nodeId(11)
                                         )
                                         alias: Identifier(
                                             eligible: false
+                                            ignoreAllLines: array(
+                                                0: 39
+                                            )
                                             nodeId: 13
                                             origNode: nodeId(13)
                                             parent: nodeId(11)
                                         )
                                         eligible: false
+                                        ignoreAllLines: array(
+                                            0: 39
+                                        )
                                         nodeId: 11
                                         origNode: nodeId(11)
                                         parent: nodeId(10)
                                     )
                                 )
                                 eligible: false
+                                ignoreAllLines: array(
+                                    0: 39
+                                )
                                 next: nodeId(14)
                                 nodeId: 10
                                 origNode: nodeId(10)
