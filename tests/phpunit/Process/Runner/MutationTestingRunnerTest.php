@@ -1031,16 +1031,21 @@ final class MutationTestingRunnerTest extends TestCase
 
     private function buildCoveredMutantProcessContainer(): MutantProcessContainer
     {
-        $process = $this->createStub(MutantProcess::class);
-        $process
-            ->method('getResult')
-            ->willReturn(DetectionStatus::ESCAPED)
-        ;
+        $process = $this->createConfiguredStub(
+            MutantProcess::class,
+            [
+                'getResult' => DetectionStatus::ESCAPED,
+                'getFinishedAt' => 1.0,
+            ],
+        );
 
-        return MutantProcessContainer::from(
+        $container = MutantProcessContainer::from(
             MutantBuilder::withMinimalTestData()->build(),
             static fn (): MutantProcess => $process,
         );
+        $container->markAsScheduled(0.0);
+
+        return $container;
     }
 
     private function someIterable(?callable $callback = null): Callback
