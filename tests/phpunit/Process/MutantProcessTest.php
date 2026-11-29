@@ -89,11 +89,12 @@ final class MutantProcessTest extends TestCase
     public function test_it_reports_zero_wall_time_for_a_completed_dry_run_process(): void
     {
         $process = DryRunProcessBuilder::withMinimalTestData()->build();
+        $process->start();
+
         $mutantProcess = MutantProcessBuilder::withMinimalTestData()
             ->withProcess($process)
             ->build()
         ;
-        $process->start();
         $mutantProcess->markAsFinished();
 
         $this->assertSame(0.0, $mutantProcess->getWallTimeInSeconds());
