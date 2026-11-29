@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+namespace InfectionTimeRuleFixture;
+
+use DuoClock\DuoClock;
+use function microtime as wall_time;
+
+time();
+wall_time(true);
+\hrtime(true);
+\usleep(1);
+\Safe\date_create();
+\usleep(...);
+wall_time(...);
+
+function clockMethods(DuoClock $clock): void
+{
+    $clock->time();
+    $clock->usleep(...);
+}
+
+function callDynamically(callable $function): void
+{
+    $function();
+    $function(...);
+}
+
+namespace InfectionTimeRuleFixture\Local;
+
+function time(): int
+{
+    return 123;
+}
+
+namespace\time();
+namespace\time(...);
