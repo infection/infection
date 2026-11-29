@@ -61,7 +61,11 @@ final readonly class TestFrameworkMutantExecutionResultFactory implements Mutant
         return new MutantExecutionResult(
             $process->getCommandLine(),
             $output,
-            $this->retrieveDetectionStatus($mutantProcess, $output),
+            $this->detectionStatusResolver->resolve(
+                $output,
+                $process->getExitCode(),
+                $mutantProcess->isTimedOut(),
+            ),
             $mutant->getDiff(),
             $mutation->getHash(),
             $mutation->getMutatorClass(),
@@ -89,37 +93,5 @@ final readonly class TestFrameworkMutantExecutionResultFactory implements Mutant
         );
 
         return $process->getOutput();
-    }
-
-    private function retrieveDetectionStatus(MutantProcess $mutantProcess, string $stdout): DetectionStatus
-    {
-        if (!$mutantProcess->getMutant()->isCoveredByTest()) {
-            return DetectionStatus::NOT_COVERED;
-        }
-
-        $timedOut = $mutantProcess->isTimedOut();
-
-        if ($timedOut && self::isTimeoutExpected($mutantProcess)) {
-            return DetectionStatus::SKIPPED;
-        }
-
-        return $this->detectionStatusResolver->resolve(
-            $stdout,
-            $mutantProcess->getProcess()->getExitCode(),
-            $timedOut,
-        );
-    }
-
-    /**
-     * The mutant is run as long as one of its tests fits in the timeout. If none of the
-     * tests killed it and running all of them was known to exceed the timeout, the timeout
-     * is not a sign of an infinite loop, and the mutant would be wrongly counted as detected.
-     */
-    private static function isTimeoutExpected(MutantProcess $mutantProcess): bool
-    {
-        $timeout = $mutantProcess->getProcess()->getTimeout();
-
-        return $timeout !== null
-            && $mutantProcess->getMutant()->getMutation()->getNominalTestExecutionTime() >= $timeout;
     }
 }

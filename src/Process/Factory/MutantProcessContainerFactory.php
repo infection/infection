@@ -39,6 +39,7 @@ use Infection\AbstractTestFramework\TestFrameworkAdapter;
 use Infection\Configuration\Configuration;
 use Infection\Mutant\Mutant;
 use Infection\Mutant\TestFrameworkMutantExecutionResultFactory;
+use Infection\Mutant\TestSuiteMutantDetectionStatusResolver;
 use Infection\Process\DryRunProcess;
 use Infection\Process\MutantProcess;
 use Infection\Process\MutantProcessContainer;
@@ -92,7 +93,13 @@ class MutantProcessContainerFactory
             static fn (): MutantProcess => new MutantProcess(
                 $process,
                 $mutant,
-                new TestFrameworkMutantExecutionResultFactory($detectionStatusResolver),
+                new TestFrameworkMutantExecutionResultFactory(
+                    new TestSuiteMutantDetectionStatusResolver(
+                        $detectionStatusResolver,
+                        $mutant,
+                        $process->getTimeout(),
+                    ),
+                ),
             ),
         );
     }
