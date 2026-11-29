@@ -44,6 +44,7 @@ use Infection\Mutant\TestSuiteMutantDetectionStatusResolver;
 use Infection\Mutation\Mutation;
 use Infection\Mutator\Loop\For_;
 use Infection\PhpParser\MutatedNode;
+use Infection\Process\DryRunProcess;
 use Infection\Process\MutantProcess;
 use Infection\TestFramework\Legacy\LegacyMutantDetectionStatusResolver;
 use Infection\Testing\MutatorName;
@@ -389,6 +390,32 @@ final class TestFrameworkMutantExecutionResultFactoryTest extends TestCase
             $originalFilePath,
             $originalStartingLine,
         );
+    }
+
+    public function test_it_reports_a_finished_dry_run_mutant_as_escaped(): void
+    {
+        $process = new Process(['bin/phpunit', '--configuration', 'infection-tmp-phpunit.xml']);
+        $expectedCommandLine = $process->getCommandLine();
+
+        $dryRunProcess = DryRunProcess::fromProcess($process);
+
+        $this->testFrameworkAdapterMock
+            ->expects($this->once())
+            ->method('testsPass')
+            ->with(DryRunProcess::PASSING_TEST_OUTPUT)
+            ->willReturn(true)
+        ;
+
+        $mutant = MutantBuilder::withCompleteTestData()->build();
+        $mutantProcess = $this->createMutantProcess($dryRunProcess, $mutant);
+        $mutantProcess->markAsFinished();
+
+        $result = $mutantProcess->getMutantExecutionResult();
+
+        $this->assertSame(DetectionStatus::ESCAPED, $result->getDetectionStatus());
+        $this->assertSame($expectedCommandLine, $result->getProcessCommandLine());
+        $this->assertSame(DryRunProcess::PASSING_TEST_OUTPUT, $result->getProcessOutput());
+        $this->assertSame(0.0, $result->getProcessRuntime());
     }
 
     public function test_it_can_crate_a_result_from_a_killed_mutant_process(): void
