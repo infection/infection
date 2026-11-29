@@ -87,11 +87,14 @@ final class StaticAnalysisToolFactoryTest extends TestCase
         string $expectedProcessClass,
     ): void {
         $framework = $this->createFactory($dryRun)->create($tool, 30);
-        $mutant = MutantBuilder::withMinimalTestData()->build();
-        $process = $framework->test($mutant)->getCurrent()->getProcess();
 
-        $processClass = $process::class;
-        $this->assertSame($expectedProcessClass, $processClass);
+        $process = $framework
+            ->test(MutantBuilder::withMinimalTestData()->build())
+            ->getCurrent()
+            ->getProcess()
+        ;
+
+        $this->assertSame($expectedProcessClass, $process::class);
         $this->assertSame(30.0, $process->getTimeout());
     }
 

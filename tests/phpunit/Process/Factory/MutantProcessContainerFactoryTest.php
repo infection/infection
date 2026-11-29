@@ -145,12 +145,13 @@ final class MutantProcessContainerFactoryTest extends TestCase
             '/usr/bin/php bin/phpunit --filter /path/to/acme/FooTest.php',
         ]);
 
-        $this->assertSame($expectedProcessTimeout, $process->getTimeout());
-        $this->assertSame(['SHELL_VERBOSITY' => '0'], $process->getEnv());
         $expectedProcessClass = $dryRun
             ? DryRunProcess::class
             : Process::class;
         $processClass = $process::class;
+
+        $this->assertSame($expectedProcessTimeout, $process->getTimeout());
+        $this->assertSame(['SHELL_VERBOSITY' => '0'], $process->getEnv());
         $this->assertSame($expectedProcessClass, $processClass);
 
         $this->assertSame($mutant, $mutantProcess->getCurrent()->getMutant());

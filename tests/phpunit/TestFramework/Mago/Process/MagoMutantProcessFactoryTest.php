@@ -116,6 +116,7 @@ final class MagoMutantProcessFactoryTest extends TestCase
             ])
             ->willReturn(['/path/to/mago'])
         ;
+        $expectedCommandLine = (new Process(['/path/to/mago']))->getCommandLine();
 
         $filesystem = $this->createMock(Filesystem::class);
         $filesystem->expects($this->never())
@@ -137,9 +138,7 @@ final class MagoMutantProcessFactoryTest extends TestCase
 
         $this->assertSame(100.0, $process->getTimeout());
         $this->assertSame(['SHELL_VERBOSITY' => '0'], $process->getEnv());
-        $processClass = $process::class;
-        $this->assertSame($expectedProcessClass, $processClass);
-        $expectedCommandLine = (new Process(['/path/to/mago']))->getCommandLine();
+        $this->assertSame($expectedProcessClass, $process::class);
         $this->assertSame($expectedCommandLine, $process->getCommandLine());
 
         $this->assertSame($mutant, $mutantProcess->getMutant());
