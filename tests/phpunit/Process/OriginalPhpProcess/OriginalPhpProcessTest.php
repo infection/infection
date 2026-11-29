@@ -117,8 +117,6 @@ final class OriginalPhpProcessTest extends TestCase
             ],
         );
 
-        // TODO: Expect coverage after Composer unloads Xdebug on restart.
-        // Checking the loaded extensions alone misses the Xdebug that the child restores.
-        $this->assertSame('Xdebug skipped' . PHP_EOL . 'develop', $output);
+        $this->assertSame('Xdebug skipped' . PHP_EOL . 'coverage', $output);
     }
 }
