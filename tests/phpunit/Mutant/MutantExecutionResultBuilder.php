@@ -158,7 +158,7 @@ final class MutantExecutionResultBuilder
             originalCode: $mutant->getPrettyPrintedOriginalCode(),
             mutatedCode: $mutant->getMutatedCode(),
             tests: $mutant->getTests(),
-            processRuntime: $lastProcess->getRuntime(),
+            processRuntime: $lastProcess->getWallTimeInSeconds(),
             evaluationHistory: [$firstProcess, $lastProcess],
         );
     }

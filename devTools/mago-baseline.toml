@@ -4165,6 +4165,12 @@ message = 'Argument type mismatch for argument #2 of `Infection\Tests\TestingUti
 count = 1
 
 [[issues]]
+file = "tests/phpunit/Mutant/MutantExecutionResultTest.php"
+code = "less-specific-nested-return-statement"
+message = '''Returned type `Later\Interfaces\Deferred<mixed>` is less specific than the declared return type `Later\Interfaces\Deferred<string>` for function `Infection\Tests\Mutant\MutantExecutionResultTest::createFakeDeferred` due to nested 'mixed'.'''
+count = 1
+
+[[issues]]
 file = "tests/phpunit/Mutation/MutationBuilder.php"
 code = "less-specific-argument"
 message = 'Argument type mismatch for argument #6 of `Infection\Tests\Mutation\MutationBuilder::__construct`: expected `array<string, float|int|string>`, but provided type `array<array-key, float|int|string>` is less specific.'
@@ -4565,6 +4571,12 @@ file = "tests/phpunit/Process/Runner/MutationTestingRunnerTest.php"
 code = "mixed-assignment"
 message = "Assigning `mixed` type to a variable may lead to unexpected behavior."
 count = 5
+
+[[issues]]
+file = "tests/phpunit/Process/Runner/MutationTestingRunnerTest.php"
+code = "mixed-method-access"
+message = "Attempting to call method `getCurrent()` on a non-object type (`mixed`)."
+count = 1
 
 [[issues]]
 file = "tests/phpunit/Process/Runner/MutationTestingRunnerTest.php"
