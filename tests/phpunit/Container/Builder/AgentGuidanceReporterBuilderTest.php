@@ -36,7 +36,7 @@ declare(strict_types=1);
 namespace Infection\Tests\Container\Builder;
 
 use Infection\Container\Builder\AgentGuidanceReporterBuilder;
-use Infection\Environment\MemoizedAgentDetector;
+use Infection\Framework\AgentDetector\MemoizedAgentDetector;
 use Infection\Metrics\MetricsCalculator;
 use Infection\Reporter\AgentGuidanceReporter;
 use PHPUnit\Framework\Attributes\CoversClass;
