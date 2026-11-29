@@ -49,12 +49,13 @@ final class LegacyMutantDetectionStatusResolverTest extends TestCase
 {
     public function test_it_reports_a_timed_out_mutant(): void
     {
-        $resolver = new LegacyMutantDetectionStatusResolver($this->createStub(TestFrameworkAdapter::class));
-
-        $this->assertSame(
-            DetectionStatus::TIMED_OUT,
-            $resolver->resolve('', 0, true),
+        $resolver = new LegacyMutantDetectionStatusResolver(
+            $this->createStub(TestFrameworkAdapter::class),
         );
+
+        $detectionStatus = $resolver->resolve('', 0, true);
+
+        $this->assertSame(DetectionStatus::TIMED_OUT, $detectionStatus);
     }
 
     public function test_passing_output_with_a_nonzero_exit_code_does_not_escape(): void
@@ -64,22 +65,23 @@ final class LegacyMutantDetectionStatusResolverTest extends TestCase
             ->expects($this->never())
             ->method('testsPass')
         ;
+
         $resolver = new LegacyMutantDetectionStatusResolver($adapter);
 
-        $this->assertSame(
-            DetectionStatus::KILLED_BY_TESTS,
-            $resolver->resolve('passed', 100, false),
-        );
+        $detectionStatus = $resolver->resolve('passed', 100, false);
+
+        $this->assertSame(DetectionStatus::KILLED_BY_TESTS, $detectionStatus);
     }
 
     public function test_it_reports_a_process_error(): void
     {
-        $resolver = new LegacyMutantDetectionStatusResolver($this->createStub(TestFrameworkAdapter::class));
-
-        $this->assertSame(
-            DetectionStatus::ERROR,
-            $resolver->resolve('', 101, false),
+        $resolver = new LegacyMutantDetectionStatusResolver(
+            $this->createStub(TestFrameworkAdapter::class),
         );
+
+        $detectionStatus = $resolver->resolve('', 101, false);
+
+        $this->assertSame(DetectionStatus::ERROR, $detectionStatus);
     }
 
     public function test_it_reports_an_escaped_mutant_when_the_tests_pass(): void
@@ -91,12 +93,12 @@ final class LegacyMutantDetectionStatusResolverTest extends TestCase
             ->with('output')
             ->willReturn(true)
         ;
+
         $resolver = new LegacyMutantDetectionStatusResolver($adapter);
 
-        $this->assertSame(
-            DetectionStatus::ESCAPED,
-            $resolver->resolve('output', 0, false),
-        );
+        $detectionStatus = $resolver->resolve('output', 0, false);
+
+        $this->assertSame(DetectionStatus::ESCAPED, $detectionStatus);
     }
 
     public function test_it_reports_a_syntax_error(): void
@@ -112,12 +114,12 @@ final class LegacyMutantDetectionStatusResolverTest extends TestCase
             ->with('output')
             ->willReturn(true)
         ;
+
         $resolver = new LegacyMutantDetectionStatusResolver($adapter);
 
-        $this->assertSame(
-            DetectionStatus::SYNTAX_ERROR,
-            $resolver->resolve('output', 1, false),
-        );
+        $detectionStatus = $resolver->resolve('output', 1, false);
+
+        $this->assertSame(DetectionStatus::SYNTAX_ERROR, $detectionStatus);
     }
 
     #[DataProvider('unknownExitCodeProvider')]
@@ -136,12 +138,12 @@ final class LegacyMutantDetectionStatusResolverTest extends TestCase
             ->with('output')
             ->willReturn($syntaxError)
         ;
+
         $resolver = new LegacyMutantDetectionStatusResolver($adapter);
 
-        $this->assertSame(
-            $expected,
-            $resolver->resolve('output', null, false),
-        );
+        $detectionStatus = $resolver->resolve('output', null, false);
+
+        $this->assertSame($expected, $detectionStatus);
     }
 
     public static function unknownExitCodeProvider(): iterable
@@ -164,12 +166,12 @@ final class LegacyMutantDetectionStatusResolverTest extends TestCase
             ->method('testsPass')
             ->willReturn(false)
         ;
+
         $resolver = new LegacyMutantDetectionStatusResolver($adapter);
 
-        $this->assertSame(
-            DetectionStatus::KILLED_BY_TESTS,
-            $resolver->resolve('output', 1, false),
-        );
+        $detectionStatus = $resolver->resolve('output', 1, false);
+
+        $this->assertSame(DetectionStatus::KILLED_BY_TESTS, $detectionStatus);
     }
 
     private function createSyntaxErrorAwareAdapter(): TestFrameworkAdapter&SyntaxErrorAware&MockObject
