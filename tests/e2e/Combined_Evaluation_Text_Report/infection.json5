@@ -1,0 +1,18 @@
+{
+    "$schema": "../../../resources/schema.json",
+    "threads": 1,
+    "tmpDir": "var",
+    "staticAnalysisTool": "phpstan",
+    "source": {
+        "directories": ["src"]
+    },
+    "phpUnit": {
+        "customPath": "../../../vendor/bin/phpunit"
+    },
+    "phpStan": {
+        "customPath": "../../../vendor/bin/phpstan"
+    },
+    "mutators": {
+        "UnwrapArrayValues": true
+    }
+}

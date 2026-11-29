@@ -199,17 +199,17 @@ abstract readonly class BaseTextFileReporter implements LineMutationTestingResul
             );
         }
 
-        $historiesLines = [];
+        $linesByAttempt = [];
 
         foreach ($history as $process) {
-            $historiesLines[] = $this->getProcessLines(
+            $linesByAttempt[] = $this->getProcessLines(
                 $process->getProcess()->getCommandLine(),
                 $process->getResultOutput(),
                 $process->getTestFrameworkName(),
             );
         }
 
-        return array_merge(...$historiesLines);
+        return array_merge(...$linesByAttempt);
     }
 
     /**
@@ -219,8 +219,7 @@ abstract readonly class BaseTextFileReporter implements LineMutationTestingResul
         string $commandLine,
         string $output,
         ?string $evaluator = null,
-    ): array
-    {
+    ): array {
         $lines = [''];
 
         if ($evaluator !== null) {

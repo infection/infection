@@ -83,12 +83,17 @@ trait CreateMetricsCalculator
         bool $withTestAttempt = true,
         DetectionStatus $status = DetectionStatus::ESCAPED,
     ): ResultsCollector {
-        $mutation = MutationBuilder::withMinimalTestData()->withHash('abc123def456')->build();
+        $mutation = MutationBuilder::withMinimalTestData()
+            ->withHash('abc123def456')
+            ->build()
+        ;
+
         $mutant = MutantBuilder::withMinimalTestData()
             ->withMutation($mutation)
             ->withDiff('mutant diff')
             ->build()
         ;
+
         $history = [];
 
         if ($withTestAttempt) {
@@ -100,10 +105,18 @@ trait CreateMetricsCalculator
             );
         }
 
-        $history[] = self::createCompletedReporterProcess($mutant, 'PHPStan', 'vendor/bin/phpstan', 'PHPStan output', $status);
+        $history[] = self::createCompletedReporterProcess(
+            $mutant,
+            'PHPStan',
+            'vendor/bin/phpstan',
+            'PHPStan output',
+            $status,
+        );
 
         $collector = new ResultsCollector();
-        $collector->collect(MutantExecutionResult::createFromEvaluation($mutant, $status, $history));
+        $collector->collect(
+            MutantExecutionResult::createFromEvaluation($mutant, $status, $history),
+        );
 
         return $collector;
     }
