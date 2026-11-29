@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\Process;
 
+use function array_key_last;
 use Closure;
 use Infection\Mutant\DetectionStatus;
 use Infection\Mutant\Mutant;
@@ -84,7 +85,7 @@ class MutantProcessContainer
      */
     public function append(Closure $factory): self
     {
-        Assert::null($this->completedStatus, 'Cannot append an evaluation after the current evaluation has been recorded.');
+        $this->assertCanAppend();
 
         $this->factories[] = $factory;
 
@@ -114,9 +115,7 @@ class MutantProcessContainer
     {
         $this->getCurrent();
 
-        if ($this->current instanceof self
-            && $this->current->hasNext()
-        ) {
+        if ($this->current instanceof self && $this->current->hasNext()) {
             return true;
         }
 
@@ -125,9 +124,9 @@ class MutantProcessContainer
 
     public function createNext(): MutantProcess
     {
-        if ($this->current instanceof self
-            && $this->current->hasNext()
-        ) {
+        $this->assertResultNotRetrieved();
+
+        if ($this->current instanceof self && $this->current->hasNext()) {
             return $this->current->createNext();
         }
 
@@ -141,11 +140,9 @@ class MutantProcessContainer
 
     public function getMutantExecutionResult(): MutantExecutionResult
     {
-        Assert::false($this->isCold(), 'Cannot finalize a mutant before evaluation has started.');
-        Assert::false($this->hasNext(), 'Cannot finalize a mutant while another evaluation attempt is pending.');
-        $status = $this->recordCompletedEvaluation();
-        $history = $this->evaluationHistory;
-        Assert::notEmpty($history, 'Cannot build a final mutant result without a completed evaluation.');
+        $this->assertCanFinalize();
+
+        [$status, $history] = $this->recordCompletedEvaluation();
 
         return $this->finalResult ??= MutantExecutionResult::createFromEvaluation(
             $this->mutant,
@@ -167,17 +164,44 @@ class MutantProcessContainer
      */
     private function hasNextEvaluation(): bool
     {
-        if ($this->recordCompletedEvaluation() !== DetectionStatus::ESCAPED) {
+        [$status] = $this->recordCompletedEvaluation();
+
+        if ($status !== DetectionStatus::ESCAPED) {
             return false;
         }
 
         return isset($this->factories[$this->nextEvaluationIndex]);
     }
 
-    private function recordCompletedEvaluation(): DetectionStatus
+    /**
+     * @return array{DetectionStatus, non-empty-list<MutantProcess>}
+     */
+    private function recordCompletedEvaluation(): array
     {
+        $history = $this->computeHistory();
+
+        if ($this->completedStatus === null) {
+            $lastProcess = $history[array_key_last($history)];
+            $status = $lastProcess->getResult();
+
+            $this->evaluationHistory = $history;
+            $this->completedStatus = $status;
+        }
+
+        return [$this->completedStatus, $history];
+    }
+
+    /**
+     * @return non-empty-list<MutantProcess>
+     */
+    private function computeHistory(): array
+    {
+        $history = $this->evaluationHistory;
+
         if ($this->completedStatus !== null) {
-            return $this->completedStatus;
+            Assert::notEmpty($history, 'The recorded evaluation must have at least one process in the history.');
+
+            return $history;
         }
 
         $attempt = $this->current;
@@ -185,15 +209,29 @@ class MutantProcessContainer
 
         if ($attempt instanceof self) {
             // The caller has checked for nested follow-ups, so the child's history is complete.
-            $status = $attempt->recordCompletedEvaluation();
-            $this->evaluationHistory = [...$this->evaluationHistory, ...$attempt->evaluationHistory];
-
-            return $this->completedStatus = $status;
+            return [
+                ...$history,
+                ...$attempt->computeHistory(),
+            ];
         }
 
-        $status = $attempt->getResult();
-        $this->evaluationHistory[] = $attempt;
+        return [...$history, $attempt];
+    }
 
-        return $this->completedStatus = $status;
+    private function assertCanAppend(): void
+    {
+        $this->assertResultNotRetrieved();
+        Assert::null($this->completedStatus, 'Cannot append an evaluation after the current evaluation has been recorded.');
+    }
+
+    private function assertResultNotRetrieved(): void
+    {
+        Assert::null($this->finalResult, 'Cannot change the evaluation after retrieving the final mutant result.');
+    }
+
+    private function assertCanFinalize(): void
+    {
+        Assert::false($this->isCold(), 'Cannot finalize a mutant before evaluation has started.');
+        Assert::false($this->hasNext(), 'Cannot finalize a mutant while another evaluation attempt is pending.');
     }
 }
