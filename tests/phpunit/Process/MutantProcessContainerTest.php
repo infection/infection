@@ -232,6 +232,36 @@ final class MutantProcessContainerTest extends TestCase
         $container->getMutantExecutionResult();
     }
 
+    public function test_it_cannot_append_an_evaluation_after_returning_the_result(): void
+    {
+        $mutant = MutantBuilder::withCompleteTestData()->build();
+        $process = self::createCompletedProcess(DetectionStatus::ESCAPED, $mutant);
+
+        $container = MutantProcessContainer::from($mutant, static fn (): MutantProcess => $process);
+        $container->getCurrent();
+        $container->getMutantExecutionResult();
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Cannot change the evaluation after retrieving the final mutant result.');
+
+        $container->append(static fn (): MutantProcess => $process);
+    }
+
+    public function test_it_cannot_advance_after_returning_the_result(): void
+    {
+        $mutant = MutantBuilder::withCompleteTestData()->build();
+        $process = self::createCompletedProcess(DetectionStatus::ESCAPED, $mutant);
+
+        $container = MutantProcessContainer::from($mutant, static fn (): MutantProcess => $process);
+        $container->getCurrent();
+        $container->getMutantExecutionResult();
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Cannot change the evaluation after retrieving the final mutant result.');
+
+        $container->createNext();
+    }
+
     public static function completedAttemptsProvider(): iterable
     {
         yield 'tests escape then analysis detects' => [DetectionStatus::ESCAPED, DetectionStatus::KILLED_BY_STATIC_ANALYSIS];
