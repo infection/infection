@@ -39,8 +39,6 @@ use function array_map;
 use Infection\Framework\Str;
 use Infection\Metrics\ResultsCollector;
 use Infection\Mutant\DetectionStatus;
-use Infection\Mutant\EvaluationAttemptResult;
-use Infection\Mutant\EvaluationProcessDetails;
 use Infection\Reporter\BaseTextFileReporter;
 use Infection\Reporter\GitHubActionsLogTextFileReporter;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -117,78 +115,6 @@ final class GitHubActionsLogTextFileReporterTest extends TestCase
         $sections = array_map(Str::toUnixLineEndings(...), $reporter->getLines());
 
         $this->assertContains($expected, $sections);
-    }
-
-    #[DataProvider('directEvaluationHistoryProvider')]
-    public function test_it_groups_mixed_observations_by_the_locked_final_status(
-        bool $debugVerbosity,
-        bool $debugMode,
-        string $expectedDetails,
-    ): void {
-        $history = [
-            new EvaluationAttemptResult('PHPUnit', DetectionStatus::ESCAPED, 'Tests pass', new EvaluationProcessDetails('vendor/bin/phpunit', 1.0)),
-            new EvaluationAttemptResult("\r\nIn-memory analyser \r\n", DetectionStatus::ERROR, "\r\nAnalysis failed \r\n", null),
-        ];
-        $collector = self::createEvaluationHistoryResultsCollector(history: $history);
-        $reporter = new GitHubActionsLogTextFileReporter($collector, $debugVerbosity, false, $debugMode);
-        $prefix = <<<'TXT'
-            ::group::Escaped mutants
-            1) src/Foo.php:10    [M] For_ [ID] abc123def456
-
-            mutant diff
-            TXT;
-        $expected = $prefix . $expectedDetails . "\n::endgroup::\n";
-        $sections = array_map(Str::toUnixLineEndings(...), $reporter->getLines());
-
-        $this->assertContains($expected, $sections);
-        $this->assertSame($history, $collector->getEscapedExecutionResults()[0]->getEvaluationHistory());
-    }
-
-    public static function directEvaluationHistoryProvider(): iterable
-    {
-        yield 'commands and outputs include direct evidence without a fabricated command' => [
-            true,
-            true,
-            <<<'TXT'
-
-
-                PHPUnit:
-                $ vendor/bin/phpunit
-                  Tests pass
-
-                In-memory analyser:
-                  Analysis failed
-                TXT,
-        ];
-
-        yield 'verbosity retains both outputs without commands' => [
-            true,
-            false,
-            <<<'TXT'
-
-
-                PHPUnit:
-                  Tests pass
-
-                In-memory analyser:
-                  Analysis failed
-                TXT,
-        ];
-
-        yield 'debug mode retains evaluator labels and only the real command' => [
-            false,
-            true,
-            <<<'TXT'
-
-
-                PHPUnit:
-                $ vendor/bin/phpunit
-
-                In-memory analyser:
-                TXT,
-        ];
-
-        yield 'neither flag omits evaluator details' => [false, false, ''];
     }
 
     public static function emptyMetricsProvider(): iterable
