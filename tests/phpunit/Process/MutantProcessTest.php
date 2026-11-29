@@ -40,6 +40,7 @@ use Infection\Tests\Mutant\FixedMutantExecutionResultFactory;
 use Infection\Tests\Mutant\MutantBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Process\Process;
 
 #[CoversClass(MutantProcess::class)]
 final class MutantProcessTest extends TestCase
@@ -66,5 +67,34 @@ final class MutantProcessTest extends TestCase
         $mutantProcess->markAsTimedOut();
 
         $this->assertTrue($mutantProcess->isTimedOut());
+    }
+
+    public function test_it_reports_wall_time_in_seconds_from_start_to_observed_completion(): void
+    {
+        $startedAt = 10.0;
+        $process = $this->createStub(Process::class);
+        $process->method('getStartTime')->willReturn($startedAt);
+        $mutantProcess = MutantProcessBuilder::withMinimalTestData()
+            ->withProcess($process)
+            ->build()
+        ;
+        // TODO: eventually we should we a clock here or pass the time to ::markAsFinished().
+        $mutantProcess->markAsFinished();
+
+        $expected = $mutantProcess->getFinishedAt() - $startedAt;
+
+        $this->assertSame($expected, $mutantProcess->getWallTimeInSeconds());
+    }
+
+    public function test_it_reports_zero_wall_time_for_a_completed_dry_run_process(): void
+    {
+        $process = DryRunProcessBuilder::withMinimalTestData()->build();
+        $mutantProcess = MutantProcessBuilder::withMinimalTestData()
+            ->withProcess($process)
+            ->build()
+        ;
+        $mutantProcess->markAsFinished();
+
+        $this->assertSame(0.0, $mutantProcess->getWallTimeInSeconds());
     }
 }
