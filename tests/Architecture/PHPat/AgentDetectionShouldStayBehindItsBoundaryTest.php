@@ -36,7 +36,7 @@ declare(strict_types=1);
 namespace Infection\Tests\Architecture\PHPat;
 
 use Ergebnis\AgentDetector\Detector;
-use Infection\Environment\MemoizedAgentDetector;
+use Infection\Framework\AgentDetector\MemoizedAgentDetector;
 use Infection\Framework\ClassName;
 use Infection\Tests\Architecture\PHPat\Selector\InfectionSelector;
 use PHPat\Selector\Selector;

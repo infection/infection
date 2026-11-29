@@ -33,7 +33,7 @@
 
 declare(strict_types=1);
 
-namespace Infection\Environment;
+namespace Infection\Framework\AgentDetector;
 
 use Ergebnis\AgentDetector\Detector;
 use Ergebnis\AgentDetector\EnvironmentDetector;
