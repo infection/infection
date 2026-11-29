@@ -35,12 +35,20 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Reporter;
 
+use function array_map;
+use function array_slice;
+use function explode;
 use Infection\Metrics\MetricsCalculator;
 use Infection\Metrics\ResultsCollector;
+use Infection\Mutant\DetectionStatus;
+use Infection\Mutant\MutantExecutionResult;
+use Infection\Process\MutantProcess;
 use Infection\Reporter\PerMutatorReporter;
+use Infection\Tests\Mutant\MutantBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use function trim;
 
 #[CoversClass(PerMutatorReporter::class)]
 final class PerMutatorReporterTest extends TestCase
@@ -67,8 +75,8 @@ final class PerMutatorReporterTest extends TestCase
             <<<'TXT'
                 # Effects per Mutator
 
-                | Mutator | Mutations | Killed by Test Framework | Test Timings min/avg/max | Killed by Static Analysis | Static Analysis Timings min/avg/max | Escaped | Errors | Syntax Errors | Timed Out (Limit: 20 secs) | Skipped | Ignored | MSI (%s) | Covered MSI (%s) |
-                | ------- | --------- | ------------------------ | ------------------------ | ------------------------- | ----------------------------------- | ------- | ------ | ------------- | -------------------------- | ------- | ------- | -------- | ---------------- |
+                | Mutator | Mutations | Killed by Test Framework | Test Timings min/avg/max | Killed by Static Analysis | Static Analysis Timings min/avg/max | Escaped | Errors | Syntax Errors | Timed Out (Limit: 20 secs) | Skipped | Ignored | MSI (%s) | Covered MSI (%s) | Active Evaluation Time min/avg/max | Elapsed Evaluation Time min/avg/max |
+                | ------- | --------- | ------------------------ | ------------------------ | ------------------------- | ----------------------------------- | ------- | ------ | ------------- | -------------------------- | ------- | ------- | -------- | ---------------- | ---------------------------------- | ----------------------------------- |
 
                 TXT,
         ];
@@ -79,12 +87,67 @@ final class PerMutatorReporterTest extends TestCase
             <<<'TXT'
                 # Effects per Mutator
 
-                | Mutator   | Mutations | Killed by Test Framework | Test Timings min/avg/max | Killed by Static Analysis | Static Analysis Timings min/avg/max | Escaped | Errors | Syntax Errors | Timed Out (Limit: 20 secs) | Skipped | Ignored | MSI (%s) | Covered MSI (%s) |
-                | --------- | --------- | ------------------------ | ------------------------ | ------------------------- | ----------------------------------- | ------- | ------ | ------------- | -------------------------- | ------- | ------- | -------- | ---------------- |
-                | For_      |         8 |                        1 |  0.00 / 0.00 / 0.00 secs |                         0 |             0.00 / 0.00 / 0.00 secs |       1 |      1 |             1 |                          1 |       1 |       1 |    66.67 |            80.00 |
-                | PregQuote |         9 |                        1 |  0.00 / 0.00 / 0.00 secs |                         1 |             0.00 / 0.00 / 0.00 secs |       1 |      1 |             1 |                          1 |       1 |       1 |    71.43 |            83.33 |
+                | Mutator   | Mutations | Killed by Test Framework | Test Timings min/avg/max | Killed by Static Analysis | Static Analysis Timings min/avg/max | Escaped | Errors | Syntax Errors | Timed Out (Limit: 20 secs) | Skipped | Ignored | MSI (%s) | Covered MSI (%s) | Active Evaluation Time min/avg/max | Elapsed Evaluation Time min/avg/max |
+                | --------- | --------- | ------------------------ | ------------------------ | ------------------------- | ----------------------------------- | ------- | ------ | ------------- | -------------------------- | ------- | ------- | -------- | ---------------- | ---------------------------------- | ----------------------------------- |
+                | For_      |         8 |                        1 |  0.00 / 0.00 / 0.00 secs |                         0 |             0.00 / 0.00 / 0.00 secs |       1 |      1 |             1 |                          1 |       1 |       1 |    66.67 |            80.00 |                                n/a |                                 n/a |
+                | PregQuote |         9 |                        1 |  0.00 / 0.00 / 0.00 secs |                         1 |             0.00 / 0.00 / 0.00 secs |       1 |      1 |             1 |                          1 |       1 |       1 |    71.43 |            83.33 |                                n/a |                                 n/a |
 
                 TXT,
         ];
+    }
+
+    public function test_it_aggregates_evaluation_timings_for_results_with_a_scheduled_evaluation(): void
+    {
+        $mutant = MutantBuilder::withMinimalTestData()->build();
+
+        $firstAttempt = $this->createConfiguredStub(
+            MutantProcess::class,
+            ['getWallTimeInSeconds' => 2.0],
+        );
+        $finalAttempt = $this->createConfiguredStub(
+            MutantProcess::class,
+            [
+                'getWallTimeInSeconds' => 0.5,
+                'getFinishedAt' => 16.0,
+            ],
+        );
+        $zeroTimeAttempt = $this->createConfiguredStub(
+            MutantProcess::class,
+            ['getFinishedAt' => 10.0],
+        );
+
+        $results = new ResultsCollector();
+        $results->collect(
+            MutantExecutionResult::createFromEvaluation(
+                $mutant,
+                DetectionStatus::ESCAPED,
+                [$firstAttempt, $finalAttempt],
+                scheduledAt: 10.0,
+            ),
+            MutantExecutionResult::createFromNonCoveredMutant($mutant),
+            MutantExecutionResult::createFromEvaluation(
+                $mutant,
+                DetectionStatus::KILLED_BY_TESTS,
+                [$zeroTimeAttempt],
+                scheduledAt: 10.0,
+            ),
+        );
+
+        $reporter = new PerMutatorReporter(
+            new MetricsCalculator(2),
+            $results,
+            20,
+        );
+
+        $row = explode('|', $reporter->getLines()[4]);
+        $timings = array_map(
+            trim(...),
+            array_slice($row, -3, 2),
+        );
+
+        $this->assertSame(
+            ['0.00 / 1.25 / 2.50 secs', '0.00 / 3.00 / 6.00 secs'],
+            $timings,
+        );
     }
 }

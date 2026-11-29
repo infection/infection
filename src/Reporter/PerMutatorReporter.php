@@ -41,9 +41,11 @@ use function count;
 use function implode;
 use Infection\Metrics\MetricsCalculator;
 use Infection\Metrics\ResultsCollector;
+use Infection\Mutant\MutantExecutionResult;
 use function ksort;
 use function max;
 use const PHP_ROUND_HALF_UP;
+use Pipeline\Helper\RunningVariance;
 use function round;
 use function sprintf;
 use function str_pad;
@@ -68,8 +70,6 @@ final readonly class PerMutatorReporter implements LineMutationTestingResultsRep
 
     public function getLines(): array
     {
-        $calculatorPerMutator = $this->createMetricsPerMutators();
-
         $table = [
             [
                 'Mutator',
@@ -85,12 +85,17 @@ final readonly class PerMutatorReporter implements LineMutationTestingResultsRep
                 'Skipped',
                 'Ignored',
                 'MSI (%s)', 'Covered MSI (%s)',
+                'Active Evaluation Time min/avg/max',
+                'Elapsed Evaluation Time min/avg/max',
             ],
         ];
 
-        foreach ($calculatorPerMutator as $mutatorName => $calculator) {
-            /* @var string $mutatorName */
-            /* @var MetricsCalculator $calculator */
+        foreach ($this->groupResultsByMutator() as $mutatorName => $executionResults) {
+            $calculator = new MetricsCalculator($this->metricsCalculator->getRoundingPrecision());
+            $calculator->collect(...$executionResults);
+
+            [$activeTime, $elapsedTime] = self::formatEvaluationTimings($executionResults);
+
             $table[] = [
                 $mutatorName,
                 (string) $calculator->getTotalMutantsCount(),
@@ -116,6 +121,8 @@ final readonly class PerMutatorReporter implements LineMutationTestingResultsRep
                 (string) $calculator->getIgnoredCount(),
                 self::formatScore($calculator->getMutationScoreIndicator()),
                 self::formatScore($calculator->getCoveredCodeMutationScoreIndicator()),
+                $activeTime,
+                $elapsedTime,
             ];
         }
 
@@ -207,30 +214,58 @@ final readonly class PerMutatorReporter implements LineMutationTestingResultsRep
     }
 
     /**
-     * @return array<string, MetricsCalculator>
+     * @return array<string, non-empty-list<MutantExecutionResult>>
      */
-    private function createMetricsPerMutators(): array
+    private function groupResultsByMutator(): array
     {
-        $allExecutionResults = $this->resultsCollector->getAllExecutionResults();
-
         $processPerMutator = [];
 
-        foreach ($allExecutionResults as $executionResult) {
+        foreach ($this->resultsCollector->getAllExecutionResults() as $executionResult) {
             $mutatorName = $executionResult->getMutatorName();
             $processPerMutator[$mutatorName][] = $executionResult;
         }
 
-        $calculatorPerMutator = [];
+        ksort($processPerMutator);
 
-        foreach ($processPerMutator as $mutator => $executionResults) {
-            $calculator = new MetricsCalculator($this->metricsCalculator->getRoundingPrecision());
-            $calculator->collect(...$executionResults);
+        return $processPerMutator;
+    }
 
-            $calculatorPerMutator[$mutator] = $calculator;
+    /**
+     * @param non-empty-list<MutantExecutionResult> $executionResults
+     *
+     * @return array{string, string}
+     */
+    private static function formatEvaluationTimings(array $executionResults): array
+    {
+        $activeTimes = new RunningVariance();
+        $elapsedTimes = new RunningVariance();
+
+        foreach ($executionResults as $executionResult) {
+            $elapsedTime = $executionResult->getEvaluationElapsedTimeInSeconds();
+
+            if ($elapsedTime === null) {
+                continue;
+            }
+
+            $activeTimes->observe($executionResult->getEvaluationActiveTimeInSeconds());
+            $elapsedTimes->observe($elapsedTime);
         }
 
-        ksort($calculatorPerMutator);
+        return [
+            self::formatTimingStatistics($activeTimes),
+            self::formatTimingStatistics($elapsedTimes),
+        ];
+    }
 
-        return $calculatorPerMutator;
+    private static function formatTimingStatistics(RunningVariance $times): string
+    {
+        return $times->getCount() === 0
+            ? 'n/a'
+            : sprintf(
+                '%s / %s / %s secs',
+                self::formatTiming($times->getMin()),
+                self::formatTiming($times->getMean()),
+                self::formatTiming($times->getMax()),
+            );
     }
 }

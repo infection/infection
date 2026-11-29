@@ -59,6 +59,19 @@ $eventsByName = array_combine(
     $events,
 );
 
-if ($eventsByName['MutantProcessWasFinished']['data']['executionResult']['detectionStatus'] !== 'killed by tests') {
+$executionResult = $eventsByName['MutantProcessWasFinished']['data']['executionResult'];
+
+if ($executionResult['detectionStatus'] !== 'killed by tests') {
     throw new RuntimeException('The trace must record that PHPUnit killed the mutant.');
+}
+
+$activeTime = $executionResult['evaluationActiveTimeInSeconds'];
+$elapsedTime = $executionResult['evaluationElapsedTimeInSeconds'];
+
+if ($activeTime !== $executionResult['processRuntime']) {
+    throw new RuntimeException('Active evaluation time must equal the runtime of the only attempt.');
+}
+
+if (!is_numeric($elapsedTime) || $elapsedTime < $activeTime) {
+    throw new RuntimeException('Elapsed evaluation time must include the active time.');
 }

@@ -52,9 +52,13 @@ use Infection\Event\Events\MutationAnalysis\MutationGeneration\MutationGeneratio
 use Infection\Event\Events\MutationAnalysis\MutationGeneration\MutationGenerationWasStarted;
 use Infection\Event\Events\MutationAnalysis\MutationTestingWasFinished;
 use Infection\Event\Events\MutationAnalysis\MutationTestingWasStarted;
+use Infection\Mutant\DetectionStatus;
+use Infection\Mutant\MutantExecutionResult;
 use Infection\Mutator\Loop\For_;
+use Infection\Process\MutantProcess;
 use Infection\Process\Runner\ParallelProcessRunner;
 use Infection\Report\DebugEventsDataProducer;
+use Infection\Tests\Mutant\MutantBuilder;
 use Infection\Tests\Mutant\MutantExecutionResultBuilder;
 use Infection\Tests\Mutation\MutationBuilder;
 use Later\Interfaces\Deferred;
@@ -136,6 +140,35 @@ final class DebugEventsDataProducerTest extends TestCase
                 ],
             ];
         }
+    }
+
+    public function test_it_reports_the_final_process_runtime_and_both_evaluation_times(): void
+    {
+        $first = $this->createConfiguredStub(MutantProcess::class, ['getWallTimeInSeconds' => 2.0]);
+        $last = $this->createConfiguredStub(
+            MutantProcess::class,
+            [
+                'getWallTimeInSeconds' => 0.5,
+                'getFinishedAt' => 16.0,
+            ],
+        );
+        $result = MutantExecutionResult::createFromEvaluation(
+            MutantBuilder::withMinimalTestData()->build(),
+            DetectionStatus::ESCAPED,
+            [$first, $last],
+            scheduledAt: 10.0,
+        );
+        $dispatcher = $this->createEventDispatcher([new MutantProcessWasFinished($result)]);
+        $producer = new DebugEventsDataProducer($dispatcher);
+
+        [$record] = take($producer->produce())->toList();
+        /** @var array{data: array{executionResult: array<string, mixed>}} $event */
+        $event = json_decode($record, true);
+        $executionResult = $event['data']['executionResult'];
+
+        $this->assertSame(0.5, $executionResult['processRuntime']);
+        $this->assertSame(2.5, $executionResult['evaluationActiveTimeInSeconds']);
+        $this->assertSame(6, $executionResult['evaluationElapsedTimeInSeconds']);
     }
 
     private static function eventsProvider(): iterable
@@ -270,6 +303,8 @@ final class DebugEventsDataProducerTest extends TestCase
                     'processCommandLine' => 'vendor/bin/phpunit --configuration phpunit.xml',
                     'processOutput' => $expectedProcessOutput,
                     'processRuntime' => 0.123,
+                    'evaluationActiveTimeInSeconds' => 0.123,
+                    'evaluationElapsedTimeInSeconds' => null,
                 ],
             ],
         ];
