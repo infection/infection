@@ -101,10 +101,10 @@ final class MutantExecutionResultTest extends TestCase
         $original = MutantExecutionResult::createFromEvaluation($mutant, DetectionStatus::ESCAPED, $history);
         $result = $original->withEvaluationElapsedTime(6.5);
 
-        $this->assertSame($activeTime, $result->getEvaluationActiveTime());
-        $this->assertSame(6.5, $result->getEvaluationElapsedTime());
+        $this->assertSame($activeTime, $result->getEvaluationActiveTimeInSeconds());
+        $this->assertSame(6.5, $result->getEvaluationElapsedTimeInSeconds());
         $this->assertSame(DetectionStatus::ESCAPED, $result->getDetectionStatus());
-        $this->assertNull($original->getEvaluationElapsedTime());
+        $this->assertNull($original->getEvaluationElapsedTimeInSeconds());
         $this->assertSame($history, $result->getEvaluationHistory());
         $this->assertSame($finalRuntime, $result->getProcessRuntime());
         $this->assertSame($original->getProcessOutput(), $result->getProcessOutput());
@@ -128,8 +128,8 @@ final class MutantExecutionResultTest extends TestCase
             ->build()
         ;
 
-        $this->assertSame(0.75, $result->getEvaluationActiveTime());
-        $this->assertNull($result->getEvaluationElapsedTime());
+        $this->assertSame(0.75, $result->getEvaluationActiveTimeInSeconds());
+        $this->assertNull($result->getEvaluationElapsedTimeInSeconds());
     }
 
     public function test_it_reports_no_evaluation_timing_for_a_process_free_result(): void
@@ -137,8 +137,8 @@ final class MutantExecutionResultTest extends TestCase
         $mutant = MutantBuilder::withMinimalTestData()->build();
         $result = MutantExecutionResult::createFromNonCoveredMutant($mutant);
 
-        $this->assertSame(0.0, $result->getEvaluationActiveTime());
-        $this->assertNull($result->getEvaluationElapsedTime());
+        $this->assertSame(0.0, $result->getEvaluationActiveTimeInSeconds());
+        $this->assertNull($result->getEvaluationElapsedTimeInSeconds());
     }
 
     /**
