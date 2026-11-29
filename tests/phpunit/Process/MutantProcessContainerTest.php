@@ -148,7 +148,13 @@ final class MutantProcessContainerTest extends TestCase
         float $scheduledAt = 100.0,
     ): void {
         $mutant = MutantBuilder::withCompleteTestData()->build();
-        $first = $this->stubCompletedProcess($firstStatus, 'phpunit', 'test output', 1.25);
+        $first = $this->stubCompletedProcess(
+            $firstStatus,
+            'phpunit',
+            'test output',
+            1.25,
+            finishedAt: $scheduledAt + 1.25,
+        );
         $container = MutantProcessContainer::from($mutant, static fn (): MutantProcess => $first);
         $container->markAsScheduled($scheduledAt);
         $container->getCurrent();
@@ -161,7 +167,13 @@ final class MutantProcessContainerTest extends TestCase
             $expectedCommand = 'phpstan';
             $expectedOutput = 'analysis output';
             $expectedRuntime = 0.25;
-            $second = $this->stubCompletedProcess($secondStatus, $expectedCommand, $expectedOutput, $expectedRuntime);
+            $second = $this->stubCompletedProcess(
+                $secondStatus,
+                $expectedCommand,
+                $expectedOutput,
+                $expectedRuntime,
+                finishedAt: $scheduledAt + 5.0,
+            );
             $container->append(static fn (): MutantProcess => $second);
             $this->assertTrue($container->hasNext());
             $container->createNext();
@@ -177,12 +189,13 @@ final class MutantProcessContainerTest extends TestCase
             });
         }
 
-        $container->markAsFinished($scheduledAt + 5.0);
-        $container->markAsFinished($scheduledAt + 20.0);
         $actual = $container->getMutantExecutionResult();
 
+        $expectedElapsedTime = $secondStatus === null
+            ? 1.25
+            : 5.0;
         $this->assertSame($expectedHistory, $actual->getEvaluationHistory());
-        $this->assertSame(5.0, $actual->getEvaluationElapsedTimeInSeconds());
+        $this->assertSame($expectedElapsedTime, $actual->getEvaluationElapsedTimeInSeconds());
         $expectedActiveTime = $secondStatus === null
             ? 1.25
             : 1.5;
@@ -208,7 +221,7 @@ final class MutantProcessContainerTest extends TestCase
 
     public function test_it_cannot_report_elapsed_time_before_final_completion(): void
     {
-        $process = $this->stubCompletedProcess(DetectionStatus::ESCAPED, 'phpunit', '', 0.5);
+        $process = MutantProcessBuilder::withMinimalTestData()->build();
         $container = MutantProcessContainer::from(
             MutantBuilder::withMinimalTestData()->build(),
             static fn (): MutantProcess => $process,
@@ -217,7 +230,7 @@ final class MutantProcessContainerTest extends TestCase
         $container->getCurrent();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cannot report elapsed evaluation time before the final evaluation has finished.');
+        $this->expectExceptionMessage('Cannot resolve the detection status before the mutant process has finished.');
 
         $container->getMutantExecutionResult();
     }
@@ -389,8 +402,13 @@ final class MutantProcessContainerTest extends TestCase
         $this->assertSame([$first, $last], $container->getMutantExecutionResult()->getEvaluationHistory());
     }
 
-    private function stubCompletedProcess(DetectionStatus $status, string $command, string $output, float $runtime): MutantProcess
-    {
+    private function stubCompletedProcess(
+        DetectionStatus $status,
+        string $command,
+        string $output,
+        float $runtime,
+        float $finishedAt = 1.0,
+    ): MutantProcess {
         $process = $this->createStub(Process::class);
         $process->method('getCommandLine')->willReturn($command);
         $attempt = $this->createStub(MutantProcess::class);
@@ -398,6 +416,7 @@ final class MutantProcessContainerTest extends TestCase
         $attempt->method('getResult')->willReturn($status);
         $attempt->method('getResultOutput')->willReturn($output);
         $attempt->method('getWallTimeInSeconds')->willReturn($runtime);
+        $attempt->method('getFinishedAt')->willReturn($finishedAt);
 
         return $attempt;
     }

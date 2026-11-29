@@ -52,8 +52,6 @@ class MutantProcessContainer
 {
     private ?float $scheduledAt = null;
 
-    private ?float $finishedAt = null;
-
     private MutantProcess|self|null $current = null;
 
     /**
@@ -148,38 +146,18 @@ class MutantProcessContainer
         $this->scheduledAt ??= $scheduledAt;
     }
 
-    public function markAsFinished(float $finishedAt): void
-    {
-        $this->finishedAt ??= $finishedAt;
-    }
-
     public function getMutantExecutionResult(): MutantExecutionResult
     {
         $this->assertCanFinalize();
 
         [$status, $history] = $this->recordCompletedEvaluation();
 
-        if ($this->finalResult !== null) {
-            return $this->finalResult;
-        }
-
-        $elapsedTime = null;
-
-        if ($this->scheduledAt !== null) {
-            $finishedAt = $this->finishedAt;
-            Assert::notNull($finishedAt, 'Cannot report elapsed evaluation time before the final evaluation has finished.');
-            $elapsedTime = $finishedAt - $this->scheduledAt;
-        }
-
-        $result = MutantExecutionResult::createFromEvaluation(
+        return $this->finalResult ??= MutantExecutionResult::createFromEvaluation(
             $this->mutant,
             $status,
             $history,
+            $this->scheduledAt,
         );
-
-        return $this->finalResult = $elapsedTime === null
-            ? $result
-            : $result->withEvaluationElapsedTime($elapsedTime);
     }
 
     private function evaluate(int $index): MutantProcess|self
