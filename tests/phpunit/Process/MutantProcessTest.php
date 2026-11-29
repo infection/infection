@@ -82,12 +82,10 @@ final class MutantProcessTest extends TestCase
             ->withProcess($process)
             ->build()
         ;
-        // TODO: eventually we should we a clock here or pass the time to ::markAsFinished().
-        $mutantProcess->markAsFinished();
+        $mutantProcess->markAsFinished(12.5);
 
-        $expected = $mutantProcess->getFinishedAt() - $startedAt;
-
-        $this->assertSame($expected, $mutantProcess->getWallTimeInSeconds());
+        $this->assertSame(12.5, $mutantProcess->getFinishedAt());
+        $this->assertSame(2.5, $mutantProcess->getWallTimeInSeconds());
     }
 
     public function test_it_reports_zero_wall_time_for_a_completed_dry_run_process(): void
@@ -99,10 +97,9 @@ final class MutantProcessTest extends TestCase
             ->withProcess($process)
             ->build()
         ;
-        $mutantProcess->markAsFinished();
+        $mutantProcess->markAsFinished(1.0);
 
         $this->assertSame($process, $mutantProcess->getProcess());
-        $this->assertGreaterThan(0.0, $mutantProcess->getFinishedAt());
         $this->assertSame(0.0, $mutantProcess->getWallTimeInSeconds());
     }
 
@@ -124,7 +121,7 @@ final class MutantProcessTest extends TestCase
             ->build()
         ;
         $mutantProcess->markAsTimedOut();
-        $mutantProcess->markAsFinished();
+        $mutantProcess->markAsFinished(1.0);
 
         $this->assertSame(DetectionStatus::ESCAPED, $mutantProcess->getResult());
         $this->assertSame(DetectionStatus::ESCAPED, $mutantProcess->getResult());
@@ -141,7 +138,7 @@ final class MutantProcessTest extends TestCase
             ->withIncludeErrorOutput($includeErrorOutput)
             ->build()
         ;
-        $mutantProcess->markAsFinished();
+        $mutantProcess->markAsFinished(1.0);
 
         $this->assertSame($expected, $mutantProcess->getResultOutput());
     }
