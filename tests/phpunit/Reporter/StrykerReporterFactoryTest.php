@@ -44,7 +44,6 @@ use Infection\Reporter\Html\StrykerHtmlReportBuilder;
 use Infection\Reporter\StrykerReporter;
 use Infection\Reporter\StrykerReporterFactory;
 use Infection\Tests\Fixtures\Logger\FakeLogger;
-use Infection\Tests\Framework\CiDetector\FakeCiDetector;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -182,7 +181,7 @@ final class StrykerReporterFactoryTest extends TestCase
         return new StrykerReporterFactory(
             new MetricsCalculator(2),
             new StrykerHtmlReportBuilder($metricsCalculator, new ResultsCollector()),
-            new MemoizedCiDetector(new FakeCiDetector()),
+            new MemoizedCiDetector(null),
             new FakeLogger(),
         );
     }
