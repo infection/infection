@@ -832,6 +832,14 @@ final class Container extends DIContainer
             ),
         );
 
+        $clone->offsetSet(
+            MutationAnalysisLoggerSubscriber::class,
+            static fn (self $container): MutationAnalysisLoggerSubscriber => new MutationAnalysisLoggerSubscriber(
+                $container->getMutationAnalysisLogger(),
+                $mutantIds,
+            ),
+        );
+
         return $clone;
     }
 

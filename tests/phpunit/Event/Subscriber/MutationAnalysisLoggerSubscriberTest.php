@@ -64,6 +64,7 @@ final class MutationAnalysisLoggerSubscriberTest extends TestCase
 
         $subscriber = new MutationAnalysisLoggerSubscriber(
             $this->loggerMock,
+            [],
         );
 
         $this->dispatcher = new SyncEventDispatcher();
@@ -133,6 +134,29 @@ final class MutationAnalysisLoggerSubscriberTest extends TestCase
                 mutationHashes: [],
             ),
         );
+    }
+
+    public function test_it_registers_only_selected_mutants_in_generation_order(): void
+    {
+        $this->loggerMock
+            ->expects($this->once())
+            ->method('finishMutationGenerationForFile')
+            ->with('/path/to/source.php', ['second', 'third'])
+        ;
+
+        $subscriber = new MutationAnalysisLoggerSubscriber($this->loggerMock, ['third', 'second', 'unknown']);
+        $subscriber->onMutableFileWasProcessed(new MutableFileWasProcessed('/path/to/source.php', ['first', 'second', 'third']));
+    }
+
+    public function test_it_does_not_register_files_without_selected_mutants(): void
+    {
+        $this->loggerMock
+            ->expects($this->never())
+            ->method('finishMutationGenerationForFile')
+        ;
+
+        $subscriber = new MutationAnalysisLoggerSubscriber($this->loggerMock, ['selected']);
+        $subscriber->onMutableFileWasProcessed(new MutableFileWasProcessed('/path/to/source.php', ['unselected']));
     }
 
     public function test_it_reacts_on_mutation_process_finished(): void
