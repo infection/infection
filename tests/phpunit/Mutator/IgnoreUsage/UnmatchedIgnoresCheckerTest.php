@@ -35,6 +35,8 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Mutator\IgnoreUsage;
 
+use Generator;
+use function get_object_vars;
 use Infection\Console\ConsoleOutput;
 use Infection\Mutator\IgnoreUsage\IgnoreUsageTracker;
 use Infection\Mutator\IgnoreUsage\UnmatchedIgnoresChecker;
@@ -43,7 +45,9 @@ use Infection\Mutator\MutatorResolver;
 use function json_decode;
 use const JSON_THROW_ON_ERROR;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 
 #[CoversClass(UnmatchedIgnoresChecker::class)]
 final class UnmatchedIgnoresCheckerTest extends TestCase
@@ -127,16 +131,100 @@ final class UnmatchedIgnoresCheckerTest extends TestCase
         $this->createChecker($tracker, $consoleOutput, UnmatchedIgnoresChecker::MODE_FAIL)->check();
     }
 
+    public function test_it_reports_every_unmatched_annotation(): void
+    {
+        $tracker = self::createTrackerWithEveryIgnoreMatched();
+        $tracker->declareAnnotation('/project/src/Foo.php', 3, '@infection-ignore-all');
+        $tracker->declareAnnotation('/project/src/Bar.php', 7, '@infection-ignore TrueValue');
+
+        $consoleOutput = $this->createMock(ConsoleOutput::class);
+        $consoleOutput
+            ->expects($this->once())
+            ->method('logUnmatchedIgnores')
+            ->with([
+                'src/Foo.php:3: @infection-ignore-all matched no mutations.',
+                'src/Bar.php:7: @infection-ignore TrueValue matched no mutations.',
+            ])
+        ;
+
+        $this->createChecker($tracker, $consoleOutput, UnmatchedIgnoresChecker::MODE_WARN)->check();
+    }
+
+    public function test_a_mutator_pattern_only_counts_the_matches_of_that_mutator(): void
+    {
+        $tracker = new IgnoreUsageTracker(enabled: true);
+        // The pattern is configured for TrueValue: a match for another enabled mutator does not count.
+        $tracker->matchPattern(IgnoreUsageTracker::IGNORE_SETTING, 'FalseValue', 'Foo');
+
+        $consoleOutput = $this->createMock(ConsoleOutput::class);
+        $consoleOutput
+            ->expects($this->once())
+            ->method('logUnmatchedIgnores')
+            ->with(['infection.json5: mutators.TrueValue.ignore: "Foo" matched no mutations.'])
+        ;
+
+        $this->createChecker(
+            $tracker,
+            $consoleOutput,
+            UnmatchedIgnoresChecker::MODE_WARN,
+            '{"TrueValue": {"ignore": ["Foo"]}}',
+        )->check();
+    }
+
+    /**
+     * @param list<string> $expected
+     */
+    #[DataProvider('mutatorSettingsProvider')]
+    public function test_it_reports_each_setting_of_a_mutator(string $configuration, array $expected): void
+    {
+        $consoleOutput = $this->createMock(ConsoleOutput::class);
+        $consoleOutput
+            ->expects($this->once())
+            ->method('logUnmatchedIgnores')
+            ->with($expected)
+        ;
+
+        $this->createChecker(
+            new IgnoreUsageTracker(enabled: true),
+            $consoleOutput,
+            UnmatchedIgnoresChecker::MODE_WARN,
+            $configuration,
+        )->check();
+    }
+
+    public static function mutatorSettingsProvider(): Generator
+    {
+        yield 'both settings' => [
+            '{"TrueValue": {"ignore": ["Foo"], "ignoreSourceCodeByRegex": ["foo.*"]}}',
+            [
+                'infection.json5: mutators.TrueValue.ignore: "Foo" matched no mutations.',
+                'infection.json5: mutators.TrueValue.ignoreSourceCodeByRegex: "foo.*" matched no mutations.',
+            ],
+        ];
+
+        yield 'only the regex setting' => [
+            '{"TrueValue": {"ignoreSourceCodeByRegex": ["foo.*"]}}',
+            ['infection.json5: mutators.TrueValue.ignoreSourceCodeByRegex: "foo.*" matched no mutations.'],
+        ];
+    }
+
     private function createChecker(
         IgnoreUsageTracker $tracker,
         ConsoleOutput $consoleOutput,
         string $mode,
+        string $configuration = self::CONFIGURATION,
     ): UnmatchedIgnoresChecker {
+        /** @var stdClass $decodedConfiguration */
+        $decodedConfiguration = json_decode($configuration, flags: JSON_THROW_ON_ERROR);
+
+        /** @var array<string, mixed> $mutators */
+        $mutators = get_object_vars($decodedConfiguration);
+
         return new UnmatchedIgnoresChecker(
             $tracker,
             $consoleOutput,
             new MutatorResolver(),
-            (array) json_decode(self::CONFIGURATION, flags: JSON_THROW_ON_ERROR),
+            $mutators,
             ['FalseValue', 'TrueValue'],
             '/project/infection.json5',
             '/project',

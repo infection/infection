@@ -138,7 +138,10 @@ final class ExcludeIgnoredMutatorsVisitor extends NodeVisitorAbstract
      */
     public static function getIgnoredMutatorLines(Node $node): array
     {
-        return $node->getAttribute(self::IGNORED_MUTATOR_LINES, []);
+        /** @var array<string, list<int>> $lines */
+        $lines = $node->getAttribute(self::IGNORED_MUTATOR_LINES, []);
+
+        return $lines;
     }
 
     /**
@@ -185,7 +188,11 @@ final class ExcludeIgnoredMutatorsVisitor extends NodeVisitorAbstract
             PREG_OFFSET_CAPTURE,
         );
 
-        foreach ($matches[1] as [$names, $offset]) {
+        // Group 1 is not optional, so its offset is never -1.
+        /** @var list<array{string, int<0, max>}> $annotations */
+        $annotations = $matches[1] ?? [];
+
+        foreach ($annotations as [$names, $offset]) {
             yield [
                 $comment->getStartLine() + substr_count(substr($text, 0, $offset), "\n"),
                 $names,

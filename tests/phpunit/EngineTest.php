@@ -46,6 +46,7 @@ use Infection\Metrics\MinMsiChecker;
 use Infection\Metrics\MinMsiCheckFailed;
 use Infection\Mutation\MutationGenerator;
 use Infection\Mutator\IgnoreUsage\UnmatchedIgnoresChecker;
+use Infection\Mutator\IgnoreUsage\UnmatchedIgnoresFound;
 use Infection\Process\Runner\MutationTestingRunner;
 use Infection\Source\PreloadedSourceChecker;
 use Infection\StaticAnalysis\StaticAnalysisToolTypes;
@@ -79,6 +80,8 @@ final class EngineTest extends TestCase
 
     private MockObject&MetricsCalculator $metricsCalculator;
 
+    private MockObject&UnmatchedIgnoresChecker $unmatchedIgnoresChecker;
+
     private PreloadedSourceChecker $preloadedSourceChecker;
 
     protected function setUp(): void
@@ -90,6 +93,7 @@ final class EngineTest extends TestCase
         $this->minMsiChecker = $this->createMock(MinMsiChecker::class);
         $this->maxTimeoutsChecker = $this->createMock(MaxTimeoutsChecker::class);
         $this->metricsCalculator = $this->createMock(MetricsCalculator::class);
+        $this->unmatchedIgnoresChecker = $this->createMock(UnmatchedIgnoresChecker::class);
         $this->preloadedSourceChecker = new PreloadedSourceChecker('');
     }
 
@@ -353,6 +357,46 @@ final class EngineTest extends TestCase
             ->willReturn(0.0)
         ;
 
+        $this->unmatchedIgnoresChecker
+            ->expects($this->once())
+            ->method('check')
+        ;
+
+        $this->createEngine($config)->execute();
+    }
+
+    public function test_application_execution_was_finished_is_dispatched_when_unmatched_ignores_are_found(): void
+    {
+        $config = ConfigurationBuilder::withMinimalTestData()
+            ->withSkipInitialTests(true)
+            ->withUncovered(true)
+            ->build()
+        ;
+
+        $this->mutationGenerator
+            ->method('generate')
+            ->willReturn([])
+        ;
+
+        $this->unmatchedIgnoresChecker
+            ->expects($this->once())
+            ->method('check')
+            ->willThrowException(UnmatchedIgnoresFound::create(2))
+        ;
+
+        $this->minMsiChecker
+            ->expects($this->never())
+            ->method('checkMetrics')
+        ;
+
+        $this->eventDispatcher
+            ->expects($this->once())
+            ->method('dispatch')
+            ->with($this->isInstanceOf(ApplicationExecutionWasFinished::class))
+        ;
+
+        $this->expectException(UnmatchedIgnoresFound::class);
+
         $this->createEngine($config)->execute();
     }
 
@@ -501,7 +545,7 @@ final class EngineTest extends TestCase
             metricsCalculator: $this->metricsCalculator,
             preloadedSourceChecker: $this->preloadedSourceChecker,
             staticAnalysisTestFramework: $staticAnalysisTestFramework ?? new NullStaticAnalysisTestFramework(),
-            unmatchedIgnoresChecker: $this->createStub(UnmatchedIgnoresChecker::class),
+            unmatchedIgnoresChecker: $this->unmatchedIgnoresChecker,
         );
     }
 }

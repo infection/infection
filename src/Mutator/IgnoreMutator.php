@@ -115,9 +115,12 @@ final readonly class IgnoreMutator implements Mutator
             return [];
         }
 
+        /** @var string $functionName */
+        $functionName = $node->getAttribute(ReflectionVisitor::FUNCTION_NAME, '');
+
         return $this->config->findMatchingPatterns(
             $reflectionClass->getName(),
-            $node->getAttribute(ReflectionVisitor::FUNCTION_NAME, ''),
+            $functionName,
             $node->getStartLine(),
         );
     }

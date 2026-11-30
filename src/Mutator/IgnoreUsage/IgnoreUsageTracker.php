@@ -58,6 +58,11 @@ final class IgnoreUsageTracker
 
     public const string IGNORE_SOURCE_CODE_BY_REGEX_SETTING = 'ignoreSourceCodeByRegex';
 
+    /**
+     * Only the presence of a key matters, so the value is a constant: mutating it changes nothing.
+     */
+    private const bool MATCHED = true;
+
     /** @var array<string, array<string, array<string, true>>> */
     private array $matchedPatterns = [];
 
@@ -77,7 +82,7 @@ final class IgnoreUsageTracker
      */
     public function matchPattern(string $setting, string $mutatorName, string $pattern): void
     {
-        $this->matchedPatterns[$setting][$mutatorName][$pattern] = true;
+        $this->matchedPatterns[$setting][$mutatorName][$pattern] = self::MATCHED;
     }
 
     /**
@@ -95,7 +100,7 @@ final class IgnoreUsageTracker
 
     public function matchAnnotation(string $filePath, int $line, string $annotation): void
     {
-        $this->matchedAnnotations[self::createAnnotationKey($filePath, $line, $annotation)] = true;
+        $this->matchedAnnotations[self::createAnnotationKey($filePath, $line, $annotation)] = self::MATCHED;
     }
 
     /**

@@ -107,7 +107,10 @@ final class ExcludeIgnoredNodesVisitor extends NodeVisitorAbstract
      */
     public static function getIgnoreAllLines(Node $node): array
     {
-        return $node->getAttribute(self::IGNORE_ALL_LINES, []);
+        /** @var list<int> $lines */
+        $lines = $node->getAttribute(self::IGNORE_ALL_LINES, []);
+
+        return $lines;
     }
 
     private static function findAnnotationLine(Node $node): ?int

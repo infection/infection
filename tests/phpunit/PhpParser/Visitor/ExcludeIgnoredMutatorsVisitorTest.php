@@ -43,6 +43,7 @@ use Infection\Tests\PhpParser\Visitor\VisitorTestCase\VisitorTestCase;
 use PhpParser\Node;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\ConstFetch;
+use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Nop;
 use PhpParser\Node\Stmt\Return_;
@@ -1579,6 +1580,41 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                 ['ArrayItemRemoval', 'FalseValue', 'TrueValue'],
             ],
         ];
+    }
+
+    public function test_it_keeps_the_inherited_lines_of_a_mutator_annotated_again(): void
+    {
+        $nodes = $this->parse(
+            <<<'PHP'
+                <?php
+
+                /** @infection-ignore TrueValue */
+                class Example {
+                    /** @infection-ignore TrueValue */
+                    public function values(): void {}
+                }
+                PHP,
+        );
+
+        (new NodeTraverser(
+            new ParentConnectingVisitor(),
+            new ExcludeIgnoredMutatorsVisitor(
+                new PsrMutationGenerationDiagnosticLogger(
+                    new TestLogger(),
+                    false,
+                ),
+                '/source.php',
+                [],
+            ),
+        ))->traverse($nodes);
+
+        $method = (new NodeFinder())->findFirstInstanceOf($nodes, ClassMethod::class);
+        $this->assertNotNull($method);
+
+        $this->assertSame(
+            ['TrueValue' => [3, 5]],
+            ExcludeIgnoredMutatorsVisitor::getIgnoredMutatorLines($method),
+        );
     }
 
     public function test_it_reads_ignored_mutators_from_a_node(): void

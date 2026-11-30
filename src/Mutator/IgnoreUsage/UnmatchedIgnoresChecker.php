@@ -36,7 +36,6 @@ declare(strict_types=1);
 namespace Infection\Mutator\IgnoreUsage;
 
 use function array_keys;
-use function array_values;
 use function count;
 use Infection\Console\ConsoleOutput;
 use Infection\Mutator\MutatorFactory;
@@ -120,8 +119,8 @@ class UnmatchedIgnoresChecker
         $configFile = Path::makeRelative($this->configurationPathname, $this->configurationDirectory);
         $unmatched = [];
 
-        foreach ($this->schemaMutators as $key => $value) {
-            foreach ($this->getPatternsBySettingPath($key, $value) as [$settingPath, $setting, $patterns]) {
+        foreach (array_keys($this->schemaMutators) as $key) {
+            foreach ($this->getPatternsBySettingPath($key, $this->schemaMutators[$key]) as [$settingPath, $setting, $patterns]) {
                 $mutatorNames = $this->getMutatorNamesInScope($key);
 
                 foreach ($patterns as $pattern) {
@@ -180,10 +179,10 @@ class UnmatchedIgnoresChecker
      */
     private static function toPatterns(mixed $value): array
     {
-        Assert::isArray($value);
+        Assert::isList($value);
         Assert::allString($value);
 
-        return array_values($value);
+        return $value;
     }
 
     /**
