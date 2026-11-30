@@ -37,7 +37,7 @@ namespace Infection\Tests\Framework\CiDetector;
 
 use Infection\Framework\CiDetector\CiDetector;
 use OndraM\CiDetector\Ci\CiInterface;
-use OndraM\CiDetector\CiDetector as VendorCiDetector;
+use OndraM\CiDetector\CiDetector as OndraMCiDetector;
 use OndraM\CiDetector\CiDetectorInterface;
 use OndraM\CiDetector\Exception\CiNotDetectedException;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -60,9 +60,9 @@ final class CiDetectorTest extends TestCase
 
     public static function ciNameProvider(): iterable
     {
-        yield 'GitHub Actions' => [VendorCiDetector::CI_GITHUB_ACTIONS, true];
+        yield 'GitHub Actions' => [OndraMCiDetector::CI_GITHUB_ACTIONS, true];
 
-        yield 'another CI' => [VendorCiDetector::CI_GITLAB, false];
+        yield 'another CI' => [OndraMCiDetector::CI_GITLAB, false];
     }
 
     #[DataProvider('ciNameProvider')]
