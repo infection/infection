@@ -42,6 +42,7 @@ use Infection\Tests\Architecture\PHPat\Selector\InfectionSelector;
 use PHPat\Selector\Selector;
 use PHPat\Test\Builder\Rule;
 use PHPat\Test\PHPat;
+use function sprintf;
 
 final class AgentDetectionShouldStayBehindItsBoundaryTest
 {
@@ -54,8 +55,13 @@ final class AgentDetectionShouldStayBehindItsBoundaryTest
             )
             ->shouldNot()
             ->dependOn()
-            ->classes(Selector::inNamespace(ClassName::getNamespace(Detector::class))) // @phpstan-ignore argument.type
-            ->because('Only the decoupled memoized agent detector should be used.')
+            ->classes(Selector::inNamespace(ClassName::getNonGlobalNamespace(Detector::class)))
+            ->because(
+                sprintf(
+                    'Keep references of "ergebnis/agent-detector" inside "%s".',
+                    MemoizedAgentDetector::class,
+                ),
+            )
         ;
     }
 }
