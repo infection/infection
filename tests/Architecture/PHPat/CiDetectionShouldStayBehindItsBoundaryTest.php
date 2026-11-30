@@ -51,11 +51,11 @@ final class CiDetectionShouldStayBehindItsBoundaryTest
         return PHPat::rule()
             ->classes(InfectionSelector::sourceCode())
             ->excluding(
-                Selector::inNamespace(ClassName::getNamespace(MemoizedCiDetector::class)), // @phpstan-ignore argument.type
+                Selector::inNamespace(ClassName::getNonGlobalNamespace(MemoizedCiDetector::class)),
             )
             ->shouldNot()
             ->dependOn()
-            ->classes(Selector::inNamespace(ClassName::getNamespace(CiDetector::class))) // @phpstan-ignore argument.type
+            ->classes(Selector::inNamespace(ClassName::getNonGlobalNamespace(CiDetector::class)))
             ->because(
                 sprintf(
                     'Keep references of "ondram/ci-detector" inside "%s".',

@@ -119,6 +119,22 @@ final class ClassNameTest extends TestCase
         ];
     }
 
+    public function test_it_can_get_a_non_global_class_namespace(): void
+    {
+        $actual = ClassName::getNonGlobalNamespace(EnumBucket::class);
+
+        $this->assertSame('Infection\Framework\Enum', $actual);
+    }
+
+    public function test_it_cannot_get_a_non_global_namespace_for_a_global_class(): void
+    {
+        $this->expectExceptionObject(new InvalidArgumentException(
+            'Expected the class "Closure" to be in a namespace, but it is in the global namespace.',
+        ));
+
+        ClassName::getNonGlobalNamespace(Closure::class);
+    }
+
     /**
      * @param class-string $sourceClassName
      * @param Exception|class-string[] $expected
