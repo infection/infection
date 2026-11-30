@@ -70,5 +70,6 @@
                 "Infection\\TestFramework\\PhpUnit\\Adapter\\PhpUnitAdapterFactory::makeSourcePathsAbsolute"
             ]
         }
-    }
+    },
+    "staticAnalysisTool": "phpstan"
 }
