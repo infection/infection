@@ -35,7 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\Environment;
 
-use Infection\Framework\CiDetector\MemoizedCiDetector;
+use Infection\Framework\CiDetector\CiDetector;
 use function trim;
 
 /**
@@ -44,7 +44,7 @@ use function trim;
 final readonly class BuildContextResolver
 {
     public function __construct(
-        private MemoizedCiDetector $ciDetector,
+        private CiDetector $ciDetector,
     ) {
     }
 

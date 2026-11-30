@@ -58,7 +58,7 @@ use Infection\Configuration\SourceFilter\SourceFileFilter;
 use Infection\FileSystem\FileSystem;
 use Infection\FileSystem\Locator\FileOrDirectoryNotFound;
 use Infection\FileSystem\TmpDirProvider;
-use Infection\Framework\CiDetector\MemoizedCiDetector;
+use Infection\Framework\CiDetector\CiDetector;
 use Infection\Git\Git;
 use Infection\Mutator\ConfigurableMutator;
 use Infection\Mutator\Mutator;
@@ -94,7 +94,7 @@ class ConfigurationFactory
         private readonly MutatorResolver $mutatorResolver,
         private readonly MutatorFactory $mutatorFactory,
         private readonly MutatorParser $mutatorParser,
-        private readonly MemoizedCiDetector $ciDetector,
+        private readonly CiDetector $ciDetector,
         private readonly Git $git,
         private readonly ProjectDirectoryProvider $projectDirectoryProvider,
         private readonly CpuCoresCountProvider $cpuCoresCountProvider,

@@ -56,7 +56,7 @@ use Infection\Configuration\SourceFilter\PositionalPathsFilter;
 use Infection\Console\LogVerbosity;
 use Infection\FileSystem\FileSystem;
 use Infection\FileSystem\TmpDirProvider;
-use Infection\Framework\CiDetector\MemoizedCiDetector;
+use Infection\Framework\CiDetector\CiDetector;
 use Infection\Mutator\Arithmetic\AssignmentEqual;
 use Infection\Mutator\Boolean\EqualIdentical;
 use Infection\Mutator\Boolean\TrueValue;
@@ -1801,7 +1801,7 @@ final class ConfigurationFactoryTest extends TestCase
         $fileSystem->method('isReadableFile')->willReturnCallback($isTestPath);
         $fileSystem->method('isReadableDirectory')->willReturnCallback($isTestPath);
 
-        $ciDetector = $this->createStub(MemoizedCiDetector::class);
+        $ciDetector = $this->createStub(CiDetector::class);
         $ciDetector->method('isCiDetected')->willReturn($ciDetected);
         $ciDetector->method('isGitHubActions')->willReturn($githubActionsDetected);
 

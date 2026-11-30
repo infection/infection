@@ -38,7 +38,7 @@ namespace Infection\Reporter;
 use Infection\Configuration\Entry\Logs;
 use Infection\Environment\BuildContextResolver;
 use Infection\Environment\StrykerApiKeyResolver;
-use Infection\Framework\CiDetector\MemoizedCiDetector;
+use Infection\Framework\CiDetector\CiDetector;
 use Infection\Metrics\MetricsCalculator;
 use Infection\Reporter\Html\StrykerHtmlReportBuilder;
 use Infection\Reporter\Http\StrykerCurlClient;
@@ -54,7 +54,7 @@ class StrykerReporterFactory
     public function __construct(
         private readonly MetricsCalculator $metricsCalculator,
         private readonly StrykerHtmlReportBuilder $strykerHtmlReportBuilder,
-        private readonly MemoizedCiDetector $ciDetector,
+        private readonly CiDetector $ciDetector,
         private readonly LoggerInterface $logger,
     ) {
     }

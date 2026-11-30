@@ -38,7 +38,7 @@ namespace Infection\Tests\Reporter;
 use Infection\Configuration\Entry\StrykerConfig;
 use Infection\Environment\BuildContextResolver;
 use Infection\Environment\StrykerApiKeyResolver;
-use Infection\Framework\CiDetector\MemoizedCiDetector;
+use Infection\Framework\CiDetector\CiDetector;
 use Infection\Metrics\MetricsCalculator;
 use Infection\Metrics\ResultsCollector;
 use Infection\Reporter\Html\StrykerHtmlReportBuilder;
@@ -46,7 +46,7 @@ use Infection\Reporter\Http\StrykerDashboardClient;
 use Infection\Reporter\StrykerReporter;
 use Infection\Tests\Framework\CiDetector\ConfigurableEnv;
 use Infection\Tests\Logger\DummyLogger;
-use OndraM\CiDetector\CiDetector;
+use OndraM\CiDetector\CiDetector as VendorCiDetector;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\WithEnvironmentVariable;
@@ -79,7 +79,7 @@ final class StrykerReporterTest extends TestCase
         $this->logger = new DummyLogger();
 
         $this->reporter = new StrykerReporter(
-            new BuildContextResolver(new MemoizedCiDetector(CiDetector::fromEnvironment($this->ciDetectorEnv))),
+            new BuildContextResolver(new CiDetector(VendorCiDetector::fromEnvironment($this->ciDetectorEnv))),
             new StrykerApiKeyResolver(),
             $this->strykerDashboardClient,
             $this->metricsCalculatorMock,
@@ -239,7 +239,7 @@ final class StrykerReporterTest extends TestCase
         ;
 
         $strykerLogger = new StrykerReporter(
-            new BuildContextResolver(new MemoizedCiDetector(CiDetector::fromEnvironment($this->ciDetectorEnv))),
+            new BuildContextResolver(new CiDetector(VendorCiDetector::fromEnvironment($this->ciDetectorEnv))),
             new StrykerApiKeyResolver(),
             $this->strykerDashboardClient,
             $this->metricsCalculatorMock,
@@ -352,7 +352,7 @@ final class StrykerReporterTest extends TestCase
         ;
 
         $strykerLogger = new StrykerReporter(
-            new BuildContextResolver(new MemoizedCiDetector(CiDetector::fromEnvironment($this->ciDetectorEnv))),
+            new BuildContextResolver(new CiDetector(VendorCiDetector::fromEnvironment($this->ciDetectorEnv))),
             new StrykerApiKeyResolver(),
             $this->strykerDashboardClient,
             $this->metricsCalculatorMock,
@@ -414,7 +414,7 @@ final class StrykerReporterTest extends TestCase
     public function test_it_sends_report_when_everything_is_ok_with_our_key_for_full_report(): void
     {
         $this->reporter = new StrykerReporter(
-            new BuildContextResolver(new MemoizedCiDetector(CiDetector::fromEnvironment($this->ciDetectorEnv))),
+            new BuildContextResolver(new CiDetector(VendorCiDetector::fromEnvironment($this->ciDetectorEnv))),
             new StrykerApiKeyResolver(),
             $this->strykerDashboardClient,
             $this->metricsCalculatorMock,

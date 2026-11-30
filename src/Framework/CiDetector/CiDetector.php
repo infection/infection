@@ -38,7 +38,7 @@ namespace Infection\Framework\CiDetector;
 use Later\Interfaces\Deferred;
 use function Later\lazy;
 use OndraM\CiDetector\Ci\CiInterface;
-use OndraM\CiDetector\CiDetector;
+use OndraM\CiDetector\CiDetector as VendorCiDetector;
 use OndraM\CiDetector\CiDetectorInterface;
 use OndraM\CiDetector\Exception\CiNotDetectedException;
 
@@ -48,16 +48,21 @@ use OndraM\CiDetector\Exception\CiNotDetectedException;
  * @internal
  * @final
  */
-readonly class MemoizedCiDetector
+readonly class CiDetector
 {
     /**
      * @var ?Deferred<CiInterface|null>
      */
     private ?Deferred $ci;
 
-    public function __construct(?CiDetectorInterface $detector = new CiDetector())
+    public function __construct(?CiDetectorInterface $detector = new VendorCiDetector())
     {
-        $this->ci = $detector ? lazy(self::wrapDetector($detector)) : null;
+        $this->ci = $detector !== null ? lazy(self::wrapDetector($detector)) : null;
+    }
+
+    public static function disabled(): self
+    {
+        return new self(null);
     }
 
     public function isCiDetected(): bool
@@ -67,7 +72,7 @@ readonly class MemoizedCiDetector
 
     public function isGitHubActions(): bool
     {
-        return $this->findCi()?->getCiName() === CiDetector::CI_GITHUB_ACTIONS;
+        return $this->findCi()?->getCiName() === VendorCiDetector::CI_GITHUB_ACTIONS;
     }
 
     public function findCi(): ?CiInterface

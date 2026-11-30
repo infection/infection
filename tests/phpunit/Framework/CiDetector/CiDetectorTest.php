@@ -35,17 +35,17 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Framework\CiDetector;
 
-use Infection\Framework\CiDetector\MemoizedCiDetector;
+use Infection\Framework\CiDetector\CiDetector;
 use OndraM\CiDetector\Ci\CiInterface;
-use OndraM\CiDetector\CiDetector;
+use OndraM\CiDetector\CiDetector as VendorCiDetector;
 use OndraM\CiDetector\CiDetectorInterface;
 use OndraM\CiDetector\Exception\CiNotDetectedException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(MemoizedCiDetector::class)]
-final class MemoizedCiDetectorTest extends TestCase
+#[CoversClass(CiDetector::class)]
+final class CiDetectorTest extends TestCase
 {
     public function test_it_defers_detection_until_needed(): void
     {
@@ -55,14 +55,14 @@ final class MemoizedCiDetectorTest extends TestCase
             ->method('detect')
         ;
 
-        new MemoizedCiDetector($decoratedDetector);
+        new CiDetector($decoratedDetector);
     }
 
     public static function ciNameProvider(): iterable
     {
-        yield 'GitHub Actions' => [CiDetector::CI_GITHUB_ACTIONS, true];
+        yield 'GitHub Actions' => [VendorCiDetector::CI_GITHUB_ACTIONS, true];
 
-        yield 'another CI' => [CiDetector::CI_GITLAB, false];
+        yield 'another CI' => [VendorCiDetector::CI_GITLAB, false];
     }
 
     #[DataProvider('ciNameProvider')]
@@ -78,7 +78,7 @@ final class MemoizedCiDetectorTest extends TestCase
             ->willReturn($ci)
         ;
 
-        $detector = new MemoizedCiDetector($decoratedDetector);
+        $detector = new CiDetector($decoratedDetector);
 
         $this->assertSame($ci, $detector->findCi());
         $this->assertTrue($detector->isCiDetected());
@@ -95,7 +95,7 @@ final class MemoizedCiDetectorTest extends TestCase
             ->willThrowException(new CiNotDetectedException())
         ;
 
-        $detector = new MemoizedCiDetector($decoratedDetector);
+        $detector = new CiDetector($decoratedDetector);
 
         $this->assertNull($detector->findCi());
         $this->assertFalse($detector->isCiDetected());
@@ -103,9 +103,9 @@ final class MemoizedCiDetectorTest extends TestCase
         $this->assertNull($detector->findCi());
     }
 
-    public function test_it_detects_no_ci_without_a_detector(): void
+    public function test_it_detects_no_ci_when_disabled(): void
     {
-        $detector = new MemoizedCiDetector(null);
+        $detector = CiDetector::disabled();
 
         $this->assertNull($detector->findCi());
         $this->assertFalse($detector->isCiDetected());

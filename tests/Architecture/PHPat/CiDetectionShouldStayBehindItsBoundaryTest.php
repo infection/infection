@@ -35,10 +35,10 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Architecture\PHPat;
 
-use Infection\Framework\CiDetector\MemoizedCiDetector;
+use Infection\Framework\CiDetector\CiDetector;
 use Infection\Framework\ClassName;
 use Infection\Tests\Architecture\PHPat\Selector\InfectionSelector;
-use OndraM\CiDetector\CiDetector;
+use OndraM\CiDetector\CiDetector as VendorCiDetector;
 use PHPat\Selector\Selector;
 use PHPat\Test\Builder\Rule;
 use PHPat\Test\PHPat;
@@ -51,15 +51,15 @@ final class CiDetectionShouldStayBehindItsBoundaryTest
         return PHPat::rule()
             ->classes(InfectionSelector::sourceCode())
             ->excluding(
-                Selector::inNamespace(ClassName::getNonGlobalNamespace(MemoizedCiDetector::class)),
+                Selector::inNamespace(ClassName::getNonGlobalNamespace(CiDetector::class)),
             )
             ->shouldNot()
             ->dependOn()
-            ->classes(Selector::inNamespace(ClassName::getNonGlobalNamespace(CiDetector::class)))
+            ->classes(Selector::inNamespace(ClassName::getNonGlobalNamespace(VendorCiDetector::class)))
             ->because(
                 sprintf(
                     'Keep references of "ondram/ci-detector" inside "%s".',
-                    MemoizedCiDetector::class,
+                    CiDetector::class,
                 ),
             )
         ;

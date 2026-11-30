@@ -90,7 +90,7 @@ use Infection\FileSystem\Locator\FileOrDirectoryNotFound;
 use Infection\FileSystem\Locator\RootsFileLocator;
 use Infection\FileSystem\Locator\RootsFileOrDirectoryLocator;
 use Infection\FileSystem\ProjectDirProvider;
-use Infection\Framework\CiDetector\MemoizedCiDetector;
+use Infection\Framework\CiDetector\CiDetector;
 use Infection\Git\CommandLineGit;
 use Infection\Git\Git;
 use Infection\Logger\ArtefactCollection\InitialStaticAnalysisExecution\InitialStaticAnalysisExecutionLogger;
@@ -746,10 +746,10 @@ final class Container extends DIContainer
         }
 
         $clone->offsetSet(
-            MemoizedCiDetector::class,
-            static fn (): MemoizedCiDetector => $forceProgress
-                ? new MemoizedCiDetector(null)
-                : new MemoizedCiDetector(),
+            CiDetector::class,
+            static fn (): CiDetector => $forceProgress
+                ? CiDetector::disabled()
+                : new CiDetector(),
         );
 
         $clone->offsetSet(
@@ -1035,9 +1035,9 @@ final class Container extends DIContainer
         return $this->get(AdapterInstaller::class);
     }
 
-    public function getCiDetector(): MemoizedCiDetector
+    public function getCiDetector(): CiDetector
     {
-        return $this->get(MemoizedCiDetector::class);
+        return $this->get(CiDetector::class);
     }
 
     public function getLogger(): LoggerInterface
