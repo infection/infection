@@ -3218,26 +3218,8 @@ count = 1
 
 [[issues]]
 file = "src/TestFramework/PhpUnit/CommandLine/FilterBuilder.php"
-code = "invalid-return-statement"
-message = 'Invalid return type for function `Infection\TestFramework\PhpUnit\CommandLine\FilterBuilder::splitMethodNameFromProviderKey`: expected `array{0: string, 1: string}`, but found `non-empty-list<string>`.'
-count = 1
-
-[[issues]]
-file = "src/TestFramework/PhpUnit/CommandLine/FilterBuilder.php"
 code = "possibly-invalid-argument"
 message = 'Possible argument type mismatch for argument #1 of `Infection\Framework\ClassName::getShortClassName`: expected `class-string`, but possibly received `string`.'
-count = 1
-
-[[issues]]
-file = "src/TestFramework/PhpUnit/CommandLine/FilterBuilder.php"
-code = "redundant-comparison"
-message = "Redundant `>` comparison: left-hand side is always greater than right-hand side."
-count = 1
-
-[[issues]]
-file = "src/TestFramework/PhpUnit/CommandLine/FilterBuilder.php"
-code = "redundant-condition"
-message = "This condition (type `true`) will always evaluate to true."
 count = 1
 
 [[issues]]
