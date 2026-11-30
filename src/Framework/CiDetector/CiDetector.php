@@ -58,7 +58,7 @@ readonly class CiDetector
 
     public function __construct(?CiDetectorInterface $detector = new BaseCiDetector())
     {
-        if (!$detector) {
+        if ($detector === null) {
             $this->ci = now(null);
 
             return;
