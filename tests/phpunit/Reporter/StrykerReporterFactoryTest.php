@@ -178,10 +178,16 @@ final class StrykerReporterFactoryTest extends TestCase
     {
         $metricsCalculator = new MetricsCalculator(2);
 
+        $ciDetector = $this->createMock(CiDetector::class);
+        $ciDetector
+            ->expects($this->never())
+            ->method($this->anything())
+        ;
+
         return new StrykerReporterFactory(
             new MetricsCalculator(2),
             new StrykerHtmlReportBuilder($metricsCalculator, new ResultsCollector()),
-            CiDetector::disabled(),
+            $ciDetector,
             new FakeLogger(),
         );
     }
