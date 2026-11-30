@@ -1783,12 +1783,6 @@ message = "Possible argument type mismatch for argument #2 of `str_repeat`: expe
 count = 1
 
 [[issues]]
-file = "src/Logger/MutationAnalysis/TeamCity/TeamCity.php"
-code = "invalid-return-statement"
-message = 'Invalid return type for function `Infection\Logger\MutationAnalysis\TeamCity\TeamCity::escapeValue`: expected `non-empty-string`, but found `array<array-key, mixed>|string`.'
-count = 1
-
-[[issues]]
 file = "src/Logger/MutationAnalysis/TeamCity/TeamCityLoggerState.php"
 code = "redundant-null-coalesce"
 message = "Redundant null coalesce: left-hand side can never be `null` or undefined."
@@ -2431,12 +2425,6 @@ message = 'Argument #1 of method `Infection\PhpParser\UnparsableFile::fromInvali
 count = 1
 
 [[issues]]
-file = "src/PhpParser/InfectionPrettyPrinter.php"
-code = "array-to-string-conversion"
-message = "Potential array in middle operand of string concatenation."
-count = 1
-
-[[issues]]
 file = "src/PhpParser/NodeDumper/NodeDumper.php"
 code = "invalid-operand"
 message = "Right operand in `&&` operation is an `array`."
@@ -2966,12 +2954,6 @@ count = 1
 
 [[issues]]
 file = "src/TestFramework/Coverage/JUnit/JUnitTestFileDataProvider.php"
-code = "invalid-yield-value-type"
-message = "Invalid value type yielded; expected `string`, but found `array<array-key, mixed>|array<array-key, string>|string`."
-count = 2
-
-[[issues]]
-file = "src/TestFramework/Coverage/JUnit/JUnitTestFileDataProvider.php"
 code = "unhandled-thrown-type"
 message = 'Potentially unhandled exception `Infection\TestFramework\Coverage\Locator\Throwable\NoReportFound` in `Infection\TestFramework\Coverage\JUnit\JUnitTestFileDataProvider::getTestFileInfo`.'
 count = 1
@@ -3236,12 +3218,6 @@ count = 1
 
 [[issues]]
 file = "src/TestFramework/PhpUnit/CommandLine/FilterBuilder.php"
-code = "invalid-return-statement"
-message = 'Invalid return type for function `Infection\TestFramework\PhpUnit\CommandLine\FilterBuilder::splitMethodNameFromProviderKey`: expected `array{0: string, 1: string}`, but found `non-empty-list<string>`.'
-count = 1
-
-[[issues]]
-file = "src/TestFramework/PhpUnit/CommandLine/FilterBuilder.php"
 code = "possibly-invalid-argument"
 message = 'Possible argument type mismatch for argument #1 of `Infection\Framework\ClassName::getShortClassName`: expected `class-string`, but possibly received `string`.'
 count = 1
@@ -3370,18 +3346,6 @@ count = 1
 file = "src/TestFramework/PhpUnit/Config/XmlConfigurationVersionProvider.php"
 code = "possibly-null-array-access"
 message = "Cannot perform array access on possibly `null` value."
-count = 1
-
-[[issues]]
-file = "src/TestFramework/TestFrameworkExtraOptionsFilter.php"
-code = "invalid-return-statement"
-message = 'Invalid return type for function `Infection\TestFramework\TestFrameworkExtraOptionsFilter::filterForMutantProcess`: expected `string`, but found `array<array-key, mixed>|array<array-key, string>|string`.'
-count = 1
-
-[[issues]]
-file = "src/TestFramework/TestFrameworkExtraOptionsFilter.php"
-code = "possibly-invalid-argument"
-message = "Possible argument type mismatch for argument #1 of `trim`: expected `string`, but possibly received `array<array-key, mixed>|string`."
 count = 1
 
 [[issues]]
@@ -3530,12 +3494,6 @@ count = 1
 
 [[issues]]
 file = "src/Testing/PhpDoc/PHPDocParser.php"
-code = "possibly-invalid-argument"
-message = 'Possible argument type mismatch for argument #2 of `Safe\preg_match_all`: expected `string`, but possibly received `array<array-key, mixed>|array<array-key, string>|string`.'
-count = 1
-
-[[issues]]
-file = "src/Testing/PhpDoc/PHPDocParser.php"
 code = "possibly-null-array-access"
 message = "Cannot perform array access on possibly `null` value."
 count = 1
@@ -3587,12 +3545,6 @@ file = "tests/benchmark/AstProcessing/AstProcessingBench.php"
 code = "mixed-property-type-coercion"
 message = "A value with a less specific type `mixed` is being assigned to property `$main` ((closure(): int(0)|positive-int))."
 count = 1
-
-[[issues]]
-file = "tests/benchmark/AstProcessing/create-main.php"
-code = "possibly-invalid-argument"
-message = "Possible argument type mismatch for argument #3 of `sprintf`: expected `Stringable|null|scalar`, but possibly received `array<array-key, mixed>|array<array-key, string>|string`."
-count = 2
 
 [[issues]]
 file = "tests/benchmark/AstProcessing/profile.php"
@@ -4207,28 +4159,10 @@ message = '''Possible argument type mismatch for argument #1 of `PHPUnit\Framewo
 count = 1
 
 [[issues]]
-file = "tests/phpunit/Metrics/CreateMutantExecutionResult.php"
-code = "possibly-invalid-argument"
-message = '''Possible argument type mismatch for argument #14 of `Infection\Mutant\MutantExecutionResult::__construct`: expected `Later\Interfaces\Deferred<string>`, but possibly received `Later\Interfaces\Deferred<string('<?php $a = 1;')>`.'''
-count = 1
-
-[[issues]]
 file = "tests/phpunit/Metrics/MetricsCalculatorTest.php"
 code = "mixed-assignment"
 message = "Assigning `mixed` type to a variable may lead to unexpected behavior."
 count = 2
-
-[[issues]]
-file = "tests/phpunit/Metrics/SortableMutantExecutionResultsTest.php"
-code = "possibly-invalid-argument"
-message = '''Possible argument type mismatch for argument #14 of `Infection\Mutant\MutantExecutionResult::__construct`: expected `Later\Interfaces\Deferred<string>`, but possibly received `Later\Interfaces\Deferred<string('<?php $a = 1;')>`.'''
-count = 1
-
-[[issues]]
-file = "tests/phpunit/Metrics/SortableMutantExecutionResultsTest.php"
-code = "possibly-invalid-argument"
-message = 'Possible argument type mismatch for argument #4 of `Infection\Mutant\MutantExecutionResult::__construct`: expected `Later\Interfaces\Deferred<string>`, but possibly received `Later\Interfaces\Deferred<truthy-lowercase-string>`.'
-count = 1
 
 [[issues]]
 file = "tests/phpunit/Metrics/TargetDetectionStatusesProviderTest.php"
@@ -4249,51 +4183,9 @@ message = 'Argument type mismatch for argument #2 of `Infection\Tests\TestingUti
 count = 1
 
 [[issues]]
-file = "tests/phpunit/Mutant/MutantExecutionResultBuilder.php"
-code = "possibly-invalid-argument"
-message = '''Possible argument type mismatch for argument #12 of `Infection\Tests\Mutant\MutantExecutionResultBuilder::__construct`: expected `Later\Interfaces\Deferred<string>`, but possibly received `Later\Interfaces\Deferred<string('<?php $a = 2;')>`.'''
-count = 1
-
-[[issues]]
-file = "tests/phpunit/Mutant/MutantExecutionResultBuilder.php"
-code = "possibly-invalid-argument"
-message = '''Possible argument type mismatch for argument #12 of `Infection\Tests\Mutant\MutantExecutionResultBuilder::__construct`: expected `Later\Interfaces\Deferred<string>`, but possibly received `Later\Interfaces\Deferred<string('<?php\n\nnamespace Acme;\n\nclass Foo\n{\n    public function bar(): void\n    {\n        // Mutated: removed for loop\n    }\n}\n')>`.'''
-count = 1
-
-[[issues]]
-file = "tests/phpunit/Mutant/MutantExecutionResultBuilder.php"
-code = "possibly-invalid-argument"
-message = '''Possible argument type mismatch for argument #4 of `Infection\Tests\Mutant\MutantExecutionResultBuilder::__construct`: expected `Later\Interfaces\Deferred<string>`, but possibly received `Later\Interfaces\Deferred<string('--- Original\n+++ Mutated\n@@ @@\n-        for ($i = 0; $i < 10; $i++) {\n-            echo $i;\n-        }\n+        // Mutated: removed for loop')>`.'''
-count = 1
-
-[[issues]]
-file = "tests/phpunit/Mutant/MutantExecutionResultBuilder.php"
-code = "possibly-invalid-argument"
-message = '''Possible argument type mismatch for argument #4 of `Infection\Tests\Mutant\MutantExecutionResultBuilder::__construct`: expected `Later\Interfaces\Deferred<string>`, but possibly received `Later\Interfaces\Deferred<string('--- Original\n+++ Mutated\n@@ @@\n-$a = 1;\n+$a = 2;')>`.'''
-count = 1
-
-[[issues]]
-file = "tests/phpunit/Mutant/MutantFactoryTest.php"
-code = "possibly-invalid-argument"
-message = '''Possible argument type mismatch for argument #3 of `Infection\Mutant\Mutant::__construct`: expected `Later\Interfaces\Deferred<string>`, but possibly received `Later\Interfaces\Deferred<string('mutated code')>`.'''
-count = 1
-
-[[issues]]
-file = "tests/phpunit/Mutant/MutantFactoryTest.php"
-code = "possibly-invalid-argument"
-message = '''Possible argument type mismatch for argument #4 of `Infection\Mutant\Mutant::__construct`: expected `Later\Interfaces\Deferred<string>`, but possibly received `Later\Interfaces\Deferred<string('code diff')>`.'''
-count = 1
-
-[[issues]]
 file = "tests/phpunit/Mutation/MutationBuilder.php"
 code = "less-specific-argument"
 message = 'Argument type mismatch for argument #6 of `Infection\Tests\Mutation\MutationBuilder::__construct`: expected `array<string, float|int|string>`, but provided type `array<array-key, float|int|string>` is less specific.'
-count = 1
-
-[[issues]]
-file = "tests/phpunit/Mutation/MutationGenerationIntegrationTest.php"
-code = "invalid-return-statement"
-message = '''Invalid return type for function `Infection\Tests\Mutation\MutationGenerationIntegrationTest::createMutationDiffs`: expected `list<array{'diff': string, 'mutator': string}>`, but found `list<array{'diff': array<array-key, mixed>|array<array-key, string>|string, 'mutator': string}>`.'''
 count = 1
 
 [[issues]]
@@ -4783,12 +4675,6 @@ message = '''Invalid argument type for argument #1 of `Infection\Report\Framewor
 count = 1
 
 [[issues]]
-file = "tests/phpunit/Reporter/CreateMetricsCalculator.php"
-code = "possibly-invalid-argument"
-message = '''Possible argument type mismatch for argument #14 of `Infection\Mutant\MutantExecutionResult::__construct`: expected `Later\Interfaces\Deferred<string>`, but possibly received `Later\Interfaces\Deferred<string('<?php $a = 2;')>`.'''
-count = 1
-
-[[issues]]
 file = "tests/phpunit/Reporter/FileReporterFactoryTest.php"
 code = "mixed-argument"
 message = "Invalid argument type for argument #2 of `array_map`: expected `array<('K.array_map() extends array-key), ('V.array_map() extends mixed)>`, but found `mixed`."
@@ -4823,12 +4709,6 @@ file = "tests/phpunit/Reporter/Html/StrykerHtmlReportBuilderTest.php"
 code = "mixed-assignment"
 message = "Assigning `mixed` type to a variable may lead to unexpected behavior."
 count = 2
-
-[[issues]]
-file = "tests/phpunit/Reporter/Html/StrykerHtmlReportBuilderTest.php"
-code = "possibly-invalid-argument"
-message = '''Possible argument type mismatch for argument #14 of `Infection\Mutant\MutantExecutionResult::__construct`: expected `Later\Interfaces\Deferred<string>`, but possibly received `Later\Interfaces\Deferred<string('<?php $a = 2;')>`.'''
-count = 1
 
 [[issues]]
 file = "tests/phpunit/Reporter/Html/StrykerHtmlReportBuilderTest.php"
