@@ -397,6 +397,7 @@ final class ConfigurationFactoryScenario
         Assert::isInstanceOf($previousExpected, Configuration::class);
 
         return $this
+            ->withCiDetected($githubActionsDetected)
             ->withGithubActionsDetected($githubActionsDetected)
             ->withSchema(
                 SchemaConfigurationBuilder::from($this->schemaBuilder->build())

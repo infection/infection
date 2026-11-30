@@ -75,7 +75,6 @@ use Infection\Testing\SingletonContainer;
 use Infection\Tests\Configuration\ConfigurationBuilder;
 use Infection\Tests\Configuration\Entry\LogsBuilder;
 use Infection\Tests\Configuration\Schema\SchemaConfigurationBuilder;
-use Infection\Tests\Fixtures\DummyCiDetector;
 use Infection\Tests\Fixtures\Mutator\CustomMutator;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -1802,12 +1801,16 @@ final class ConfigurationFactoryTest extends TestCase
         $fileSystem->method('isReadableFile')->willReturnCallback($isTestPath);
         $fileSystem->method('isReadableDirectory')->willReturnCallback($isTestPath);
 
+        $ciDetector = $this->createStub(MemoizedCiDetector::class);
+        $ciDetector->method('isCiDetected')->willReturn($ciDetected);
+        $ciDetector->method('isGitHubActions')->willReturn($githubActionsDetected);
+
         return new ConfigurationFactory(
             new TmpDirProvider(),
             SingletonContainer::getContainer()->getMutatorResolver(),
             SingletonContainer::getContainer()->getMutatorFactory(),
             new MutatorParser(),
-            new MemoizedCiDetector(new DummyCiDetector($ciDetected, $githubActionsDetected)),
+            $ciDetector,
             new ConfigurationFactoryGit(
                 self::GIT_DEFAULT_BASE,
             ),
