@@ -82,6 +82,7 @@ final class OriginalPhpProcessTest extends TestCase
         $output = $this->runner->mustRun(
             [
                 PHP_BINARY,
+                // -n skips php.ini and the scanned INI files, so PHP starts without Xdebug or PCOV.
                 '-n',
                 __DIR__ . '/Fixtures/run-original-php-process.php.inc',
                 'echo getenv("XDEBUG_MODE");',
