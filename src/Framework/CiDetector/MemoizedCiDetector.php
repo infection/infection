@@ -51,13 +51,13 @@ use OndraM\CiDetector\Exception\CiNotDetectedException;
 readonly class MemoizedCiDetector
 {
     /**
-     * @var Deferred<CiInterface|null>
+     * @var ?Deferred<CiInterface|null>
      */
-    private Deferred $ci;
+    private ?Deferred $ci;
 
     public function __construct(?CiDetectorInterface $detector = new CiDetector())
     {
-        $this->ci = lazy(self::wrapDetector($detector));
+        $this->ci = $detector ? lazy(self::wrapDetector($detector)) : null;
     }
 
     public function isCiDetected(): bool
@@ -72,16 +72,16 @@ readonly class MemoizedCiDetector
 
     public function findCi(): ?CiInterface
     {
-        return $this->ci->get();
+        return $this->ci?->get();
     }
 
     /**
      * @return iterable<CiInterface|null>
      */
-    private static function wrapDetector(?CiDetectorInterface $detector): iterable
+    private static function wrapDetector(CiDetectorInterface $detector): iterable
     {
         try {
-            yield $detector?->detect();
+            yield $detector->detect();
         } catch (CiNotDetectedException) {
             yield null;
         }
