@@ -39,7 +39,7 @@ use Later\Interfaces\Deferred;
 use function Later\lazy;
 use function Later\now;
 use OndraM\CiDetector\Ci\CiInterface;
-use OndraM\CiDetector\CiDetector as OndraMCiDetector;
+use OndraM\CiDetector\CiDetector as BaseCiDetector;
 use OndraM\CiDetector\CiDetectorInterface;
 use OndraM\CiDetector\Exception\CiNotDetectedException;
 
@@ -56,7 +56,7 @@ readonly class CiDetector
      */
     private Deferred $ci;
 
-    public function __construct(?CiDetectorInterface $detector = new OndraMCiDetector())
+    public function __construct(?CiDetectorInterface $detector = new BaseCiDetector())
     {
         if (!$detector) {
             $this->ci = now(null);
@@ -79,7 +79,7 @@ readonly class CiDetector
 
     public function isGitHubActions(): bool
     {
-        return $this->findCi()?->getCiName() === OndraMCiDetector::CI_GITHUB_ACTIONS;
+        return $this->findCi()?->getCiName() === BaseCiDetector::CI_GITHUB_ACTIONS;
     }
 
     public function findCi(): ?CiInterface
