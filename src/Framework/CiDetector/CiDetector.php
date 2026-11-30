@@ -57,10 +57,13 @@ readonly class CiDetector
 
     public function __construct(?CiDetectorInterface $detector = new OndraMCiDetector())
     {
-        $this->ci = match ($detector) {
-            null => null,
-            default => lazy(self::wrapDetector($detector)),
-        };
+        if (!$detector) {
+            $this->ci = null;
+
+            return;
+        }
+
+        $this->ci = lazy(self::wrapDetector($detector));
     }
 
     public static function disabled(): self
