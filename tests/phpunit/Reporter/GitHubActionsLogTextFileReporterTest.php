@@ -97,16 +97,16 @@ final class GitHubActionsLogTextFileReporterTest extends TestCase
 
         $expected = <<<'TXT'
             ::group::Killed by Static Analysis mutants
-            1) src/Foo.php:10    [M] For_ [ID] abc123def456
+            1) src/Foo.php:10    [M] For_ [ID] abc123def456 [Evaluation runtime] 0.75s
 
             mutant diff
 
-            PHPUnit:
+            PHPUnit (0.25s):
             $ vendor/bin/phpunit
               PHPUnit output
               next line
 
-            PHPStan:
+            PHPStan (0.50s):
             $ vendor/bin/phpstan
               PHPStan output
             ::endgroup::

@@ -202,10 +202,15 @@ abstract readonly class BaseTextFileReporter implements LineMutationTestingResul
         $linesByAttempt = [];
 
         foreach ($history as $process) {
+            $heading = sprintf(
+                '%s (%.2Fs):',
+                Str::cleanForDisplay($process->getTestFrameworkName()),
+                $process->getWallTimeInSeconds(),
+            );
             $linesByAttempt[] = $this->getProcessLines(
                 $process->getProcess()->getCommandLine(),
                 $process->getResultOutput(),
-                $process->getTestFrameworkName(),
+                $heading,
             );
         }
 
@@ -218,12 +223,12 @@ abstract readonly class BaseTextFileReporter implements LineMutationTestingResul
     private function getProcessLines(
         string $commandLine,
         string $output,
-        ?string $evaluator = null,
+        ?string $heading = null,
     ): array {
         $lines = [''];
 
-        if ($evaluator !== null) {
-            $lines[] = Str::cleanForDisplay($evaluator) . ':';
+        if ($heading !== null) {
+            $lines[] = $heading;
         }
 
         if ($this->debugMode) {
@@ -239,7 +244,7 @@ abstract readonly class BaseTextFileReporter implements LineMutationTestingResul
 
     private static function getMutatorLine(int $index, MutantExecutionResult $mutantProcess): string
     {
-        return sprintf(
+        $line = sprintf(
             '%d) %s:%d    [M] %s [ID] %s',
             $index + 1,
             $mutantProcess->getOriginalFilePath(),
@@ -247,6 +252,12 @@ abstract readonly class BaseTextFileReporter implements LineMutationTestingResul
             $mutantProcess->getMutatorName(),
             $mutantProcess->getMutantHash(),
         );
+
+        if ($mutantProcess->getEvaluationHistory() === []) {
+            return $line;
+        }
+
+        return sprintf('%s [Evaluation runtime] %.2Fs', $line, $mutantProcess->getEvaluationActiveTimeInSeconds());
     }
 
     private static function getProcessOutputLine(string $value): string
