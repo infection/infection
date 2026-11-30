@@ -83,7 +83,7 @@ final class OriginalPhpProcess extends Process
             return false;
         }
 
-        if (!extension_loaded('xdebug')) {
+        if (!extension_loaded('xdebug') && XdebugHandler::getSkippedVersion() === '') {
             return false;
         }
 

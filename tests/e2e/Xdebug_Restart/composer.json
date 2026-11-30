@@ -1,0 +1,15 @@
+{
+    "require-dev": {
+        "phpunit/phpunit": "^12.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "XdebugRestart\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "XdebugRestart\\Test\\": "tests/"
+        }
+    }
+}
