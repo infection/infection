@@ -55,7 +55,12 @@ final class CiDetectionShouldStayBehindItsBoundaryTest
             ->shouldNot()
             ->dependOn()
             ->classes(Selector::inNamespace(ClassName::getNamespace(CiDetector::class))) // @phpstan-ignore argument.type
-            ->because('Only the CI detector boundary should use ondram/ci-detector; other code depends on MemoizedCiDetector.')
+            ->because(
+                sprintf(
+                    'Keep references of "ondram/ci-detector" inside "%s".'
+                    MemoizedCiDetector::class,
+                )
+            )
         ;
     }
 }
