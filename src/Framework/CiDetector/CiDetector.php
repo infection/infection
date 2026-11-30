@@ -37,6 +37,7 @@ namespace Infection\Framework\CiDetector;
 
 use Later\Interfaces\Deferred;
 use function Later\lazy;
+use function Later\now;
 use OndraM\CiDetector\Ci\CiInterface;
 use OndraM\CiDetector\CiDetector as OndraMCiDetector;
 use OndraM\CiDetector\CiDetectorInterface;
@@ -51,14 +52,14 @@ use OndraM\CiDetector\Exception\CiNotDetectedException;
 readonly class CiDetector
 {
     /**
-     * @var ?Deferred<CiInterface|null>
+     * @var Deferred<CiInterface|null>
      */
-    private ?Deferred $ci;
+    private Deferred $ci;
 
     public function __construct(?CiDetectorInterface $detector = new OndraMCiDetector())
     {
         if (!$detector) {
-            $this->ci = null;
+            $this->ci = now(null);
 
             return;
         }
@@ -83,7 +84,7 @@ readonly class CiDetector
 
     public function findCi(): ?CiInterface
     {
-        return $this->ci?->get();
+        return $this->ci->get();
     }
 
     /**
