@@ -44,7 +44,7 @@ use OndraM\CiDetector\CiDetectorInterface;
 use OndraM\CiDetector\Exception\CiNotDetectedException;
 
 /**
- * Only classes in this namespace can depend on ondram/ci-detector (a PHPat rule).
+ * Detects the current process's CI environment.
  *
  * @internal
  * @final
