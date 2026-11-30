@@ -41,7 +41,6 @@ use function array_pop;
 use PhpParser\Node;
 use PhpParser\NodeVisitorAbstract;
 use function strpos;
-use function substr;
 use function substr_count;
 
 /**
@@ -120,7 +119,7 @@ final class ExcludeIgnoredNodesVisitor extends NodeVisitorAbstract
             $position = strpos($text, self::IGNORE_ALL_MUTATIONS_ANNOTATION);
 
             if ($position !== false) {
-                return $comment->getStartLine() + substr_count(substr($text, 0, $position), "\n");
+                return $comment->getStartLine() + substr_count($text, "\n", length: $position);
             }
         }
 

@@ -52,7 +52,6 @@ use function Pipeline\take;
 use const PREG_OFFSET_CAPTURE;
 use function Safe\preg_match_all;
 use function sprintf;
-use function substr;
 use function substr_count;
 use function trim;
 
@@ -194,7 +193,7 @@ final class ExcludeIgnoredMutatorsVisitor extends NodeVisitorAbstract
 
         foreach ($annotations as [$names, $offset]) {
             yield [
-                $comment->getStartLine() + substr_count(substr($text, 0, $offset), "\n"),
+                $comment->getStartLine() + substr_count($text, "\n", length: $offset),
                 $names,
             ];
         }
