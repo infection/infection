@@ -68,8 +68,8 @@ if ($executionResult['detectionStatus'] !== 'killed by tests') {
 $activeTime = $executionResult['evaluationActiveTimeInSeconds'];
 $elapsedTime = $executionResult['evaluationElapsedTimeInSeconds'];
 
-if ($activeTime !== $executionResult['processRuntime']) {
-    throw new RuntimeException('Active evaluation time must equal the runtime of the only attempt.');
+if (!is_numeric($activeTime) || $activeTime < 0) {
+    throw new RuntimeException('The trace must record a non-negative active evaluation time.');
 }
 
 if (!is_numeric($elapsedTime) || $elapsedTime < $activeTime) {

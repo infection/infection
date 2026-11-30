@@ -142,7 +142,7 @@ final class DebugEventsDataProducerTest extends TestCase
         }
     }
 
-    public function test_it_reports_the_final_process_runtime_and_both_evaluation_times(): void
+    public function test_it_reports_active_and_elapsed_time_for_a_multi_attempt_evaluation(): void
     {
         $first = $this->createConfiguredStub(MutantProcess::class, ['getWallTimeInSeconds' => 2.0]);
         $last = $this->createConfiguredStub(
@@ -166,7 +166,6 @@ final class DebugEventsDataProducerTest extends TestCase
         $event = json_decode($record, true);
         $executionResult = $event['data']['executionResult'];
 
-        $this->assertSame(0.5, $executionResult['processRuntime']);
         $this->assertSame(2.5, $executionResult['evaluationActiveTimeInSeconds']);
         $this->assertSame(6, $executionResult['evaluationElapsedTimeInSeconds']);
     }
@@ -302,7 +301,6 @@ final class DebugEventsDataProducerTest extends TestCase
                     'detectionStatus' => 'killed by tests',
                     'processCommandLine' => 'vendor/bin/phpunit --configuration phpunit.xml',
                     'processOutput' => $expectedProcessOutput,
-                    'processRuntime' => 0.123,
                     'evaluationActiveTimeInSeconds' => 0.123,
                     'evaluationElapsedTimeInSeconds' => null,
                 ],

@@ -128,7 +128,6 @@ final readonly class DebugEventsDataProducer implements DataProducer
                     'detectionStatus' => $event->executionResult->getDetectionStatus()->value,
                     'processCommandLine' => $event->executionResult->getProcessCommandLine(),
                     'processOutput' => $event->executionResult->getProcessOutput(),
-                    'processRuntime' => $event->executionResult->getProcessRuntime(),
                     'evaluationActiveTimeInSeconds' => $event->executionResult->getEvaluationActiveTimeInSeconds(),
                     'evaluationElapsedTimeInSeconds' => $event->executionResult->getEvaluationElapsedTimeInSeconds(),
                 ],
