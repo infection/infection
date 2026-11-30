@@ -42,6 +42,7 @@ use OndraM\CiDetector\CiDetector;
 use PHPat\Selector\Selector;
 use PHPat\Test\Builder\Rule;
 use PHPat\Test\PHPat;
+use function sprintf;
 
 final class CiDetectionShouldStayBehindItsBoundaryTest
 {
@@ -57,9 +58,9 @@ final class CiDetectionShouldStayBehindItsBoundaryTest
             ->classes(Selector::inNamespace(ClassName::getNamespace(CiDetector::class))) // @phpstan-ignore argument.type
             ->because(
                 sprintf(
-                    'Keep references of "ondram/ci-detector" inside "%s".'
+                    'Keep references of "ondram/ci-detector" inside "%s".',
                     MemoizedCiDetector::class,
-                )
+                ),
             )
         ;
     }
