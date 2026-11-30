@@ -90,8 +90,7 @@ use Infection\FileSystem\Locator\FileOrDirectoryNotFound;
 use Infection\FileSystem\Locator\RootsFileLocator;
 use Infection\FileSystem\Locator\RootsFileOrDirectoryLocator;
 use Infection\FileSystem\ProjectDirProvider;
-use Infection\Framework\CiDetector\MemoizedCiDetector;
-use Infection\Framework\CiDetector\NullCiDetector;
+use Infection\Framework\CiDetector\CiDetector;
 use Infection\Git\CommandLineGit;
 use Infection\Git\Git;
 use Infection\Logger\ArtefactCollection\InitialStaticAnalysisExecution\InitialStaticAnalysisExecutionLogger;
@@ -181,8 +180,6 @@ use Infection\TestFramework\Tracing\Trace\LineRangeCalculator;
 use Infection\TestFramework\Tracing\TraceProvider;
 use Infection\TestFramework\Tracing\TraceProviderAdapterTracer;
 use Infection\TestFramework\Tracing\Tracer;
-use OndraM\CiDetector\CiDetector;
-use OndraM\CiDetector\CiDetectorInterface;
 use PhpParser\Parser;
 use PhpParser\ParserFactory;
 use PhpParser\PrettyPrinterAbstract;
@@ -749,10 +746,10 @@ final class Container extends DIContainer
         }
 
         $clone->offsetSet(
-            CiDetectorInterface::class,
-            static fn (): CiDetectorInterface => $forceProgress
-                ? new NullCiDetector()
-                : new MemoizedCiDetector(new CiDetector()),
+            CiDetector::class,
+            static fn (): CiDetector => $forceProgress
+                ? CiDetector::disabled()
+                : new CiDetector(),
         );
 
         $clone->offsetSet(
@@ -1038,9 +1035,9 @@ final class Container extends DIContainer
         return $this->get(AdapterInstaller::class);
     }
 
-    public function getCiDetector(): CiDetectorInterface
+    public function getCiDetector(): CiDetector
     {
-        return $this->get(CiDetectorInterface::class);
+        return $this->get(CiDetector::class);
     }
 
     public function getLogger(): LoggerInterface

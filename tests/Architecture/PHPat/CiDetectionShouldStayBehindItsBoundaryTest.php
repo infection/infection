@@ -33,45 +33,35 @@
 
 declare(strict_types=1);
 
-namespace Infection\Framework\CiDetector;
+namespace Infection\Tests\Architecture\PHPat;
 
-use Later\Interfaces\Deferred;
-use function Later\later;
-use OndraM\CiDetector\Ci\CiInterface;
-use OndraM\CiDetector\CiDetectorInterface;
-use OndraM\CiDetector\Exception\CiNotDetectedException;
-use Override;
+use Infection\Framework\CiDetector\CiDetector;
+use Infection\Framework\ClassName;
+use Infection\Tests\Architecture\PHPat\Selector\InfectionSelector;
+use OndraM\CiDetector\CiDetector as BaseCiDetector;
+use PHPat\Selector\Selector;
+use PHPat\Test\Builder\Rule;
+use PHPat\Test\PHPat;
+use function sprintf;
 
-/**
- * @internal
- */
-final readonly class MemoizedCiDetector implements CiDetectorInterface
+final class CiDetectionShouldStayBehindItsBoundaryTest
 {
-    /**
-     * @var Deferred<CiInterface>
-     */
-    private Deferred $ci;
-
-    public function __construct(CiDetectorInterface $decoratedDetector)
+    public function testTheVendorCiDetectorIsOnlyUsedBehindTheBoundary(): Rule
     {
-        $this->ci = later(static fn () => yield $decoratedDetector->detect());
-    }
-
-    #[Override]
-    public function isCiDetected(): bool
-    {
-        try {
-            $this->detect();
-        } catch (CiNotDetectedException) {
-            return false;
-        }
-
-        return true;
-    }
-
-    #[Override]
-    public function detect(): CiInterface
-    {
-        return $this->ci->get();
+        return PHPat::rule()
+            ->classes(InfectionSelector::sourceCode())
+            ->excluding(
+                Selector::inNamespace(ClassName::getNonGlobalNamespace(CiDetector::class)),
+            )
+            ->shouldNot()
+            ->dependOn()
+            ->classes(Selector::inNamespace(ClassName::getNonGlobalNamespace(BaseCiDetector::class)))
+            ->because(
+                sprintf(
+                    'Keep references of "ondram/ci-detector" inside "%s".',
+                    CiDetector::class,
+                ),
+            )
+        ;
     }
 }

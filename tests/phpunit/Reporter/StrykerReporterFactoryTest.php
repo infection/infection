@@ -37,13 +37,13 @@ namespace Infection\Tests\Reporter;
 
 use Infection\Configuration\Entry\Logs;
 use Infection\Configuration\Entry\StrykerConfig;
+use Infection\Framework\CiDetector\CiDetector;
 use Infection\Metrics\MetricsCalculator;
 use Infection\Metrics\ResultsCollector;
 use Infection\Reporter\Html\StrykerHtmlReportBuilder;
 use Infection\Reporter\StrykerReporter;
 use Infection\Reporter\StrykerReporterFactory;
 use Infection\Tests\Fixtures\Logger\FakeLogger;
-use Infection\Tests\Framework\CiDetector\FakeCiDetector;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -178,10 +178,16 @@ final class StrykerReporterFactoryTest extends TestCase
     {
         $metricsCalculator = new MetricsCalculator(2);
 
+        $ciDetector = $this->createMock(CiDetector::class);
+        $ciDetector
+            ->expects($this->never())
+            ->method($this->anything())
+        ;
+
         return new StrykerReporterFactory(
             new MetricsCalculator(2),
             new StrykerHtmlReportBuilder($metricsCalculator, new ResultsCollector()),
-            new FakeCiDetector(),
+            $ciDetector,
             new FakeLogger(),
         );
     }

@@ -33,24 +33,69 @@
 
 declare(strict_types=1);
 
-namespace Infection\Tests\Framework\CiDetector;
+namespace Infection\Framework\CiDetector;
 
-use Infection\Tests\UnsupportedMethod;
+use Later\Interfaces\Deferred;
+use function Later\lazy;
+use function Later\now;
 use OndraM\CiDetector\Ci\CiInterface;
+use OndraM\CiDetector\CiDetector as BaseCiDetector;
 use OndraM\CiDetector\CiDetectorInterface;
-use Override;
+use OndraM\CiDetector\Exception\CiNotDetectedException;
 
-final class FakeCiDetector implements CiDetectorInterface
+/**
+ * Detects the current process's CI environment.
+ *
+ * @internal
+ * @final
+ */
+readonly class CiDetector
 {
-    #[Override]
-    public function isCiDetected(): bool
+    /**
+     * @var Deferred<CiInterface|null>
+     */
+    private Deferred $ci;
+
+    public function __construct(?CiDetectorInterface $detector = new BaseCiDetector())
     {
-        throw UnsupportedMethod::method(self::class, __FUNCTION__);
+        if ($detector === null) {
+            $this->ci = now(null);
+
+            return;
+        }
+
+        $this->ci = lazy(self::wrapDetector($detector));
     }
 
-    #[Override]
-    public function detect(): CiInterface
+    public static function disabled(): self
     {
-        throw UnsupportedMethod::method(self::class, __FUNCTION__);
+        return new self(null);
+    }
+
+    public function isCiDetected(): bool
+    {
+        return $this->findCi() !== null;
+    }
+
+    public function isGitHubActions(): bool
+    {
+        return $this->findCi()?->getCiName() === BaseCiDetector::CI_GITHUB_ACTIONS;
+    }
+
+    public function findCi(): ?CiInterface
+    {
+        return $this->ci->get();
+    }
+
+    /**
+     * @return iterable<CiInterface|null>
+     */
+    private static function wrapDetector(CiDetectorInterface $detector): iterable
+    {
+        try {
+            yield $detector->detect();
+        } catch (CiNotDetectedException) {
+            yield null;
+        }
     }
 }
