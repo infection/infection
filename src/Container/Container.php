@@ -91,7 +91,6 @@ use Infection\FileSystem\Locator\RootsFileLocator;
 use Infection\FileSystem\Locator\RootsFileOrDirectoryLocator;
 use Infection\FileSystem\ProjectDirProvider;
 use Infection\Framework\CiDetector\MemoizedCiDetector;
-use Infection\Framework\CiDetector\NullCiDetector;
 use Infection\Git\CommandLineGit;
 use Infection\Git\Git;
 use Infection\Logger\ArtefactCollection\InitialStaticAnalysisExecution\InitialStaticAnalysisExecutionLogger;
@@ -749,7 +748,7 @@ final class Container extends DIContainer
         $clone->offsetSet(
             MemoizedCiDetector::class,
             static fn (): MemoizedCiDetector => $forceProgress
-                ? new MemoizedCiDetector(new NullCiDetector())
+                ? new MemoizedCiDetector(null)
                 : new MemoizedCiDetector(),
         );
 

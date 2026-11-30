@@ -55,7 +55,7 @@ readonly class MemoizedCiDetector
      */
     private Deferred $ci;
 
-    public function __construct(CiDetectorInterface $detector = new CiDetector())
+    public function __construct(?CiDetectorInterface $detector = new CiDetector())
     {
         $this->ci = lazy(self::wrapDetector($detector));
     }
@@ -78,10 +78,10 @@ readonly class MemoizedCiDetector
     /**
      * @return iterable<CiInterface|null>
      */
-    private static function wrapDetector(CiDetectorInterface $detector): iterable
+    private static function wrapDetector(?CiDetectorInterface $detector): iterable
     {
         try {
-            yield $detector->detect();
+            yield $detector?->detect();
         } catch (CiNotDetectedException) {
             yield null;
         }

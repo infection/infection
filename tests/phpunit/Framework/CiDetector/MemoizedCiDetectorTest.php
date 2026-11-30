@@ -102,4 +102,13 @@ final class MemoizedCiDetectorTest extends TestCase
         $this->assertFalse($detector->isGitHubActions());
         $this->assertNull($detector->findCi());
     }
+
+    public function test_it_detects_no_ci_without_a_detector(): void
+    {
+        $detector = new MemoizedCiDetector(null);
+
+        $this->assertNull($detector->findCi());
+        $this->assertFalse($detector->isCiDetected());
+        $this->assertFalse($detector->isGitHubActions());
+    }
 }
