@@ -172,7 +172,7 @@ final class TextFileReporterTest extends TestCase
                 TXT,
         ];
 
-        yield 'only the total active time is shown when neither flag is enabled' => [false, false, true, $combinedPrefix];
+        yield 'only the evaluation time excluding queue time is shown when neither flag is enabled' => [false, false, true, $combinedPrefix];
 
         yield 'a single attempt shows its timing on the mutant line' => [
             true,

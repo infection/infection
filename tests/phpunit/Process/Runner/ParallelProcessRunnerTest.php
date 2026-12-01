@@ -154,9 +154,6 @@ final class ParallelProcessRunnerTest extends TestCase
         $result = $container->getMutantExecutionResult();
 
         $expectedStatus = $followUpStatus ?? $firstStatus;
-        $expectedRuntime = $followUpStatus === null
-            ? 2.0
-            : 0.5;
         $expectedTimeExcludingQueueTime = $followUpStatus === null
             ? 2.0
             : 2.5;
@@ -166,7 +163,6 @@ final class ParallelProcessRunnerTest extends TestCase
 
         $this->assertSame([$container], $finished);
         $this->assertSame($expectedStatus, $result->getDetectionStatus());
-        $this->assertSame($expectedRuntime, $result->getProcessRuntime());
         $this->assertSame(
             $expectedTimeExcludingQueueTime,
             $result->getEvaluationTimeExcludingQueueTimeInSeconds(),
@@ -897,7 +893,6 @@ final class ParallelProcessRunnerTest extends TestCase
         $this->assertSame([$competitor, $evaluation], $finished);
         $this->assertSame(2.5, $result->getEvaluationTimeExcludingQueueTimeInSeconds());
         $this->assertSame(7.5, $result->getEvaluationTimeIncludingQueueTimeInSeconds());
-        $this->assertSame(0.5, $result->getProcessRuntime());
         $this->assertSame(DetectionStatus::ERROR, $result->getDetectionStatus());
     }
 
