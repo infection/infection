@@ -493,7 +493,6 @@ final class StrykerHtmlReportBuilderTest extends TestCase
             '<?php $a = 1;',
             now('<?php $a = 2;'),
             $testLocations,
-            0.0,
             [],
             evaluationElapsedTime: null,
         );
