@@ -102,6 +102,8 @@ trait CreateMetricsCalculator
                 "\r\nPHPUnit \r\n",
                 'vendor/bin/phpunit',
                 "\nPHPUnit output \r\nnext line \n",
+                startedAt: 0.5,
+                finishedAt: 1.2506,
             );
         }
 
@@ -110,7 +112,9 @@ trait CreateMetricsCalculator
             'PHPStan',
             'vendor/bin/phpstan',
             'PHPStan output',
-            $status,
+            startedAt: 1.5,
+            finishedAt: 1.9996,
+            status: $status,
         );
 
         $collector = new ResultsCollector();
@@ -126,11 +130,17 @@ trait CreateMetricsCalculator
         string $framework,
         string $command,
         string $output,
+        float $startedAt,
+        float $finishedAt,
         DetectionStatus $status = DetectionStatus::ESCAPED,
     ): MutantProcess {
         $process = self::createConfiguredStub(
             Process::class,
-            ['getCommandLine' => $command, 'getOutput' => $output],
+            [
+                'getCommandLine' => $command,
+                'getOutput' => $output,
+                'getStartTime' => $startedAt,
+            ],
         );
         $attempt = MutantProcessBuilder::withMinimalTestData()
             ->withMutant($mutant)
@@ -139,7 +149,7 @@ trait CreateMetricsCalculator
             ->withDetectionStatusResolver(new FixedMutantProcessDetectionStatusResolver($status))
             ->build()
         ;
-        $attempt->markAsFinished(1.0);
+        $attempt->markAsFinished($finishedAt);
 
         return $attempt;
     }
