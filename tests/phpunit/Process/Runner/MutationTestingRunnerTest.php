@@ -380,7 +380,7 @@ final class MutationTestingRunnerTest extends TestCase
 
         $this->assertAreSameEvents(
             [
-                new MutationTestingWasStarted(1, $this->processRunnerMock),
+                new MutationTestingWasStarted(4, $this->processRunnerMock),
                 new MutationEvaluationWasStarted($mutation0),
                 new MutantProcessWasFinished(
                     MutantExecutionResultBuilder::withMinimalTestData()->build(),
@@ -467,7 +467,7 @@ final class MutationTestingRunnerTest extends TestCase
 
         $this->assertAreSameEvents(
             [
-                new MutationTestingWasStarted(2, $this->processRunnerMock),
+                new MutationTestingWasStarted(3, $this->processRunnerMock),
                 new MutationEvaluationWasStarted($mutation0),
                 new MutationEvaluationWasStarted($mutation2),
                 new MutantProcessWasFinished(

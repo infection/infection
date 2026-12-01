@@ -82,17 +82,14 @@ class MutationTestingRunner
      */
     public function run(iterable $mutations): void
     {
-        if ($this->mutantIds !== []) {
-            $mutations = take($mutations)->filter(
-                fn (Mutation $mutation): bool => in_array($mutation->getHash(), $this->mutantIds, true),
-            );
-        }
-
         $numberOfMutants = IterableCounter::bufferAndCountIfNeeded($mutations, $this->runConcurrently);
         $this->eventDispatcher->dispatch(new MutationTestingWasStarted($numberOfMutants, $this->processRunner));
 
         $processContainers = take($mutations)
             ->stream()
+            ->filter($this->ignoredByMutantId(...))
+            // Emitting the start of the event must be done _after_ checking the mutant ID
+            // as the latter does not dispatch any finished event.
             ->tap($this->emitEvaluationStarted(...))
             ->cast($this->mutationToMutant(...))
             ->filter($this->ignoredByRegex(...))
@@ -120,6 +117,15 @@ class MutationTestingRunner
         $this->eventDispatcher->dispatch(
             new MutationEvaluationWasStarted($mutation),
         );
+    }
+
+    private function ignoredByMutantId(Mutation $mutation): bool
+    {
+        if ($this->mutantIds === []) {
+            return true;
+        }
+
+        return in_array($mutation->getHash(), $this->mutantIds, true);
     }
 
     private function ignoredByRegex(Mutant $mutant): bool
