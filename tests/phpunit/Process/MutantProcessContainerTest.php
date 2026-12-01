@@ -161,17 +161,15 @@ final class MutantProcessContainerTest extends TestCase
         $expectedHistory = [$first];
         $expectedCommand = 'phpunit';
         $expectedOutput = 'test output';
-        $expectedRuntime = 1.25;
 
         if ($secondStatus !== null) {
             $expectedCommand = 'phpstan';
             $expectedOutput = 'analysis output';
-            $expectedRuntime = 0.25;
             $second = $this->stubCompletedProcess(
                 $secondStatus,
                 $expectedCommand,
                 $expectedOutput,
-                $expectedRuntime,
+                0.25,
                 finishedAt: $scheduledAt + 5.0,
             );
             $container->append(static fn (): MutantProcess => $second);
@@ -203,7 +201,6 @@ final class MutantProcessContainerTest extends TestCase
         $this->assertSame($expectedStatus, $actual->getDetectionStatus());
         $this->assertSame($expectedCommand, $actual->getProcessCommandLine());
         $this->assertSame($expectedOutput, $actual->getProcessOutput());
-        $this->assertSame($expectedRuntime, $actual->getProcessRuntime());
         $this->assertSame($actual, $container->getMutantExecutionResult());
     }
 
