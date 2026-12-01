@@ -52,9 +52,13 @@ use Infection\Event\Events\MutationAnalysis\MutationGeneration\MutationGeneratio
 use Infection\Event\Events\MutationAnalysis\MutationGeneration\MutationGenerationWasStarted;
 use Infection\Event\Events\MutationAnalysis\MutationTestingWasFinished;
 use Infection\Event\Events\MutationAnalysis\MutationTestingWasStarted;
+use Infection\Mutant\DetectionStatus;
+use Infection\Mutant\MutantExecutionResult;
 use Infection\Mutator\Loop\For_;
+use Infection\Process\MutantProcess;
 use Infection\Process\Runner\ParallelProcessRunner;
 use Infection\Report\DebugEventsDataProducer;
+use Infection\Tests\Mutant\MutantBuilder;
 use Infection\Tests\Mutant\MutantExecutionResultBuilder;
 use Infection\Tests\Mutation\MutationBuilder;
 use Later\Interfaces\Deferred;
@@ -65,6 +69,7 @@ use PHPUnit\Framework\TestCase;
 use function Pipeline\take;
 use function Safe\json_decode;
 use stdClass;
+use Symfony\Component\Process\Process;
 
 #[CoversClass(DebugEventsDataProducer::class)]
 final class DebugEventsDataProducerTest extends TestCase
@@ -239,6 +244,15 @@ final class DebugEventsDataProducerTest extends TestCase
             processOutput: "output: \xFF",
             expectedProcessOutput: "output: \u{FFFD}",
         );
+
+        yield 'mutant execution result with timings from multiple attempts' => [
+            new MutantProcessWasFinished(self::createMultiAttemptExecutionResult()),
+            self::expectedExecutionResultData(
+                processOutput: '',
+                activeTime: 2.5,
+                elapsedTime: 6,
+            ),
+        ];
     }
 
     /**
@@ -258,19 +272,62 @@ final class DebugEventsDataProducerTest extends TestCase
                     ->withMutatedCode($deferred)
                     ->build(),
             ),
+            self::expectedExecutionResultData($expectedProcessOutput),
+        ];
+    }
+
+    private static function createMultiAttemptExecutionResult(): MutantExecutionResult
+    {
+        $mutation = MutationBuilder::withMinimalTestData()
+            ->withHash('abc123def456')
+            ->build()
+        ;
+        $mutant = MutantBuilder::withMinimalTestData()
+            ->withMutation($mutation)
+            ->build()
+        ;
+        $first = self::createConfiguredStub(
+            MutantProcess::class,
+            ['getWallTimeInSeconds' => 2.0],
+        );
+        $last = self::createConfiguredStub(
+            MutantProcess::class,
             [
-                'executionResult' => [
-                    'mutantHash' => 'abc123def456',
-                    'mutatorClass' => For_::class,
-                    'mutatorName' => 'For_',
-                    'originalFilePath' => 'src/Foo.php',
-                    'originalStartingLine' => 10,
-                    'originalEndingLine' => 15,
-                    'detectionStatus' => 'killed by tests',
-                    'processCommandLine' => 'vendor/bin/phpunit --configuration phpunit.xml',
-                    'processOutput' => $expectedProcessOutput,
-                    'processRuntime' => 0.123,
-                ],
+                'getProcess' => Process::fromShellCommandline('vendor/bin/phpunit --configuration phpunit.xml'),
+                'getWallTimeInSeconds' => 0.5,
+                'getFinishedAt' => 16.0,
+            ],
+        );
+
+        return MutantExecutionResult::createFromEvaluation(
+            $mutant,
+            DetectionStatus::KILLED_BY_TESTS,
+            [$first, $last],
+            scheduledAt: 10.0,
+        );
+    }
+
+    /**
+     * @return array{executionResult: array<string, mixed>}
+     */
+    private static function expectedExecutionResultData(
+        string $processOutput,
+        float $activeTime = 0.123,
+        ?int $elapsedTime = null,
+    ): array {
+        return [
+            'executionResult' => [
+                'mutantHash' => 'abc123def456',
+                'mutatorClass' => For_::class,
+                'mutatorName' => 'For_',
+                'originalFilePath' => 'src/Foo.php',
+                'originalStartingLine' => 10,
+                'originalEndingLine' => 15,
+                'detectionStatus' => 'killed by tests',
+                'processCommandLine' => 'vendor/bin/phpunit --configuration phpunit.xml',
+                'processOutput' => $processOutput,
+                'evaluationActiveTimeInSeconds' => $activeTime,
+                'evaluationElapsedTimeInSeconds' => $elapsedTime,
             ],
         ];
     }
