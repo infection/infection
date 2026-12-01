@@ -35,8 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Event\Subscriber;
 
-use function array_intersect;
-use function array_values;
 use Infection\Event\Events\MutationAnalysis\MutationEvaluation\MutantProcessWasFinished;
 use Infection\Event\Events\MutationAnalysis\MutationEvaluation\MutantProcessWasFinishedSubscriber;
 use Infection\Event\Events\MutationAnalysis\MutationEvaluation\MutationEvaluationWasStarted;
@@ -54,12 +52,8 @@ use Infection\Logger\MutationAnalysis\MutationAnalysisLogger;
  */
 final readonly class MutationAnalysisLoggerSubscriber implements MutableFileWasProcessedSubscriber, MutantProcessWasFinishedSubscriber, MutationEvaluationWasStartedSubscriber, MutationTestingWasFinishedSubscriber, MutationTestingWasStartedSubscriber
 {
-    /**
-     * @param list<non-empty-string> $mutantIds
-     */
     public function __construct(
         private MutationAnalysisLogger $logger,
-        private array $mutantIds,
     ) {
     }
 
@@ -75,14 +69,10 @@ final readonly class MutationAnalysisLoggerSubscriber implements MutableFileWasP
 
     public function onMutableFileWasProcessed(MutableFileWasProcessed $event): void
     {
-        $mutationHashes = $this->mutantIds === []
-            ? $event->mutationHashes
-            : array_values(array_intersect($event->mutationHashes, $this->mutantIds));
-
-        if ($mutationHashes !== []) {
+        if ($event->mutationHashes !== []) {
             $this->logger->finishMutationGenerationForFile(
                 $event->sourceFilePath,
-                $mutationHashes,
+                $event->mutationHashes,
             );
         }
     }
