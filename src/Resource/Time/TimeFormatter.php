@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\Resource\Time;
 
+use function sprintf;
 use function trim;
 
 /**
@@ -43,11 +44,20 @@ use function trim;
  */
 class TimeFormatter
 {
+    private const int MILLISECONDS_PER_SECOND = 1000;
+
     private const array TIME_HORIZONS = [
         'h' => 3600,
         'm' => 60,
         's' => 1,
     ];
+
+    public static function formatWithSubsecondPrecision(float $seconds): string
+    {
+        return $seconds < 1.0
+            ? sprintf('%.0Fms', $seconds * self::MILLISECONDS_PER_SECOND)
+            : sprintf('%.2Fs', $seconds);
+    }
 
     /**
      * Formats time in seconds to a more human-friendly format.
