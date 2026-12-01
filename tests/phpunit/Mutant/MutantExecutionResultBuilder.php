@@ -69,6 +69,7 @@ final class MutantExecutionResultBuilder
         private string $originalCode,
         private Deferred $mutatedCode,
         private array $tests,
+        private float $processRuntime,
         private array $evaluationHistory,
     ) {
     }
@@ -89,6 +90,7 @@ final class MutantExecutionResultBuilder
             $result->getOriginalCode(),
             now($result->getMutatedCode()),
             $result->getTests(),
+            $result->getProcessRuntime(),
             $result->getEvaluationHistory(),
         );
     }
@@ -123,6 +125,7 @@ final class MutantExecutionResultBuilder
                     PHP,
             ),
             tests: [],
+            processRuntime: 0.123,
             evaluationHistory: [],
         );
     }
@@ -155,6 +158,7 @@ final class MutantExecutionResultBuilder
             originalCode: $mutant->getPrettyPrintedOriginalCode(),
             mutatedCode: $mutant->getMutatedCode(),
             tests: $mutant->getTests(),
+            processRuntime: $lastProcess->getWallTimeInSeconds(),
             evaluationHistory: [$firstProcess, $lastProcess],
         );
     }
@@ -274,6 +278,14 @@ final class MutantExecutionResultBuilder
         return $clone;
     }
 
+    public function withProcessRuntime(float $processRuntime): self
+    {
+        $clone = clone $this;
+        $clone->processRuntime = $processRuntime;
+
+        return $clone;
+    }
+
     /**
      * @param list<MutantProcess> $evaluationHistory
      */
@@ -303,6 +315,7 @@ final class MutantExecutionResultBuilder
             $this->originalCode,
             $this->mutatedCode,
             $this->tests,
+            $this->processRuntime,
             $this->evaluationHistory,
             evaluationElapsedTime: null,
         );

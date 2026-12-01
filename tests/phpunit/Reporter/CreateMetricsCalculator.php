@@ -298,6 +298,7 @@ trait CreateMetricsCalculator
             '<?php $a = 1;',
             now('<?php $a = 2;'),
             [],
+            0.0,
             [],
             evaluationElapsedTime: null,
         );
