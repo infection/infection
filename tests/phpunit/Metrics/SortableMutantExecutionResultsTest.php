@@ -221,6 +221,7 @@ final class SortableMutantExecutionResultsTest extends TestCase
             '<?php $a = 1;',
             now('<?php $a = 1;'),
             [],
+            0.0,
             [],
             evaluationTimeIncludingQueueTime: null,
         );
