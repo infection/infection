@@ -78,7 +78,6 @@ class MutantExecutionResult
         private readonly string $originalCode,
         private readonly Deferred $mutatedCode,
         private readonly array $tests,
-        private readonly float $processRuntime,
         private readonly array $evaluationHistory,
         private readonly ?float $evaluationTimeIncludingQueueTime,
     ) {
@@ -118,7 +117,6 @@ class MutantExecutionResult
             $mutant->getPrettyPrintedOriginalCode(),
             $mutant->getMutatedCode(),
             $mutant->getTests(),
-            $lastProcess->getWallTimeInSeconds(),
             $evaluationHistory,
             $timeIncludingQueueTime,
         );
@@ -217,22 +215,11 @@ class MutantExecutionResult
         return $this->tests;
     }
 
-    public function getProcessRuntime(): float
-    {
-        return $this->processRuntime;
-    }
-
     /**
      * Sum of completed process runtimes in seconds, excluding queue time.
      */
     public function getEvaluationTimeExcludingQueueTimeInSeconds(): float
     {
-        if ($this->evaluationHistory === []) {
-            // This early return is a performance optimization.
-            // @infection-ignore ReturnRemoval
-            return $this->processRuntime;
-        }
-
         return array_sum(
             array_map(
                 static fn (MutantProcess $attempt): float => $attempt->getWallTimeInSeconds(),
@@ -295,7 +282,6 @@ class MutantExecutionResult
             $mutant->getPrettyPrintedOriginalCode(),
             $mutant->getMutatedCode(),
             $mutant->getTests(),
-            0.0,
             [],
             null,
         );
