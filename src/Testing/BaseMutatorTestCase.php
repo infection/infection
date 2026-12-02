@@ -44,6 +44,7 @@ use Infection\Framework\ClassName;
 use Infection\Framework\Str;
 use Infection\Mutation\Mutation;
 use Infection\Mutator\ConfigurableMutator;
+use Infection\Mutator\IgnoreUsage\IgnoreUsageTracker;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\NodeMutationGenerator;
 use Infection\PhpParser\Visitor\MutationCollectorVisitor;
@@ -245,6 +246,7 @@ abstract class BaseMutatorTestCase extends TestCase
                 fileNodes: $nodes,
                 originalFileTokens: $originalFileTokens,
                 originalFileContent: $code,
+                ignoreUsageTracker: new IgnoreUsageTracker(enabled: false),
             ),
         );
 

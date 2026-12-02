@@ -37,6 +37,7 @@ namespace Infection\Tests\Mutator;
 
 use function count;
 use Infection\AbstractTestFramework\Coverage\TestLocation;
+use Infection\Mutator\IgnoreUsage\IgnoreUsageTracker;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\NodeMutationGenerator;
 use Infection\Mutator\Removal\ArrayItemRemoval;
@@ -89,6 +90,7 @@ final class NodeMutationGeneratorTest extends VisitorTestCase
             fileNodes: [$node],
             originalFileTokens: [],
             originalFileContent: '',
+            ignoreUsageTracker: new IgnoreUsageTracker(enabled: false),
         );
 
         $this->assertSame(
@@ -142,6 +144,7 @@ final class NodeMutationGeneratorTest extends VisitorTestCase
                 fileNodes: $nodes,
                 originalFileTokens: $this->parser->getTokens(),
                 originalFileContent: $code,
+                ignoreUsageTracker: new IgnoreUsageTracker(enabled: false),
             ),
         );
 
@@ -305,6 +308,7 @@ final class NodeMutationGeneratorTest extends VisitorTestCase
             fileNodes: [$node],
             originalFileTokens: [],
             originalFileContent: '',
+            ignoreUsageTracker: new IgnoreUsageTracker(enabled: false),
         );
 
         $this->assertSame(

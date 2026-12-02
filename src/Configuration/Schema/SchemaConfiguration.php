@@ -40,6 +40,7 @@ use Infection\Configuration\Entry\Mago;
 use Infection\Configuration\Entry\PhpStan;
 use Infection\Configuration\Entry\PhpUnit;
 use Infection\Configuration\Entry\Source;
+use Infection\Mutator\IgnoreUsage\UnmatchedIgnoresChecker;
 use Infection\StaticAnalysis\StaticAnalysisToolTypes;
 use Infection\TestFramework\TestFrameworkTypes;
 use Webmozart\Assert\Assert;
@@ -82,8 +83,10 @@ final readonly class SchemaConfiguration
         public string|int|null $dotsPerRow,
         public ?string $staticAnalysisTool,
         public ?string $debugTestFrameworkLogFile,
+        public ?string $unmatchedIgnores,
     ) {
         Assert::nullOrGreaterThanEq($timeout, 0);
+        Assert::nullOrOneOf($unmatchedIgnores, UnmatchedIgnoresChecker::MODES);
         Assert::nullOrOneOf($testFramework, TestFrameworkTypes::getTypes());
         Assert::nullOrOneOf($staticAnalysisTool, StaticAnalysisToolTypes::getTypes());
     }

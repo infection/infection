@@ -38,6 +38,7 @@ namespace Infection\Tests\Mutation\FileMutationGenerator;
 use Infection\FileSystem\FileStore;
 use Infection\FileSystem\FileSystem;
 use Infection\Mutation\FileMutationGenerator;
+use Infection\Mutator\IgnoreUsage\IgnoreUsageTracker;
 use Infection\PhpParser\FileParser;
 use Infection\PhpParser\NodeTraverserFactory;
 use Infection\TestFramework\Tracing\Throwable\NoTraceFound;
@@ -94,6 +95,7 @@ final class FileMutationGeneratorTest extends TestCase
             $this->traverserFactoryMock,
             $this->tracerMock,
             new FileStore($fileSystemStub),
+            new IgnoreUsageTracker(enabled: false),
         );
     }
 

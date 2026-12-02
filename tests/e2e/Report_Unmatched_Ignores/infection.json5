@@ -1,0 +1,30 @@
+{
+    "$schema": "../../../resources/schema.json",
+    "timeout": 25,
+    "threads": 1,
+    "source": {
+        "directories": [
+            "src"
+        ]
+    },
+    "logs": {
+        "summary": "var/infection.log"
+    },
+    "mutators": {
+        "global-ignoreSourceCodeByRegex": [
+            "legacyValues.*"
+        ],
+        "ArrayItemRemoval": true,
+        "FalseValue": {
+            "ignore": [
+                "Report_Unmatched_Ignores\\RemovedClass"
+            ]
+        },
+        "TrueValue": {
+            "ignore": [
+                "Report_Unmatched_Ignores\\SourceClass::ignoredByConfig"
+            ]
+        }
+    },
+    "tmpDir": "var/infection-tmp"
+}

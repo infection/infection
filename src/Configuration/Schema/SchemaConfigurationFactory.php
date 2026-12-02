@@ -68,6 +68,10 @@ class SchemaConfigurationFactory
         /** @var positive-int|'auto'|'max'|null $threads */
         $threads = $rawConfig->threads ?? null;
 
+        // The unmatchedIgnores value has already been validated against resources/schema.json.
+        /** @var 'warn'|'fail'|'off'|null $unmatchedIgnores */
+        $unmatchedIgnores = $rawConfig->unmatchedIgnores ?? null;
+
         self::assertTestFrameworkOptionsAreNotBothConfigured($rawConfig);
 
         return new SchemaConfiguration(
@@ -95,6 +99,7 @@ class SchemaConfigurationFactory
             dotsPerRow: $rawConfig->dotsPerRow ?? null,
             staticAnalysisTool: self::getStaticAnalysisTool($rawConfig),
             debugTestFrameworkLogFile: self::normalizeString($rawConfig->debug->logFile ?? null),
+            unmatchedIgnores: $unmatchedIgnores,
         );
     }
 

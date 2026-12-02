@@ -44,6 +44,8 @@ use Infection\Metrics\MetricsCalculator;
 use Infection\Metrics\MinMsiChecker;
 use Infection\Metrics\MinMsiCheckFailed;
 use Infection\Mutation\MutationGenerator;
+use Infection\Mutator\IgnoreUsage\UnmatchedIgnoresChecker;
+use Infection\Mutator\IgnoreUsage\UnmatchedIgnoresFound;
 use Infection\PhpParser\UnparsableFile;
 use Infection\Process\Runner\MutationTestingRunner;
 use Infection\Source\Exception\NoSourceFound;
@@ -74,6 +76,7 @@ final readonly class Engine
         private MetricsCalculator $metricsCalculator,
         private PreloadedSourceChecker $preloadedSourceChecker,
         private StaticAnalysisTestFramework $staticAnalysisTestFramework,
+        private UnmatchedIgnoresChecker $unmatchedIgnoresChecker,
     ) {
     }
 
@@ -81,6 +84,7 @@ final readonly class Engine
      * @throws InitialTestsFailed
      * @throws RequirementChecksFailed
      * @throws MinMsiCheckFailed
+     * @throws UnmatchedIgnoresFound
      * @throws MaxTimeoutCountReached
      * @throws UnparsableFile
      * @throws InvalidCoverage
@@ -101,6 +105,8 @@ final readonly class Engine
         $this->runMutationAnalysis();
 
         try {
+            $this->unmatchedIgnoresChecker->check();
+
             $this->maxTimeoutsChecker->checkTimeouts(
                 $this->metricsCalculator->getTimedOutCount(),
             );

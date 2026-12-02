@@ -48,6 +48,7 @@ use Infection\Mutant\Mutant;
 use Infection\Mutant\MutantExecutionResult;
 use Infection\Mutant\MutantFactory;
 use Infection\Mutation\Mutation;
+use Infection\Mutator\IgnoreUsage\IgnoreUsageTracker;
 use Infection\Process\MutantProcessContainer;
 use Infection\TestFramework\Contracts\TestFramework;
 use function Pipeline\take;
@@ -72,6 +73,7 @@ class MutationTestingRunner
         private readonly DiffSourceCodeMatcher $diffSourceCodeMatcher,
         private readonly bool $runConcurrently,
         private readonly float $timeout,
+        private readonly IgnoreUsageTracker $ignoreUsageTracker,
         private readonly array $ignoreSourceCodeMutatorsMap,
         private readonly array $mutantIds = [],
     ) {
@@ -136,19 +138,37 @@ class MutationTestingRunner
             return true;
         }
 
+        $isIgnored = false;
+
         foreach ($this->ignoreSourceCodeMutatorsMap[$mutatorName] as $sourceCodeRegex) {
             if (!$this->diffSourceCodeMatcher->matches($mutant->getDiff()->get(), $sourceCodeRegex)) {
                 continue;
             }
 
-            $this->eventDispatcher->dispatch(new MutantProcessWasFinished(
-                MutantExecutionResult::createFromIgnoredMutant($mutant),
-            ));
+            $isIgnored = true;
 
-            return false;
+            // Without tracking, the first match is enough. With tracking, every regex excluding
+            // the mutant is used, so the remaining ones are checked too.
+            if (!$this->ignoreUsageTracker->enabled) {
+                break;
+            }
+
+            $this->ignoreUsageTracker->matchPattern(
+                IgnoreUsageTracker::IGNORE_SOURCE_CODE_BY_REGEX_SETTING,
+                $mutatorName,
+                $sourceCodeRegex,
+            );
         }
 
-        return true;
+        if (!$isIgnored) {
+            return true;
+        }
+
+        $this->eventDispatcher->dispatch(new MutantProcessWasFinished(
+            MutantExecutionResult::createFromIgnoredMutant($mutant),
+        ));
+
+        return false;
     }
 
     private function uncoveredByTest(Mutant $mutant): bool

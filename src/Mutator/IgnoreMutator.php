@@ -98,6 +98,34 @@ final readonly class IgnoreMutator implements Mutator
     }
 
     /**
+     * Returns the configured patterns that prevent the decorated mutator from mutating this node.
+     * Empty when the decorated mutator cannot mutate the node, since no mutation was prevented.
+     *
+     * @return list<string>
+     */
+    public function findMatchingIgnorePatterns(Node $node): array
+    {
+        if (!$this->mutator->canMutate($node)) {
+            return [];
+        }
+
+        $reflectionClass = ReflectionVisitor::findReflectionClass($node);
+
+        if (!$reflectionClass instanceof ClassReflection) {
+            return [];
+        }
+
+        /** @var string $functionName */
+        $functionName = $node->getAttribute(ReflectionVisitor::FUNCTION_NAME, '');
+
+        return $this->config->findMatchingPatterns(
+            $reflectionClass->getName(),
+            $functionName,
+            $node->getStartLine(),
+        );
+    }
+
+    /**
      * @psalm-mutation-free
      *
      * @param TNode $node

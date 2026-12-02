@@ -38,9 +38,11 @@ namespace Infection\Mutator;
 use function array_diff_key;
 use function array_flip;
 use Infection\Mutation\Mutation;
+use Infection\Mutator\IgnoreUsage\IgnoreUsageTracker;
 use Infection\PhpParser\MutatedNode;
 use Infection\PhpParser\Visitor\AddTestsVisitor;
 use Infection\PhpParser\Visitor\ExcludeIgnoredMutatorsVisitor;
+use Infection\PhpParser\Visitor\ExcludeIgnoredNodesVisitor;
 use Infection\PhpParser\Visitor\LabelNodesAsEligibleVisitor;
 use Infection\Source\Exception\NoSourceFound;
 use PhpParser\Node;
@@ -54,6 +56,10 @@ use Webmozart\Assert\Assert;
  */
 class NodeMutationGenerator
 {
+    private const string IGNORE_ANNOTATION = '@infection-ignore';
+
+    private const string IGNORE_ALL_ANNOTATION = '@infection-ignore-all';
+
     /**
      * @param array<string, Mutator<Node>> $mutatorsByName Mutators keyed by their names.
      * @param Node[] $fileNodes
@@ -65,6 +71,7 @@ class NodeMutationGenerator
         private readonly array $fileNodes,
         private readonly array $originalFileTokens,
         private readonly string $originalFileContent,
+        private readonly IgnoreUsageTracker $ignoreUsageTracker,
     ) {
         Assert::allIsInstanceOf($mutatorsByName, Mutator::class);
     }
@@ -76,6 +83,10 @@ class NodeMutationGenerator
      */
     public function generate(Node $node): iterable
     {
+        if ($this->ignoreUsageTracker->enabled) {
+            $this->trackIgnoreUsage($node);
+        }
+
         if (!LabelNodesAsEligibleVisitor::isEligible($node)) {
             return;
         }
@@ -102,6 +113,62 @@ class NodeMutationGenerator
             $this->mutatorsByName,
             array_flip($ignoredMutators),
         );
+    }
+
+    /**
+     * Records the ignores that prevent a mutation of this node. A mutation is prevented when a
+     * mutator could mutate the node but an ignore excludes it: every ignore excluding it is
+     * recorded, not only the first one.
+     */
+    private function trackIgnoreUsage(Node $node): void
+    {
+        $ignoreAllLines = ExcludeIgnoredNodesVisitor::getIgnoreAllLines($node);
+        $ignoredMutatorLines = ExcludeIgnoredMutatorsVisitor::getIgnoredMutatorLines($node);
+
+        foreach ($ignoreAllLines as $line) {
+            $this->ignoreUsageTracker->declareAnnotation($this->filePath, $line, self::IGNORE_ALL_ANNOTATION);
+        }
+
+        foreach ($ignoredMutatorLines as $mutatorName => $lines) {
+            foreach ($lines as $line) {
+                $this->ignoreUsageTracker->declareAnnotation($this->filePath, $line, self::IGNORE_ANNOTATION . ' ' . $mutatorName);
+            }
+        }
+
+        // Patterns are only checked on eligible nodes: on the others, no mutation would be
+        // generated anyway, so the pattern does not prevent one.
+        $isEligible = LabelNodesAsEligibleVisitor::isEligible($node);
+
+        foreach ($this->mutatorsByName as $mutatorName => $mutator) {
+            $matchingPatterns = $isEligible && $mutator instanceof IgnoreMutator
+                ? $mutator->findMatchingIgnorePatterns($node)
+                : [];
+
+            foreach ($matchingPatterns as $pattern) {
+                $this->ignoreUsageTracker->matchPattern(IgnoreUsageTracker::IGNORE_SETTING, $mutatorName, $pattern);
+            }
+
+            $lines = $isEligible ? $ignoredMutatorLines[$mutatorName] ?? [] : [];
+
+            if ($ignoreAllLines === [] && $lines === []) {
+                continue;
+            }
+
+            // A matching configured pattern already proves the decorated mutator can mutate the
+            // node. Without one, ask the mutator: an annotation only prevents a mutation when
+            // the mutator could have mutated the node.
+            if ($matchingPatterns === [] && !$mutator->canMutate($node)) {
+                continue;
+            }
+
+            foreach ($ignoreAllLines as $line) {
+                $this->ignoreUsageTracker->matchAnnotation($this->filePath, $line, self::IGNORE_ALL_ANNOTATION);
+            }
+
+            foreach ($lines as $line) {
+                $this->ignoreUsageTracker->matchAnnotation($this->filePath, $line, self::IGNORE_ANNOTATION . ' ' . $mutatorName);
+            }
+        }
     }
 
     /**

@@ -49,6 +49,7 @@ use Infection\Mutant\DetectionStatus;
 use Infection\Mutant\MutantExecutionResult;
 use Infection\Mutant\MutantFactory;
 use Infection\Mutation\Mutation;
+use Infection\Mutator\IgnoreUsage\IgnoreUsageTracker;
 use Infection\Mutator\Loop\For_;
 use Infection\PhpParser\MutatedNode;
 use Infection\Process\MutantProcess;
@@ -64,6 +65,7 @@ use Infection\Tests\WithConsecutive;
 use PhpParser\Node\Stmt\Nop;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Constraint\Callback;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -109,6 +111,7 @@ final class MutationTestingRunnerTest extends TestCase
             $this->diffSourceCodeMatcher,
             false,
             self::TIMEOUT,
+            new IgnoreUsageTracker(enabled: false),
             [],
         );
     }
@@ -365,6 +368,7 @@ final class MutationTestingRunnerTest extends TestCase
             $this->diffSourceCodeMatcher,
             false,
             self::TIMEOUT,
+            new IgnoreUsageTracker(enabled: false),
             [],
             ['fd952823181329ed33260b45eb3aa956'], // mutation with index 0
         );
@@ -452,6 +456,7 @@ final class MutationTestingRunnerTest extends TestCase
             $this->diffSourceCodeMatcher,
             false,
             self::TIMEOUT,
+            new IgnoreUsageTracker(enabled: false),
             [],
             $mutantIds,
         );
@@ -538,6 +543,7 @@ final class MutationTestingRunnerTest extends TestCase
             new DiffSourceCodeMatcher(),
             true,
             100.0,
+            new IgnoreUsageTracker(enabled: false),
             [],
         );
 
@@ -601,6 +607,7 @@ final class MutationTestingRunnerTest extends TestCase
             new DiffSourceCodeMatcher(),
             true,
             100.0,
+            new IgnoreUsageTracker(enabled: false),
             [
                 'For_' => ['Assert::.*'],
             ],
@@ -666,6 +673,7 @@ final class MutationTestingRunnerTest extends TestCase
             new DiffSourceCodeMatcher(),
             true,
             100.0,
+            new IgnoreUsageTracker(enabled: false),
             [
                 'For_' => ['Assert::.*'],
             ],
@@ -700,6 +708,7 @@ final class MutationTestingRunnerTest extends TestCase
             $this->diffSourceCodeMatcher,
             true,
             100.0,
+            new IgnoreUsageTracker(enabled: false),
             [
                 'For_' => ['Assert::.*'],
             ],
@@ -717,6 +726,58 @@ final class MutationTestingRunnerTest extends TestCase
 
         $this->assertTrue($result);
         $this->assertCount(0, $this->eventDispatcher->getEvents());
+    }
+
+    #[DataProvider('ignoreUsageTrackingProvider')]
+    public function test_it_checks_the_remaining_regexes_only_when_tracking_ignore_usage(
+        bool $trackingEnabled,
+        int $expectedMatchCount,
+    ): void {
+        $this->diffSourceCodeMatcher
+            ->expects($this->exactly($expectedMatchCount))
+            ->method('matches')
+            ->willReturn(true)
+        ;
+
+        $mutation = $this->createMutation(0);
+        $tracker = new IgnoreUsageTracker(enabled: $trackingEnabled);
+
+        $this->runner = new MutationTestingRunner(
+            $this->testFrameworkMock,
+            $this->mutantFactoryMock,
+            $this->processRunnerMock,
+            $this->eventDispatcher,
+            $this->fileSystemMock,
+            $this->diffSourceCodeMatcher,
+            true,
+            100.0,
+            $tracker,
+            [
+                $mutation->getMutatorName() => ['first.*', 'second.*'],
+            ],
+        );
+
+        $mutant = MutantBuilder::withMinimalTestData()
+            ->withMutation($mutation)
+            ->withMutatedCode('mutated code 0')
+            ->build()
+        ;
+
+        $this->assertFalse($this->invokeMethod('ignoredByRegex', $mutant));
+        $this->assertSame(
+            [$trackingEnabled, $trackingEnabled],
+            [
+                $tracker->hasMatchedPattern(IgnoreUsageTracker::IGNORE_SOURCE_CODE_BY_REGEX_SETTING, $mutation->getMutatorName(), 'first.*'),
+                $tracker->hasMatchedPattern(IgnoreUsageTracker::IGNORE_SOURCE_CODE_BY_REGEX_SETTING, $mutation->getMutatorName(), 'second.*'),
+            ],
+        );
+    }
+
+    public static function ignoreUsageTrackingProvider(): iterable
+    {
+        yield 'without tracking, the first match is enough' => [false, 1];
+
+        yield 'with tracking, every matching regex is recorded' => [true, 2];
     }
 
     public function test_it_passes_through_iterables_when_concurrent_execution_requested(): void
@@ -748,6 +809,7 @@ final class MutationTestingRunnerTest extends TestCase
             new DiffSourceCodeMatcher(),
             true,
             100.0,
+            new IgnoreUsageTracker(enabled: false),
             [],
         );
 

@@ -80,6 +80,7 @@ final class SchemaConfigurationBuilder
         private string|int|null $dotsPerRow,
         private ?string $staticAnalysisTool,
         private ?string $debugTestFrameworkLogFile,
+        private ?string $unmatchedIgnores,
     ) {
     }
 
@@ -110,6 +111,7 @@ final class SchemaConfigurationBuilder
             dotsPerRow: $schema->dotsPerRow,
             staticAnalysisTool: $schema->staticAnalysisTool,
             debugTestFrameworkLogFile: $schema->debugTestFrameworkLogFile,
+            unmatchedIgnores: $schema->unmatchedIgnores,
         );
     }
 
@@ -140,6 +142,7 @@ final class SchemaConfigurationBuilder
             dotsPerRow: null,
             staticAnalysisTool: null,
             debugTestFrameworkLogFile: null,
+            unmatchedIgnores: null,
         );
     }
 
@@ -182,6 +185,7 @@ final class SchemaConfigurationBuilder
             dotsPerRow: 80,
             staticAnalysisTool: StaticAnalysisToolTypes::PHPSTAN,
             debugTestFrameworkLogFile: '/debug.jsonl',
+            unmatchedIgnores: null,
         );
     }
 
@@ -414,6 +418,7 @@ final class SchemaConfigurationBuilder
             dotsPerRow: $this->dotsPerRow,
             staticAnalysisTool: $this->staticAnalysisTool,
             debugTestFrameworkLogFile: $this->debugTestFrameworkLogFile,
+            unmatchedIgnores: $this->unmatchedIgnores,
         );
     }
 }

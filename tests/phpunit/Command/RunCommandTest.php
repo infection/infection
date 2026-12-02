@@ -41,6 +41,7 @@ use Infection\Container\Container;
 use Infection\FileSystem\Locator\RootsFileOrDirectoryLocator;
 use Infection\Metrics\MaxTimeoutCountReached;
 use Infection\Metrics\MinMsiCheckFailed;
+use Infection\Mutator\IgnoreUsage\UnmatchedIgnoresFound;
 use Infection\Source\Exception\NoSourceFound;
 use Infection\TestFramework\Common\Throwable\InitialTestsFailed;
 use Infection\TestFramework\Contracts\Throwable\InitialTestsFailed as InitialTestsFailedContract;
@@ -191,6 +192,11 @@ final class RunCommandTest extends TestCase
 
         yield 'too many timeouts' => [
             'failure' => MaxTimeoutCountReached::create(1, 2),
+        ];
+
+        yield 'unmatched ignores' => [
+            // A short message: the console wraps the real one, which breaks the assertion.
+            'failure' => new UnmatchedIgnoresFound('Unmatched ignores found.'),
         ];
     }
 

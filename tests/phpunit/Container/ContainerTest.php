@@ -38,10 +38,12 @@ namespace Infection\Tests\Container;
 use Error;
 use Infection\Configuration\Configuration;
 use Infection\Configuration\SourceFilter\PlainFilter;
+use Infection\Configuration\SourceFilter\PositionalArgumentsFilter;
 use Infection\Container\Container;
 use Infection\Event\EventDispatcher\EventCollectingEventDispatcher;
 use Infection\Event\EventDispatcher\SyncEventDispatcher;
 use Infection\Logger\MutationGeneration\MutationGenerationLogger;
+use Infection\Mutator\IgnoreUsage\UnmatchedIgnoresChecker;
 use Infection\TestFramework\Coverage\Locator\Throwable\ReportLocationThrowable;
 use Infection\Testing\SingletonContainer;
 use Infection\Tests\Configuration\ConfigurationBuilder;
@@ -153,6 +155,37 @@ final class ContainerTest extends TestCase
             noProgress: true,
             forceProgress: true,
         );
+    }
+
+    /**
+     * @param array<string, mixed> $values
+     */
+    #[DataProvider('provideIgnoreUsageTrackingValues')]
+    public function test_it_tracks_ignore_usage_only_in_a_complete_run(array $values, bool $expected): void
+    {
+        $container = SingletonContainer::getContainer()->withValues(
+            new NullLogger(),
+            new NullOutput(),
+            ...$values,
+        );
+
+        $this->assertSame($expected, $container->getIgnoreUsageTracker()->enabled);
+        $this->assertInstanceOf(UnmatchedIgnoresChecker::class, $container->getUnmatchedIgnoresChecker());
+    }
+
+    public static function provideIgnoreUsageTrackingValues(): iterable
+    {
+        yield 'complete run' => [[], true];
+
+        yield 'selected mutators' => [['mutatorsInput' => 'TrueValue'], false];
+
+        yield 'noop mutators' => [['useNoopMutators' => true], false];
+
+        yield 'selected mutants' => [['mutantIds' => ['0123456789abcdef0123456789abcdef']], false];
+
+        yield 'filtered files' => [['sourceFilter' => new PlainFilter(['src/Engine.php'])], false];
+
+        yield 'selected source symbols' => [['sourceFilter' => new PositionalArgumentsFilter(['Infection\Engine::execute'])], false];
     }
 
     public function test_it_uses_the_standard_dispatcher_when_event_collection_is_disabled(): void

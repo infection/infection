@@ -37,6 +37,7 @@ namespace Infection\Mutation;
 
 use Infection\Command\Debug\DumpAstCommand;
 use Infection\FileSystem\FileStore;
+use Infection\Mutator\IgnoreUsage\IgnoreUsageTracker;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\NodeMutationGenerator;
 use Infection\PhpParser\FileParser;
@@ -65,6 +66,7 @@ class FileMutationGenerator
         private readonly NodeTraverserFactory $traverserFactory,
         private readonly Tracer $tracer,
         private readonly FileStore $fileStore,
+        private readonly IgnoreUsageTracker $ignoreUsageTracker,
     ) {
     }
 
@@ -122,6 +124,7 @@ class FileMutationGenerator
                 fileNodes: $initialStatements,
                 originalFileTokens: $originalFileTokens,
                 originalFileContent: $this->fileStore->getContents($sourceFile),
+                ignoreUsageTracker: $this->ignoreUsageTracker,
             ),
         );
 

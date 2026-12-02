@@ -164,6 +164,7 @@ final class ConfigurationFactoryTest extends TestCase
             dotsPerRow: null,
             staticAnalysisTool: StaticAnalysisToolTypes::PHPSTAN,
             debugTestFrameworkLogFile: null,
+            unmatchedIgnores: null,
         );
 
         $this->expectExceptionMessage('Expected one of: "phpstan", "mago", "debug". Got: "non-supported-static-analysis-tool"');
@@ -253,6 +254,7 @@ final class ConfigurationFactoryTest extends TestCase
             dotsPerRow: null,
             staticAnalysisTool: null,
             debugTestFrameworkLogFile: null,
+            unmatchedIgnores: null,
         );
         $defaultSchemaBuilder = SchemaConfigurationBuilder::from($defaultSchema);
 

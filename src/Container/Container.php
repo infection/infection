@@ -118,6 +118,8 @@ use Infection\Mutant\MutantCodeFactory;
 use Infection\Mutant\MutantFactory;
 use Infection\Mutation\FileMutationGenerator;
 use Infection\Mutation\MutationGenerator;
+use Infection\Mutator\IgnoreUsage\IgnoreUsageTracker;
+use Infection\Mutator\IgnoreUsage\UnmatchedIgnoresChecker;
 use Infection\Mutator\MutatorFactory;
 use Infection\Mutator\MutatorResolver;
 use Infection\PhpParser\FileParser;
@@ -192,6 +194,7 @@ use Psr\Log\NullLogger;
 use SebastianBergmann\Diff\Differ as BaseDiffer;
 use Symfony\Component\Console\Output\NullOutput;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Filesystem\Path;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Webmozart\Assert\Assert;
 
@@ -393,6 +396,21 @@ final class Container extends DIContainer
                     (float) $config->minCoveredMsi,
                 );
             },
+            IgnoreUsageTracker::class => static fn (): IgnoreUsageTracker => new IgnoreUsageTracker(enabled: false),
+            UnmatchedIgnoresChecker::class => static function (self $container): UnmatchedIgnoresChecker {
+                $config = $container->getConfiguration();
+
+                return new UnmatchedIgnoresChecker(
+                    $container->getIgnoreUsageTracker(),
+                    $container->getConsoleOutput(),
+                    $container->getMutatorResolver(),
+                    $container->getSchemaConfiguration()->mutators,
+                    array_keys($config->mutators),
+                    $config->configurationPathname,
+                    Path::getDirectory($config->configurationPathname),
+                    $container->getSchemaConfiguration()->unmatchedIgnores ?? UnmatchedIgnoresChecker::MODE_WARN,
+                );
+            },
             MaxTimeoutsChecker::class => static fn (self $container): MaxTimeoutsChecker => new MaxTimeoutsChecker(
                 $container->getConfiguration()->maxTimeouts,
             ),
@@ -570,6 +588,7 @@ final class Container extends DIContainer
                 $container->getMetricsCalculator(),
                 $container->getPreloadedSourceChecker(),
                 $container->getStaticAnalysisTestFramework(),
+                $container->getUnmatchedIgnoresChecker(),
             ),
             JUnitTestExecutionInfoAdder::class => static fn (self $container): JUnitTestExecutionInfoAdder => new JUnitTestExecutionInfoAdder(
                 $container->getTestFramework(),
@@ -620,6 +639,7 @@ final class Container extends DIContainer
                     $container->getDiffSourceCodeMatcher(),
                     $configuration->noProgress,
                     $configuration->processTimeout,
+                    $container->getIgnoreUsageTracker(),
                     $configuration->ignoreSourceCodeMutatorsMap,
                     $configuration->mutantIds,
                 );
@@ -783,6 +803,25 @@ final class Container extends DIContainer
         $clone->offsetSet(
             OutputInterface::class,
             static fn (): OutputInterface => $output,
+        );
+
+        // Ignores are only tracked in a complete run: when the run is narrowed to some files,
+        // lines, mutators or mutants, an ignore can match nothing without being stale.
+        $clone->offsetSet(
+            IgnoreUsageTracker::class,
+            static function (self $container) use ($mutatorsInput, $useNoopMutators): IgnoreUsageTracker {
+                $config = $container->getConfiguration();
+                $mode = $container->getSchemaConfiguration()->unmatchedIgnores ?? UnmatchedIgnoresChecker::MODE_WARN;
+
+                return new IgnoreUsageTracker(
+                    enabled: $mode !== UnmatchedIgnoresChecker::MODE_OFF
+                        && $mutatorsInput === self::DEFAULT_MUTATORS_INPUT
+                        && !$useNoopMutators
+                        && $config->mutantIds === []
+                        && !$config->sourceFilter->filtersFiles()
+                        && $config->sourceFilter->symbolSelectors === [],
+                );
+            },
         );
 
         $clone->offsetSet(
@@ -1138,6 +1177,16 @@ final class Container extends DIContainer
     public function getMinMsiChecker(): MinMsiChecker
     {
         return $this->get(MinMsiChecker::class);
+    }
+
+    public function getIgnoreUsageTracker(): IgnoreUsageTracker
+    {
+        return $this->get(IgnoreUsageTracker::class);
+    }
+
+    public function getUnmatchedIgnoresChecker(): UnmatchedIgnoresChecker
+    {
+        return $this->get(UnmatchedIgnoresChecker::class);
     }
 
     public function getMaxTimeoutsChecker(): MaxTimeoutsChecker

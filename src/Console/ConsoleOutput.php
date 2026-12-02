@@ -119,6 +119,18 @@ class ConsoleOutput
         );
     }
 
+    /**
+     * @param non-empty-list<string> $unmatchedIgnores
+     */
+    public function logUnmatchedIgnores(array $unmatchedIgnores): void
+    {
+        $this->logger->warning(
+            "Some ignores excluded no mutation. They may be left over from a refactoring:\n\n"
+            . implode("\n", $unmatchedIgnores),
+            ['block' => true],
+        );
+    }
+
     public function logRunningWithThreadCount(int $threadCount): void
     {
         $this->logger->notice(
