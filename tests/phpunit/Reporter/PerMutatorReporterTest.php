@@ -37,7 +37,12 @@ namespace Infection\Tests\Reporter;
 
 use Infection\Metrics\MetricsCalculator;
 use Infection\Metrics\ResultsCollector;
+use Infection\Mutant\DetectionStatus;
+use Infection\Mutant\MutantExecutionResult;
+use Infection\Mutator\Regex\PregQuote;
 use Infection\Reporter\PerMutatorReporter;
+use Infection\Tests\Mutant\MutantBuilder;
+use Infection\Tests\Mutation\MutationBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -67,8 +72,8 @@ final class PerMutatorReporterTest extends TestCase
             <<<'TXT'
                 # Effects per Mutator
 
-                | Mutator | Mutations | Killed by Test Framework | Test Timings min/avg/max | Killed by Static Analysis | Static Analysis Timings min/avg/max | Escaped | Errors | Syntax Errors | Timed Out (Limit: 20 secs) | Skipped | Ignored | MSI (%s) | Covered MSI (%s) |
-                | ------- | --------- | ------------------------ | ------------------------ | ------------------------- | ----------------------------------- | ------- | ------ | ------------- | -------------------------- | ------- | ------- | -------- | ---------------- |
+                | Mutator | Mutations | Killed by Test Framework | Killed by Static Analysis | Escaped | Errors | Syntax Errors | Timed Out (Limit: 20 secs) | Skipped | Ignored | MSI (%s) | Covered MSI (%s) | Active Evaluation Time min/avg/max | Elapsed Evaluation Time min/avg/max |
+                | ------- | --------- | ------------------------ | ------------------------- | ------- | ------ | ------------- | -------------------------- | ------- | ------- | -------- | ---------------- | ---------------------------------- | ----------------------------------- |
 
                 TXT,
         ];
@@ -79,12 +84,101 @@ final class PerMutatorReporterTest extends TestCase
             <<<'TXT'
                 # Effects per Mutator
 
-                | Mutator   | Mutations | Killed by Test Framework | Test Timings min/avg/max | Killed by Static Analysis | Static Analysis Timings min/avg/max | Escaped | Errors | Syntax Errors | Timed Out (Limit: 20 secs) | Skipped | Ignored | MSI (%s) | Covered MSI (%s) |
-                | --------- | --------- | ------------------------ | ------------------------ | ------------------------- | ----------------------------------- | ------- | ------ | ------------- | -------------------------- | ------- | ------- | -------- | ---------------- |
-                | For_      |         8 |                        1 |  0.00 / 0.00 / 0.00 secs |                         0 |             0.00 / 0.00 / 0.00 secs |       1 |      1 |             1 |                          1 |       1 |       1 |    66.67 |            80.00 |
-                | PregQuote |         9 |                        1 |  0.00 / 0.00 / 0.00 secs |                         1 |             0.00 / 0.00 / 0.00 secs |       1 |      1 |             1 |                          1 |       1 |       1 |    71.43 |            83.33 |
+                | Mutator   | Mutations | Killed by Test Framework | Killed by Static Analysis | Escaped | Errors | Syntax Errors | Timed Out (Limit: 20 secs) | Skipped | Ignored | MSI (%s) | Covered MSI (%s) | Active Evaluation Time min/avg/max | Elapsed Evaluation Time min/avg/max |
+                | --------- | --------- | ------------------------ | ------------------------- | ------- | ------ | ------------- | -------------------------- | ------- | ------- | -------- | ---------------- | ---------------------------------- | ----------------------------------- |
+                | For_      |         8 |                        1 |                         0 |       1 |      1 |             1 |                          1 |       1 |       1 |    66.67 |            80.00 |                                n/a |                                 n/a |
+                | PregQuote |         9 |                        1 |                         1 |       1 |      1 |             1 |                          1 |       1 |       1 |    71.43 |            83.33 |                                n/a |                                 n/a |
 
                 TXT,
         ];
+
+        yield 'PHPUnit escape followed by a PHPStan kill' => [
+            new MetricsCalculator(2),
+            self::createResultsWithEvaluationTimings(),
+            <<<'TXT'
+                # Effects per Mutator
+
+                | Mutator   | Mutations | Killed by Test Framework | Killed by Static Analysis | Escaped | Errors | Syntax Errors | Timed Out (Limit: 20 secs) | Skipped | Ignored | MSI (%s) | Covered MSI (%s) | Active Evaluation Time min/avg/max | Elapsed Evaluation Time min/avg/max | PHPStan Timings min/avg/max | PHPUnit Timings min/avg/max |
+                | --------- | --------- | ------------------------ | ------------------------- | ------- | ------ | ------------- | -------------------------- | ------- | ------- | -------- | ---------------- | ---------------------------------- | ----------------------------------- | --------------------------- | --------------------------- |
+                | For_      |         3 |                        1 |                         1 |       0 |      0 |             0 |                          0 |       0 |       0 |    66.67 |           100.00 |            0.00 / 1.25 / 2.50 secs |             0.00 / 3.00 / 6.00 secs |     0.50 / 0.50 / 0.50 secs |     0.00 / 1.00 / 2.00 secs |
+                | PregQuote |         1 |                        1 |                         0 |       0 |      0 |             0 |                          0 |       0 |       0 |   100.00 |           100.00 |            3.00 / 3.00 / 3.00 secs |             4.00 / 4.00 / 4.00 secs |                         n/a |     3.00 / 3.00 / 3.00 secs |
+
+                TXT,
+        ];
+    }
+
+    private static function createResultsWithEvaluationTimings(): ResultsCollector
+    {
+        $mutant = MutantBuilder::withMinimalTestData()->build();
+        $pregQuoteMutation = MutationBuilder::withMinimalTestData()
+            ->withMutatorClass(PregQuote::class)
+            ->withMutatorName('PregQuote')
+            ->build()
+        ;
+        $pregQuoteMutant = MutantBuilder::withMinimalTestData()
+            ->withMutation($pregQuoteMutation)
+            ->build()
+        ;
+
+        $escapingAttempt = self::createCompletedReporterProcess(
+            $mutant,
+            'PHPUnit',
+            'vendor/bin/phpunit',
+            '',
+            startedAt: 11.0,
+            finishedAt: 13.0,
+        );
+        $staticAnalysisKill = self::createCompletedReporterProcess(
+            $mutant,
+            'PHPStan',
+            'vendor/bin/phpstan',
+            '',
+            startedAt: 15.5,
+            finishedAt: 16.0,
+            status: DetectionStatus::KILLED_BY_STATIC_ANALYSIS,
+        );
+        $zeroTimeAttempt = self::createCompletedReporterProcess(
+            $mutant,
+            'PHPUnit',
+            'vendor/bin/phpunit',
+            '',
+            startedAt: 10.0,
+            finishedAt: 10.0,
+            status: DetectionStatus::KILLED_BY_TESTS,
+        );
+        $pregQuoteTestKill = self::createCompletedReporterProcess(
+            $pregQuoteMutant,
+            'PHPUnit',
+            'vendor/bin/phpunit',
+            '',
+            startedAt: 11.0,
+            finishedAt: 14.0,
+            status: DetectionStatus::KILLED_BY_TESTS,
+        );
+
+        $results = new ResultsCollector();
+        $results->collect(
+            MutantExecutionResult::createFromEvaluation(
+                $mutant,
+                DetectionStatus::KILLED_BY_STATIC_ANALYSIS,
+                [$escapingAttempt, $staticAnalysisKill],
+                scheduledAt: 10.0,
+            ),
+            MutantExecutionResult::createFromNonCoveredMutant($mutant),
+            MutantExecutionResult::createFromEvaluation(
+                $mutant,
+                DetectionStatus::KILLED_BY_TESTS,
+                [$zeroTimeAttempt],
+                scheduledAt: 10.0,
+            ),
+            MutantExecutionResult::createFromEvaluation(
+                $pregQuoteMutant,
+                DetectionStatus::KILLED_BY_TESTS,
+                [$pregQuoteTestKill],
+                scheduledAt: 10.0,
+            ),
+        );
+
+        return $results;
     }
 }

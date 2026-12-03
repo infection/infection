@@ -36,15 +36,19 @@ declare(strict_types=1);
 namespace Infection\Reporter;
 
 use function array_fill;
+use function array_keys;
 use function array_unshift;
 use function count;
 use function implode;
 use Infection\Metrics\MetricsCalculator;
 use Infection\Metrics\ResultsCollector;
+use Infection\Mutant\MutantExecutionResult;
 use function ksort;
 use function max;
 use const PHP_ROUND_HALF_UP;
+use Pipeline\Helper\RunningVariance;
 use function round;
+use const SORT_STRING;
 use function sprintf;
 use function str_pad;
 use const STR_PAD_LEFT;
@@ -59,6 +63,8 @@ final readonly class PerMutatorReporter implements LineMutationTestingResultsRep
 {
     private const int ROUND_PRECISION = 2;
 
+    private const string NO_TIMING_SAMPLES = 'n/a';
+
     public function __construct(
         private MetricsCalculator $metricsCalculator,
         private ResultsCollector $resultsCollector,
@@ -68,46 +74,40 @@ final readonly class PerMutatorReporter implements LineMutationTestingResultsRep
 
     public function getLines(): array
     {
-        $calculatorPerMutator = $this->createMetricsPerMutators();
-
-        $table = [
-            [
-                'Mutator',
-                'Mutations',
-                'Killed by Test Framework',
-                'Test Timings min/avg/max',
-                'Killed by Static Analysis',
-                'Static Analysis Timings min/avg/max',
-                'Escaped',
-                'Errors',
-                'Syntax Errors',
-                sprintf('Timed Out (Limit: %s secs)', $this->processTimeout),
-                'Skipped',
-                'Ignored',
-                'MSI (%s)', 'Covered MSI (%s)',
-            ],
+        $header = [
+            'Mutator',
+            'Mutations',
+            'Killed by Test Framework',
+            'Killed by Static Analysis',
+            'Escaped',
+            'Errors',
+            'Syntax Errors',
+            sprintf('Timed Out (Limit: %s secs)', $this->processTimeout),
+            'Skipped',
+            'Ignored',
+            'MSI (%s)',
+            'Covered MSI (%s)',
+            'Active Evaluation Time min/avg/max',
+            'Elapsed Evaluation Time min/avg/max',
         ];
+        $rows = [];
+        $timingsByEvaluator = [];
 
-        foreach ($calculatorPerMutator as $mutatorName => $calculator) {
-            /* @var string $mutatorName */
-            /* @var MetricsCalculator $calculator */
-            $table[] = [
+        foreach ($this->groupResultsByMutator() as $mutatorName => $executionResults) {
+            $calculator = new MetricsCalculator($this->metricsCalculator->getRoundingPrecision());
+            $calculator->collect(...$executionResults);
+
+            [$activeTime, $elapsedTime, $evaluatorTimes] = self::collectEvaluationTimings($executionResults);
+
+            foreach ($evaluatorTimes as $evaluatorName => $times) {
+                $timingsByEvaluator[$evaluatorName][$mutatorName] = self::formatTimingStatistics($times);
+            }
+
+            $rows[$mutatorName] = [
                 $mutatorName,
                 (string) $calculator->getTotalMutantsCount(),
                 (string) $calculator->getKilledByTestsCount(),
-                sprintf(
-                    '%s / %s / %s secs',
-                    self::formatTiming($calculator->getTestsMinimumRuntime()),
-                    self::formatTiming($calculator->getTestsAverageRuntime()),
-                    self::formatTiming($calculator->getTestsMaximumRuntime()),
-                ),
                 (string) $calculator->getKilledByStaticAnalysisCount(),
-                sprintf(
-                    '%s / %s / %s secs',
-                    self::formatTiming($calculator->getStaticAnalysisMinimumRuntime()),
-                    self::formatTiming($calculator->getStaticAnalysisAverageRuntime()),
-                    self::formatTiming($calculator->getStaticAnalysisMaximumRuntime()),
-                ),
                 (string) $calculator->getEscapedCount(),
                 (string) $calculator->getErrorCount(),
                 (string) $calculator->getSyntaxErrorCount(),
@@ -116,9 +116,22 @@ final readonly class PerMutatorReporter implements LineMutationTestingResultsRep
                 (string) $calculator->getIgnoredCount(),
                 self::formatScore($calculator->getMutationScoreIndicator()),
                 self::formatScore($calculator->getCoveredCodeMutationScoreIndicator()),
+                self::formatTimingStatistics($activeTime),
+                self::formatTimingStatistics($elapsedTime),
             ];
         }
 
+        ksort($timingsByEvaluator, SORT_STRING);
+
+        foreach ($timingsByEvaluator as $evaluatorName => $timings) {
+            $header[] = sprintf('%s Timings min/avg/max', $evaluatorName);
+
+            foreach (array_keys($rows) as $mutatorName) {
+                $rows[$mutatorName][] = $timings[$mutatorName] ?? self::NO_TIMING_SAMPLES;
+            }
+        }
+
+        $table = [$header, ...$rows];
         $logs = self::formatTable($table);
         $logs[] = '';
 
@@ -207,30 +220,64 @@ final readonly class PerMutatorReporter implements LineMutationTestingResultsRep
     }
 
     /**
-     * @return array<string, MetricsCalculator>
+     * @return array<string, non-empty-list<MutantExecutionResult>>
      */
-    private function createMetricsPerMutators(): array
+    private function groupResultsByMutator(): array
     {
-        $allExecutionResults = $this->resultsCollector->getAllExecutionResults();
+        $resultsPerMutator = [];
 
-        $processPerMutator = [];
-
-        foreach ($allExecutionResults as $executionResult) {
+        foreach ($this->resultsCollector->getAllExecutionResults() as $executionResult) {
             $mutatorName = $executionResult->getMutatorName();
-            $processPerMutator[$mutatorName][] = $executionResult;
+            $resultsPerMutator[$mutatorName][] = $executionResult;
         }
 
-        $calculatorPerMutator = [];
+        ksort($resultsPerMutator);
 
-        foreach ($processPerMutator as $mutator => $executionResults) {
-            $calculator = new MetricsCalculator($this->metricsCalculator->getRoundingPrecision());
-            $calculator->collect(...$executionResults);
+        return $resultsPerMutator;
+    }
 
-            $calculatorPerMutator[$mutator] = $calculator;
+    /**
+     * @param non-empty-list<MutantExecutionResult> $executionResults
+     *
+     * @return array{RunningVariance, RunningVariance, array<string, RunningVariance>}
+     */
+    private static function collectEvaluationTimings(array $executionResults): array
+    {
+        $activeTimes = new RunningVariance();
+        $elapsedTimes = new RunningVariance();
+        $evaluatorTimes = [];
+
+        foreach ($executionResults as $executionResult) {
+            foreach ($executionResult->getEvaluationHistory() as $attempt) {
+                $evaluatorName = $attempt->getTestFrameworkName();
+                $times = $evaluatorTimes[$evaluatorName] ??= new RunningVariance();
+                $times->observe($attempt->getWallTimeInSeconds());
+            }
+
+            $elapsedTime = $executionResult->getEvaluationElapsedTimeInSeconds();
+
+            if ($elapsedTime === null) {
+                continue;
+            }
+
+            $activeTimes->observe($executionResult->getEvaluationActiveTimeInSeconds());
+            $elapsedTimes->observe($elapsedTime);
         }
 
-        ksort($calculatorPerMutator);
+        return [$activeTimes, $elapsedTimes, $evaluatorTimes];
+    }
 
-        return $calculatorPerMutator;
+    private static function formatTimingStatistics(RunningVariance $times): string
+    {
+        if ($times->getCount() === 0) {
+            return self::NO_TIMING_SAMPLES;
+        }
+
+        return sprintf(
+            '%s / %s / %s secs',
+            self::formatTiming($times->getMin()),
+            self::formatTiming($times->getMean()),
+            self::formatTiming($times->getMax()),
+        );
     }
 }
