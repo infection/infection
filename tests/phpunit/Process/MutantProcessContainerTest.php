@@ -368,7 +368,7 @@ final class MutantProcessContainerTest extends TestCase
             ->withDetectionStatusResolver($resolver)
             ->build()
         ;
-        $process->markAsFinished();
+        $process->markAsFinished(1.0);
 
         return $process;
     }

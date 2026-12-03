@@ -12,6 +12,18 @@ services:
             sourceDirectory: %currentWorkingDirectory%/src
         tags:
             - phpstan.rules.rule
+    directTimeFunctionRule:
+        class: Infection\Tests\Architecture\PHPStan\Rules\DirectTimeFunctionRule
+        arguments:
+            sourceDirectory: %currentWorkingDirectory%/src
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Infection\Tests\Architecture\PHPStan\Rules\DirectTimeFunctionCallableRule
+        arguments:
+            directTimeFunctionRule: @directTimeFunctionRule
+        tags:
+            - phpstan.rules.rule
     -
         class: Infection\Tests\Architecture\PHPStan\ResultCache\PHPatArchitectureResultCacheMetaExtension
         tags:
@@ -86,6 +98,10 @@ services:
             - phpat.test
     -
         class: Infection\Tests\Architecture\PHPat\ProcessFactoryTest
+        tags:
+            - phpat.test
+    -
+        class: Infection\Tests\Architecture\PHPat\SourceCodeShouldUseAClockTest
         tags:
             - phpat.test
     -

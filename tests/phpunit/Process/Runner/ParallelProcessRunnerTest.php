@@ -80,7 +80,7 @@ final class ParallelProcessRunnerTest extends TestCase
         $container = MutantProcessContainer::from($mutant, static fn (): MutantProcess => $first)
             ->append(static fn (): MutantProcess => $second)
         ;
-        $runner = new ParallelProcessRunner(1, 0, new TimeSpy());
+        $runner = new ParallelProcessRunner(1, 0, new TimeSpy(12.5));
 
         $completed = take($runner->run([$container]))->toList();
 
@@ -88,6 +88,8 @@ final class ParallelProcessRunnerTest extends TestCase
         $this->assertSame($second, $container->getCurrent());
         $this->assertTrue($firstProcess->isTerminated());
         $this->assertTrue($secondProcess->isTerminated());
+        $this->assertSame(12.5, $first->getFinishedAt());
+        $this->assertSame(12.5, $second->getFinishedAt());
 
         $result = $container->getMutantExecutionResult();
 
@@ -116,7 +118,7 @@ final class ParallelProcessRunnerTest extends TestCase
             }
         })();
 
-        $runner = new ParallelProcessRunner($threadsCount, 0, new TimeSpy());
+        $runner = new ParallelProcessRunner($threadsCount, 0, new TimeSpy(1.0));
 
         $executedProcesses = $runner->run($processes);
 
@@ -131,7 +133,7 @@ final class ParallelProcessRunnerTest extends TestCase
             }
         })();
 
-        $runner = new ParallelProcessRunner(4, 0, new TimeSpy());
+        $runner = new ParallelProcessRunner(4, 0, new TimeSpy(1.0));
 
         $runner->run($processes);
 
@@ -147,7 +149,7 @@ final class ParallelProcessRunnerTest extends TestCase
             yield $this->createMutantProcessContainerWithNextMutantProcess($threadCount);
         })();
 
-        $runner = new ParallelProcessRunner($threadCount, 0, new TimeSpy());
+        $runner = new ParallelProcessRunner($threadCount, 0, new TimeSpy(1.0));
 
         $runner->run($processes);
 
@@ -412,7 +414,7 @@ final class ParallelProcessRunnerTest extends TestCase
 
     public function test_it_frees_finished_processes_after_a_running_one(): void
     {
-        $runner = new ParallelProcessRunner(2, 0, new TimeSpy());
+        $runner = new ParallelProcessRunner(2, 0, new TimeSpy(1.0));
 
         $reflection = new ReflectionClass($runner);
 
@@ -450,7 +452,7 @@ final class ParallelProcessRunnerTest extends TestCase
     public function test_mark_as_finished_method_call_removal_mutation(): void
     {
         // This test kills the MethodCallRemoval mutation
-        // Original: $mutantProcess->markAsFinished();
+        // Original: $mutantProcess->markAsFinished($this->clock->microtime());
         // Mutated: (empty)
 
         $runner = new ParallelProcessRunner(1, 0, new TimeSpy());
@@ -504,7 +506,7 @@ final class ParallelProcessRunnerTest extends TestCase
         // Mutated: while (false)
 
         $runner = $this->getMockBuilder(ParallelProcessRunner::class)
-            ->setConstructorArgs([2, 0, new TimeSpy(), new ProcessQueue()])
+            ->setConstructorArgs([2, 0, new TimeSpy(1.0), new ProcessQueue()])
             ->onlyMethods(['hasProcessesThatCouldBeFreed'])
             ->getMock()
         ;
@@ -567,7 +569,7 @@ final class ParallelProcessRunnerTest extends TestCase
         ;
 
         $runner = $this->getMockBuilder(ParallelProcessRunner::class)
-            ->setConstructorArgs([2, 0, new TimeSpy(), $queueMock])
+            ->setConstructorArgs([2, 0, new TimeSpy(1.0), $queueMock])
             ->onlyMethods(['hasProcessesThatCouldBeFreed', 'sleepRemaining'])
             ->getMock()
         ;
@@ -633,7 +635,7 @@ final class ParallelProcessRunnerTest extends TestCase
             ->append(static fn (): MutantProcess => $lastAttempt)
         ;
 
-        $runner = new ParallelProcessRunner(1, 0, new TimeSpy());
+        $runner = new ParallelProcessRunner(1, 0, new TimeSpy(1.0));
 
         $completedEvaluations = take($runner->run([$evaluation]))->toList();
 
@@ -668,7 +670,7 @@ final class ParallelProcessRunnerTest extends TestCase
             }
         })();
 
-        $runner = new ParallelProcessRunner($threadCount, 0, new TimeSpy());
+        $runner = new ParallelProcessRunner($threadCount, 0, new TimeSpy(1.0));
 
         $executedProcesses = $runner->run($processes);
 
