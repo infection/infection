@@ -1614,12 +1614,6 @@ parameters:
 			path: ../tests/phpunit/Process/Factory/MutantProcessContainerFactoryTest.php
 
 		-
-			rawMessage: Foreach value variable $item is never read.
-			identifier: foreach.unusedValue
-			count: 1
-			path: ../tests/phpunit/Process/Runner/DryProcessRunnerTest.php
-
-		-
 			rawMessage: Foreach value variable $value is never read.
 			identifier: foreach.unusedValue
 			count: 1
