@@ -54,6 +54,7 @@ use Infection\Mutator\Boolean\LogicalAnd as LogicalAndMutator;
 use Infection\Mutator\Boolean\LogicalOr as LogicalOrMutator;
 use Infection\Mutator\Boolean\TrueValue as TrueValueMutator;
 use Infection\Mutator\Operator\Continue_;
+use Infection\Process\MutantProcess;
 use Infection\Testing\SingletonContainer;
 use Infection\Tests\Mutant\MutantExecutionResultBuilder;
 use Infection\Tests\Mutation\MutationBuilder;
@@ -672,13 +673,15 @@ final class TeamCityLoggerTest extends TestCase
 
     private static function createExecutionResult(Mutation $mutation): MutantExecutionResult
     {
+        $attempt = self::createConfiguredStub(MutantProcess::class, ['getWallTimeInSeconds' => 0.12]);
+
         return MutantExecutionResultBuilder::withMinimalTestData()
             ->withOriginalFilePath($mutation->getOriginalFilePath())
             ->withMutatorClass($mutation->getMutatorClass())
             ->withMutantHash($mutation->getHash())
             ->withDetectionStatus(DetectionStatus::KILLED_BY_TESTS)
             ->withMutantDiff('mutationDiff')
-            ->withProcessRuntime(.12)
+            ->withEvaluationHistory([$attempt])
             ->build()
         ;
     }
