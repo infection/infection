@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Reporter;
 
 use function array_map;
+use function array_push;
 use function explode;
 use function implode;
 use Infection\Framework\Str;
@@ -168,18 +169,7 @@ abstract readonly class BaseTextFileReporter implements LineMutationTestingResul
             $lines[] = '';
             $lines[] = Str::cleanForDisplay($executionResult->getMutantDiff());
 
-            if ($this->debugMode) {
-                $lines[] = '';
-                $lines[] = '$ ' . $executionResult->getProcessCommandLine();
-            }
-
-            if ($this->debugVerbosity) {
-                if (!$this->debugMode) {
-                    $lines[] = '';
-                }
-
-                $lines[] = self::getProcessOutputLine($executionResult->getProcessOutput());
-            }
+            array_push($lines, ...$this->getEvaluationLines($executionResult));
 
             $separateSections = true;
         }
@@ -188,6 +178,37 @@ abstract readonly class BaseTextFileReporter implements LineMutationTestingResul
     }
 
     abstract protected function getHeadlineLines(string $headlinePrefix): string;
+
+    /**
+     * @return list<string>
+     */
+    private function getEvaluationLines(MutantExecutionResult $result): array
+    {
+        return $this->shouldShowEvaluationDetails()
+            ? $this->getProcessLines(
+                $result->getProcessCommandLine(),
+                $result->getProcessOutput(),
+            )
+            : [];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function getProcessLines(string $commandLine, string $output): array
+    {
+        $lines = [''];
+
+        if ($this->debugMode) {
+            $lines[] = '$ ' . $commandLine;
+        }
+
+        if ($this->debugVerbosity) {
+            $lines[] = self::getProcessOutputLine($output);
+        }
+
+        return $lines;
+    }
 
     private static function getMutatorLine(int $index, MutantExecutionResult $mutantProcess): string
     {
@@ -210,5 +231,10 @@ abstract readonly class BaseTextFileReporter implements LineMutationTestingResul
                 explode("\n", Str::cleanForDisplay($value)),
             ),
         );
+    }
+
+    private function shouldShowEvaluationDetails(): bool
+    {
+        return $this->debugMode || $this->debugVerbosity;
     }
 }
