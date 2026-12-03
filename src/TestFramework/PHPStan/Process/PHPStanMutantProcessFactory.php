@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\TestFramework\PHPStan\Process;
 
 use function array_merge;
+use function hash;
 use Infection\Mutant\Mutant;
 use Infection\Mutant\MutantExecutionResultFactory;
 use Infection\Process\Factory\LazyMutantProcessFactory;
@@ -49,22 +50,24 @@ use Symfony\Component\Process\Process;
 /**
  * @internal
  */
-final readonly class PHPStanMutantProcessFactory implements LazyMutantProcessFactory
+final class PHPStanMutantProcessFactory implements LazyMutantProcessFactory
 {
     private const array PHP_EXTRA_ARGS = ['-d memory_limit=-1'];
+
+    private ?string $mutantConfigFile = null;
 
     /**
      * @param list<string> $staticAnalysisToolOptions
      */
     public function __construct(
-        private Filesystem $fileSystem,
-        private MutantExecutionResultFactory $mutantExecutionResultFactory,
-        private string $staticAnalysisConfigPath,
-        private string $staticAnalysisToolExecutable,
-        private CommandLineBuilder $commandLineBuilder,
-        private float $timeout,
-        private string $tmpDir,
-        private array $staticAnalysisToolOptions,
+        private readonly Filesystem $fileSystem,
+        private readonly MutantExecutionResultFactory $mutantExecutionResultFactory,
+        private readonly string $staticAnalysisConfigPath,
+        private readonly string $staticAnalysisToolExecutable,
+        private readonly CommandLineBuilder $commandLineBuilder,
+        private readonly float $timeout,
+        private readonly string $tmpDir,
+        private readonly array $staticAnalysisToolOptions,
     ) {
     }
 
@@ -74,9 +77,7 @@ final readonly class PHPStanMutantProcessFactory implements LazyMutantProcessFac
             command: $this->getMutantCommandLine(
                 $mutant->getFilePath(),
                 $mutant->getMutation()->getOriginalFilePath(),
-                $this->buildMutationConfigFile(
-                    $mutant->getMutation()->getHash(),
-                ),
+                $this->getMutantConfigFile(),
             ),
             env: ['SHELL_VERBOSITY' => ShellCommandRunner::DEFAULT_SHELL_VERBOSITY],
             timeout: $this->timeout,
@@ -114,25 +115,35 @@ final readonly class PHPStanMutantProcessFactory implements LazyMutantProcessFac
         );
     }
 
-    private function buildMutationConfigFile(string $mutationHash): string
+    private function getMutantConfigFile(): string
     {
+        // Another run can clean the shared temporary directory between mutants.
+        if ($this->mutantConfigFile !== null && $this->fileSystem->exists($this->mutantConfigFile)) {
+            return $this->mutantConfigFile;
+        }
+
+        return $this->mutantConfigFile = $this->writeMutantConfigFile();
+    }
+
+    private function writeMutantConfigFile(): string
+    {
+        $config = <<<NEON
+                includes:
+                    - $this->staticAnalysisConfigPath
+                parameters:
+                    reportUnmatchedIgnoredErrors: false
+                    parallel:
+                        maximumNumberOfProcesses: 1
+            NEON;
+
+        // PHPStan uses the configuration path as part of its compiled container cache key.
         $mutantConfigPath = sprintf(
             '%s/phpstan.%s.infection.neon',
             $this->tmpDir,
-            $mutationHash,
+            hash('sha256', $config),
         );
 
-        $this->fileSystem->dumpFile(
-            $mutantConfigPath,
-            <<<NEON
-                    includes:
-                        - $this->staticAnalysisConfigPath
-                    parameters:
-                        reportUnmatchedIgnoredErrors: false
-                        parallel:
-                            maximumNumberOfProcesses: 1
-                NEON,
-        );
+        $this->fileSystem->dumpFile($mutantConfigPath, $config);
 
         return $mutantConfigPath;
     }
