@@ -37,42 +37,56 @@ namespace Infection\Tests\Mutant;
 
 use Infection\Mutant\DetectionStatus;
 use Infection\Mutant\MutantExecutionResult;
-use Infection\Mutant\MutantExecutionResultFactory;
 use Infection\Process\MutantProcess;
-use Override;
+use Later\Interfaces\Deferred;
+use function Later\later;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Process\Process;
 
-final readonly class FixedMutantExecutionResultFactory implements MutantExecutionResultFactory
+#[CoversClass(MutantExecutionResult::class)]
+final class MutantExecutionResultTest extends TestCase
 {
-    public function __construct(
-        private string $processOutput = '',
-        private DetectionStatus $detectionStatus = DetectionStatus::ESCAPED,
-    ) {
+    public function test_it_retains_attempt_evidence_without_forcing_deferred_values(): void
+    {
+        $fakeDeferred = $this->createFakeDeferred();
+
+        $analysis = $this->createConfiguredStub(
+            MutantProcess::class,
+            [
+                'getProcess' => Process::fromShellCommandline('phpstan'),
+                'getResultOutput' => 'analysis failed',
+                'getWallTimeInSeconds' => 0.5,
+            ],
+        );
+        $history = [
+            $this->createStub(MutantProcess::class),
+            $analysis,
+        ];
+
+        $result = MutantExecutionResult::createFromEvaluation(
+            MutantBuilder::withCompleteTestData()
+                ->withDiff($fakeDeferred)
+                ->withMutatedCode($fakeDeferred)
+                ->build(),
+            DetectionStatus::ERROR,
+            $history,
+        );
+
+        $this->assertSame(DetectionStatus::ERROR, $result->getDetectionStatus());
+        $this->assertSame($history, $result->getEvaluationHistory());
+        $this->assertSame('phpstan', $result->getProcessCommandLine());
+        $this->assertSame('analysis failed', $result->getProcessOutput());
+        $this->assertSame(0.5, $result->getProcessRuntime());
     }
 
-    #[Override]
-    public function createFromProcess(MutantProcess $mutantProcess): MutantExecutionResult
+    /**
+     * @return Deferred<string>
+     */
+    private function createFakeDeferred(): Deferred
     {
-        $process = $mutantProcess->getProcess();
-        $mutant = $mutantProcess->getMutant();
-        $mutation = $mutant->getMutation();
-
-        return new MutantExecutionResult(
-            processCommandLine: $process->getCommandLine(),
-            processOutput: $this->processOutput,
-            detectionStatus: $this->detectionStatus,
-            mutantDiff: $mutant->getDiff(),
-            mutantHash: $mutation->getHash(),
-            mutatorClass: $mutation->getMutatorClass(),
-            mutatorName: $mutation->getMutatorName(),
-            originalFilePath: $mutation->getOriginalFilePath(),
-            originalStartingLine: $mutation->getOriginalStartingLine(),
-            originalEndingLine: $mutation->getOriginalEndingLine(),
-            originalStartFilePosition: $mutation->getOriginalStartFilePosition(),
-            originalEndFilePosition: $mutation->getOriginalEndFilePosition(),
-            originalCode: $mutant->getPrettyPrintedOriginalCode(),
-            mutatedCode: $mutant->getMutatedCode(),
-            tests: $mutant->getTests(),
-            processRuntime: 0.0,
-        );
+        return later(function (): iterable {
+            yield $this->fail('The mutant diff and mutated code must remain deferred.');
+        });
     }
 }

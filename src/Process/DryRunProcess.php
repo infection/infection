@@ -39,9 +39,9 @@ use Override;
 use Symfony\Component\Process\Process;
 
 /**
- * @internal
- *
  * Completes successfully on start without launching a subprocess.
+ *
+ * @internal
  */
 final class DryRunProcess extends Process
 {
@@ -52,11 +52,6 @@ final class DryRunProcess extends Process
     public const string PASSING_TEST_OUTPUT = 'OK (0 tests, 0 assertions)';
 
     private bool $started = false;
-
-    public static function fromProcess(Process $process): self
-    {
-        return self::fromShellCommandline($process->getCommandLine());
-    }
 
     /**
      * @param array<array-key, mixed> $env

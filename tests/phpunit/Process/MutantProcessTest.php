@@ -35,12 +35,15 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Process;
 
+use Infection\Mutant\DetectionStatus;
 use Infection\Process\MutantProcess;
-use Infection\Tests\Mutant\FixedMutantExecutionResultFactory;
+use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
 use Infection\Tests\Mutant\MutantBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Process\Process;
+use Webmozart\Assert\InvalidArgumentException;
 
 #[CoversClass(MutantProcess::class)]
 final class MutantProcessTest extends TestCase
@@ -49,13 +52,14 @@ final class MutantProcessTest extends TestCase
     {
         $process = DryRunProcessBuilder::withMinimalTestData()->build();
         $mutant = MutantBuilder::withMinimalTestData()->build();
+        $mutantProcess = MutantProcessBuilder::withMinimalTestData()
+            ->withProcess($process)
+            ->withMutant($mutant)
+            ->withTestFrameworkName('Evaluator')
+            ->build()
+        ;
 
-        $mutantProcess = new MutantProcess(
-            $process,
-            $mutant,
-            new FixedMutantExecutionResultFactory(),
-        );
-
+        $this->assertSame('Evaluator', $mutantProcess->getTestFrameworkName());
         $this->assertSame($process, $mutantProcess->getProcess());
         $this->assertSame($mutant, $mutantProcess->getMutant());
         $this->assertFalse($mutantProcess->isTimedOut());
@@ -97,6 +101,70 @@ final class MutantProcessTest extends TestCase
         ;
         $mutantProcess->markAsFinished();
 
+        $this->assertSame($process, $mutantProcess->getProcess());
+        $this->assertGreaterThan(0.0, $mutantProcess->getFinishedAt());
         $this->assertSame(0.0, $mutantProcess->getWallTimeInSeconds());
+    }
+
+    public function test_it_resolves_detection_status_once_after_the_process_finishes(): void
+    {
+        $process = $this->createStub(Process::class);
+        $process->method('getOutput')->willReturn('output');
+        $process->method('getExitCode')->willReturn(0);
+        $resolver = $this->createMock(MutantProcessDetectionStatusResolver::class);
+        $resolver
+            ->expects($this->once())
+            ->method('resolve')
+            ->with('output', 0, true)
+            ->willReturn(DetectionStatus::ESCAPED)
+        ;
+        $mutantProcess = MutantProcessBuilder::withMinimalTestData()
+            ->withProcess($process)
+            ->withDetectionStatusResolver($resolver)
+            ->build()
+        ;
+        $mutantProcess->markAsTimedOut();
+        $mutantProcess->markAsFinished();
+
+        $this->assertSame(DetectionStatus::ESCAPED, $mutantProcess->getResult());
+        $this->assertSame(DetectionStatus::ESCAPED, $mutantProcess->getResult());
+    }
+
+    #[DataProvider('resultOutputProvider')]
+    public function test_it_reads_the_configured_output_streams(bool $includeErrorOutput, string $expected): void
+    {
+        $process = $this->createStub(Process::class);
+        $process->method('getOutput')->willReturn("test output\n");
+        $process->method('getErrorOutput')->willReturn("stderr\n");
+        $mutantProcess = MutantProcessBuilder::withMinimalTestData()
+            ->withProcess($process)
+            ->withIncludeErrorOutput($includeErrorOutput)
+            ->build()
+        ;
+        $mutantProcess->markAsFinished();
+
+        $this->assertSame($expected, $mutantProcess->getResultOutput());
+    }
+
+    public static function resultOutputProvider(): iterable
+    {
+        yield 'test framework stdout' => [false, "test output\n"];
+
+        yield 'static analysis stdout and stderr' => [true, "test output\n\n\nstderr"];
+    }
+
+    public function test_it_cannot_resolve_detection_status_before_the_process_finishes(): void
+    {
+        $resolver = $this->createMock(MutantProcessDetectionStatusResolver::class);
+        $resolver->expects($this->never())->method('resolve');
+        $mutantProcess = MutantProcessBuilder::withMinimalTestData()
+            ->withDetectionStatusResolver($resolver)
+            ->build()
+        ;
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Cannot resolve the detection status before the mutant process has finished.');
+
+        $mutantProcess->getResult();
     }
 }

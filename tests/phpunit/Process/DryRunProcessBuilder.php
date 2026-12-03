@@ -37,15 +37,28 @@ namespace Infection\Tests\Process;
 
 use Infection\Process\DryRunProcess;
 use Stringable;
+use Symfony\Component\Process\Process;
 
 /**
- * Prepares a dry-run process that presents itself as already terminated.
+ * Prepares a process in the lifecycle state a test needs.
+ *
+ * DryRunProcess covers the states our tests currently need and keeps setup
+ * simpler than configuring a PHPUnit mock.
+ *
+ * Tests that need finer control over the lifecycle, such as when the run
+ * callback fires or where the process fails, may need a different approach.
+ *
+ * - Use a real process.
+ * - Introduce a dedicated test double, following the simpler example of
+ *   MockSplFileInfo.
+ * - Use a PHPUnit mock.
  */
 final class DryRunProcessBuilder
 {
     /**
      * @param list<string> $command
      * @param array<string, string|Stringable|false> $env
+     * @param Process::STATUS_READY|Process::STATUS_TERMINATED $status
      */
     private function __construct(
         private array $command,
@@ -54,30 +67,33 @@ final class DryRunProcessBuilder
         private mixed $input,
         private ?float $timeout,
         private ?float $idleTimeout,
+        private string $status,
     ) {
     }
 
     public static function withMinimalTestData(): self
     {
         return new self(
-            command: ['ptest'],
+            command: ['phpunit'],
             cwd: null,
             env: [],
             input: null,
             timeout: 60.0,
             idleTimeout: null,
+            status: Process::STATUS_READY,
         );
     }
 
     public static function withCompleteTestData(): self
     {
         return new self(
-            command: ['vendor/bin/ptest', '--configuration', 'ptest.xml', '--filter', 'FooTest'],
+            command: ['vendor/bin/phpunit', '--configuration', 'phpunit.xml', '--filter', 'FooTest'],
             cwd: __DIR__,
             env: ['APP_ENV' => 'test'],
             input: 'input',
             timeout: 5.0,
             idleTimeout: 2.0,
+            status: Process::STATUS_TERMINATED,
         );
     }
 
@@ -135,6 +151,17 @@ final class DryRunProcessBuilder
         return $clone;
     }
 
+    /**
+     * @param Process::STATUS_READY|Process::STATUS_TERMINATED $status
+     */
+    public function withStatus(string $status): self
+    {
+        $clone = clone $this;
+        $clone->status = $status;
+
+        return $clone;
+    }
+
     public function build(): DryRunProcess
     {
         $process = new DryRunProcess(
@@ -144,7 +171,12 @@ final class DryRunProcessBuilder
             $this->input,
             $this->timeout,
         );
+        $process->setIdleTimeout($this->idleTimeout);
 
-        return $process->setIdleTimeout($this->idleTimeout);
+        if ($this->status === Process::STATUS_TERMINATED) {
+            $process->start();
+        }
+
+        return $process;
     }
 }

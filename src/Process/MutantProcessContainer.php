@@ -35,9 +35,12 @@ declare(strict_types=1);
 
 namespace Infection\Process;
 
+use function array_key_last;
 use Closure;
 use Infection\Mutant\DetectionStatus;
+use Infection\Mutant\Mutant;
 use Infection\Mutant\MutantExecutionResult;
+use Webmozart\Assert\Assert;
 
 /**
  * @phpstan-type MutantProcessFactory = Closure(): (MutantProcess|self)
@@ -50,14 +53,21 @@ class MutantProcessContainer
     private MutantProcess|self|null $current = null;
 
     /**
-     * @var non-negative-int
+     * @var list<MutantProcess>
      */
-    private int $currentProcessIndex = 0;
+    private array $evaluationHistory = [];
+
+    private ?DetectionStatus $completedStatus = null;
+
+    private ?MutantExecutionResult $finalResult = null;
+
+    private int $nextEvaluationIndex = 0;
 
     /**
      * @param non-empty-list<MutantProcessFactory> $factories
      */
     private function __construct(
+        private readonly Mutant $mutant,
         private array $factories,
     ) {
     }
@@ -65,9 +75,9 @@ class MutantProcessContainer
     /**
      * @param MutantProcessFactory $factory
      */
-    public static function from(Closure $factory): self
+    public static function from(Mutant $mutant, Closure $factory): self
     {
-        return new self([$factory]);
+        return new self($mutant, [$factory]);
     }
 
     /**
@@ -75,59 +85,153 @@ class MutantProcessContainer
      */
     public function append(Closure $factory): self
     {
+        $this->assertCanAppend();
+
         $this->factories[] = $factory;
 
         return $this;
     }
 
-    public function getCurrent(): MutantProcess
+    public function getMutant(): Mutant
     {
-        $current = $this->getCurrentEvaluation();
-
-        return $current instanceof self
-            ? $current->getCurrent()
-            : $current;
+        return $this->mutant;
     }
 
-    /**
-     * The next evaluator in this container is eligible only after an ESCAPED result.
-     */
+    public function isCold(): bool
+    {
+        return $this->current === null;
+    }
+
+    public function getCurrent(): MutantProcess
+    {
+        $this->current ??= $this->evaluate(0);
+
+        return $this->current instanceof self
+            ? $this->current->getCurrent()
+            : $this->current;
+    }
+
     public function hasNext(): bool
     {
-        $current = $this->getCurrentEvaluation();
+        $this->getCurrent();
 
-        if ($current instanceof self && $current->hasNext()) {
+        if ($this->current instanceof self && $this->current->hasNext()) {
             return true;
         }
 
-        if (!isset($this->factories[$this->currentProcessIndex + 1])) {
-            return false;
-        }
-
-        return $this->getMutantExecutionResult()->getDetectionStatus() === DetectionStatus::ESCAPED;
+        return $this->hasNextEvaluation();
     }
 
     public function createNext(): MutantProcess
     {
-        $current = $this->getCurrentEvaluation();
+        $this->assertResultNotRetrieved();
 
-        if ($current instanceof self && $current->hasNext()) {
-            return $current->createNext();
+        if ($this->current instanceof self && $this->current->hasNext()) {
+            return $this->current->createNext();
         }
 
-        ++$this->currentProcessIndex;
-        $this->current = null;
+        Assert::true($this->hasNextEvaluation(), 'Cannot start another attempt without a pending evaluation.');
+
+        $this->current = $this->evaluate($this->nextEvaluationIndex);
+        $this->completedStatus = null;
 
         return $this->getCurrent();
     }
 
     public function getMutantExecutionResult(): MutantExecutionResult
     {
-        return $this->getCurrent()->getMutantExecutionResult();
+        $this->assertCanFinalize();
+
+        [$status, $history] = $this->recordCompletedEvaluation();
+
+        return $this->finalResult ??= MutantExecutionResult::createFromEvaluation(
+            $this->mutant,
+            $status,
+            $history,
+        );
     }
 
-    private function getCurrentEvaluation(): MutantProcess|self
+    private function evaluate(int $index): MutantProcess|self
     {
-        return $this->current ??= ($this->factories[$this->currentProcessIndex])();
+        $attempt = ($this->factories[$index])();
+        $this->nextEvaluationIndex = $index + 1;
+
+        return $attempt;
+    }
+
+    /**
+     * Checks for a follow-up in this container once the current evaluator has finished.
+     */
+    private function hasNextEvaluation(): bool
+    {
+        [$status] = $this->recordCompletedEvaluation();
+
+        if ($status !== DetectionStatus::ESCAPED) {
+            return false;
+        }
+
+        return isset($this->factories[$this->nextEvaluationIndex]);
+    }
+
+    /**
+     * @return array{DetectionStatus, non-empty-list<MutantProcess>}
+     */
+    private function recordCompletedEvaluation(): array
+    {
+        $history = $this->computeHistory();
+
+        if ($this->completedStatus === null) {
+            $lastProcess = $history[array_key_last($history)];
+            $status = $lastProcess->getResult();
+
+            $this->evaluationHistory = $history;
+            $this->completedStatus = $status;
+        }
+
+        return [$this->completedStatus, $history];
+    }
+
+    /**
+     * @return non-empty-list<MutantProcess>
+     */
+    private function computeHistory(): array
+    {
+        $history = $this->evaluationHistory;
+
+        if ($this->completedStatus !== null) {
+            Assert::notEmpty($history, 'The recorded evaluation must have at least one process in the history.');
+
+            return $history;
+        }
+
+        $attempt = $this->current;
+        Assert::notNull($attempt, 'Cannot record an evaluation before its first attempt has been created.');
+
+        if ($attempt instanceof self) {
+            // The caller has checked for nested follow-ups, so the child's history is complete.
+            return [
+                ...$history,
+                ...$attempt->computeHistory(),
+            ];
+        }
+
+        return [...$history, $attempt];
+    }
+
+    private function assertCanAppend(): void
+    {
+        $this->assertResultNotRetrieved();
+        Assert::null($this->completedStatus, 'Cannot append an evaluation after the current evaluation has been recorded.');
+    }
+
+    private function assertResultNotRetrieved(): void
+    {
+        Assert::null($this->finalResult, 'Cannot change the evaluation after retrieving the final mutant result.');
+    }
+
+    private function assertCanFinalize(): void
+    {
+        Assert::false($this->isCold(), 'Cannot finalize a mutant before evaluation has started.');
+        Assert::false($this->hasNext(), 'Cannot finalize a mutant while another evaluation attempt is pending.');
     }
 }

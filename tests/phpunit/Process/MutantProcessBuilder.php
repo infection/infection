@@ -37,10 +37,9 @@ namespace Infection\Tests\Process;
 
 use Infection\Mutant\DetectionStatus;
 use Infection\Mutant\Mutant;
-use Infection\Mutant\MutantExecutionResultFactory;
-use Infection\Process\DryRunProcess;
 use Infection\Process\MutantProcess;
-use Infection\Tests\Mutant\FixedMutantExecutionResultFactory;
+use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
+use Infection\Testing\TestFramework\Debug\FixedMutantProcessDetectionStatusResolver;
 use Infection\Tests\Mutant\MutantBuilder;
 use Symfony\Component\Process\Process;
 
@@ -49,7 +48,9 @@ final class MutantProcessBuilder
     private function __construct(
         private Process $process,
         private Mutant $mutant,
-        private MutantExecutionResultFactory $mutantExecutionResultFactory,
+        private string $testFrameworkName,
+        private MutantProcessDetectionStatusResolver $detectionStatusResolver,
+        private bool $includeErrorOutput,
     ) {
     }
 
@@ -58,10 +59,9 @@ final class MutantProcessBuilder
         return new self(
             process: DryRunProcessBuilder::withMinimalTestData()->build(),
             mutant: MutantBuilder::withMinimalTestData()->build(),
-            mutantExecutionResultFactory: new FixedMutantExecutionResultFactory(
-                DryRunProcess::PASSING_TEST_OUTPUT,
-                DetectionStatus::NOT_COVERED,
-            ),
+            testFrameworkName: 'DummyTestFramework',
+            detectionStatusResolver: new FixedMutantProcessDetectionStatusResolver(DetectionStatus::ESCAPED),
+            includeErrorOutput: false,
         );
     }
 
@@ -70,9 +70,9 @@ final class MutantProcessBuilder
         return new self(
             process: DryRunProcessBuilder::withCompleteTestData()->build(),
             mutant: MutantBuilder::withCompleteTestData()->build(),
-            mutantExecutionResultFactory: new FixedMutantExecutionResultFactory(
-                processOutput: DryRunProcess::PASSING_TEST_OUTPUT,
-            ),
+            testFrameworkName: 'PHPUnit',
+            detectionStatusResolver: new FixedMutantProcessDetectionStatusResolver(DetectionStatus::ESCAPED),
+            includeErrorOutput: true,
         );
     }
 
@@ -92,10 +92,26 @@ final class MutantProcessBuilder
         return $clone;
     }
 
-    public function withMutantExecutionResultFactory(MutantExecutionResultFactory $mutantExecutionResultFactory): self
+    public function withTestFrameworkName(string $testFrameworkName): self
     {
         $clone = clone $this;
-        $clone->mutantExecutionResultFactory = $mutantExecutionResultFactory;
+        $clone->testFrameworkName = $testFrameworkName;
+
+        return $clone;
+    }
+
+    public function withDetectionStatusResolver(MutantProcessDetectionStatusResolver $detectionStatusResolver): self
+    {
+        $clone = clone $this;
+        $clone->detectionStatusResolver = $detectionStatusResolver;
+
+        return $clone;
+    }
+
+    public function withIncludeErrorOutput(bool $includeErrorOutput): self
+    {
+        $clone = clone $this;
+        $clone->includeErrorOutput = $includeErrorOutput;
 
         return $clone;
     }
@@ -103,9 +119,11 @@ final class MutantProcessBuilder
     public function build(): MutantProcess
     {
         return new MutantProcess(
-            $this->process,
-            $this->mutant,
-            $this->mutantExecutionResultFactory,
+            process: $this->process,
+            mutant: $this->mutant,
+            testFrameworkName: $this->testFrameworkName,
+            detectionStatusResolver: $this->detectionStatusResolver,
+            includeErrorOutput: $this->includeErrorOutput,
         );
     }
 }
