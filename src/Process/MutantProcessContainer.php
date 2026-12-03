@@ -41,6 +41,7 @@ use Infection\Mutant\DetectionStatus;
 use Infection\Mutant\Mutant;
 use Infection\Mutant\MutantExecutionResult;
 use Webmozart\Assert\Assert;
+use Webmozart\Assert\InvalidArgumentException;
 
 /**
  * @phpstan-type MutantProcessFactory = Closure(): (MutantProcess|self)
@@ -50,6 +51,8 @@ use Webmozart\Assert\Assert;
  */
 class MutantProcessContainer
 {
+    private ?float $scheduledAt = null;
+
     private MutantProcess|self|null $current = null;
 
     /**
@@ -138,9 +141,21 @@ class MutantProcessContainer
         return $this->getCurrent();
     }
 
+    public function markAsScheduled(float $scheduledAt): void
+    {
+        // A follow-up reuses the container, so its queue wait belongs to the same evaluation.
+        $this->scheduledAt ??= $scheduledAt;
+    }
+
     public function getMutantExecutionResult(): MutantExecutionResult
     {
         $this->assertCanFinalize();
+
+        $scheduledAt = $this->scheduledAt;
+
+        if ($scheduledAt === null) {
+            throw new InvalidArgumentException('Cannot finalize a mutant evaluation that was never scheduled.');
+        }
 
         [$status, $history] = $this->recordCompletedEvaluation();
 
@@ -148,6 +163,7 @@ class MutantProcessContainer
             $this->mutant,
             $status,
             $history,
+            $scheduledAt,
         );
     }
 

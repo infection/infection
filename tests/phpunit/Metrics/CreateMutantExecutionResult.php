@@ -102,6 +102,7 @@ trait CreateMutantExecutionResult
             [],
             0.0,
             [],
+            evaluationElapsedTime: null,
         );
     }
 }

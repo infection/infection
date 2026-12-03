@@ -35,12 +35,14 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Mutant;
 
+use function array_map;
 use Infection\Mutant\DetectionStatus;
 use Infection\Mutant\MutantExecutionResult;
 use Infection\Process\MutantProcess;
 use Later\Interfaces\Deferred;
 use function Later\later;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Process\Process;
 
@@ -57,6 +59,7 @@ final class MutantExecutionResultTest extends TestCase
                 'getProcess' => Process::fromShellCommandline('phpstan'),
                 'getResultOutput' => 'analysis failed',
                 'getWallTimeInSeconds' => 0.5,
+                'getFinishedAt' => 16.5,
             ],
         );
         $history = [
@@ -71,6 +74,7 @@ final class MutantExecutionResultTest extends TestCase
                 ->build(),
             DetectionStatus::ERROR,
             $history,
+            scheduledAt: 10.0,
         );
 
         $this->assertSame(DetectionStatus::ERROR, $result->getDetectionStatus());
@@ -78,6 +82,83 @@ final class MutantExecutionResultTest extends TestCase
         $this->assertSame('phpstan', $result->getProcessCommandLine());
         $this->assertSame('analysis failed', $result->getProcessOutput());
         $this->assertSame(0.5, $result->getProcessRuntime());
+        $this->assertSame(6.5, $result->getEvaluationElapsedTimeInSeconds());
+    }
+
+    /**
+     * @param non-empty-list<float> $attempts
+     */
+    #[DataProvider('evaluationTimingProvider')]
+    public function test_it_reports_active_and_elapsed_evaluation_time_and_the_final_process_runtime(
+        array $attempts,
+        float $expectedActiveTime,
+        float $expectedElapsedTime,
+        float $expectedFinalRuntime,
+    ): void {
+        $result = MutantExecutionResult::createFromEvaluation(
+            MutantBuilder::withMinimalTestData()->build(),
+            DetectionStatus::ESCAPED,
+            evaluationHistory: array_map(
+                $this->createProcessWithRuntime(...),
+                $attempts,
+            ),
+            scheduledAt: 10.0,
+        );
+
+        $this->assertSame($expectedActiveTime, $result->getEvaluationActiveTimeInSeconds());
+        $this->assertSame($expectedElapsedTime, $result->getEvaluationElapsedTimeInSeconds());
+        $this->assertSame($expectedFinalRuntime, $result->getProcessRuntime());
+    }
+
+    public static function evaluationTimingProvider(): iterable
+    {
+        yield 'single process' => [
+            'attempts' => [2.0],
+            'expectedActiveTime' => 2.0,
+            'expectedElapsedTime' => 5.0,
+            'expectedFinalRuntime' => 2.0,
+        ];
+
+        yield 'two processes' => [
+            'attempts' => [2.0, 0.5],
+            'expectedActiveTime' => 2.5,
+            'expectedElapsedTime' => 5.0,
+            'expectedFinalRuntime' => 0.5,
+        ];
+
+        yield 'a process followed by a zero-runtime process' => [
+            'attempts' => [2.0, 0.0],
+            'expectedActiveTime' => 2.0,
+            'expectedElapsedTime' => 5.0,
+            'expectedFinalRuntime' => 0.0,
+        ];
+
+        yield 'zero process runtime' => [
+            'attempts' => [0.0],
+            'expectedActiveTime' => 0.0,
+            'expectedElapsedTime' => 5.0,
+            'expectedFinalRuntime' => 0.0,
+        ];
+    }
+
+    public function test_it_reports_no_evaluation_timing_for_a_process_free_result(): void
+    {
+        $mutant = MutantBuilder::withMinimalTestData()->build();
+        $result = MutantExecutionResult::createFromNonCoveredMutant($mutant);
+
+        $this->assertSame(0.0, $result->getEvaluationActiveTimeInSeconds());
+        $this->assertNull($result->getEvaluationElapsedTimeInSeconds());
+    }
+
+    private function createProcessWithRuntime(float $runtime): MutantProcess
+    {
+        return $this->createConfiguredStub(
+            MutantProcess::class,
+            [
+                'getWallTimeInSeconds' => $runtime,
+                'getFinishedAt' => 15.0,
+            ],
+        );
     }
 
     /**

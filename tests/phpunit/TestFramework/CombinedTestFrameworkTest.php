@@ -186,13 +186,16 @@ final class CombinedTestFrameworkTest extends TestCase
         $first->method('getResult')->willReturn(DetectionStatus::ESCAPED);
         $second = $this->createStub(MutantProcess::class);
         $second->method('getResult')->willReturn(DetectionStatus::ESCAPED);
+        $second->method('getFinishedAt')->willReturn(2.0);
         $third = $this->createStub(MutantProcess::class);
         $third->method('getResult')->willReturn(DetectionStatus::ESCAPED);
         $fourth = $this->createStub(MutantProcess::class);
         $fourth->method('getResult')->willReturn(DetectionStatus::KILLED_BY_STATIC_ANALYSIS);
+        $fourth->method('getFinishedAt')->willReturn(4.0);
         $firstEvaluation = MutantProcessContainer::from($mutant, static fn (): MutantProcess => $first)
             ->append(static fn (): MutantProcess => $second)
         ;
+        $firstEvaluation->markAsScheduled(0.0);
         $followUpEvaluation = MutantProcessContainer::from($mutant, static fn (): MutantProcess => $third)
             ->append(static fn (): MutantProcess => $fourth)
         ;
@@ -214,6 +217,7 @@ final class CombinedTestFrameworkTest extends TestCase
         ;
         $framework = new CombinedTestFramework($firstTestFramework, $followUpTestFramework);
         $pipe = $framework->test($mutant);
+        $pipe->markAsScheduled(0.0);
 
         $this->assertSame($first, $pipe->getCurrent());
         $this->assertSame($second, $pipe->createNext());
