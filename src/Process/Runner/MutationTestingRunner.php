@@ -36,7 +36,6 @@ declare(strict_types=1);
 namespace Infection\Process\Runner;
 
 use function array_key_exists;
-use function in_array;
 use Infection\Differ\DiffSourceCodeMatcher;
 use Infection\Event\EventDispatcher\EventDispatcher;
 use Infection\Event\Events\MutationAnalysis\MutationEvaluation\MutantProcessWasFinished;
@@ -61,7 +60,6 @@ class MutationTestingRunner
 {
     /**
      * @param array<string, array<int, string>> $ignoreSourceCodeMutatorsMap
-     * @param list<non-empty-string> $mutantIds
      */
     public function __construct(
         private readonly TestFramework $testFramework,
@@ -73,7 +71,6 @@ class MutationTestingRunner
         private readonly bool $runConcurrently,
         private readonly float $timeout,
         private readonly array $ignoreSourceCodeMutatorsMap,
-        private readonly array $mutantIds = [],
     ) {
     }
 
@@ -87,9 +84,6 @@ class MutationTestingRunner
 
         $processContainers = take($mutations)
             ->stream()
-            ->filter($this->ignoredByMutantId(...))
-            // Emitting the start of the event must be done _after_ checking the mutant ID
-            // as the latter does not dispatch any finished event.
             ->tap($this->emitEvaluationStarted(...))
             ->cast($this->mutationToMutant(...))
             ->filter($this->ignoredByRegex(...))
@@ -117,15 +111,6 @@ class MutationTestingRunner
         $this->eventDispatcher->dispatch(
             new MutationEvaluationWasStarted($mutation),
         );
-    }
-
-    private function ignoredByMutantId(Mutation $mutation): bool
-    {
-        if ($this->mutantIds === []) {
-            return true;
-        }
-
-        return in_array($mutation->getHash(), $this->mutantIds, true);
     }
 
     private function ignoredByRegex(Mutant $mutant): bool
