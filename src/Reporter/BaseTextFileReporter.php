@@ -44,6 +44,8 @@ use function implode;
 use Infection\Framework\Str;
 use Infection\Metrics\ResultsCollector;
 use Infection\Mutant\MutantExecutionResult;
+use Infection\Process\MutantProcess;
+use Infection\Resource\Time\TimeFormatter;
 use const PHP_EOL;
 use function sprintf;
 
@@ -205,11 +207,20 @@ abstract readonly class BaseTextFileReporter implements LineMutationTestingResul
             $linesByAttempt[] = $this->getProcessLines(
                 $process->getProcess()->getCommandLine(),
                 $process->getResultOutput(),
-                $process->getTestFrameworkName(),
+                self::getProcessLinesHeading($process),
             );
         }
 
         return array_merge(...$linesByAttempt);
+    }
+
+    private static function getProcessLinesHeading(MutantProcess $process): string
+    {
+        return sprintf(
+            '%s (%s):',
+            Str::cleanForDisplay($process->getTestFrameworkName()),
+            TimeFormatter::formatWithSubsecondPrecision($process->getWallTimeInSeconds()),
+        );
     }
 
     /**
@@ -218,12 +229,12 @@ abstract readonly class BaseTextFileReporter implements LineMutationTestingResul
     private function getProcessLines(
         string $commandLine,
         string $output,
-        ?string $evaluator = null,
+        ?string $heading = null,
     ): array {
         $lines = [''];
 
-        if ($evaluator !== null) {
-            $lines[] = Str::cleanForDisplay($evaluator) . ':';
+        if ($heading !== null) {
+            $lines[] = $heading;
         }
 
         if ($this->debugMode) {
@@ -239,7 +250,7 @@ abstract readonly class BaseTextFileReporter implements LineMutationTestingResul
 
     private static function getMutatorLine(int $index, MutantExecutionResult $mutantProcess): string
     {
-        return sprintf(
+        $line = sprintf(
             '%d) %s:%d    [M] %s [ID] %s',
             $index + 1,
             $mutantProcess->getOriginalFilePath(),
@@ -247,6 +258,14 @@ abstract readonly class BaseTextFileReporter implements LineMutationTestingResul
             $mutantProcess->getMutatorName(),
             $mutantProcess->getMutantHash(),
         );
+
+        return $mutantProcess->getEvaluationHistory() === []
+            ? $line
+            : sprintf(
+                '%s [Evaluation runtime] %s',
+                $line,
+                TimeFormatter::formatWithSubsecondPrecision($mutantProcess->getEvaluationActiveTimeInSeconds()),
+            );
     }
 
     private static function getProcessOutputLine(string $value): string
