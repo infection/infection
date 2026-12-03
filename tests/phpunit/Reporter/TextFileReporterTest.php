@@ -35,13 +35,17 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Reporter;
 
+use function array_map;
+use Infection\Framework\Str;
 use Infection\Metrics\ResultsCollector;
+use Infection\Reporter\BaseTextFileReporter;
 use Infection\Reporter\TextFileReporter;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(TextFileReporter::class)]
+#[CoversClass(BaseTextFileReporter::class)]
 final class TextFileReporterTest extends TestCase
 {
     use CreateMetricsCalculator;
@@ -79,6 +83,103 @@ final class TextFileReporterTest extends TestCase
         );
 
         $this->assertReportedContentIs($expectedContents, $reporter);
+    }
+
+    #[DataProvider('evaluationHistoryProvider')]
+    public function test_it_reports_completed_evaluation_attempts(
+        bool $debugVerbosity,
+        bool $debugMode,
+        bool $withTestAttempt,
+        string $expected,
+    ): void {
+        $reporter = new TextFileReporter(
+            self::createEvaluationHistoryResultsCollector($withTestAttempt),
+            $debugVerbosity,
+            false,
+            $debugMode,
+        );
+
+        $sections = array_map(
+            Str::toUnixLineEndings(...),
+            $reporter->getLines(),
+        );
+
+        $this->assertContains($expected, $sections);
+    }
+
+    public static function evaluationHistoryProvider(): iterable
+    {
+        $prefix = <<<'TXT'
+            Escaped mutants:
+            ================
+
+            1) src/Foo.php:10    [M] For_ [ID] abc123def456
+
+            mutant diff
+            TXT;
+
+        yield 'commands and outputs from both attempts' => [
+            true,
+            true,
+            true,
+            $prefix . <<<'TXT'
+
+
+                PHPUnit:
+                $ vendor/bin/phpunit
+                  PHPUnit output
+                  next line
+
+                PHPStan:
+                $ vendor/bin/phpstan
+                  PHPStan output
+                TXT,
+        ];
+
+        yield 'outputs from both attempts without commands' => [
+            true,
+            false,
+            true,
+            $prefix . <<<'TXT'
+
+
+                PHPUnit:
+                  PHPUnit output
+                  next line
+
+                PHPStan:
+                  PHPStan output
+                TXT,
+        ];
+
+        yield 'commands from both attempts without outputs' => [
+            false,
+            true,
+            true,
+            $prefix . <<<'TXT'
+
+
+                PHPUnit:
+                $ vendor/bin/phpunit
+
+                PHPStan:
+                $ vendor/bin/phpstan
+                TXT,
+        ];
+
+        yield 'no attempt details when neither flag is enabled' => [false, false, true, $prefix];
+
+        yield 'single attempt preserves the existing format' => [
+            true,
+            true,
+            false,
+            $prefix . <<<'TXT'
+
+
+                $ vendor/bin/phpstan
+                  PHPStan output
+                TXT,
+        ];
     }
 
     public static function emptyMetricsProvider(): iterable

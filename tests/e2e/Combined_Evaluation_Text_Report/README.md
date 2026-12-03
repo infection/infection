@@ -1,0 +1,1 @@
+Two mutants pass PHPUnit and reach PHPStan. One is killed by static analysis and the other escapes. The text report shows the PHPUnit command and output followed by the PHPStan command and output for both mutants.

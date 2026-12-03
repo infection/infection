@@ -35,13 +35,18 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Reporter;
 
+use function array_map;
+use Infection\Framework\Str;
 use Infection\Metrics\ResultsCollector;
+use Infection\Mutant\DetectionStatus;
+use Infection\Reporter\BaseTextFileReporter;
 use Infection\Reporter\GitHubActionsLogTextFileReporter;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(GitHubActionsLogTextFileReporter::class)]
+#[CoversClass(BaseTextFileReporter::class)]
 final class GitHubActionsLogTextFileReporterTest extends TestCase
 {
     use CreateMetricsCalculator;
@@ -79,6 +84,41 @@ final class GitHubActionsLogTextFileReporterTest extends TestCase
         );
 
         $this->assertReportedContentIs($expectedContents, $reporter);
+    }
+
+    public function test_it_groups_both_evaluators_outputs_when_static_analysis_kills_the_mutant(): void
+    {
+        $reporter = new GitHubActionsLogTextFileReporter(
+            self::createEvaluationHistoryResultsCollector(status: DetectionStatus::KILLED_BY_STATIC_ANALYSIS),
+            true,
+            false,
+            true,
+        );
+
+        $expected = <<<'TXT'
+            ::group::Killed by Static Analysis mutants
+            1) src/Foo.php:10    [M] For_ [ID] abc123def456
+
+            mutant diff
+
+            PHPUnit:
+            $ vendor/bin/phpunit
+              PHPUnit output
+              next line
+
+            PHPStan:
+            $ vendor/bin/phpstan
+              PHPStan output
+            ::endgroup::
+
+            TXT;
+
+        $actual = array_map(
+            Str::toUnixLineEndings(...),
+            $reporter->getLines(),
+        );
+
+        $this->assertContains($expected, $actual);
     }
 
     public static function emptyMetricsProvider(): iterable
