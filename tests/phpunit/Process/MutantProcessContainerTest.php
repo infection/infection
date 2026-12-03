@@ -48,34 +48,22 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(MutantProcessContainer::class)]
 final class MutantProcessContainerTest extends TestCase
 {
-    public function test_it_exposes_the_initial_process_when_no_follow_up_is_configured(): void
+    public function test_it_has_no_next_process_without_a_follow_up_factory(): void
     {
-        $resultFactory = $this->createMock(MutantExecutionResultFactory::class);
-        $resultFactory
-            ->expects($this->never())
-            ->method('createFromProcess')
-        ;
-        $initialProcess = MutantProcessBuilder::withMinimalTestData()
-            ->withMutantExecutionResultFactory($resultFactory)
-            ->build()
-        ;
+        $process = $this->createProcessWithoutResultRetrieval();
 
-        $container = MutantProcessContainer::from(static fn (): MutantProcess => $initialProcess);
+        $container = self::createContainer($process);
 
-        $this->assertSame($initialProcess, $container->getCurrent());
+        $this->assertSame($process, $container->getCurrent());
         $this->assertFalse($container->hasNext());
     }
 
     #[DataProvider('detectionStatusProvider')]
     public function test_only_escaped_mutants_have_a_follow_up_process(DetectionStatus $status, bool $hasNext): void
     {
-        $resultFactory = new FixedMutantExecutionResultFactory(detectionStatus: $status);
-        $process = MutantProcessBuilder::withMinimalTestData()
-            ->withMutantExecutionResultFactory($resultFactory)
-            ->build()
-        ;
+        $process = $this->createProcessWithStatus($status);
 
-        $container = MutantProcessContainer::from(static fn (): MutantProcess => $process)
+        $container = self::createContainer($process)
             ->append(function (): MutantProcess {
                 $this->fail('Checking for a follow-up must not create its process.');
             })
@@ -86,18 +74,10 @@ final class MutantProcessContainerTest extends TestCase
 
     public function test_it_creates_each_process_lazily_once_and_advances_in_order(): void
     {
-        $builder = MutantProcessBuilder::withMinimalTestData()
-            ->withMutantExecutionResultFactory(new FixedMutantExecutionResultFactory())
-        ;
-        $first = $builder->build();
-        $second = $builder->build();
-        $killedResultFactory = new FixedMutantExecutionResultFactory(
-            detectionStatus: DetectionStatus::KILLED_BY_STATIC_ANALYSIS,
-        );
-        $third = $builder
-            ->withMutantExecutionResultFactory($killedResultFactory)
-            ->build()
-        ;
+        $first = $this->createProcessWithStatus(DetectionStatus::ESCAPED);
+        $second = $this->createProcessWithStatus(DetectionStatus::ESCAPED);
+        $third = $this->createProcessWithStatus(DetectionStatus::KILLED_BY_STATIC_ANALYSIS);
+
         /** @var ArrayObject<int, string> $calls */
         $calls = new ArrayObject();
 
@@ -140,6 +120,46 @@ final class MutantProcessContainerTest extends TestCase
         $this->assertSame(['first', 'second', 'third'], $calls->getArrayCopy());
     }
 
+    public function test_it_preserves_nested_follow_ups_without_another_outer_factory(): void
+    {
+        $first = $this->createProcessWithStatus(DetectionStatus::ESCAPED);
+        $second = $this->createProcessWithoutResultRetrieval();
+        $nested = self::createContainer($first, $second);
+
+        $container = self::createContainer($nested);
+
+        $expected = [$first, $second];
+        $actual = self::collectProcesses($container);
+
+        $this->assertSame($expected, $actual);
+    }
+
+    #[DataProvider('detectionStatusProvider')]
+    public function test_it_completes_a_nested_container_before_considering_the_next_process(
+        DetectionStatus $status,
+        bool $hasNext,
+    ): void {
+        $first = $this->createProcessWithStatus(DetectionStatus::ESCAPED);
+        $second = $this->createProcessWithStatus($status);
+        $third = $this->createProcessWithStatus(DetectionStatus::ESCAPED);
+
+        $nested = self::createContainer($first, $second);
+        $container = self::createContainer($nested, $third);
+
+        $expectedProcesses = $hasNext
+            ? [$first, $second, $third]
+            : [$first, $second];
+        $expectedResult = $hasNext
+            ? $third->getMutantExecutionResult()
+            : $second->getMutantExecutionResult();
+
+        $actualProcesses = self::collectProcesses($container);
+        $actualResult = $container->getMutantExecutionResult();
+
+        $this->assertSame($expectedProcesses, $actualProcesses);
+        $this->assertEquals($expectedResult, $actualResult);
+    }
+
     public static function detectionStatusProvider(): iterable
     {
         yield 'escaped' => [DetectionStatus::ESCAPED, true];
@@ -159,5 +179,56 @@ final class MutantProcessContainerTest extends TestCase
         yield 'not covered' => [DetectionStatus::NOT_COVERED, false];
 
         yield 'ignored' => [DetectionStatus::IGNORED, false];
+    }
+
+    private function createProcessWithStatus(DetectionStatus $status): MutantProcess
+    {
+        $resultFactory = new FixedMutantExecutionResultFactory(detectionStatus: $status);
+
+        return MutantProcessBuilder::withMinimalTestData()
+            ->withMutantExecutionResultFactory($resultFactory)
+            ->build()
+        ;
+    }
+
+    private function createProcessWithoutResultRetrieval(): MutantProcess
+    {
+        $resultFactory = $this->createMock(MutantExecutionResultFactory::class);
+        $resultFactory
+            ->expects($this->never())
+            ->method('createFromProcess')
+        ;
+
+        return MutantProcessBuilder::withMinimalTestData()
+            ->withMutantExecutionResultFactory($resultFactory)
+            ->build()
+        ;
+    }
+
+    private static function createContainer(
+        MutantProcess|MutantProcessContainer $process,
+        MutantProcess|MutantProcessContainer ...$processes,
+    ): MutantProcessContainer {
+        $container = MutantProcessContainer::from(static fn (): MutantProcess|MutantProcessContainer => $process);
+
+        foreach ($processes as $process) {
+            $container->append(static fn (): MutantProcess|MutantProcessContainer => $process);
+        }
+
+        return $container;
+    }
+
+    /**
+     * @return non-empty-list<MutantProcess>
+     */
+    private static function collectProcesses(MutantProcessContainer $container): array
+    {
+        $processes = [$container->getCurrent()];
+
+        while ($container->hasNext()) {
+            $processes[] = $container->createNext();
+        }
+
+        return $processes;
     }
 }
