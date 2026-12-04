@@ -41,6 +41,7 @@ use function floor;
 use function implode;
 use Infection\Command\RunCommand;
 use Infection\Metrics\MetricsCalculator;
+use Infection\Metrics\Percentage\PercentageThresholds;
 use function sprintf;
 use function str_pad;
 use const STR_PAD_LEFT;
@@ -54,10 +55,6 @@ final readonly class ShowMetricsReporter implements Reporter
 {
     private const int PAD_LENGTH = 8;
 
-    private const int LOW_QUALITY_THRESHOLD = 50;
-
-    private const int MEDIUM_QUALITY_THRESHOLD = 90;
-
     /**
      * @param list<string> $mutantIds
      */
@@ -69,6 +66,7 @@ final readonly class ShowMetricsReporter implements Reporter
         private bool $ignoreMsiWithNoMutations,
         private ?float $minMsi,
         private ?float $minCoveredMsi,
+        private PercentageThresholds $thresholds,
     ) {
     }
 
@@ -111,13 +109,13 @@ final readonly class ShowMetricsReporter implements Reporter
         }
 
         $mutationScoreIndicator = floor($this->metricsCalculator->getMutationScoreIndicator());
-        $msiTag = $this->getPercentageTag($mutationScoreIndicator);
+        $msiTag = $this->thresholds->levelFor($mutationScoreIndicator)->value;
 
         $coverageRate = floor($this->metricsCalculator->getCoverageRate());
-        $mutationCoverageTag = $this->getPercentageTag($coverageRate);
+        $mutationCoverageTag = $this->thresholds->levelFor($coverageRate)->value;
 
         $coveredMsi = floor($this->metricsCalculator->getCoveredCodeMutationScoreIndicator());
-        $coveredMsiTag = $this->getPercentageTag($coveredMsi);
+        $coveredMsiTag = $this->thresholds->levelFor($coveredMsi)->value;
 
         $this->output->writeln(['', 'Metrics:']);
 
@@ -202,18 +200,5 @@ final readonly class ShowMetricsReporter implements Reporter
     private function addIndentation(string $string): string
     {
         return str_repeat(' ', self::PAD_LENGTH + 1) . $string;
-    }
-
-    private function getPercentageTag(float $percentage): string
-    {
-        if ($percentage >= 0 && $percentage < self::LOW_QUALITY_THRESHOLD) {
-            return 'low';
-        }
-
-        if ($percentage >= self::LOW_QUALITY_THRESHOLD && $percentage < self::MEDIUM_QUALITY_THRESHOLD) {
-            return 'medium';
-        }
-
-        return 'high';
     }
 }
