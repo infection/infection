@@ -54,24 +54,17 @@ final readonly class SvgBadgeDataProducer implements DataProducer
     public function __construct(
         private Closure $getMutationScoreIndicator,
         private PercentageThresholds $thresholds,
+        private string $label,
     ) {
     }
 
     #[Override]
     public function produce(): string
     {
-        $displayedMsi = $this->getDisplayedMsi();
-        $scoreLevel = $this->thresholds->levelFor($displayedMsi);
-
-        return SvgBadgeBuilder::build($displayedMsi, $scoreLevel);
-    }
-
-    private function getDisplayedMsi(): float
-    {
         $msi = ($this->getMutationScoreIndicator)();
+        $scoreLevel = $this->thresholds->levelFor($msi);
+        $displayedMsi = floor($msi);
 
-        // TODO: maybe this rounding logic should be centralised at some point.
-        // Rounded down like the MSI printed in the console.
-        return floor($msi);
+        return SvgBadgeBuilder::build($displayedMsi, $scoreLevel, $this->label);
     }
 }

@@ -41,10 +41,12 @@ use Infection\Configuration\Entry\StrykerConfig;
 use Infection\Configuration\Entry\SvgBadgeConfig;
 use Infection\Console\LogVerbosity;
 use Infection\Metrics\MetricsCalculator;
+use Infection\Metrics\Percentage\PercentageThresholds;
 use Infection\Metrics\ResultsCollector;
 use Infection\Mutant\DetectionStatus;
 use Infection\Report\ComposableReporter;
 use Infection\Report\Framework\Writer\ReportFilePathCollector;
+use Infection\Report\SVG\SvgBadgeMetric;
 use Infection\Reporter\DebugFileReporter;
 use Infection\Reporter\FederatedReporter;
 use Infection\Reporter\FileLocationReporter;
@@ -108,7 +110,7 @@ final class FileReporterFactoryTest extends TestCase
                 null,
                 '/a/file',
                 null,
-                new SvgBadgeConfig('/a/file'),
+                new SvgBadgeConfig('/a/file', PercentageThresholds::create()),
             ),
             new ReportFilePathCollector(),
         );
@@ -116,14 +118,18 @@ final class FileReporterFactoryTest extends TestCase
         $this->assertRegisteredReportersAre([], $reporter);
     }
 
-    public function test_it_writes_and_lists_the_configured_svg_badge(): void
-    {
+    #[DataProvider('svgBadgeProvider')]
+    public function test_it_writes_and_lists_the_configured_svg_badge(
+        SvgBadgeConfig $badge,
+        string $expectedTitle,
+        string $expectedColor,
+    ): void {
         $this->addMutantExecutionResult($this->metricsCalculator, DetectionStatus::KILLED_BY_TESTS);
         $this->addMutantExecutionResult($this->metricsCalculator, DetectionStatus::NOT_COVERED);
 
         $expectedBadge = $this->logicalAnd(
-            $this->stringContains('<title>mutation score: 50%</title>'),
-            $this->stringContains('fill="#dfb317"'),
+            $this->stringContains('<title>' . $expectedTitle . '</title>'),
+            $this->stringContains('fill="' . $expectedColor . '"'),
         );
 
         $filesystem = $this->createMock(Filesystem::class);
@@ -135,7 +141,7 @@ final class FileReporterFactoryTest extends TestCase
 
         $factory = $this->createReporterFactory(LogVerbosity::NORMAL, true, true, $filesystem);
         $logs = LogsBuilder::withMinimalTestData()
-            ->withSvgBadge(new SvgBadgeConfig('badge.svg'))
+            ->withSvgBadge($badge)
             ->build()
         ;
 
@@ -152,6 +158,32 @@ final class FileReporterFactoryTest extends TestCase
         $actual = $output->fetch();
 
         $this->assertStringContainsString('- badge.svg', $actual);
+    }
+
+    public static function svgBadgeProvider(): iterable
+    {
+        yield 'default thresholds' => [
+            new SvgBadgeConfig('badge.svg', PercentageThresholds::create()),
+            'mutation score: 50%',
+            '#dfb317',
+        ];
+
+        yield 'both thresholds set to zero' => [
+            new SvgBadgeConfig('badge.svg', PercentageThresholds::create(0., 0.)),
+            'mutation score: 50%',
+            '#4c1',
+        ];
+
+        yield 'covered MSI with a custom label' => [
+            new SvgBadgeConfig(
+                'badge.svg',
+                PercentageThresholds::create(),
+                SvgBadgeMetric::COVERED_MSI,
+                'API & UI',
+            ),
+            'API &amp; UI: 100%',
+            '#4c1',
+        ];
     }
 
     #[DataProvider('configProvider')]
@@ -388,7 +420,7 @@ final class FileReporterFactoryTest extends TestCase
                 null,
                 null,
                 null,
-                new SvgBadgeConfig('svg-badge'),
+                new SvgBadgeConfig('svg-badge', PercentageThresholds::create()),
             ),
             [ComposableReporter::class],
         ];
@@ -406,7 +438,7 @@ final class FileReporterFactoryTest extends TestCase
                 StrykerConfig::forBadge('branch'),
                 'summary-json',
                 null,
-                new SvgBadgeConfig('svg-badge'),
+                new SvgBadgeConfig('svg-badge', PercentageThresholds::create()),
             ),
             [
                 TextFileReporter::class,
