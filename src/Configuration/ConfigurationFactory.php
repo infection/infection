@@ -48,6 +48,7 @@ use Infection\Configuration\Entry\Logs;
 use Infection\Configuration\Entry\Mago;
 use Infection\Configuration\Entry\PhpStan;
 use Infection\Configuration\Entry\PhpUnit;
+use Infection\Configuration\Entry\SvgBadgeConfig;
 use Infection\Configuration\ProjectDirectoryProvider\ProjectDirectoryProvider;
 use Infection\Configuration\Schema\SchemaConfiguration;
 use Infection\Configuration\SourceFilter\GitDiffFilter;
@@ -524,6 +525,8 @@ class ConfigurationFactory
             $logs->setJsonLogFilePath($jsonLogFilePath);
         }
 
+        $svgBadge = $logs->svgBadge;
+
         return new Logs(
             self::pathToAbsolute($logs->getTextLogFilePath(), $configDir),
             self::pathToAbsolute($logs->getHtmlLogFilePath(), $configDir),
@@ -539,6 +542,11 @@ class ConfigurationFactory
                 $logs->debugEventsLogFilePath,
                 $configDir,
             ),
+            $svgBadge === null
+                ? null
+                : new SvgBadgeConfig(
+                    self::pathToAbsolute($svgBadge->filePath, $configDir),
+                ),
         );
     }
 
@@ -553,6 +561,9 @@ class ConfigurationFactory
         return $ci->getCiName() === CiDetector::CI_GITHUB_ACTIONS;
     }
 
+    /**
+     * @return ($path is null ? null : string)
+     */
     private static function pathToAbsolute(
         ?string $path,
         string $configDir,

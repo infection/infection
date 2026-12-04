@@ -44,10 +44,13 @@ use Infection\Configuration\Entry\PhpStan;
 use Infection\Configuration\Entry\PhpUnit;
 use Infection\Configuration\Entry\Source;
 use Infection\Configuration\Entry\StrykerConfig;
+use Infection\Configuration\Entry\SvgBadgeConfig;
 use Infection\StaticAnalysis\StaticAnalysisToolTypes;
 use Infection\TestFramework\TestFrameworkTypes;
 use function property_exists;
 use stdClass;
+use function str_starts_with;
+use function strtolower;
 use function trim;
 use Webmozart\Assert\Assert;
 
@@ -162,6 +165,8 @@ class SchemaConfigurationFactory
     {
         /** @var string|null $debugEvents */
         $debugEvents = $logs->debugEvents ?? null;
+        /** @var string|null $svgBadge */
+        $svgBadge = $logs->svgBadge ?? null;
 
         return new Logs(
             self::normalizeString($logs->text ?? null),
@@ -175,7 +180,29 @@ class SchemaConfigurationFactory
             self::createStrykerConfig($logs->stryker ?? null),
             self::normalizeString($logs->summaryJson ?? null),
             self::normalizeString($debugEvents),
+            self::createSvgBadgeConfig($svgBadge),
         );
+    }
+
+    private static function createSvgBadgeConfig(?string $svgBadge): ?SvgBadgeConfig
+    {
+        $path = self::normalizeString($svgBadge);
+
+        if ($path === null) {
+            return null;
+        }
+
+        Assert::false(
+            self::isPhpStream($path),
+            'The "logs.svgBadge" option requires a file path.',
+        );
+
+        return new SvgBadgeConfig($path);
+    }
+
+    private static function isPhpStream(string $path): bool
+    {
+        return str_starts_with(strtolower($path), 'php://');
     }
 
     private static function createStrykerConfig(?stdClass $stryker): ?StrykerConfig
