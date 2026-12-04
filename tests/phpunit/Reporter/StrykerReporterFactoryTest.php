@@ -37,6 +37,7 @@ namespace Infection\Tests\Reporter;
 
 use Infection\Configuration\Entry\Logs;
 use Infection\Configuration\Entry\StrykerConfig;
+use Infection\Configuration\Entry\SvgBadgeConfig;
 use Infection\Metrics\MetricsCalculator;
 use Infection\Metrics\ResultsCollector;
 use Infection\Reporter\Html\StrykerHtmlReportBuilder;
@@ -68,6 +69,7 @@ final class StrykerReporterFactoryTest extends TestCase
                 null,
                 '/a/file',
                 null,
+                new SvgBadgeConfig('/a/file'),
             ),
         );
 
@@ -89,6 +91,7 @@ final class StrykerReporterFactoryTest extends TestCase
                 null,
                 false,
                 StrykerConfig::forBadge('master'),
+                null,
                 null,
                 null,
             ),
@@ -135,6 +138,7 @@ final class StrykerReporterFactoryTest extends TestCase
                 StrykerConfig::forBadge('foo'),
                 null,
                 null,
+                null,
             ),
             StrykerReporter::class,
         ];
@@ -150,6 +154,7 @@ final class StrykerReporterFactoryTest extends TestCase
                 null,
                 false,
                 StrykerConfig::forFullReport('foo'),
+                null,
                 null,
                 null,
             ),
@@ -168,6 +173,7 @@ final class StrykerReporterFactoryTest extends TestCase
                 true,
                 StrykerConfig::forBadge('branch'),
                 'summary_json',
+                null,
                 null,
             ),
             StrykerReporter::class,
