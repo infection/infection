@@ -60,6 +60,7 @@ final readonly class FileLocationReporter implements Reporter
     public function report(): void
     {
         $this->collector->reset();
+
         $this->decoratedReporter->report();
 
         $filePaths = $this->collector->getFilePaths();
@@ -83,6 +84,7 @@ final readonly class FileLocationReporter implements Reporter
             return;
         }
 
+        // for the case when no file reporters are configured and `--show-mutations` is not used
         if ($this->numberOfShownMutations === 0) {
             $this->output->writeln(['', 'Note: to see escaped mutants run Infection with "--show-mutations=20" or configure file reporters.']);
         }

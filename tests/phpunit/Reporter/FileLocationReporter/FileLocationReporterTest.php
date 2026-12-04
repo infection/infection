@@ -60,7 +60,13 @@ final class FileLocationReporterTest extends TestCase
         $collector->collect('previous.svg');
 
         $output = new BufferedOutput();
-        $reporter = new FileLocationReporter(new InvokableReporter(), $output, null, $collector);
+
+        $reporter = new FileLocationReporter(
+            new InvokableReporter(),
+            $output,
+            null,
+            $collector,
+        );
         $reporter->report();
 
         $this->assertSame('', $output->fetch());
