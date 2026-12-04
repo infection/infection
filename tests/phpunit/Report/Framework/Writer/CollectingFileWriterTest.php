@@ -49,14 +49,20 @@ final class CollectingFileWriterTest extends TestCase
     public function test_it_collects_the_path_after_writing_the_file(): void
     {
         $filePath = '/path/to/report.txt';
+
         $fileSystem = $this->createMock(FileSystem::class);
         $fileSystem
             ->expects($this->once())
             ->method('dumpFile')
             ->with($filePath, 'report content')
         ;
+
         $collector = new ReportFilePathCollector();
-        $writer = new CollectingFileWriter(new FileWriter($fileSystem, $filePath), $collector);
+
+        $writer = new CollectingFileWriter(
+            new FileWriter($fileSystem, $filePath),
+            $collector,
+        );
 
         $writer->write('report content');
 
@@ -66,9 +72,15 @@ final class CollectingFileWriterTest extends TestCase
     public function test_it_skips_collection_when_writing_fails(): void
     {
         $failure = new IOException('Cannot write the report.');
+
         $fileSystem = $this->createStub(FileSystem::class);
-        $fileSystem->method('dumpFile')->willThrowException($failure);
+        $fileSystem
+            ->method('dumpFile')
+            ->willThrowException($failure)
+        ;
+
         $collector = new ReportFilePathCollector();
+
         $writer = new CollectingFileWriter(
             new FileWriter($fileSystem, '/path/to/report.txt'),
             $collector,

@@ -71,7 +71,10 @@ final class FileWriterTest extends TestCase
             ->with($filePath, $expected)
         ;
 
-        $writer = new FileWriter($fileSystemMock, $filePath);
+        $writer = new FileWriter(
+            $fileSystemMock,
+            $filePath,
+        );
         $writer->write($contentOrLines);
     }
 

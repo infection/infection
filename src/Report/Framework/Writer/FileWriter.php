@@ -52,11 +52,6 @@ final readonly class FileWriter implements ReportWriter
     ) {
     }
 
-    public function getFilePath(): string
-    {
-        return $this->filePath;
-    }
-
     /**
      * @throws IOException
      */
@@ -70,5 +65,10 @@ final readonly class FileWriter implements ReportWriter
             );
 
         $this->filesystem->dumpFile($this->filePath, $contents);
+    }
+
+    public function getFilePath(): string
+    {
+        return $this->filePath;
     }
 }

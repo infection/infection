@@ -44,12 +44,15 @@ final class ReportFilePathCollectorTest extends TestCase
 {
     public function test_it_collects_file_paths_in_write_order(): void
     {
-        $collector = new ReportFilePathCollector();
-        $collector->collect('summary.txt');
-        $collector->collect('badge.svg');
-        $collector->collect('details.json');
+        $expected = ['summary.txt', 'badge.svg', 'details.json'];
 
-        $this->assertSame(['summary.txt', 'badge.svg', 'details.json'], $collector->getFilePaths());
+        $collector = new ReportFilePathCollector();
+
+        foreach ($expected as $file) {
+            $collector->collect($file);
+        }
+
+        $this->assertSame($expected, $collector->getFilePaths());
 
         $collector->reset();
 

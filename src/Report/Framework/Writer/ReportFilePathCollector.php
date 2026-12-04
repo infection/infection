@@ -36,7 +36,7 @@ declare(strict_types=1);
 namespace Infection\Report\Framework\Writer;
 
 /**
- * Collects successfully written report paths in write order.
+ * Collects successfully written report paths in the write order.
  *
  * @internal
  */

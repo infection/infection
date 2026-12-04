@@ -59,6 +59,7 @@ final readonly class CollectingFileWriter implements ReportWriter
     {
         $this->collector->recordWriteAttempt();
         $this->decoratedWriter->write($contentOrLines);
+
         $this->collector->collect($this->decoratedWriter->getFilePath());
     }
 }
