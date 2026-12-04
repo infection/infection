@@ -35,6 +35,9 @@ declare(strict_types=1);
 
 namespace Infection\Configuration\Entry;
 
+use Infection\Metrics\Percentage\PercentageThresholds;
+use Infection\Report\SVG\SvgBadgeMetric;
+
 /**
  * @internal
  */
@@ -42,6 +45,9 @@ final readonly class SvgBadgeConfig
 {
     public function __construct(
         public string $filePath,
+        public PercentageThresholds $thresholds,
+        public SvgBadgeMetric $metric = SvgBadgeMetric::MSI,
+        public ?string $label = null,
     ) {
     }
 }
