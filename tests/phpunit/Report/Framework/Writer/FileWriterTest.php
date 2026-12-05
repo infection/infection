@@ -44,6 +44,16 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(FileWriter::class)]
 final class FileWriterTest extends TestCase
 {
+    public function test_it_exposes_its_file_path(): void
+    {
+        $filePath = '/path/to/events.jsonl';
+        $fileSystem = $this->createStub(FileSystem::class);
+
+        $writer = new FileWriter($fileSystem, $filePath);
+
+        $this->assertSame($filePath, $writer->getFilePath());
+    }
+
     /**
      * @param iterable<string>|string $contentOrLines
      */
@@ -61,10 +71,7 @@ final class FileWriterTest extends TestCase
             ->with($filePath, $expected)
         ;
 
-        $writer = new FileWriter(
-            $fileSystemMock,
-            $filePath,
-        );
+        $writer = new FileWriter($fileSystemMock, $filePath);
         $writer->write($contentOrLines);
     }
 
