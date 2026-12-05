@@ -35,10 +35,9 @@ declare(strict_types=1);
 
 namespace Infection\Reporter;
 
-use Generator;
+use Infection\Report\Framework\Writer\ReportFilePathCollector;
 use function sprintf;
 use function str_repeat;
-use function str_starts_with;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
@@ -54,53 +53,40 @@ final readonly class FileLocationReporter implements Reporter
         private Reporter $decoratedReporter,
         private OutputInterface $output,
         private ?int $numberOfShownMutations,
+        private ReportFilePathCollector $collector,
     ) {
     }
 
     public function report(): void
     {
+        $this->collector->reset();
+
         $this->decoratedReporter->report();
 
-        $hasReporters = false;
-        $hasWrittenFiles = false;
+        $filePaths = $this->collector->getFilePaths();
 
-        foreach ($this->getFileReporters($this->decoratedReporter) as $fileReporter) {
-            $hasReporters = true;
-
-            if (!$fileReporter->hasWrittenFile()) {
-                continue;
-            }
-
-            if (!$hasWrittenFiles) {
-                $this->output->writeln(['', 'Generated Reports:']);
-            }
-            $this->output->writeln(
-                $this->addIndentation(sprintf('- %s', $fileReporter->getFilePath())),
-            );
-            $hasWrittenFiles = true;
+        if (
+            $filePaths === []
+            && $this->collector->hasAttemptedWrite()
+        ) {
+            return;
         }
 
-        if ($hasReporters) {
+        if ($filePaths !== []) {
+            $this->output->writeln(['', 'Generated Reports:']);
+
+            foreach ($filePaths as $filePath) {
+                $this->output->writeln(
+                    $this->addIndentation(sprintf('- %s', $filePath)),
+                );
+            }
+
             return;
         }
 
         // for the case when no file reporters are configured and `--show-mutations` is not used
         if ($this->numberOfShownMutations === 0) {
             $this->output->writeln(['', 'Note: to see escaped mutants run Infection with "--show-mutations=20" or configure file reporters.']);
-        }
-    }
-
-    /**
-     * @return Generator<FileReporter>
-     */
-    private function getFileReporters(Reporter ...$reporters): Generator
-    {
-        foreach ($reporters as $reporter) {
-            if ($reporter instanceof FederatedReporter) {
-                yield from $this->getFileReporters(...$reporter->reporters);
-            } elseif ($reporter instanceof FileReporter && !str_starts_with($reporter->getFilePath(), 'php://')) {
-                yield $reporter;
-            }
         }
     }
 
