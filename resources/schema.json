@@ -134,8 +134,53 @@
                     "definition": "Summary JSON log file, which contains only the statistics from the complete JSON file."
                 },
                 "svgBadge": {
-                    "type": "string",
-                    "description": "Path to an SVG badge showing the Mutation Score Indicator."
+                    "description": "SVG badge showing a mutation score. Supply a file path or use an object to configure the path, label, metric, and color thresholds.",
+                    "oneOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "object",
+                            "required": ["path"],
+                            "additionalProperties": false,
+                            "properties": {
+                                "path": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Path to the SVG badge file."
+                                },
+                                "label": {
+                                    "type": "string",
+                                    "description": "Text shown next to the score. Defaults to the label for the selected metric."
+                                },
+                                "metric": {
+                                    "type": "string",
+                                    "enum": ["msi", "covered-msi"],
+                                    "default": "msi",
+                                    "description": "Score shown by the badge. Choose MSI or Covered Code MSI."
+                                },
+                                "thresholds": {
+                                    "type": "object",
+                                    "description": "Set the minimum scores for the yellow and green bands. An omitted threshold moves if needed to keep the yellow threshold at or below green.",
+                                    "additionalProperties": false,
+                                    "properties": {
+                                        "medium": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 100,
+                                            "description": "Minimum mutation score for the yellow badge."
+                                        },
+                                        "high": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 100,
+                                            "description": "Minimum mutation score for the green badge."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ]
                 }
             }
         },

@@ -51,7 +51,9 @@ use Infection\Configuration\Entry\StrykerConfig;
 use Infection\Configuration\Entry\SvgBadgeConfig;
 use Infection\Configuration\Schema\SchemaConfiguration;
 use Infection\Configuration\Schema\SchemaConfigurationFactory;
+use Infection\Metrics\Percentage\PercentageThresholds;
 use Infection\Mutator\ProfileList;
+use Infection\Report\SVG\SvgBadgeMetric;
 use Infection\TestFramework\TestFrameworkTypes;
 use InvalidArgumentException;
 use JsonSchema\Validator;
@@ -116,7 +118,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
     }
 
     #[DataProvider('svgBadgeStreamProvider')]
-    public function test_it_rejects_php_streams_for_the_svg_badge(string $destination): void
+    public function test_it_rejects_php_streams_for_the_svg_badge(string|stdClass $destination): void
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('The "logs.svgBadge" option requires a file path.');
@@ -134,6 +136,78 @@ final class SchemaConfigurationFactoryTest extends TestCase
         yield 'standard output' => ['php://stdout'];
 
         yield 'stream with whitespace and mixed case' => ['  PHP://stderr  '];
+
+        yield 'stream path in object form' => [(object) ['path' => 'php://stdout']];
+    }
+
+    #[DataProvider('svgBadgeConfigProvider')]
+    public function test_it_loads_svg_badge_objects(stdClass $badge, SvgBadgeConfig $expected): void
+    {
+        $rawConfig = (object) [
+            'source' => (object) ['directories' => ['src']],
+            'logs' => (object) ['svgBadge' => $badge],
+        ];
+        $this->assertJsonIsSchemaValid($rawConfig);
+
+        $config = (new SchemaConfigurationFactory())->create('/path/to/config', $rawConfig);
+
+        $this->assertEquals($expected, $config->logs->svgBadge);
+    }
+
+    public static function svgBadgeConfigProvider(): iterable
+    {
+        yield 'path with default thresholds' => [
+            json_decode('{"path":"badge.svg"}'),
+            new SvgBadgeConfig('badge.svg', PercentageThresholds::create()),
+        ];
+
+        yield 'custom label and covered MSI' => [
+            json_decode('{"path":"badge.svg","label":"API & UI","metric":"covered-msi"}'),
+            new SvgBadgeConfig(
+                'badge.svg',
+                PercentageThresholds::create(),
+                SvgBadgeMetric::COVERED_MSI,
+                'API & UI',
+            ),
+        ];
+
+        yield 'medium threshold override' => [
+            json_decode('{"path":"badge.svg","thresholds":{"medium":60.5}}'),
+            new SvgBadgeConfig('badge.svg', PercentageThresholds::create(medium: 60.5)),
+        ];
+
+        yield 'high threshold override' => [
+            json_decode('{"path":"badge.svg","thresholds":{"high":80}}'),
+            new SvgBadgeConfig('badge.svg', PercentageThresholds::create(high: 80.)),
+        ];
+
+        yield 'high threshold below the default medium threshold' => [
+            json_decode('{"path":"badge.svg","thresholds":{"high":40}}'),
+            new SvgBadgeConfig('badge.svg', PercentageThresholds::create(40., 40.)),
+        ];
+
+        yield 'medium threshold above the default high threshold' => [
+            json_decode('{"path":"badge.svg","thresholds":{"medium":95}}'),
+            new SvgBadgeConfig('badge.svg', PercentageThresholds::create(95., 95.)),
+        ];
+
+        yield 'both thresholds overridden' => [
+            json_decode('{"path":" badge.svg ","thresholds":{"medium":30,"high":75}}'),
+            new SvgBadgeConfig('badge.svg', PercentageThresholds::create(30., 75.)),
+        ];
+    }
+
+    public function test_it_rejects_a_blank_path_in_an_svg_badge_object(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('The "logs.svgBadge.path" option requires a file path.');
+
+        $rawConfig = (object) [
+            'source' => (object) ['directories' => ['src']],
+            'logs' => (object) ['svgBadge' => (object) ['path' => '  ']],
+        ];
+
+        (new SchemaConfigurationFactory())->create('/path/to/config', $rawConfig);
     }
 
     public static function provideRawConfig(): iterable
@@ -621,7 +695,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
                     null,
                     null,
                     null,
-                    new SvgBadgeConfig('badge.svg'),
+                    new SvgBadgeConfig('badge.svg', PercentageThresholds::create()),
                 ),
             ]),
         ];
@@ -664,7 +738,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
                     StrykerConfig::forBadge('master'),
                     'summary.json',
                     'debug-events.jsonl',
-                    new SvgBadgeConfig('badge.svg'),
+                    new SvgBadgeConfig('badge.svg', PercentageThresholds::create()),
                 ),
             ]),
         ];
@@ -757,7 +831,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
                     StrykerConfig::forBadge('master'),
                     'summary.json',
                     'debug-events.jsonl',
-                    new SvgBadgeConfig('badge.svg'),
+                    new SvgBadgeConfig('badge.svg', PercentageThresholds::create()),
                 ),
             ]),
         ];
@@ -2646,7 +2720,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
                     StrykerConfig::forBadge('master'),
                     'summary.json',
                     'debug-events.jsonl',
-                    new SvgBadgeConfig('badge.svg'),
+                    new SvgBadgeConfig('badge.svg', PercentageThresholds::create()),
                 ),
                 'tmpDir' => 'custom-tmp',
                 'phpunit' => new PhpUnit(

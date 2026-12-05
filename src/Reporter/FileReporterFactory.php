@@ -38,13 +38,13 @@ namespace Infection\Reporter;
 use Infection\Configuration\Entry\Logs;
 use Infection\Console\LogVerbosity;
 use Infection\Metrics\MetricsCalculator;
-use Infection\Metrics\Percentage\PercentageThresholds;
 use Infection\Metrics\ResultsCollector;
 use Infection\Report\ComposableReporter;
 use Infection\Report\Framework\Writer\CollectingFileWriter;
 use Infection\Report\Framework\Writer\FileWriter;
 use Infection\Report\Framework\Writer\ReportFilePathCollector;
 use Infection\Report\SVG\SvgBadgeDataProducer;
+use Infection\Report\SVG\SvgBadgeMetric;
 use Infection\Reporter\Html\HtmlFileReporter;
 use Infection\Reporter\Html\StrykerHtmlReportBuilder;
 use Psr\Log\LoggerInterface;
@@ -85,10 +85,16 @@ class FileReporterFactory
         $svgBadge = $logConfig->svgBadge;
 
         if ($svgBadge !== null) {
+            $getScore = match ($svgBadge->metric) {
+                SvgBadgeMetric::MSI => $this->metricsCalculator->getMutationScoreIndicator(...),
+                SvgBadgeMetric::COVERED_MSI => $this->metricsCalculator->getCoveredCodeMutationScoreIndicator(...),
+            };
+
             $reporters[] = new ComposableReporter(
                 new SvgBadgeDataProducer(
-                    $this->metricsCalculator->getMutationScoreIndicator(...),
-                    PercentageThresholds::create(),
+                    $getScore,
+                    $svgBadge->thresholds,
+                    $svgBadge->metric->resolveLabel($svgBadge->label),
                 ),
                 new CollectingFileWriter(
                     new FileWriter($this->filesystem, $svgBadge->filePath),

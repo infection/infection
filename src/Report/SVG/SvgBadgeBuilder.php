@@ -35,9 +35,16 @@ declare(strict_types=1);
 
 namespace Infection\Report\SVG;
 
+use const ENT_DISALLOWED;
+use const ENT_QUOTES;
+use const ENT_SUBSTITUTE;
+use const ENT_XML1;
+use function htmlspecialchars;
 use Infection\CannotBeInstantiated;
 use Infection\Metrics\Percentage\PercentageLevel;
 use function intdiv;
+use function mb_strwidth;
+use function Safe\preg_match_all;
 use function sprintf;
 use function uniqid;
 
@@ -56,6 +63,16 @@ final class SvgBadgeBuilder
     use CannotBeInstantiated;
 
     private const int DEFAULT_LABEL_WIDTH = 96;
+
+    private const int LABEL_PADDING = 10;
+
+    private const int LABEL_GLYPH_WIDTH = 7;
+
+    private const int NARROW_GLYPH_WIDTH_REDUCTION = 3;
+
+    private const int UPPERCASE_GLYPH_EXTRA_WIDTH = 2;
+
+    private const int WIDE_GLYPH_EXTRA_WIDTH = 4;
 
     private const int SCORE_WIDTH = 44;
 
@@ -88,16 +105,26 @@ final class SvgBadgeBuilder
         </svg>
         SVG;
 
-    public static function build(float $displayedMsi, PercentageLevel $scoreLevel): string
-    {
-        $labelWidth = self::DEFAULT_LABEL_WIDTH;
+    public static function build(
+        float $displayedMsi,
+        PercentageLevel $scoreLevel,
+        string $label,
+    ): string {
+        // Estimate the width at 11px using narrower and wider glyphs in the badge fonts.
+        $labelWidth = $label === SvgBadgeMetric::MSI_LABEL
+            ? self::DEFAULT_LABEL_WIDTH
+            : self::LABEL_PADDING
+                + self::LABEL_GLYPH_WIDTH * mb_strwidth($label, 'UTF-8')
+                - self::NARROW_GLYPH_WIDTH_REDUCTION * preg_match_all("/[ !',.:;Iijlt|]/", $label)
+                + self::UPPERCASE_GLYPH_EXTRA_WIDTH * preg_match_all('/[A-HKLN-VX-Z]/', $label)
+                + self::WIDE_GLYPH_EXTRA_WIDTH * preg_match_all('/[MWmw@%&]|—/', $label);
         $clipId = uniqid('r', more_entropy: true);
 
         return sprintf(
             self::TEMPLATE,
             $displayedMsi . '%',
             self::BACKGROUND_COLORS[$scoreLevel->value],
-            'mutation score',
+            htmlspecialchars($label, ENT_QUOTES | ENT_XML1 | ENT_SUBSTITUTE | ENT_DISALLOWED, 'UTF-8'),
             $labelWidth + self::SCORE_WIDTH,
             $labelWidth,
             intdiv($labelWidth, self::CENTER_DIVISOR),
