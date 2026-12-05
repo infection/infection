@@ -38,7 +38,12 @@ namespace Infection\Tests\Reporter\FileLocationReporter;
 use Closure;
 use Infection\FileSystem\DummyFileSystem;
 use Infection\Framework\Str;
+use Infection\Metrics\Percentage\PercentageThresholds;
+use Infection\Report\ComposableReporter;
+use Infection\Report\Framework\Writer\CollectingFileWriter;
+use Infection\Report\Framework\Writer\FileWriter;
 use Infection\Report\Framework\Writer\ReportFilePathCollector;
+use Infection\Report\SVG\SvgBadgeDataProducer;
 use Infection\Reporter\FederatedReporter;
 use Infection\Reporter\FileLocationReporter;
 use Infection\Reporter\FileReporter;
@@ -251,6 +256,16 @@ final class FileLocationReporterTest extends TestCase
                         new FakeLogger(),
                         $collector,
                     ),
+                    new ComposableReporter(
+                        new SvgBadgeDataProducer(
+                            static fn (): float => 0.,
+                            PercentageThresholds::create(),
+                        ),
+                        new CollectingFileWriter(
+                            new FileWriter(new DummyFileSystem(), 'badge.svg'),
+                            $collector,
+                        ),
+                    ),
                     new InvokableReporter(
                         static fn () => $output->writeln('DecoratedReporter #2'),
                     ),
@@ -275,6 +290,7 @@ final class FileLocationReporterTest extends TestCase
                 Generated Reports:
                          - report1.txt
                          - report2.txt
+                         - badge.svg
                          - report3.txt
 
                 EOF,
