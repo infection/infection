@@ -35,7 +35,10 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Reporter;
 
+use Infection\FileSystem\DummyFileSystem;
 use Infection\Framework\Str;
+use Infection\Reporter\FederatedReporter;
+use Infection\Reporter\FileLocationReporter;
 use Infection\Reporter\FileReporter;
 use Infection\Tests\FileSystem\FileSystemTestCase;
 use Infection\Tests\Fixtures\Reporter\DummyLineMutationTestingResultsReporter;
@@ -43,16 +46,19 @@ use Infection\Tests\Logger\DummyLogger;
 use const PHP_EOL;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
 use Psr\Log\LogLevel;
 use function Safe\ob_get_clean;
 use function Safe\ob_start;
+use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\Filesystem\Filesystem;
 
 #[AllowMockObjectsWithoutExpectations]
 #[Group('integration')]
+#[CoversClass(FileLocationReporter::class)]
 #[CoversClass(FileReporter::class)]
 final class FileReporterTest extends FileSystemTestCase
 {
@@ -179,5 +185,61 @@ final class FileReporterTest extends FileSystemTestCase
             ],
             $this->logger->getLogs(),
         );
+    }
+
+    #[DataProvider('failedWriteProvider')]
+    public function test_it_omits_paths_after_failed_writes(bool $withSuccessfulReport, string $expected): void
+    {
+        $this->fileSystemMock
+            ->expects($this->exactly(2))
+            ->method('dumpFile')
+            ->willReturnOnConsecutiveCalls(
+                null,
+                $this->throwException(new IOException('Cannot write the report.')),
+            )
+        ;
+
+        $failedReporter = new FileReporter(
+            'failed.txt',
+            $this->fileSystemMock,
+            new DummyLineMutationTestingResultsReporter([]),
+            $this->logger,
+        );
+        $fileReporters = [$failedReporter];
+
+        if ($withSuccessfulReport) {
+            $fileReporters[] = new FileReporter(
+                'written.txt',
+                new DummyFileSystem(),
+                new DummyLineMutationTestingResultsReporter([]),
+                $this->logger,
+            );
+        }
+
+        $output = new BufferedOutput();
+        $reporter = new FileLocationReporter(new FederatedReporter(...$fileReporters), $output, 0);
+
+        $reporter->report();
+        $output->fetch();
+
+        $reporter->report();
+        $actual = $output->fetch();
+
+        $this->assertSame($expected, Str::toUnixLineEndings($actual));
+    }
+
+    public static function failedWriteProvider(): iterable
+    {
+        yield 'only one write failed' => [
+            true,
+            <<<'EOF'
+
+                Generated Reports:
+                         - written.txt
+
+                EOF,
+        ];
+
+        yield 'the only write failed' => [false, ''];
     }
 }
