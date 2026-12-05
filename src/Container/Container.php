@@ -136,6 +136,7 @@ use Infection\Process\SymfonyProcessShellCommandRunner;
 use Infection\Report\ComposableReporter;
 use Infection\Report\DebugEventsDataProducer;
 use Infection\Report\Framework\Writer\FileWriter;
+use Infection\Report\Framework\Writer\ReportFilePathCollector;
 use Infection\Reporter\AdvisoryReporter;
 use Infection\Reporter\FederatedReporter;
 use Infection\Reporter\FileLocationReporter;
@@ -501,6 +502,7 @@ final class Container extends DIContainer
                 $output = $container->getOutput();
                 $config = $container->getConfiguration();
                 $debugEventsFilePath = $config->logs->debugEventsLogFilePath;
+                $reportFilePathCollector = new ReportFilePathCollector();
 
                 $reporter = new FederatedReporter(
                     ...array_filter([
@@ -524,7 +526,8 @@ final class Container extends DIContainer
                         new AdvisoryReporter($output),
                         $container->get(AgentGuidanceReporterBuilder::class)->build(),
                         $container->getFileReporterFactory()->createFromConfiguration(
-                            $container->getConfiguration()->logs,
+                            $config->logs,
+                            $reportFilePathCollector,
                         ),
                         $container->getStrykerLoggerFactory()->createFromLogEntries(
                             $container->getConfiguration()->logs,
@@ -547,6 +550,7 @@ final class Container extends DIContainer
                     $reporter,
                     $output,
                     $config->numberOfShownMutations,
+                    $reportFilePathCollector,
                 );
             },
             TargetDetectionStatusesProvider::class => static function (self $container): TargetDetectionStatusesProvider {

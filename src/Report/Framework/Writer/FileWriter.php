@@ -52,6 +52,11 @@ final readonly class FileWriter implements ReportWriter
     ) {
     }
 
+    public function getFilePath(): string
+    {
+        return $this->filePath;
+    }
+
     /**
      * @throws IOException
      */
