@@ -41,7 +41,7 @@ use PhpParser\Node;
 final class NodeDumperScenario
 {
     /**
-     * @param list<Node>|Node $node
+     * @param list<Node>|Node|string $node
      */
     public function __construct(
         public array|Node|string $node,

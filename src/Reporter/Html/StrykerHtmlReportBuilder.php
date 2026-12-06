@@ -216,8 +216,6 @@ final readonly class StrykerHtmlReportBuilder
 
             $originalCode = file_get_contents($path);
 
-            Assert::string($originalCode);
-
             $files[$relativePath] = [
                 'language' => 'php',
                 'source' => file_get_contents($path),

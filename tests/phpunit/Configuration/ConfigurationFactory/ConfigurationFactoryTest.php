@@ -1661,7 +1661,7 @@ final class ConfigurationFactoryTest extends TestCase
                             'tests/FooTest.php',
                             'Differ::diff',
                             'UnifiedDiffOutputBuilder',
-                            'Infection\\Differ\\Differ::diffToArray',
+                            Differ::class . '::diffToArray',
                             'calculateInvoiceTotal',
                             'App\Billing\calculateInvoiceTotal',
                             '\calculateInvoiceTotal',

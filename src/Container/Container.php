@@ -197,6 +197,8 @@ use Webmozart\Assert\Assert;
 
 /**
  * @internal
+ *
+ * @mago-ignore analysis:unhandled-thrown-type
  */
 final class Container extends DIContainer
 {

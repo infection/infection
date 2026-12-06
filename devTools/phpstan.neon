@@ -146,14 +146,16 @@ parameters:
             message: '#Return type \((void|mixed)\) of method .*(Visitor|Traverser).* should be compatible with return type .* of method PhpParser\\Node.*#'
             path: ../tests/*
         -
-            message: '#^Function ini_get is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\ini_get;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
-            identifier: theCodingMachineSafe.function
-            count: 2
-            path: ../tests/phpunit/Process/OriginalPhpProcessTest.php
-        -
             message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertTrue\(\) with true will always evaluate to true\.$#'
             count: 1
             path: ../tests/phpunit/Process/Runner/DryProcessRunnerTest.php
+
+        # These tests launch PHP subprocesses through OriginalPhpProcess and
+        # SymfonyProcessShellCommandRunner, which the I/O rule does not detect.
+        -
+            identifier: phpat.testPHPUnitTestsNotRequiringIoDoNotBelongToIntegrationGroup
+            count: 1
+            path: ../tests/phpunit/Process/OriginalPhpProcess/OriginalPhpProcessTest.php
 
         # SourceSymbolMatcher requires an enriched AST and is covered by ExcludeNonSelectedSourceNodesVisitorTest.
         -
