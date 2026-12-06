@@ -70,7 +70,7 @@ final class MutatorProvider
     /**
      * @var string[]|null
      */
-    private static $configurableMutatorClasses;
+    private static ?array $configurableMutatorClasses = null;
 
     public static function provideMutatorClasses(): iterable
     {
@@ -82,6 +82,9 @@ final class MutatorProvider
         yield from self::$mutatorClasses;
     }
 
+    /**
+     * @return iterable<string>
+     */
     public static function provideConcreteMutatorClasses(): iterable
     {
         self::$concreteMutatorClasses ??= ConcreteClassReflector::filterByConcreteClasses(
@@ -94,13 +97,15 @@ final class MutatorProvider
     public static function provideConfigurableMutatorClasses(): iterable
     {
         if (self::$configurableMutatorClasses === null) {
-            self::$configurableMutatorClasses = [];
+            $configurableMutatorClasses = [];
 
             foreach (self::provideConcreteMutatorClasses() as $mutatorClassName) {
                 if (in_array(ConfigurableMutator::class, class_implements($mutatorClassName), true)) {
-                    self::$configurableMutatorClasses[] = $mutatorClassName;
+                    $configurableMutatorClasses[] = $mutatorClassName;
                 }
             }
+
+            self::$configurableMutatorClasses = $configurableMutatorClasses;
         }
 
         yield from self::$configurableMutatorClasses;

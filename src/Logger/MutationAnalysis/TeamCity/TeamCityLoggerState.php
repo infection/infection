@@ -229,7 +229,7 @@ final class TeamCityLoggerState
             );
         }
 
-        $remainingTestIds = array_keys($this->remainingTestIdsByTestSuiteSourceFilePath[$testSuite->sourceFilePath] ?? []);
+        $remainingTestIds = array_keys($this->remainingTestIdsByTestSuiteSourceFilePath[$testSuite->sourceFilePath]);
 
         Assert::count(
             $remainingTestIds,
