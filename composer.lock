@@ -2565,16 +2565,16 @@
     "packages-dev": [
         {
             "name": "carthage-software/mago",
-            "version": "1.62.0",
+            "version": "1.65.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/carthage-software/mago.git",
-                "reference": "a3b664d613131d9df140c51977c1e3fc633d3baa"
+                "reference": "0504138c2116643a55699cf8ab1d5bcb14686880"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/carthage-software/mago/zipball/a3b664d613131d9df140c51977c1e3fc633d3baa",
-                "reference": "a3b664d613131d9df140c51977c1e3fc633d3baa",
+                "url": "https://api.github.com/repos/carthage-software/mago/zipball/0504138c2116643a55699cf8ab1d5bcb14686880",
+                "reference": "0504138c2116643a55699cf8ab1d5bcb14686880",
                 "shasum": ""
             },
             "require": {
@@ -2617,7 +2617,7 @@
             ],
             "support": {
                 "issues": "https://github.com/carthage-software/mago/issues",
-                "source": "https://github.com/carthage-software/mago/tree/1.62.0"
+                "source": "https://github.com/carthage-software/mago/tree/1.65.0"
             },
             "funding": [
                 {
@@ -2625,8 +2625,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-30T00:57:28+00:00",
-            "published-time": "2026-11-30T00:57:47+00:00"
+            "time": "2026-12-05T21:38:14+00:00",
+            "published-time": "2026-12-05T21:41:20+00:00"
         },
         {
             "name": "doctrine/annotations",
