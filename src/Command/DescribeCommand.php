@@ -38,7 +38,6 @@ namespace Infection\Command;
 use function array_key_exists;
 use function array_keys;
 use Infection\Console\IO;
-use Infection\Mutator\Definition;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorResolver;
 use Infection\Mutator\ProfileList;
@@ -88,17 +87,7 @@ final class DescribeCommand extends BaseCommand
 
         Assert::subclassOf($mutatorClass, Mutator::class);
 
-        /** @var Definition $definition */
         $definition = $mutatorClass::getDefinition();
-
-        if ($definition === null) {
-            $io->error(sprintf(
-                'Mutator "%s" does not have a definition',
-                $mutator,
-            ));
-
-            return false;
-        }
 
         $io->writeln('Mutator Category: ' . $definition->getCategory());
         $io->writeln(['', 'Description:']);

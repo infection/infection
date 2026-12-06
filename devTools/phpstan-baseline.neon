@@ -1395,12 +1395,6 @@ parameters:
 			path: ../tests/phpunit/Mutator/Extensions/BCMathConfigTest.php
 
 		-
-			rawMessage: 'Parameter #1 $callback of function array_map expects (callable(int<1, max>): mixed)|null, Closure(string): non-falsy-string given.'
-			identifier: argument.type
-			count: 1
-			path: ../tests/phpunit/Mutator/Extensions/BCMathTest.php
-
-		-
 			rawMessage: 'Parameter #1 $settings of class Infection\Mutator\Extensions\MBStringConfig constructor expects array<string, bool>, array<string, string> given.'
 			identifier: argument.type
 			count: 1
