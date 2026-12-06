@@ -1,0 +1,17 @@
+{
+    "$schema": "../../../resources/schema.json",
+    "timeout": 25,
+    "staticAnalysisTool": "phpstan",
+    "source": {
+        "directories": [
+            "src"
+        ]
+    },
+    "mutators": {
+        "Plus": true
+    },
+    "logs": {
+        "summary": "infection.log"
+    },
+    "tmpDir": "."
+}
