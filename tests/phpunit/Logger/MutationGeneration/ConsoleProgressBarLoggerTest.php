@@ -101,6 +101,7 @@ final class ConsoleProgressBarLoggerTest extends TestCase
         );
 
         $logger->start(1);
+
         $output->fetch();
 
         if ($withDiagnostics) {
