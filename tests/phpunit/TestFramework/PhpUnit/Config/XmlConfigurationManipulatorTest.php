@@ -1160,7 +1160,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             $this->assertSame(
                 $initialInternalErrors,
                 $actual,
-                'Schema validation must restore the caller\'s libxml error-handling setting, even when it throws.',
+                "Schema validation must restore the caller's libxml error-handling setting, even when it throws.",
             );
             $this->assertSame(
                 [],

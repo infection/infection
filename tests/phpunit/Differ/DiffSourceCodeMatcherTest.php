@@ -56,7 +56,7 @@ final class DiffSourceCodeMatcherTest extends TestCase
     {
         $matches = $this->diffSourceCodeMatcher->matches($diff, $regex);
 
-        $this->assertSame($expectedMatches, $matches, 'Provided regex does not match the Mutant\'s diff');
+        $this->assertSame($expectedMatches, $matches, "Provided regex does not match the Mutant's diff");
     }
 
     public static function diffRegexProvider(): Generator
