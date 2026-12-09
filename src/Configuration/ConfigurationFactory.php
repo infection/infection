@@ -366,7 +366,7 @@ class ConfigurationFactory
         return implode(
             ' ',
             array_map(
-                static fn ($option): string => '--' . $option,
+                static fn (string $option): string => '--' . $option,
                 explode(' --', ltrim($extraOptions, '-')),
             ),
         );
