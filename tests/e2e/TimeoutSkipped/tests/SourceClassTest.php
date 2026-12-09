@@ -7,7 +7,7 @@ namespace TimeoutSkipped\Test;
 use TimeoutSkipped\SourceClass;
 use PHPUnit\Framework\TestCase;
 
-class SourceClassTest extends TestCase
+final class SourceClassTest extends TestCase
 {
     public function test_it_adds_2_numbers(): void
     {

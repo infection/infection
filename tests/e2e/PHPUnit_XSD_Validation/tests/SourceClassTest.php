@@ -7,7 +7,7 @@ namespace PHPUnit_XSD_Validation\Test;
 use PHPUnit_XSD_Validation\SourceClass;
 use PHPUnit\Framework\TestCase;
 
-class SourceClassTest extends TestCase
+final class SourceClassTest extends TestCase
 {
     public function test_hello()
     {

@@ -9,7 +9,7 @@ use Stream_Wrapper_Execution\SourceClass;
 use PHPUnit\Framework\TestCase;
 use DG\BypassFinals;
 
-class SourceClassTest extends TestCase
+final class SourceClassTest extends TestCase
 {
     public static function setUpBeforeClass(): void
     {

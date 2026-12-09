@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 use ProvideExistingCoverage\SourceClass;
 
 /** @coversNothing */
-class CanaryTest extends TestCase
+final class CanaryTest extends TestCase
 {
     public function test_it_makes_a_file(): void
     {

@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers Infection\E2ETests\PHPUnit_09_3\Covered\Calculator
  */
-class CalculatorTest extends TestCase
+final class CalculatorTest extends TestCase
 {
     private Calculator $calculator;
 

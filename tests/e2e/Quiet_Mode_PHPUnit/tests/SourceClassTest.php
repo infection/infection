@@ -7,7 +7,7 @@ namespace Infection\E2ETests\QuietModePHPUnit\Tests;
 use Infection\E2ETests\QuietModePHPUnit\SourceClass;
 use PHPUnit\Framework\TestCase;
 
-class SourceClassTest extends TestCase
+final class SourceClassTest extends TestCase
 {
     public function test_hello(): void
     {

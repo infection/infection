@@ -7,7 +7,7 @@ namespace PHPUnit_Hidden_Dependency\Test;
 use PHPUnit_Hidden_Dependency\SourceClass;
 use PHPUnit\Framework\TestCase;
 
-class SourceClassTest extends TestCase
+final class SourceClassTest extends TestCase
 {
     private static $counter = 0;
 

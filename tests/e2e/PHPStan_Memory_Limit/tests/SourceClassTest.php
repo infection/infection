@@ -8,7 +8,7 @@ use PHPStan_Memory_Limit\SourceClass;
 use PHPUnit\Framework\TestCase;
 use function array_key_first;
 
-class SourceClassTest extends TestCase
+final class SourceClassTest extends TestCase
 {
     public function test_hello()
     {

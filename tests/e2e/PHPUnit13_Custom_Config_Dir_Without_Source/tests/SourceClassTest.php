@@ -8,7 +8,7 @@ use PHPUnit13CustomConfigDirWithoutSource\ExtraSourceClass;
 use PHPUnit13CustomConfigDirWithoutSource\SourceClass;
 use PHPUnit\Framework\TestCase;
 
-class SourceClassTest extends TestCase
+final class SourceClassTest extends TestCase
 {
     public function test_hello(): void
     {

@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversTrait(LoggerTrait::class)]
 #[CoversClass(UserService::class)]
-class UserServiceTest extends TestCase
+final class UserServiceTest extends TestCase
 {
     private UserService $service;
 

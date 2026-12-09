@@ -9,7 +9,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(Calculator::class)]
-class CalculatorTest extends TestCase
+final class CalculatorTest extends TestCase
 {
     public function test_it_adds_two_numbers(): void
     {

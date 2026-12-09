@@ -4,7 +4,7 @@ namespace MultilineStatement;
 
 use PHPUnit\Framework\TestCase;
 
-class CalculatorTest extends TestCase
+final class CalculatorTest extends TestCase
 {
     /** @var Calculator */
     private $calculator;

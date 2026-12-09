@@ -7,7 +7,7 @@ namespace TimeoutSkippedByFastestTest\Test;
 use PHPUnit\Framework\TestCase;
 use TimeoutSkippedByFastestTest\SourceClass;
 
-class SlowFirstTest extends TestCase
+final class SlowFirstTest extends TestCase
 {
     public function test_it_works_slowly(): void
     {

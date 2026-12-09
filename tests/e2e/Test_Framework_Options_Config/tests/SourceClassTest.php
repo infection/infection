@@ -7,7 +7,7 @@ namespace Test_Framework_Options_Config\Test;
 use PHPUnit\Framework\TestCase;
 use Test_Framework_Options_Config\SourceClass;
 
-class SourceClassTest extends TestCase
+final class SourceClassTest extends TestCase
 {
     public function test_hello()
     {

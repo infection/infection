@@ -7,7 +7,7 @@ namespace Infection\E2ETests\Turbocov\Tests;
 use Infection\E2ETests\Turbocov\Calculator;
 use PHPUnit\Framework\TestCase;
 
-class CalculatorTest extends TestCase
+final class CalculatorTest extends TestCase
 {
     public function test_add(): void
     {
