@@ -208,7 +208,7 @@ final class BCMath implements ConfigurableMutator
     }
 
     /**
-     * @phpstan-param class-string<Node\Expr\BinaryOp> $operator
+     * @param class-string<Node\Expr\BinaryOp> $operator
      *
      * @return Closure(Node\Expr\FuncCall): iterable<Node\Expr\BinaryOp>
      */
