@@ -38,8 +38,13 @@ namespace Infection\Reporter;
 use Infection\Configuration\Entry\Logs;
 use Infection\Console\LogVerbosity;
 use Infection\Metrics\MetricsCalculator;
+use Infection\Metrics\Percentage\PercentageThresholds;
 use Infection\Metrics\ResultsCollector;
+use Infection\Report\ComposableReporter;
+use Infection\Report\Framework\Writer\CollectingFileWriter;
+use Infection\Report\Framework\Writer\FileWriter;
 use Infection\Report\Framework\Writer\ReportFilePathCollector;
+use Infection\Report\SVG\SvgBadgeDataProducer;
 use Infection\Reporter\Html\HtmlFileReporter;
 use Infection\Reporter\Html\StrykerHtmlReportBuilder;
 use Psr\Log\LoggerInterface;
@@ -67,10 +72,37 @@ class FileReporterFactory
 
     public function createFromConfiguration(Logs $logConfig, ReportFilePathCollector $collector): Reporter
     {
+        if ($this->logVerbosity === LogVerbosity::NONE) {
+            return new FederatedReporter();
+        }
+
         $reporters = [];
 
         foreach ($this->createLineReporters($logConfig) as $filePath => $lineLogger) {
             $reporters[] = $this->wrapWithFileLogger($filePath, $lineLogger, $collector);
+        }
+
+        $svgBadge = $logConfig->svgBadge;
+
+        if ($svgBadge !== null) {
+            $reporters[] = new ComposableReporter(
+                new SvgBadgeDataProducer(
+                    $this->metricsCalculator->getMutationScoreIndicator(...),
+                    PercentageThresholds::create(),
+                ),
+                new CollectingFileWriter(
+                    new FileWriter($this->filesystem, $svgBadge->filePath),
+                    $collector,
+                ),
+            );
+        }
+
+        if ($logConfig->getUseGitHubAnnotationsLogger()) {
+            $reporters[] = $this->wrapWithFileLogger(
+                GitHubAnnotationsReporter::DEFAULT_OUTPUT,
+                $this->createGitHubAnnotationsLogger(),
+                $collector,
+            );
         }
 
         return new FederatedReporter(...$reporters);
@@ -81,10 +113,6 @@ class FileReporterFactory
      */
     private function createLineReporters(Logs $logConfig): iterable
     {
-        if ($this->logVerbosity === LogVerbosity::NONE) {
-            return;
-        }
-
         if ($logConfig->getTextLogFilePath() !== null) {
             yield $logConfig->getTextLogFilePath() => $this->createTextLogger($logConfig);
         }
@@ -115,10 +143,6 @@ class FileReporterFactory
 
         if ($logConfig->getSummaryJsonLogFilePath() !== null) {
             yield $logConfig->getSummaryJsonLogFilePath() => $this->createSummaryJsonLogger();
-        }
-
-        if ($logConfig->getUseGitHubAnnotationsLogger()) {
-            yield GitHubAnnotationsReporter::DEFAULT_OUTPUT => $this->createGitHubAnnotationsLogger();
         }
     }
 

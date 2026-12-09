@@ -47,6 +47,7 @@ use Infection\Configuration\Entry\PhpStan;
 use Infection\Configuration\Entry\PhpUnit;
 use Infection\Configuration\Entry\Source;
 use Infection\Configuration\Entry\StrykerConfig;
+use Infection\Configuration\Entry\SvgBadgeConfig;
 use Infection\Configuration\PositionalArgumentsClassifier;
 use Infection\Configuration\ProjectDirectoryProvider\ProjectDirectoryProvider;
 use Infection\Configuration\ResolvedSource;
@@ -380,6 +381,20 @@ final class ConfigurationFactoryTest extends TestCase
             $defaultScenario->forValueForDebugEventsLogFilePath(
                 'php://output',
                 'php://output',
+            ),
+        ];
+
+        yield 'svg badge relative path' => [
+            $defaultScenario->forValueForSvgBadgeConfig(
+                new SvgBadgeConfig('var/badge.svg'),
+                new SvgBadgeConfig('/path/to/var/badge.svg'),
+            ),
+        ];
+
+        yield 'svg badge absolute path' => [
+            $defaultScenario->forValueForSvgBadgeConfig(
+                new SvgBadgeConfig('/var/badge.svg'),
+                new SvgBadgeConfig('/var/badge.svg'),
             ),
         ];
 
@@ -1775,6 +1790,7 @@ final class ConfigurationFactoryTest extends TestCase
                             ->withStrykerConfig(StrykerConfig::forFullReport('master'))
                             ->withSummaryJsonLogFilePath('/summary.json')
                             ->withDebugEventsLogFilePath('/debug-events.jsonl')
+                            ->withSvgBadge(new SvgBadgeConfig('/badge.svg'))
                             ->build(),
                     )
                     ->withTmpDir('config/tmp')
@@ -1858,6 +1874,7 @@ final class ConfigurationFactoryTest extends TestCase
                             ->withStrykerConfig(StrykerConfig::forFullReport('master'))
                             ->withSummaryJsonLogFilePath('/summary.json')
                             ->withDebugEventsLogFilePath('/debug-events.jsonl')
+                            ->withSvgBadge(new SvgBadgeConfig('/badge.svg'))
                             ->build(),
                     )
                     ->withLogVerbosity(LogVerbosity::NONE)

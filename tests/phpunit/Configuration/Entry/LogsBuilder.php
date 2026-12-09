@@ -37,6 +37,7 @@ namespace Infection\Tests\Configuration\Entry;
 
 use Infection\Configuration\Entry\Logs;
 use Infection\Configuration\Entry\StrykerConfig;
+use Infection\Configuration\Entry\SvgBadgeConfig;
 
 final class LogsBuilder
 {
@@ -52,6 +53,7 @@ final class LogsBuilder
         private ?StrykerConfig $strykerConfig,
         private ?string $summaryJsonLogFilePath,
         private ?string $debugEventsLogFilePath,
+        private ?SvgBadgeConfig $svgBadge,
     ) {
     }
 
@@ -69,6 +71,7 @@ final class LogsBuilder
             $logs->getStrykerConfig(),
             $logs->getSummaryJsonLogFilePath(),
             $logs->debugEventsLogFilePath,
+            $logs->svgBadge,
         );
     }
 
@@ -86,6 +89,7 @@ final class LogsBuilder
             strykerConfig: null,
             summaryJsonLogFilePath: null,
             debugEventsLogFilePath: null,
+            svgBadge: null,
         );
     }
 
@@ -103,6 +107,7 @@ final class LogsBuilder
             strykerConfig: StrykerConfig::forFullReport('master'),
             summaryJsonLogFilePath: '/var/log/infection/summary.json',
             debugEventsLogFilePath: '/var/log/infection/debug-events.jsonl',
+            svgBadge: new SvgBadgeConfig('/var/log/infection/badge.svg'),
         );
     }
 
@@ -194,6 +199,14 @@ final class LogsBuilder
         return $clone;
     }
 
+    public function withSvgBadge(?SvgBadgeConfig $svgBadge): self
+    {
+        $clone = clone $this;
+        $clone->svgBadge = $svgBadge;
+
+        return $clone;
+    }
+
     public function build(): Logs
     {
         return new Logs(
@@ -208,6 +221,7 @@ final class LogsBuilder
             $this->strykerConfig,
             $this->summaryJsonLogFilePath,
             $this->debugEventsLogFilePath,
+            $this->svgBadge,
         );
     }
 }

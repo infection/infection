@@ -38,12 +38,16 @@ namespace Infection\Tests\Reporter;
 use function array_map;
 use Infection\Configuration\Entry\Logs;
 use Infection\Configuration\Entry\StrykerConfig;
+use Infection\Configuration\Entry\SvgBadgeConfig;
 use Infection\Console\LogVerbosity;
 use Infection\Metrics\MetricsCalculator;
 use Infection\Metrics\ResultsCollector;
+use Infection\Mutant\DetectionStatus;
+use Infection\Report\ComposableReporter;
 use Infection\Report\Framework\Writer\ReportFilePathCollector;
 use Infection\Reporter\DebugFileReporter;
 use Infection\Reporter\FederatedReporter;
+use Infection\Reporter\FileLocationReporter;
 use Infection\Reporter\FileReporter;
 use Infection\Reporter\FileReporterFactory;
 use Infection\Reporter\GitHubActionsLogTextFileReporter;
@@ -58,16 +62,21 @@ use Infection\Reporter\Reporter;
 use Infection\Reporter\SummaryFileReporter;
 use Infection\Reporter\SummaryJsonReporter;
 use Infection\Reporter\TextFileReporter;
+use Infection\Tests\Configuration\Entry\LogsBuilder;
 use Infection\Tests\Fixtures\Logger\FakeLogger;
+use Infection\Tests\Metrics\CreateMutantExecutionResult;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Filesystem\Filesystem;
 
 #[CoversClass(FileReporterFactory::class)]
 final class FileReporterFactoryTest extends TestCase
 {
+    use CreateMutantExecutionResult;
+
     private MetricsCalculator $metricsCalculator;
 
     private ResultsCollector $resultsCollector;
@@ -78,7 +87,7 @@ final class FileReporterFactoryTest extends TestCase
         $this->resultsCollector = new ResultsCollector();
     }
 
-    public function test_it_does_not_create_any_reporter_for_no_verbosity_level_and_no_badge(): void
+    public function test_it_does_not_create_any_reporter_for_no_verbosity_level(): void
     {
         $factory = $this->createReporterFactory(
             LogVerbosity::NONE,
@@ -99,11 +108,50 @@ final class FileReporterFactoryTest extends TestCase
                 null,
                 '/a/file',
                 null,
+                new SvgBadgeConfig('/a/file'),
             ),
             new ReportFilePathCollector(),
         );
 
         $this->assertRegisteredReportersAre([], $reporter);
+    }
+
+    public function test_it_writes_and_lists_the_configured_svg_badge(): void
+    {
+        $this->addMutantExecutionResult($this->metricsCalculator, DetectionStatus::KILLED_BY_TESTS);
+        $this->addMutantExecutionResult($this->metricsCalculator, DetectionStatus::NOT_COVERED);
+
+        $expectedBadge = $this->logicalAnd(
+            $this->stringContains('<title>mutation score: 50%</title>'),
+            $this->stringContains('fill="#dfb317"'),
+        );
+
+        $filesystem = $this->createMock(Filesystem::class);
+        $filesystem
+            ->expects($this->once())
+            ->method('dumpFile')
+            ->with('badge.svg', $expectedBadge)
+        ;
+
+        $factory = $this->createReporterFactory(LogVerbosity::NORMAL, true, true, $filesystem);
+        $logs = LogsBuilder::withMinimalTestData()
+            ->withSvgBadge(new SvgBadgeConfig('badge.svg'))
+            ->build()
+        ;
+
+        $output = new BufferedOutput();
+        $collector = new ReportFilePathCollector();
+        $reporter = new FileLocationReporter(
+            $factory->createFromConfiguration($logs, $collector),
+            $output,
+            null,
+            $collector,
+        );
+        $reporter->report();
+
+        $actual = $output->fetch();
+
+        $this->assertStringContainsString('- badge.svg', $actual);
     }
 
     #[DataProvider('configProvider')]
@@ -142,6 +190,7 @@ final class FileReporterFactoryTest extends TestCase
                 null,
                 null,
                 null,
+                null,
             ),
             [TextFileReporter::class],
         ];
@@ -156,6 +205,7 @@ final class FileReporterFactoryTest extends TestCase
                 null,
                 null,
                 false,
+                null,
                 null,
                 null,
                 null,
@@ -176,6 +226,7 @@ final class FileReporterFactoryTest extends TestCase
                 null,
                 null,
                 null,
+                null,
             ),
             [GitHubActionsLogTextFileReporter::class, GitHubAnnotationsReporter::class],
         ];
@@ -190,6 +241,7 @@ final class FileReporterFactoryTest extends TestCase
                 null,
                 null,
                 false,
+                null,
                 null,
                 null,
                 null,
@@ -210,6 +262,7 @@ final class FileReporterFactoryTest extends TestCase
                 null,
                 null,
                 null,
+                null,
             ),
             [SummaryFileReporter::class],
         ];
@@ -224,6 +277,7 @@ final class FileReporterFactoryTest extends TestCase
                 'debug_file',
                 null,
                 false,
+                null,
                 null,
                 null,
                 null,
@@ -244,6 +298,7 @@ final class FileReporterFactoryTest extends TestCase
                 null,
                 null,
                 null,
+                null,
             ),
             [JsonReporter::class],
         ];
@@ -258,6 +313,7 @@ final class FileReporterFactoryTest extends TestCase
                 null,
                 null,
                 false,
+                null,
                 null,
                 null,
                 null,
@@ -278,6 +334,7 @@ final class FileReporterFactoryTest extends TestCase
                 null,
                 null,
                 null,
+                null,
             ),
             [PerMutatorReporter::class],
         ];
@@ -292,6 +349,7 @@ final class FileReporterFactoryTest extends TestCase
                 null,
                 null,
                 true,
+                null,
                 null,
                 null,
                 null,
@@ -312,8 +370,27 @@ final class FileReporterFactoryTest extends TestCase
                 null,
                 'summary-json',
                 null,
+                null,
             ),
             [SummaryJsonReporter::class],
+        ];
+
+        yield 'svg-badge reporter' => [
+            new Logs(
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                false,
+                null,
+                null,
+                null,
+                new SvgBadgeConfig('svg-badge'),
+            ),
+            [ComposableReporter::class],
         ];
 
         yield 'all reporters' => [
@@ -329,6 +406,7 @@ final class FileReporterFactoryTest extends TestCase
                 StrykerConfig::forBadge('branch'),
                 'summary-json',
                 null,
+                new SvgBadgeConfig('svg-badge'),
             ),
             [
                 TextFileReporter::class,
@@ -339,6 +417,7 @@ final class FileReporterFactoryTest extends TestCase
                 DebugFileReporter::class,
                 PerMutatorReporter::class,
                 SummaryJsonReporter::class,
+                ComposableReporter::class,
                 GitHubAnnotationsReporter::class,
             ],
         ];
@@ -348,11 +427,12 @@ final class FileReporterFactoryTest extends TestCase
         string $logVerbosity,
         bool $debugMode,
         bool $onlyCoveredCode,
+        ?Filesystem $filesystem = null,
     ): FileReporterFactory {
         return new FileReporterFactory(
             $this->metricsCalculator,
             $this->resultsCollector,
-            $this->createStub(Filesystem::class),
+            $filesystem ?? $this->createStub(Filesystem::class),
             $logVerbosity,
             $debugMode,
             $onlyCoveredCode,
