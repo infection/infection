@@ -71,6 +71,7 @@ final class ListSymbolsCommandTest extends TestCase
 
         $application = new Application($container);
         $application->setAutoExit(false);
+
         $tester = new ApplicationTester($application);
 
         $tester->run(
