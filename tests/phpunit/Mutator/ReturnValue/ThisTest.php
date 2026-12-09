@@ -72,7 +72,7 @@ final class ThisTest extends BaseMutatorTestCase
                 PHP,
         ];
 
-        yield 'It does not mutate non \'this\' return statements' => [
+        yield "It does not mutate non 'this' return statements" => [
             MutatorFixturesProvider::getFixtureFileContent(self::class, 'this-return-types.php'),
         ];
     }

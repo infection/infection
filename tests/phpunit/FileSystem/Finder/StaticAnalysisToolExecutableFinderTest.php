@@ -144,7 +144,7 @@ final class StaticAnalysisToolExecutableFinderTest extends FileSystemTestCase
         $this->assertGreaterThan(
             strlen($path),
             strlen($pathAfterTest),
-            'PATH with vendor added is shorter than without it added, make sure it isn\'t overwritten.',
+            "PATH with vendor added is shorter than without it added, make sure it isn't overwritten.",
         );
     }
 

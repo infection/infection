@@ -138,6 +138,7 @@ final class RealPathFilterIteratorTest extends TestCase
 
         $iterator = $files->getIterator();
         $iterator->rewind();
+
         $firstFile = $iterator->current();
 
         $this->assertCount($expectedFilecount, $files);

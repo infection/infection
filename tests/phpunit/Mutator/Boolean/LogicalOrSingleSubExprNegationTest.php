@@ -249,7 +249,7 @@ final class LogicalOrSingleSubExprNegationTest extends BaseMutatorTestCase
             ],
         ];
 
-        yield 'It does not mutate equal\'s expressions' => [
+        yield "It does not mutate equal's expressions" => [
             self::wrapCodeInMethod(
                 <<<'PHP'
                     $var = a() != 1 || b() == 1;
@@ -257,7 +257,7 @@ final class LogicalOrSingleSubExprNegationTest extends BaseMutatorTestCase
             ),
         ];
 
-        yield 'It does not mutate identical\'s expressions' => [
+        yield "It does not mutate identical's expressions" => [
             self::wrapCodeInMethod(
                 <<<'PHP'
                     $var = a() !== 1 || b() === 1;

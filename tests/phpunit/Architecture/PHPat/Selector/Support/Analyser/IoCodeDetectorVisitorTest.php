@@ -54,6 +54,7 @@ final class IoCodeDetectorVisitorTest extends TestCase
         $traverser = new NodeTraverser($visitor);
 
         $traverser->traverse($nodes ?? []);
+
         $actual = $visitor->hasIoOperations();
 
         $this->assertSame($expected, $actual);

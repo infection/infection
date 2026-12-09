@@ -119,6 +119,7 @@ final class EnumBucketTest extends TestCase
         $bucket = EnumBucket::create($enumClassName);
 
         $bucket->takeAll();
+
         $actual = $bucket->takeAll();
 
         $this->assertSame([], $actual);

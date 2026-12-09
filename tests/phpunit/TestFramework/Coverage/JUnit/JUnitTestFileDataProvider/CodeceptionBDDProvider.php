@@ -129,13 +129,13 @@ final class CodeceptionBDDProvider
 
         yield 'test ID of a test with a scenario outline with a placeholder in the scenario title with special characters (ID found in a JUnit report)' => [
             $junitXml,
-            'Calculator: Computing absolute value with label &quot;&lt;label&gt;&quot; | with special chars (\'&quot;#::&amp;), -15, 15',
+            "Calculator: Computing absolute value with label &quot;&lt;label&gt;&quot; | with special chars ('&quot;#::&amp;), -15, 15",
             TestNotFound::class,
         ];
 
         yield 'test ID of a test with a scenario outline with a placeholder in the scenario title with special characters (ID found in a CoverageXML report)' => [
             $junitXml,
-            'calculator:Computing absolute value with label &quot;&lt;label&gt;&quot; | with special chars (\'&quot;#::&amp;), -15, 15',
+            "calculator:Computing absolute value with label &quot;&lt;label&gt;&quot; | with special chars ('&quot;#::&amp;), -15, 15",
             TestNotFound::class,
         ];
 

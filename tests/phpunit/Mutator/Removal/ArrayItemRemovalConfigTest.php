@@ -84,8 +84,8 @@ final class ArrayItemRemovalConfigTest extends TestCase
             $this->fail();
         } catch (TypeError $exception) {
             $message = PHP_VERSION_ID < 80000
-                ? 'Typed property Infection\Mutator\Removal\ArrayItemRemovalConfig::$limit must be int, string used'
-                : 'Cannot assign string to property Infection\Mutator\Removal\ArrayItemRemovalConfig::$limit of type int';
+                ? 'Typed property ' . ArrayItemRemovalConfig::class . '::$limit must be int, string used'
+                : 'Cannot assign string to property ' . ArrayItemRemovalConfig::class . '::$limit of type int';
 
             $this->assertSame($message, $exception->getMessage());
         }

@@ -428,6 +428,7 @@ final class InitialTestRunCommandTest extends TestCase
         );
 
         $secondCommandTester->assertCommandIsSuccessful();
+
         $display = Str::rTrimLines($secondCommandTester->getDisplay(normalize: true));
 
         return [
