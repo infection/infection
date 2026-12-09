@@ -7,7 +7,7 @@ use PHPUnit\Framework\TestCase;
 
 class DoNotMutateClassTest extends TestCase
 {
-    public function test_divide()
+    public function test_divide(): void
     {
         $sourceClass = new DoNotMutateClass();
         $this->assertGreaterThan(0.0, $sourceClass->divide(2, 2));

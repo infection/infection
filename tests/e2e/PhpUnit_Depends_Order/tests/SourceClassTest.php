@@ -28,7 +28,7 @@ class SourceClassTest extends TestCase
         }
     }
 
-    public function test_hello()
+    public function test_hello(): void
     {
         $sourceClass = new SourceClass();
         $this->assertSame('hello', $sourceClass->hello());
@@ -63,7 +63,7 @@ class SourceClassTest extends TestCase
     /**
      * @depends testPush
      */
-    public function testPop(array $stack)
+    public function testPop(array $stack): void
     {
         $this->assertSame('foo', array_pop($stack));
         $this->assertEmpty($stack);
