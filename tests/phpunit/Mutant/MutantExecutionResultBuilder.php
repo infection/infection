@@ -125,6 +125,9 @@ final class MutantExecutionResultBuilder
 
     public static function withCompleteTestData(): self
     {
+        $mutant = MutantBuilder::withCompleteTestData()->build();
+        $mutation = $mutant->getMutation();
+
         return new self(
             processCommandLine: 'vendor/bin/phpunit --configuration phpunit.xml --filter FooTest',
             processOutput: <<<'STDOUT'
@@ -136,67 +139,16 @@ final class MutantExecutionResultBuilder
                 Tests: 2, Assertions: 5, Failures: 1.
                 STDOUT,
             detectionStatus: DetectionStatus::KILLED_BY_TESTS,
-            mutantDiff: now(
-                <<<'PHP_DIFF'
-                    --- Original
-                    +++ Mutated
-                    @@ @@
-                    -        for ($i = 0; $i < 10; $i++) {
-                    -            echo $i;
-                    -        }
-                    +        // Mutated: removed for loop
-                    PHP_DIFF,
-            ),
+            mutantDiff: $mutant->getDiff(),
             mutantHash: 'abc123def456789',
-            mutatorClass: For_::class,
-            mutatorName: MutatorName::getName(For_::class),
-            originalFilePath: '/path/to/src/Foo.php',
-            originalStartingLine: 10,
-            originalEndingLine: 15,
-            originalCode: <<<'PHP'
-                <?php
-
-                namespace Acme;
-
-                class Foo
-                {
-                    public function bar(): void
-                    {
-                        for ($i = 0; $i < 10; $i++) {
-                            echo $i;
-                        }
-                    }
-                }
-
-                PHP,
-            mutatedCode: now(
-                <<<'PHP'
-                    <?php
-
-                    namespace Acme;
-
-                    class Foo
-                    {
-                        public function bar(): void
-                        {
-                            // Mutated: removed for loop
-                        }
-                    }
-
-                    PHP,
-            ),
-            tests: [
-                new TestLocation(
-                    'FooTest::test_it_can_do_something',
-                    '/path/to/tests/FooTest.php',
-                    0.123,
-                ),
-                new TestLocation(
-                    'FooTest::test_it_can_do_something_else',
-                    '/path/to/tests/FooTest.php',
-                    0.456,
-                ),
-            ],
+            mutatorClass: $mutation->getMutatorClass(),
+            mutatorName: $mutation->getMutatorName(),
+            originalFilePath: $mutation->getOriginalFilePath(),
+            originalStartingLine: $mutation->getOriginalStartingLine(),
+            originalEndingLine: $mutation->getOriginalEndingLine(),
+            originalCode: $mutant->getPrettyPrintedOriginalCode(),
+            mutatedCode: $mutant->getMutatedCode(),
+            tests: $mutant->getTests(),
             processRuntime: 0.789,
         );
     }
