@@ -38,6 +38,7 @@ namespace Infection\Tests\Reporter\FileLocationReporter;
 use Closure;
 use Infection\FileSystem\DummyFileSystem;
 use Infection\Framework\Str;
+use Infection\Report\Framework\Writer\ReportFilePathCollector;
 use Infection\Reporter\FederatedReporter;
 use Infection\Reporter\FileLocationReporter;
 use Infection\Reporter\FileReporter;
@@ -53,8 +54,26 @@ use Symfony\Component\Console\Output\OutputInterface;
 #[CoversClass(FileLocationReporter::class)]
 final class FileLocationReporterTest extends TestCase
 {
+    public function test_it_only_lists_paths_from_the_current_report(): void
+    {
+        $collector = new ReportFilePathCollector();
+        $collector->collect('previous.svg');
+
+        $output = new BufferedOutput();
+
+        $reporter = new FileLocationReporter(
+            new InvokableReporter(),
+            $output,
+            null,
+            $collector,
+        );
+        $reporter->report();
+
+        $this->assertSame('', $output->fetch());
+    }
+
     /**
-     * @param Closure(OutputInterface):Reporter $createDecoratedReporter
+     * @param Closure(OutputInterface, ReportFilePathCollector):Reporter $createDecoratedReporter
      */
     #[DataProvider('reporterProvider')]
     public function test_it_reports_the_generated_file_report_paths(
@@ -63,11 +82,13 @@ final class FileLocationReporterTest extends TestCase
         string $expected,
     ): void {
         $output = new BufferedOutput();
+        $collector = new ReportFilePathCollector();
 
         $reporter = new FileLocationReporter(
-            $createDecoratedReporter($output),
+            $createDecoratedReporter($output, $collector),
             $output,
             $numberOfShownMutations,
+            $collector,
         );
 
         $reporter->report();
@@ -143,11 +164,12 @@ final class FileLocationReporterTest extends TestCase
         ];
 
         yield 'one file reporter when all the mutations are shown' => [
-            static fn () => new FileReporter(
+            static fn (OutputInterface $_output, ReportFilePathCollector $collector) => new FileReporter(
                 '/path/to/report.txt',
                 new DummyFileSystem(),
                 new DummyLineMutationTestingResultsReporter([]),
                 new FakeLogger(),
+                $collector,
             ),
             null,
             <<<'EOF'
@@ -159,11 +181,12 @@ final class FileLocationReporterTest extends TestCase
         ];
 
         yield 'one file reporter when no mutations are shown' => [
-            static fn () => new FileReporter(
+            static fn (OutputInterface $_output, ReportFilePathCollector $collector) => new FileReporter(
                 '/path/to/report.txt',
                 new DummyFileSystem(),
                 new DummyLineMutationTestingResultsReporter([]),
                 new FakeLogger(),
+                $collector,
             ),
             0,
             <<<'EOF'
@@ -175,11 +198,12 @@ final class FileLocationReporterTest extends TestCase
         ];
 
         yield 'one file reporter when some mutations are shown' => [
-            static fn () => new FileReporter(
+            static fn (OutputInterface $_output, ReportFilePathCollector $collector) => new FileReporter(
                 '/path/to/report.txt',
                 new DummyFileSystem(),
                 new DummyLineMutationTestingResultsReporter([]),
                 new FakeLogger(),
+                $collector,
             ),
             10,
             <<<'EOF'
@@ -191,11 +215,12 @@ final class FileLocationReporterTest extends TestCase
         ];
 
         yield 'one file reporter with a relative path' => [
-            static fn () => new FileReporter(
+            static fn (OutputInterface $_output, ReportFilePathCollector $collector) => new FileReporter(
                 'relative-path/to/report.txt',
                 new DummyFileSystem(),
                 new DummyLineMutationTestingResultsReporter([]),
                 new FakeLogger(),
+                $collector,
             ),
             0,
             <<<'EOF'
@@ -207,7 +232,7 @@ final class FileLocationReporterTest extends TestCase
         ];
 
         yield 'nominal' => [
-            static fn (OutputInterface $output) => new FederatedReporter(
+            static fn (OutputInterface $output, ReportFilePathCollector $collector) => new FederatedReporter(
                 new InvokableReporter(
                     static fn () => $output->writeln('DecoratedReporter #1'),
                 ),
@@ -217,12 +242,14 @@ final class FileLocationReporterTest extends TestCase
                         new DummyFileSystem(),
                         new DummyLineMutationTestingResultsReporter([]),
                         new FakeLogger(),
+                        $collector,
                     ),
                     new FileReporter(
                         'report2.txt',
                         new DummyFileSystem(),
                         new DummyLineMutationTestingResultsReporter([]),
                         new FakeLogger(),
+                        $collector,
                     ),
                     new InvokableReporter(
                         static fn () => $output->writeln('DecoratedReporter #2'),
@@ -233,6 +260,7 @@ final class FileLocationReporterTest extends TestCase
                     new DummyFileSystem(),
                     new DummyLineMutationTestingResultsReporter([]),
                     new FakeLogger(),
+                    $collector,
                 ),
                 new InvokableReporter(
                     static fn () => $output->writeln('DecoratedReporter #3'),

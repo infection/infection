@@ -37,6 +37,9 @@ namespace Infection\Reporter;
 
 use function implode;
 use function in_array;
+use Infection\Report\Framework\Writer\CollectingFileWriter;
+use Infection\Report\Framework\Writer\FileWriter;
+use Infection\Report\Framework\Writer\ReportFilePathCollector;
 use const PHP_EOL;
 use Psr\Log\LoggerInterface;
 use function Safe\file_put_contents;
@@ -48,23 +51,27 @@ use Symfony\Component\Filesystem\Filesystem;
 /**
  * @internal
  */
-final class FileReporter implements Reporter
+final readonly class FileReporter implements Reporter
 {
     public const array ALLOWED_PHP_STREAMS = ['php://stdout', 'php://stderr', 'php://output'];
 
-    private bool $fileWritten = false;
+    private CollectingFileWriter $writer;
 
     public function __construct(
-        private readonly string $filePath,
-        private readonly Filesystem $fileSystem,
-        private readonly LineMutationTestingResultsReporter $lineReporter,
-        private readonly LoggerInterface $logger,
+        private string $filePath,
+        Filesystem $fileSystem,
+        private LineMutationTestingResultsReporter $lineReporter,
+        private LoggerInterface $logger,
+        ReportFilePathCollector $collector,
     ) {
+        $this->writer = new CollectingFileWriter(
+            new FileWriter($fileSystem, $filePath),
+            $collector,
+        );
     }
 
     public function report(): void
     {
-        $this->fileWritten = false;
         $content = implode(PHP_EOL, $this->lineReporter->getLines());
 
         // If the output should be written to a stream then just write it directly
@@ -85,23 +92,12 @@ final class FileReporter implements Reporter
         }
 
         try {
-            $this->fileSystem->dumpFile($this->filePath, $content);
-            $this->fileWritten = true;
+            $this->writer->write($content);
         } catch (IOException $exception) {
             $this->logger->error(sprintf(
                 '<error>%s</error>',
                 $exception->getMessage(),
             ));
         }
-    }
-
-    public function getFilePath(): string
-    {
-        return $this->filePath;
-    }
-
-    public function hasWrittenFile(): bool
-    {
-        return $this->fileWritten;
     }
 }
