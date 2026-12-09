@@ -546,6 +546,9 @@ class ConfigurationFactory
                 ? null
                 : new SvgBadgeConfig(
                     self::pathToAbsolute($svgBadge->filePath, $configDir),
+                    $svgBadge->thresholds,
+                    $svgBadge->metric,
+                    $svgBadge->label,
                 ),
         );
     }

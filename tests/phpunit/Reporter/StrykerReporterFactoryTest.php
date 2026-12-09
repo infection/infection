@@ -39,6 +39,7 @@ use Infection\Configuration\Entry\Logs;
 use Infection\Configuration\Entry\StrykerConfig;
 use Infection\Configuration\Entry\SvgBadgeConfig;
 use Infection\Metrics\MetricsCalculator;
+use Infection\Metrics\Percentage\PercentageThresholds;
 use Infection\Metrics\ResultsCollector;
 use Infection\Reporter\Html\StrykerHtmlReportBuilder;
 use Infection\Reporter\StrykerReporter;
@@ -69,7 +70,7 @@ final class StrykerReporterFactoryTest extends TestCase
                 null,
                 '/a/file',
                 null,
-                new SvgBadgeConfig('/a/file'),
+                new SvgBadgeConfig('/a/file', PercentageThresholds::create()),
             ),
         );
 

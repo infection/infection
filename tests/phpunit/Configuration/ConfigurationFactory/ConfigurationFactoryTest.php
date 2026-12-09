@@ -63,6 +63,7 @@ use Infection\Console\LogVerbosity;
 use Infection\Differ\Differ;
 use Infection\FileSystem\FileSystem;
 use Infection\FileSystem\TmpDirProvider;
+use Infection\Metrics\Percentage\PercentageThresholds;
 use Infection\Mutator\Arithmetic\AssignmentEqual;
 use Infection\Mutator\Boolean\EqualIdentical;
 use Infection\Mutator\Boolean\TrueValue;
@@ -73,6 +74,7 @@ use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorParser;
 use Infection\Mutator\NoopMutator;
 use Infection\Mutator\Removal\MethodCallRemoval;
+use Infection\Report\SVG\SvgBadgeMetric;
 use Infection\Resource\Processor\CpuCoresCountProvider;
 use Infection\StaticAnalysis\StaticAnalysisToolTypes;
 use Infection\TestFramework\MapSourceClassToTestStrategy;
@@ -386,15 +388,32 @@ final class ConfigurationFactoryTest extends TestCase
 
         yield 'svg badge relative path' => [
             $defaultScenario->forValueForSvgBadgeConfig(
-                new SvgBadgeConfig('var/badge.svg'),
-                new SvgBadgeConfig('/path/to/var/badge.svg'),
+                new SvgBadgeConfig('var/badge.svg', PercentageThresholds::create()),
+                new SvgBadgeConfig('/path/to/var/badge.svg', PercentageThresholds::create()),
             ),
         ];
 
         yield 'svg badge absolute path' => [
             $defaultScenario->forValueForSvgBadgeConfig(
-                new SvgBadgeConfig('/var/badge.svg'),
-                new SvgBadgeConfig('/var/badge.svg'),
+                new SvgBadgeConfig('/var/badge.svg', PercentageThresholds::create()),
+                new SvgBadgeConfig('/var/badge.svg', PercentageThresholds::create()),
+            ),
+        ];
+
+        yield 'svg badge retains its options when its path is resolved' => [
+            $defaultScenario->forValueForSvgBadgeConfig(
+                new SvgBadgeConfig(
+                    'var/badge.svg',
+                    PercentageThresholds::create(62., 82.),
+                    SvgBadgeMetric::COVERED_MSI,
+                    'API & UI',
+                ),
+                new SvgBadgeConfig(
+                    '/path/to/var/badge.svg',
+                    PercentageThresholds::create(62., 82.),
+                    SvgBadgeMetric::COVERED_MSI,
+                    'API & UI',
+                ),
             ),
         ];
 
@@ -1790,7 +1809,7 @@ final class ConfigurationFactoryTest extends TestCase
                             ->withStrykerConfig(StrykerConfig::forFullReport('master'))
                             ->withSummaryJsonLogFilePath('/summary.json')
                             ->withDebugEventsLogFilePath('/debug-events.jsonl')
-                            ->withSvgBadge(new SvgBadgeConfig('/badge.svg'))
+                            ->withSvgBadge(new SvgBadgeConfig('/badge.svg', PercentageThresholds::create()))
                             ->build(),
                     )
                     ->withTmpDir('config/tmp')
@@ -1874,7 +1893,7 @@ final class ConfigurationFactoryTest extends TestCase
                             ->withStrykerConfig(StrykerConfig::forFullReport('master'))
                             ->withSummaryJsonLogFilePath('/summary.json')
                             ->withDebugEventsLogFilePath('/debug-events.jsonl')
-                            ->withSvgBadge(new SvgBadgeConfig('/badge.svg'))
+                            ->withSvgBadge(new SvgBadgeConfig('/badge.svg', PercentageThresholds::create()))
                             ->build(),
                     )
                     ->withLogVerbosity(LogVerbosity::NONE)

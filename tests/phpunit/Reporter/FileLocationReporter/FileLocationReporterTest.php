@@ -260,6 +260,7 @@ final class FileLocationReporterTest extends TestCase
                         new SvgBadgeDataProducer(
                             static fn (): float => 0.,
                             PercentageThresholds::create(),
+                            'mutation score',
                         ),
                         new CollectingFileWriter(
                             new FileWriter(new DummyFileSystem(), 'badge.svg'),
