@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace PhpUnitBatWrapper\Test;
 
 use PhpUnitBatWrapper\SourceClass;

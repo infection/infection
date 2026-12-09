@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace EmptyPass\Test;
 
 use EmptyPass\SourceClass;

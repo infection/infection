@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace PHPStan_Custom_Executable_Path\Test;
 
 use PHPStan_Custom_Executable_Path\SourceClass;

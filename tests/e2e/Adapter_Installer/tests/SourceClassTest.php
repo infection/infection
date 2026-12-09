@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Adapter_Installer\Test;
 
 use Adapter_Installer\SourceClass;

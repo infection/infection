@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Min_MSI\Test;
 
 use Min_MSI\UntestedClass;

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Composer_Xdebug_Handler_Version_1\Test;
 
 use Composer_Xdebug_Handler_Version_1\SourceClass;

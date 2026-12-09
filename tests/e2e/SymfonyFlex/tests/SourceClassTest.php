@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace SymfonyFlex\Test;
 
 use SymfonyFlex\SourceClass;

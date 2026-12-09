@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Infection\E2ETests\PHPUnit_13_2\Tests\Covered;
 
 use Infection\E2ETests\PHPUnit_13_2\Covered\Calculator;

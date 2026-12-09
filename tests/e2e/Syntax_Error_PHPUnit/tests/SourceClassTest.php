@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Syntax_Error_PHPUnit\Test;
 
 use Syntax_Error_PHPUnit\SourceClass;

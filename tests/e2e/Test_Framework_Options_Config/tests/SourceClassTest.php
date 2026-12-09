@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Test_Framework_Options_Config\Test;
 
 use PHPUnit\Framework\TestCase;

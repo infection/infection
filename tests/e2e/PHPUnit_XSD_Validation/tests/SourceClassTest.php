@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace PHPUnit_XSD_Validation\Test;
 
 use PHPUnit_XSD_Validation\SourceClass;

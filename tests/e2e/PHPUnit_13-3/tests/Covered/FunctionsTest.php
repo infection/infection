@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Infection\E2ETests\PHPUnit_13_3\Tests\Covered;
 
 use PHPUnit\Framework\Attributes\CoversFunction;

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace PHPStan_Memory_Limit\Test;
 
 use PHPStan_Memory_Limit\SourceClass;

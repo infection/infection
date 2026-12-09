@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Stream_Wrapper_Execution\Test;
 
 use Stream_Wrapper_Execution\FinalClass;

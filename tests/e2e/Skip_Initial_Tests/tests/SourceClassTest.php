@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace ProvideExistingCoverage\Test;
 
 use PHPUnit\Framework\TestCase;

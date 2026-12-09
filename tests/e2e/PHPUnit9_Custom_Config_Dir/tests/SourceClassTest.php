@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace PhpUnitCustomConfigDir\Test;
 
 use PhpUnitCustomConfigDir\SourceClass;

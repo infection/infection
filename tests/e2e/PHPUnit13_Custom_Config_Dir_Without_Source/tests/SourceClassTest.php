@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace PHPUnit13CustomConfigDirWithoutSource\Test;
 
 use PHPUnit13CustomConfigDirWithoutSource\ExtraSourceClass;

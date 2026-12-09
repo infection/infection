@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Custom_Mutator\Test;
 
 use Custom_Mutator\SourceClass;

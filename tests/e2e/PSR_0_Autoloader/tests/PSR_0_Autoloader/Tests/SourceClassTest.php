@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace PSR_0_Autoloader\Test;
 
 use PSR_0_Autoloader\SourceClass;

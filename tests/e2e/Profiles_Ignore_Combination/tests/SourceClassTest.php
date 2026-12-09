@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace ProfileIgnoreCombination\Test;
 
 use ProfileIgnoreCombination\SourceClass;

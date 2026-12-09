@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Infection\E2ETests\Turbocov\Tests;
 
 use Infection\E2ETests\Turbocov\Lib\Counter;

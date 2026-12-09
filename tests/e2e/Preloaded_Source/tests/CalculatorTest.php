@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Infection\E2ETests\PreloadedSource\Tests;
 
 use Infection\E2ETests\PreloadedSource\Calculator;

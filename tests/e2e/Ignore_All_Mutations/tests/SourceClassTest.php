@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Ignore_All_Mutations\Test;
 
 use Ignore_All_Mutations\SourceClass;

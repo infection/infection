@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace TmpNamespace_\Test;
 
 use TmpNamespace_\SourceClass;

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace PhpUnit_Depends_Order\Test;
 
 use PhpUnit_Depends_Order\SourceClass;

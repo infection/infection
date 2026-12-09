@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace PCOV_PHPUnit8\Test;
 
 use PCOV_PHPUnit8\SourceClass;

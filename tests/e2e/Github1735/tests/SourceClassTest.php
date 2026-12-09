@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Github1735\Test;
 
 use Github1735\SourceClass;

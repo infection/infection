@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace SymfonyBridge\Test;
 
 use SymfonyBridge\SourceClass;

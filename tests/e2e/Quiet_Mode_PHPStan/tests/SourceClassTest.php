@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace PHPStan_Integration\Test;
 
 use PHPStan_Integration\SourceClass;

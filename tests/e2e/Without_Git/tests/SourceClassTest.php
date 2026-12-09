@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Without_Git\Test;
 
 use Without_Git\SourceClass;

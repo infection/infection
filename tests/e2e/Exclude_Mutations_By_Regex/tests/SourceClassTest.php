@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Exclude_Mutations_By_Regex\Test;
 
 use Exclude_Mutations_By_Regex\Logger;

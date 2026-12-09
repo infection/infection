@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Method_Attribute_Signature\Test;
 
 use Method_Attribute_Signature\SourceClass;

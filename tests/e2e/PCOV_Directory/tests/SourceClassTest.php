@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace PCOV_Directory\Test;
 
 use PCOV_Directory\SourceClass;

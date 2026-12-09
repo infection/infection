@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace NamespaceIgnore_\Test;
 
 use NamespaceIgnore_\SourceClass;

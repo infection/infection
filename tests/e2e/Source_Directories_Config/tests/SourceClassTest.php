@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Source_Directories_Config\Test;
 
 use Source_Directories_Config\ToMutate\SourceClass;

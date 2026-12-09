@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace YieldValue\Test;
 
 use YieldValue\SourceClass;
