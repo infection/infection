@@ -109,7 +109,7 @@ use Webmozart\Assert\Assert;
  */
 final class NodeDumper
 {
-    private const IGNORE_ATTRIBUTES = [
+    private const array IGNORE_ATTRIBUTES = [
         'comments' => true,
         'startLine' => true,
         'endLine' => true,
