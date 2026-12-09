@@ -111,7 +111,10 @@ final class SortableMutantExecutionResultsTest extends TestCase
                 10,
             )];
 
-            return [$results, $results];
+            return [
+                $results,
+                $results,
+            ];
         })();
 
         yield 'two identical results' => (static function (): array {
@@ -121,7 +124,10 @@ final class SortableMutantExecutionResultsTest extends TestCase
                 10,
             );
 
-            return [[$result0, $result0], [$result0, $result0]];
+            return [
+                [$result0, $result0],
+                [$result0, $result0],
+            ];
         })();
 
         yield 'two different unordered results - sort by file path' => (static function (): array {
@@ -136,7 +142,10 @@ final class SortableMutantExecutionResultsTest extends TestCase
                 10,
             );
 
-            return [[$result0, $result1], [$result1, $result0]];
+            return [
+                [$result0, $result1],
+                [$result1, $result0],
+            ];
         })();
 
         yield 'two different ordered results - sort by file path' => (static function (): array {
@@ -151,7 +160,10 @@ final class SortableMutantExecutionResultsTest extends TestCase
                 10,
             );
 
-            return [[$result1, $result0], [$result1, $result0]];
+            return [
+                [$result1, $result0],
+                [$result1, $result0],
+            ];
         })();
 
         yield 'two different unordered results with same file path - sort by original starting line' => (static function (): array {
@@ -166,7 +178,10 @@ final class SortableMutantExecutionResultsTest extends TestCase
                 10,
             );
 
-            return [[$result0, $result1], [$result1, $result0]];
+            return [
+                [$result0, $result1],
+                [$result1, $result0],
+            ];
         })();
 
         yield 'two different ordered results with same file path - sort by original starting line' => (static function (): array {
@@ -181,7 +196,10 @@ final class SortableMutantExecutionResultsTest extends TestCase
                 10,
             );
 
-            return [[$result1, $result0], [$result1, $result0]];
+            return [
+                [$result1, $result0],
+                [$result1, $result0],
+            ];
         })();
     }
 
