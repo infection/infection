@@ -11,7 +11,7 @@ final class SourceClassTest extends TestCase
 {
     private static $counter = 0;
 
-    public function test_hello()
+    public function test_hello(): void
     {
         $sourceClass = new SourceClass();
         $this->assertSame('hello', $sourceClass->hello());

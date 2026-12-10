@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 
 final class RunShellScriptTest extends TestCase
 {
-    public function test_hello()
+    public function test_hello(): void
     {
     	$runner = new RunShellScript();
     	$this->assertSame('Program finished with flying colors!', $runner->hello());

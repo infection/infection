@@ -9,7 +9,7 @@ use Test_Framework_Options_Config\SourceClass;
 
 final class SourceClassTest extends TestCase
 {
-    public function test_hello()
+    public function test_hello(): void
     {
         if (
             !in_array('--strict-global-state', $GLOBALS['argv'], true)

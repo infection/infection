@@ -10,7 +10,7 @@ use function array_key_first;
 
 final class SourceClassTest extends TestCase
 {
-    public function test_hello()
+    public function test_hello(): void
     {
         // This is to alter the PHPUnit output to try our reading of the memory
         // consumption of executing PHPUnit.

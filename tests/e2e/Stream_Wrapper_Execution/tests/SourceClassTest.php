@@ -19,14 +19,14 @@ final class SourceClassTest extends TestCase
     }
 
 
-    public function test_returns_one()
+    public function test_returns_one(): void
     {
         $sourceClass = new SourceClass(new FinalClass());
 
         $this->assertSame(1, $sourceClass->getOne());
     }
 
-    public function test_final_class_can_be_mocked()
+    public function test_final_class_can_be_mocked(): void
     {
         $mock = $this->createMock(FinalClass::class);
 

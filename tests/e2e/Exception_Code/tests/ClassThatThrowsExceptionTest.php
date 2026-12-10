@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 
 final class ClassThatThrowsExceptionTest extends TestCase
 {
-    public function test_exception_code_is_correct()
+    public function test_exception_code_is_correct(): void
     {
         $this->expectExceptionMessage('some message');
         $this->expectExceptionCode(1337);

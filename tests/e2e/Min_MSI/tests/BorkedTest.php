@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 
 final class BorkedTest extends TestCase
 {
-    public function test_hello()
+    public function test_hello(): void
     {
         $sourceClass = new UntestedClass();
         $sourceClass->hello();
