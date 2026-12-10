@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Infection\E2ETests\PHPUnit_09_3\Tests\Covered;
 
 use PHPUnit\Framework\TestCase;
@@ -9,7 +11,7 @@ use function Infection\E2ETests\PHPUnit_09_3\Covered\formatName;
 /**
  * @covers Infection\E2ETests\PHPUnit_09_3\Covered\formatName
  */
-class FunctionsTest extends TestCase
+final class FunctionsTest extends TestCase
 {
     public function test_format_name_with_both_names(): void
     {

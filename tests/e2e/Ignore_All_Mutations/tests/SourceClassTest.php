@@ -1,11 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Ignore_All_Mutations\Test;
 
 use Ignore_All_Mutations\SourceClass;
 use PHPUnit\Framework\TestCase;
 
-class SourceClassTest extends TestCase
+final class SourceClassTest extends TestCase
 {
     public function test_hello(): void
     {

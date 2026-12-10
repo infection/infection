@@ -1,11 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace ExecPath\Test;
 
 use ExecPath\RunShellScript;
 use PHPUnit\Framework\TestCase;
 
-class RunShellScriptTest extends TestCase
+final class RunShellScriptTest extends TestCase
 {
     public function test_hello(): void
     {

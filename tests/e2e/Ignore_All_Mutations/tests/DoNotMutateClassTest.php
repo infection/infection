@@ -1,11 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Ignore_All_Mutations\Test;
 
 use Ignore_All_Mutations\DoNotMutateClass;
 use PHPUnit\Framework\TestCase;
 
-class DoNotMutateClassTest extends TestCase
+final class DoNotMutateClassTest extends TestCase
 {
     public function test_divide(): void
     {

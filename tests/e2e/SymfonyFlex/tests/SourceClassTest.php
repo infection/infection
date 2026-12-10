@@ -1,11 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace SymfonyFlex\Test;
 
 use SymfonyFlex\SourceClass;
 use PHPUnit\Framework\TestCase;
 
-class SourceClassTest extends TestCase
+final class SourceClassTest extends TestCase
 {
     public function test_hello(): void
     {
