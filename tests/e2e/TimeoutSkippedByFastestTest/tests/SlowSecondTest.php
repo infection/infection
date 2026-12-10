@@ -1,11 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace TimeoutSkippedByFastestTest\Test;
 
 use PHPUnit\Framework\TestCase;
 use TimeoutSkippedByFastestTest\SourceClass;
 
-class SlowSecondTest extends TestCase
+final class SlowSecondTest extends TestCase
 {
     public function test_it_works_slowly(): void
     {
