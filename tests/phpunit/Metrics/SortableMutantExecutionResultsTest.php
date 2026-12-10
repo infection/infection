@@ -111,10 +111,7 @@ final class SortableMutantExecutionResultsTest extends TestCase
                 10,
             )];
 
-            return [
-                $results,
-                $results,
-            ];
+            return [$results, $results];
         })();
 
         yield 'two identical results' => (static function (): array {
