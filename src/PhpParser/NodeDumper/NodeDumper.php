@@ -109,7 +109,7 @@ use Webmozart\Assert\Assert;
  */
 final class NodeDumper
 {
-    private const IGNORE_ATTRIBUTES = [
+    private const array IGNORE_ATTRIBUTES = [
         'comments' => true,
         'startLine' => true,
         'endLine' => true,
@@ -238,7 +238,7 @@ final class NodeDumper
         return $result;
     }
 
-    protected function dumpFlags(int $flags): string
+    private function dumpFlags(int $flags): string
     {
         $strs = [];
 
@@ -296,7 +296,7 @@ final class NodeDumper
      *
      * @return string|null Dump of position, or null if position information not available
      */
-    protected function dumpPosition(Node $node, ?string $code): ?string
+    private function dumpPosition(Node $node, ?string $code): ?string
     {
         if (!$node->hasAttribute('startLine') || !$node->hasAttribute('endLine')) {
             return null;

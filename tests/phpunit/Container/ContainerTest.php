@@ -355,7 +355,7 @@ final class ContainerTest extends TestCase
      * @template T of object
      *
      * @param class-string<T> $id
-     * @phpstan-return ?T
+     * @return ?T
      */
     private static function createService(Container $container, string $id): ?object
     {

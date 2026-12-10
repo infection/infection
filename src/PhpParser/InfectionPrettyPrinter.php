@@ -59,8 +59,8 @@ final class InfectionPrettyPrinter extends Standard
         /** @var string $rawValue */
         $rawValue = $node->getAttribute('rawValue', '');
 
-        if ($node->getAttribute('kind') === String_::KIND_SINGLE_QUOTED && str_starts_with($rawValue, '\'')) {
-            $originalValue = strtr(substr($rawValue, 1, -1), ['\\\\' => '\\', '\\\'' => '\'']);
+        if ($node->getAttribute('kind') === String_::KIND_SINGLE_QUOTED && str_starts_with($rawValue, "'")) {
+            $originalValue = strtr(substr($rawValue, 1, -1), ['\\\\' => '\\', '\\\'' => "'"]);
 
             if (parent::pSingleQuotedString($originalValue) === $rawValue) {
                 return parent::pSingleQuotedString($node->value);
@@ -82,6 +82,6 @@ final class InfectionPrettyPrinter extends Standard
     #[Override]
     protected function pSingleQuotedString(string $string): string
     {
-        return '\'' . preg_replace('/\'|\\\\(?=[\'\\\\]|$)/', '\\\\$0', $string) . '\'';
+        return "'" . preg_replace('/\'|\\\\(?=[\'\\\\]|$)/', '\\\\$0', $string) . "'";
     }
 }
