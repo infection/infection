@@ -114,6 +114,7 @@ final class ConsoleDotLoggerTest extends TestCase
         // Clear the initial output: it is already tested and it would bloat the
         // test to include it.
         $logger->startAnalysis(10);
+
         $output->fetch();
 
         $logger->finishEvaluation(

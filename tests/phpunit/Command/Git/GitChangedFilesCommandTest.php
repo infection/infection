@@ -44,6 +44,7 @@ use Infection\Container\Container;
 use Infection\Git\Git;
 use Infection\Tests\Configuration\Schema\SchemaConfigurationBuilder;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -56,6 +57,7 @@ use Symfony\Component\Filesystem\Path;
 
 #[Group('integration')]
 #[CoversClass(GitChangedFilesCommand::class)]
+#[AllowMockObjectsWithoutExpectations]
 final class GitChangedFilesCommandTest extends TestCase
 {
     private const string REFERENCE = 'xyz1234';
