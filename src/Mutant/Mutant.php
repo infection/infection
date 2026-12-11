@@ -42,18 +42,18 @@ use Later\Interfaces\Deferred;
 /**
  * @internal
  */
-final class Mutant
+final readonly class Mutant
 {
     /**
      * @param Deferred<string> $mutatedCode
      * @param Deferred<string> $diff
      */
     public function __construct(
-        private readonly string $mutantFilePath,
-        private readonly Mutation $mutation,
-        private readonly Deferred $mutatedCode,
-        private readonly Deferred $diff,
-        private readonly string $prettyPrintedOriginalCode,
+        private string $mutantFilePath,
+        private Mutation $mutation,
+        private Deferred $mutatedCode,
+        private Deferred $diff,
+        private string $prettyPrintedOriginalCode,
     ) {
     }
 
