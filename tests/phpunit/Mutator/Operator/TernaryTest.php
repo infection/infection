@@ -37,7 +37,6 @@ namespace Infection\Tests\Mutator\Operator;
 
 use Infection\Mutator\Operator\Ternary;
 use Infection\Testing\BaseMutatorTestCase;
-use const PHP_VERSION_ID;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -82,87 +81,5 @@ final class TernaryTest extends BaseMutatorTestCase
                     PHP,
             ),
         ];
-
-        if (PHP_VERSION_ID < 80000) {
-            yield 'Mutates nested ternary expression with values in the if condition' => [
-                self::wrapCodeInMethod(
-                    <<<'PHP'
-                        true ? 'true' : false ? 't' : 'f';
-                        PHP,
-                ),
-                [
-                    self::wrapCodeInMethod(
-                        <<<'PHP'
-                            (true ? false : 'true') ? 't' : 'f';
-                            PHP,
-                    ),
-                    self::wrapCodeInMethod(
-                        <<<'PHP'
-                            (true ? 'true' : false) ? 'f' : 't';
-                            PHP,
-                    ),
-                ],
-            ];
-
-            yield 'Mutates nested ternary expression without values in the if condition' => [
-                self::wrapCodeInMethod(
-                    <<<'PHP'
-                        true ?: false ?: 'f';
-                        PHP,
-                ),
-                [
-                    self::wrapCodeInMethod(
-                        <<<'PHP'
-                            (true ? false : true) ?: 'f';
-                            PHP,
-                    ),
-                    self::wrapCodeInMethod(
-                        <<<'PHP'
-                            (true ?: false) ? 'f' : (true ?: false);
-                            PHP,
-                    ),
-                ],
-            ];
-
-            yield 'Mutates wrapped in braces ternary expressions with values in the if condition' => [
-                self::wrapCodeInMethod(
-                    <<<'PHP'
-                        (true ? 'true' : false) ? 't' : 'f';
-                        PHP,
-                ),
-                [
-                    self::wrapCodeInMethod(
-                        <<<'PHP'
-                            (true ? false : 'true') ? 't' : 'f';
-                            PHP,
-                    ),
-                    self::wrapCodeInMethod(
-                        <<<'PHP'
-                            (true ? 'true' : false) ? 'f' : 't';
-                            PHP,
-                    ),
-                ],
-            ];
-
-            yield 'Mutates wrapped in braces ternary expressions without values in the if condition' => [
-                self::wrapCodeInMethod(
-                    <<<'PHP'
-                        ((true ?: false) ? 't' : 'f');
-                        PHP,
-                ),
-                [
-                    self::wrapCodeInMethod(
-                        <<<'PHP'
-                            (true ? false : true) ? 't' : 'f';
-                            PHP,
-                    ),
-                    self::wrapCodeInMethod(
-                        <<<'PHP'
-                            (true ?: false) ? 'f' : 't';
-                            PHP,
-                    ),
-                ],
-            ];
-        }
     }
 }
