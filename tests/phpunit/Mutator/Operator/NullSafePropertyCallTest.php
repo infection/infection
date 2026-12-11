@@ -37,7 +37,6 @@ namespace Infection\Tests\Mutator\Operator;
 
 use Infection\Mutator\Operator\NullSafePropertyCall;
 use Infection\Testing\BaseMutatorTestCase;
-use const PHP_VERSION_ID;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -50,10 +49,6 @@ final class NullSafePropertyCallTest extends BaseMutatorTestCase
     #[DataProvider('mutationsProvider')]
     public function test_it_can_mutate(string $input, string|array $expected = []): void
     {
-        if (PHP_VERSION_ID < 80000) {
-            $this->markTestSkipped('Null Safe operator is available only in PHP 8 or higher');
-        }
-
         $this->assertMutatesInput($input, $expected);
     }
 
