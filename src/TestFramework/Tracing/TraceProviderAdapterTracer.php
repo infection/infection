@@ -95,7 +95,7 @@ final class TraceProviderAdapterTracer implements Tracer
         ?Trace $trace,
         SplFileInfo $fileInfo,
     ): void {
-        if ($trace !== null) {
+        if ($trace instanceof Trace) {
             return;
         }
 

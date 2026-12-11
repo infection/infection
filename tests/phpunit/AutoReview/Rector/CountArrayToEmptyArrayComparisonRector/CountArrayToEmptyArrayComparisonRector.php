@@ -97,7 +97,7 @@ final class CountArrayToEmptyArrayComparisonRector extends AbstractRector
     {
         $array = $this->matchCountedArray($node->cond);
 
-        if ($array === null) {
+        if (!$array instanceof Expr) {
             return null;
         }
 
@@ -113,7 +113,7 @@ final class CountArrayToEmptyArrayComparisonRector extends AbstractRector
     {
         $array = $this->matchCountedArray($node->expr);
 
-        if ($array === null) {
+        if (!$array instanceof Expr) {
             return null;
         }
 
@@ -169,7 +169,7 @@ final class CountArrayToEmptyArrayComparisonRector extends AbstractRector
 
         $array = $this->matchCountedArray($countExpression);
 
-        if ($array === null) {
+        if (!$array instanceof Expr) {
             return null;
         }
 

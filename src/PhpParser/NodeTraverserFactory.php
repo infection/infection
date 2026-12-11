@@ -162,7 +162,7 @@ readonly class NodeTraverserFactory
             NameResolverFactory::create(),
         ];
 
-        if ($symbolsVisitor !== null) {
+        if ($symbolsVisitor instanceof CollectSourceSymbolsVisitor) {
             $visitors[] = $symbolsVisitor;
         }
 

@@ -37,6 +37,7 @@ namespace Infection\TestFramework\PhpUnit\Config;
 
 use function array_filter;
 use function array_key_exists;
+use DOMAttr;
 use DOMDocument;
 use DOMElement;
 use DOMNode;
@@ -454,7 +455,7 @@ final readonly class XmlConfigurationManipulator
     {
         $node = $xPath->queryAttribute('/phpunit/@executionOrder');
 
-        if ($node === null) {
+        if (!$node instanceof DOMAttr) {
             return;
         }
 
@@ -491,7 +492,7 @@ final readonly class XmlConfigurationManipulator
             )
         ;
 
-        if ($node !== null) {
+        if ($node instanceof DOMAttr) {
             $node->nodeValue = $value;
         } else {
             $xPath
@@ -530,7 +531,7 @@ final readonly class XmlConfigurationManipulator
     {
         $node = $xPath->queryElement(sprintf('/phpunit/%s', $nodeName));
 
-        if ($node !== null) {
+        if ($node instanceof DOMElement) {
             return $node;
         }
 
@@ -541,7 +542,7 @@ final readonly class XmlConfigurationManipulator
     {
         $node = $xPath->queryAttribute(sprintf('/phpunit/@%s', $attribute));
 
-        if ($node !== null) {
+        if ($node instanceof DOMAttr) {
             return false;
         }
 

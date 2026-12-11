@@ -37,6 +37,7 @@ namespace Infection\Configuration;
 
 use function array_map;
 use function ctype_upper;
+use Infection\Configuration\SourceSymbol\SourceSymbolSelector;
 use Infection\Configuration\SourceSymbol\SourceSymbolSelectorParser;
 use Infection\FileSystem\FileSystem;
 use function sprintf;
@@ -95,7 +96,7 @@ final readonly class PositionalArgumentsClassifier
             if (!$isExplicitPath && !$this->isValidPath($absolutePath)) {
                 $selector = $this->sourceSymbolSelectorParser->parse($path);
 
-                if ($selector !== null) {
+                if ($selector instanceof SourceSymbolSelector) {
                     $sourceSelectors[] = $selector;
 
                     // Use bare names as both files/paths and short class names.

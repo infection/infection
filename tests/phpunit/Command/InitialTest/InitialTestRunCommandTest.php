@@ -361,7 +361,7 @@ final class InitialTestRunCommandTest extends TestCase
             ->method('executeInitialRun')
         ;
 
-        if ($failure !== null) {
+        if ($failure instanceof InitialTestsFailed) {
             $executeInitialRunExpectation->willThrowException($failure);
         } else {
             $executeInitialRunExpectation->willReturnCallback(

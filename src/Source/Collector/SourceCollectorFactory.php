@@ -69,7 +69,7 @@ final readonly class SourceCollectorFactory
                 $source,
                 $sourceFilter,
             ),
-            $sourceFilter === null || $sourceFilter instanceof PlainFilter => new BasicSourceCollector(
+            !$sourceFilter instanceof SourceFileFilter || $sourceFilter instanceof PlainFilter => new BasicSourceCollector(
                 $source,
                 $sourceFilter,
             ),
