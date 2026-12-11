@@ -86,7 +86,7 @@ final class MulEqual implements Mutator
             return false;
         }
 
-        return !($node->expr instanceof Node\Expr\UnaryMinus && $this->isNumericOne($node->expr->expr));
+        return !$node->expr instanceof Node\Expr\UnaryMinus || !$this->isNumericOne($node->expr->expr);
     }
 
     private function isNumericOne(Node $node): bool
