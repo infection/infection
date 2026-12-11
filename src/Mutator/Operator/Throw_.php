@@ -104,7 +104,7 @@ final class Throw_ implements Mutator
         if ($parentNode instanceof Node\Stmt\Expression) {
             $grandParent = ParentConnector::findParent($parentNode);
 
-            if ($grandParent instanceof Node\Stmt\Case_ && $grandParent->cond === null) {
+            if ($grandParent instanceof Node\Stmt\Case_ && !$grandParent->cond instanceof Node\Expr) {
                 return false;
             }
         }

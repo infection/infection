@@ -108,7 +108,7 @@ final readonly class TrueValue implements ConfigurableMutator
             return false;
         }
 
-        $grandParentNode = $parentNode !== null ? ParentConnector::findParent($parentNode) : null;
+        $grandParentNode = $parentNode instanceof Node ? ParentConnector::findParent($parentNode) : null;
 
         if ($grandParentNode instanceof Node\Expr\Ternary) {
             return false;

@@ -89,6 +89,6 @@ final class Yield_ implements Mutator
 
     public function canMutate(Node $node): bool
     {
-        return $node instanceof Node\Expr\Yield_ && $node->key !== null;
+        return $node instanceof Node\Expr\Yield_ && $node->key instanceof Node\Expr;
     }
 }

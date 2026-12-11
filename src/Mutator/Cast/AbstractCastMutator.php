@@ -107,7 +107,7 @@ abstract class AbstractCastMutator implements Mutator
             ) {
                 return $parent;
             }
-        } while ($parent !== null);
+        } while ($parent instanceof Node);
 
         return null;
     }

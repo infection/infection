@@ -77,7 +77,7 @@ final class LineRangeCalculator
             }
 
             $node = ParentConnector::findParent($node);
-        } while ($node !== null);
+        } while ($node instanceof Node);
 
         return $outerMostArrayParent;
     }

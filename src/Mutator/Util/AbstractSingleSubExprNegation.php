@@ -73,7 +73,7 @@ abstract class AbstractSingleSubExprNegation implements Mutator
 
         $parent = ParentConnector::findParent($node);
 
-        return $parent !== null && !$this->isSupportedNode($parent); // only grandparent
+        return $parent instanceof Node && !$this->isSupportedNode($parent); // only grandparent
     }
 
     /**

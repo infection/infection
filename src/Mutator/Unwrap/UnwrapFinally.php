@@ -74,7 +74,7 @@ final class UnwrapFinally implements Mutator
     public function canMutate(Node $node): bool
     {
         return $node instanceof Node\Stmt\TryCatch
-            && $node->finally !== null;
+            && $node->finally instanceof Node\Stmt\Finally_;
     }
 
     /**

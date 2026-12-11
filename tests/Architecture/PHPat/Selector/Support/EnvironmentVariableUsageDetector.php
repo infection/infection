@@ -84,7 +84,7 @@ final readonly class EnvironmentVariableUsageDetector
             $environmentVariablesList[] = $this->getClassEnvironmentVariables($testCaseReflection);
 
             $testCaseReflection = $testCaseReflection->getParentClass();
-        } while ($testCaseReflection !== null && $testCaseReflection->getName() !== TestCase::class);
+        } while ($testCaseReflection instanceof ClassReflection && $testCaseReflection->getName() !== TestCase::class);
 
         return array_merge(...$environmentVariablesList);
     }
@@ -103,7 +103,7 @@ final readonly class EnvironmentVariableUsageDetector
             $environmentVariablesList[] = $this->getClassEnvironmentVariables($classReflection);
 
             $classReflection = $classReflection->getParentClass();
-        } while ($classReflection !== null);
+        } while ($classReflection instanceof ClassReflection);
 
         return array_merge(...$environmentVariablesList);
     }

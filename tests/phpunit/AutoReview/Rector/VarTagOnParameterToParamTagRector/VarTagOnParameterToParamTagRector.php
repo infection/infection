@@ -40,6 +40,7 @@ use PhpParser\Node;
 use PhpParser\Node\Stmt\ClassMethod;
 use PHPStan\PhpDocParser\Ast\PhpDoc\ParamTagValueNode;
 use PHPStan\PhpDocParser\Ast\PhpDoc\VarTagValueNode;
+use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfo;
 use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfoFactory;
 use Rector\Comments\NodeDocBlock\DocBlockUpdater;
 use Rector\Rector\AbstractRector;
@@ -74,7 +75,7 @@ final class VarTagOnParameterToParamTagRector extends AbstractRector
         foreach ($node->params as $param) {
             $paramPhpDocInfo = $this->phpDocInfoFactory->createFromNode($param);
 
-            if ($paramPhpDocInfo === null) {
+            if (!$paramPhpDocInfo instanceof PhpDocInfo) {
                 continue;
             }
 
@@ -90,7 +91,7 @@ final class VarTagOnParameterToParamTagRector extends AbstractRector
                 continue;
             }
 
-            if ($methodPhpDocInfo->getParamTagValueByName($parameterName) === null) {
+            if (!$methodPhpDocInfo->getParamTagValueByName($parameterName) instanceof ParamTagValueNode) {
                 $methodPhpDocInfo->addTagValueNode(new ParamTagValueNode(
                     clone $varTag->type,
                     $param->variadic,

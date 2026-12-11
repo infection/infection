@@ -93,7 +93,7 @@ final class ArrayItem implements Mutator
             return false;
         }
 
-        if ($node->key === null) {
+        if (!$node->key instanceof Node\Expr) {
             return false;
         }
 

@@ -79,7 +79,7 @@ final class ChangedLinesParser
             } elseif (str_starts_with($line, '@@ ')) {
                 $changedLinesRange = self::parseChangedLinesRangeFromLine($line);
 
-                if ($changedLinesRange !== null) {
+                if ($changedLinesRange instanceof ChangedLinesRange) {
                     $result[Path::join($baseDirectory, $filePath)][] = $changedLinesRange;
                 }
             }

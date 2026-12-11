@@ -139,7 +139,7 @@ final class ExcludeIgnoredMutatorsVisitor extends NodeVisitorAbstract
     {
         $parent = ParentConnector::findParent($node);
 
-        if ($parent === null) {
+        if (!$parent instanceof Node) {
             return [];
         }
 

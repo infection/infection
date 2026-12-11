@@ -99,7 +99,7 @@ final readonly class SourceSymbolMatcher
 
         $shortClassName = $class->name;
 
-        if ($shortClassName === null) {
+        if (!$shortClassName instanceof Node\Identifier) {
             return false;
         }
 

@@ -90,7 +90,7 @@ final readonly class ReturnTypeHelper
     public function isNullReturn(): bool
     {
         // Empty return (return;)
-        if ($this->node->expr === null) {
+        if (!$this->node->expr instanceof Node\Expr) {
             return true;
         }
 
