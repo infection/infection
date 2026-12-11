@@ -160,7 +160,7 @@ final readonly class ArrayItemRemoval implements ConfigurableMutator
         }
 
         // Don't mutate destructured values in foreach loops
-        return !($parent instanceof Node\Stmt\Foreach_ && $parent->valueVar === $node);
+        return !$parent instanceof Node\Stmt\Foreach_ || $parent->valueVar !== $node;
     }
 
     /**
