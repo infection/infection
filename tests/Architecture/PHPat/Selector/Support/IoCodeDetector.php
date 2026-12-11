@@ -108,7 +108,7 @@ final class IoCodeDetector
         $parentTestCaseClassReflection = $testCaseReflection->getParentClass();
 
         while (
-            $parentTestCaseClassReflection !== null
+            $parentTestCaseClassReflection instanceof ClassReflection
             && $parentTestCaseClassReflection->getName() !== TestCase::class
         ) {
             if ($this->isClassUsingIo($parentTestCaseClassReflection)) {
@@ -136,7 +136,7 @@ final class IoCodeDetector
             }
 
             $classReflection = $classReflection->getParentClass();
-        } while ($classReflection !== null);
+        } while ($classReflection instanceof ClassReflection);
 
         return false;
     }

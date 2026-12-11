@@ -115,7 +115,7 @@ final class InstanceOf_ implements Mutator
     private function isArgumentOfAssertFunction(Node\Expr\Instanceof_ $node): bool
     {
         $parentNode = ParentConnector::findParent($node);
-        $grandParentNode = $parentNode !== null ? ParentConnector::findParent($parentNode) : null;
+        $grandParentNode = $parentNode instanceof Node ? ParentConnector::findParent($parentNode) : null;
 
         if (!$grandParentNode instanceof Node\Expr\FuncCall || !$grandParentNode->name instanceof Node\Name) {
             return false;

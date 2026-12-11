@@ -131,7 +131,7 @@ final class CountArrayToEmptyArrayComparisonRector extends AbstractRector
             default => null,
         };
 
-        if ($array === null) {
+        if (!$array instanceof Expr) {
             return null;
         }
 
@@ -195,7 +195,7 @@ final class CountArrayToEmptyArrayComparisonRector extends AbstractRector
 
         $array = self::matchCountArgument($expr);
 
-        if ($array === null) {
+        if (!$array instanceof Expr) {
             return null;
         }
 

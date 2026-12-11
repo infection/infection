@@ -127,7 +127,7 @@ final class ArrayOneItem implements Mutator
     {
         $functionScope = ReflectionVisitor::findFunctionScope($node);
 
-        if ($functionScope === null) {
+        if (!$functionScope instanceof Node\FunctionLike) {
             return false;
         }
 
