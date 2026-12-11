@@ -62,7 +62,7 @@ try {
         randomizer: new Randomizer(new Secure()),
         io: new IO(
             // @phpstan-ignore theCodingMachineSafe.function
-            write: static fn (string $content) => fwrite($targetHandle, $content),
+            write: static fn (string $content): int|false => fwrite($targetHandle, $content),
             writeError: IO::writeToStdErr(...),
         ),
     );

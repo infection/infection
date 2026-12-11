@@ -149,6 +149,15 @@ parameters:
 
 		-
 			rawMessage: '''
+				Return type of anonymous function has typehint with deprecated interface Infection\TestFramework\Contracts\StaticAnalysisTestFramework:
+				Remove once CombinedTestFramework composes static analysis with the test suite.
+			'''
+			identifier: return.deprecatedInterface
+			count: 1
+			path: ../src/Container/Container.php
+
+		-
+			rawMessage: '''
 				Return type of method Infection\Container\Container::getStaticAnalysisTestFramework() has typehint with deprecated interface Infection\TestFramework\Contracts\StaticAnalysisTestFramework:
 				Remove once CombinedTestFramework composes static analysis with the test suite.
 			'''
@@ -275,6 +284,12 @@ parameters:
 			identifier: phpat.testSourceConcreteClassesAreFinals
 			count: 1
 			path: ../src/FileSystem/Finder/TestFrameworkFinder.php
+
+		-
+			rawMessage: Anonymous function never returns int so it can be removed from the return type.
+			identifier: return.unusedType
+			count: 2
+			path: ../src/Framework/Enum/ImplodableEnum.php
 
 		-
 			rawMessage: Infection\Framework\OperatingSystem should not exist

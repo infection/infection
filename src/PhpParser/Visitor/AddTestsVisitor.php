@@ -76,7 +76,7 @@ final class AddTestsVisitor extends NodeVisitorAbstract
         /** @var Closure():list<TestLocation> $locator */
         $locator = $node->getAttribute(
             self::TESTS,
-            default: static fn () => [],
+            default: static fn (): array => [],
         );
 
         return $locator();

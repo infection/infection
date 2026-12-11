@@ -39,6 +39,7 @@ use Infection\PhpParser\Visitor\ParentConnector;
 use Infection\Tests\PhpParser\Visitor\VisitorTestCase\VisitorTestCase;
 use Infection\Tests\TestingUtility\PHPUnit\ExpectsThrowables;
 use LogicException;
+use PhpParser\Node;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Stmt\Function_;
 use PhpParser\NodeTraverser;
@@ -225,7 +226,7 @@ final class ParentConnectorTest extends VisitorTestCase
         );
 
         $failure = $this->expectToThrow(
-            static fn () => ParentConnector::getParent($functionNode),
+            static fn (): Node => ParentConnector::getParent($functionNode),
         );
         $this->assertInstanceOf(LogicException::class, $failure);
         $this->assertSame(

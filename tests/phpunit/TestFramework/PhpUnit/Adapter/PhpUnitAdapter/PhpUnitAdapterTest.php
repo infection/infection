@@ -465,7 +465,7 @@ final class PhpUnitAdapterTest extends TestCase
         );
 
         $exception = $this->expectToThrow(
-            static fn () => $adapter->getInitialTestRunCommandLine(
+            static fn (): array => $adapter->getInitialTestRunCommandLine(
                 extraOptions: '',
                 phpExtraArgs: [],
                 skipCoverage: true,

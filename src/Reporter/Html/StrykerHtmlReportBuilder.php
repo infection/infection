@@ -146,7 +146,8 @@ final readonly class StrykerHtmlReportBuilder
 
         $usedTests = [];
 
-        $uniqueTests = array_reduce($allTests, static function (array $carry, TestLocation $testLocation) use (&$usedTests) {
+        /** @var list<TestLocation> $uniqueTests */
+        $uniqueTests = array_reduce($allTests, static function (array $carry, TestLocation $testLocation) use (&$usedTests): array {
             $key = $testLocation->getMethod();
 
             if (!array_key_exists($key, $usedTests)) {
