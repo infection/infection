@@ -145,9 +145,9 @@ final class RoundingFamilyTest extends BaseMutatorTestCase
 
         yield 'It mutates round() to floor() and ceil() and leaves only 1 argument' => [
             self::wrapCodeInMethod(
-                <<<'PHP'
+                <<<'PHP_WRAP'
                     $var = round(1.23, 2, PHP_ROUND_HALF_UP);
-                    PHP,
+                    PHP_WRAP,
             ),
             [
                 self::wrapCodeInMethod(

@@ -136,11 +136,11 @@ final class InitialConfigBuilderTest extends TestCase
         string $version,
         bool $delegatesValidation,
     ): void {
-        $builder = $this->createConfigBuilder(<<<'XML'
+        $builder = $this->createConfigBuilder(<<<'XML_WRAP'
             <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                      xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
                      foo="bar"/>
-            XML
+            XML_WRAP
         );
 
         if (!$delegatesValidation) {

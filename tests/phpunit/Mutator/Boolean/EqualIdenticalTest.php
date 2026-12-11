@@ -465,31 +465,31 @@ final class EqualIdenticalTest extends BaseMutatorTestCase
         if (PHP_VERSION_ID >= 80400) {
             yield 'It does not mutate equal operator into identical operator for known int global constants' => [
                 self::wrapCodeInMethod(
-                    <<<'PHP'
+                    <<<'PHP_WRAP'
                         PHP_MAJOR_VERSION == 5;
-                        PHP,
+                        PHP_WRAP,
                 ),
             ];
         } else {
             yield 'It mutates equal operator into identical operator for global int constants without reflection info (PHP 8.3)' => [
                 self::wrapCodeInMethod(
-                    <<<'PHP'
+                    <<<'PHP_WRAP'
                         PHP_MAJOR_VERSION == 5;
-                        PHP,
+                        PHP_WRAP,
                 ),
                 self::wrapCodeInMethod(
-                    <<<'PHP'
+                    <<<'PHP_WRAP'
                         PHP_MAJOR_VERSION === 5;
-                        PHP,
+                        PHP_WRAP,
                 ),
             ];
         }
 
         yield 'It does not mutate equal operator into identical operator for known global constants' => [
             self::wrapCodeInMethod(
-                <<<'PHP'
+                <<<'PHP_WRAP'
                     PHP_SAPI == 'phpdbg';
-                    PHP,
+                    PHP_WRAP,
             ),
         ];
 

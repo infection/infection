@@ -992,7 +992,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
         string $xsdSchema,
         array $errorMessages,
     ): void {
-        $xPath = $this->createXPath(<<<XML
+        $xPath = $this->createXPath(<<<XML_WRAP
             <?xml version="1.0" encoding="UTF-8"?>
             <phpunit
                 xsi:noNamespaceSchemaLocation="$xsdSchema"
@@ -1001,7 +1001,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             >
                 <invalid></invalid>
             </phpunit>
-            XML
+            XML_WRAP
         );
 
         set_error_handler(
@@ -1055,7 +1055,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
     #[Group('integration')]
     public function test_it_validates_xml_by_xsd(string $xsdSchema): void
     {
-        $xPath = $this->createXPath(<<<XML
+        $xPath = $this->createXPath(<<<XML_WRAP
             <?xml version="1.0" encoding="UTF-8"?>
             <phpunit
                 xsi:noNamespaceSchemaLocation="$xsdSchema"
@@ -1064,7 +1064,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             >
                 <invalid></invalid>
             </phpunit>
-            XML
+            XML_WRAP
         );
 
         try {
@@ -1109,14 +1109,14 @@ final class XmlConfigurationManipulatorTest extends TestCase
     #[Group('integration')]
     public function test_it_passes_validation_by_xsd(string $xsdSchema): void
     {
-        $xPath = $this->createXPath(<<<XML
+        $xPath = $this->createXPath(<<<XML_WRAP
             <?xml version="1.0" encoding="UTF-8"?>
             <phpunit
                 xsi:noNamespaceSchemaLocation="$xsdSchema"
                 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
             >
             </phpunit>
-            XML
+            XML_WRAP
         );
 
         $this->expectNotToPerformAssertions();
@@ -1173,11 +1173,11 @@ final class XmlConfigurationManipulatorTest extends TestCase
     public function test_it_does_not_include_previous_libxml_errors_in_validation_failures(): void
     {
         $schema = __DIR__ . '/../../../../../vendor/phpunit/phpunit/phpunit.xsd';
-        $xPath = $this->createXPath(<<<XML
+        $xPath = $this->createXPath(<<<XML_WRAP
             <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                      xsi:noNamespaceSchemaLocation="$schema"
                      foo="bar"/>
-            XML
+            XML_WRAP
         );
 
         $restoreOriginalLibxmlInternalErrors = self::setLibxmlInternalErrors(true);
@@ -1216,57 +1216,57 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
         yield 'valid configuration with internal errors disabled' => [
             false,
-            <<<XML
+            <<<XML_WRAP
                 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                          xsi:noNamespaceSchemaLocation="$schema"/>
-                XML,
+                XML_WRAP,
             'expectedException' => null,
         ];
 
         yield 'valid configuration with internal errors enabled' => [
             true,
-            <<<XML
+            <<<XML_WRAP
                 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                          xsi:noNamespaceSchemaLocation="$schema"/>
-                XML,
+                XML_WRAP,
             'expectedException' => null,
         ];
 
         yield 'invalid configuration with internal errors disabled' => [
             false,
-            <<<XML
+            <<<XML_WRAP
                 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                          xsi:noNamespaceSchemaLocation="$schema"
                          foo="bar"/>
-                XML,
+                XML_WRAP,
             'expectedException' => InvalidPhpUnitConfiguration::class,
         ];
 
         yield 'invalid configuration with internal errors enabled' => [
             true,
-            <<<XML
+            <<<XML_WRAP
                 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                          xsi:noNamespaceSchemaLocation="$schema"
                          foo="bar"/>
-                XML,
+                XML_WRAP,
             'expectedException' => InvalidPhpUnitConfiguration::class,
         ];
 
         yield 'empty schema path with internal errors disabled' => [
             false,
-            <<<'XML'
+            <<<'XML_WRAP'
                 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                          xsi:noNamespaceSchemaLocation=""/>
-                XML,
+                XML_WRAP,
             'expectedException' => InvalidArgumentException::class,
         ];
 
         yield 'empty schema path with internal errors enabled' => [
             true,
-            <<<'XML'
+            <<<'XML_WRAP'
                 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                          xsi:noNamespaceSchemaLocation=""/>
-                XML,
+                XML_WRAP,
             'expectedException' => InvalidArgumentException::class,
         ];
     }
@@ -1300,13 +1300,13 @@ final class XmlConfigurationManipulatorTest extends TestCase
     #[DataProvider('modernPhpUnitVersionProvider')]
     public function test_it_does_not_resolve_the_declared_schema_for_phpunit_10_or_newer(string $version): void
     {
-        $xPath = $this->createXPath(<<<'XML'
+        $xPath = $this->createXPath(<<<'XML_WRAP'
             <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                      xsi:noNamespaceSchemaLocation="https://unreachable.invalid/phpunit.xsd"
                      foo="bar">
                 <invalid/>
             </phpunit>
-            XML
+            XML_WRAP
         );
 
         $this->expectNotToPerformAssertions();
