@@ -59,7 +59,7 @@ final class BCMath implements ConfigurableMutator
     /**
      * @var array<string, Closure(Node\Expr\FuncCall): iterable<Node\Expr>>
      */
-    private array $converters;
+    private readonly array $converters;
 
     public function __construct(BCMathConfig $config)
     {
