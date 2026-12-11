@@ -55,7 +55,7 @@ final class PhpSpecProvider
         $indexXmlPath = Path::canonicalize($coverageDirectory . '/index.xml');
         $junitXmlPath = null;
 
-        yield 'covered class' => (static function () use ($indexXmlPath, $junitXmlPath) {
+        yield 'covered class' => (static function () use ($indexXmlPath, $junitXmlPath): array {
             $sourcePath = '/path/to/phpspec-adapter/tests/e2e/PhpSpec/src/Covered/Calculator.php';
 
             return [
@@ -221,7 +221,7 @@ final class PhpSpecProvider
             ];
         })();
 
-        yield 'covered trait' => (static function () use ($indexXmlPath, $junitXmlPath) {
+        yield 'covered trait' => (static function () use ($indexXmlPath, $junitXmlPath): array {
             $sourcePath = '/path/to/phpspec-adapter/tests/e2e/PhpSpec/src/Covered/LoggerTrait.php';
 
             return [
@@ -362,7 +362,7 @@ final class PhpSpecProvider
             ];
         })();
 
-        yield 'covered class with trait' => (static function () use ($indexXmlPath, $junitXmlPath) {
+        yield 'covered class with trait' => (static function () use ($indexXmlPath, $junitXmlPath): array {
             $sourcePath = '/path/to/phpspec-adapter/tests/e2e/PhpSpec/src/Covered/UserService.php';
 
             return [
@@ -717,7 +717,7 @@ final class PhpSpecProvider
             ];
         })();
 
-        yield 'covered function' => (static function () use ($indexXmlPath, $junitXmlPath) {
+        yield 'covered function' => (static function () use ($indexXmlPath, $junitXmlPath): array {
             $sourcePath = '/path/to/phpspec-adapter/tests/e2e/PhpSpec/src/Covered/functions.php';
 
             return [

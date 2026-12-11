@@ -65,7 +65,6 @@ use Rector\PHPUnit\CodeQuality\Rector\MethodCall\MergeWithCallableAndWillReturnR
 use Rector\Privatization\Rector\ClassMethod\PrivatizeFinalClassMethodRector;
 use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddReturnTypeDeclarationBasedOnParentClassMethodRector;
-use Rector\TypeDeclaration\Rector\Closure\ClosureReturnTypeRector;
 use Rector\TypeDeclaration\Rector\Property\TypedPropertyFromAssignsRector;
 use Rector\TypeDeclarationDocblocks\Rector\Class_\ClassMethodArrayDocblockParamFromLocalCallsRector;
 use Rector\TypeDeclarationDocblocks\Rector\Class_\DocblockVarArrayFromGetterReturnRector;
@@ -145,7 +144,6 @@ $config = RectorConfig::configure()
         AssertCompareOnCountableWithMethodToAssertCountRector::class,
         AssertEmptyNullableObjectToAssertInstanceofRector::class,
         AssertEqualsOrAssertSameFloatParameterToSpecificMethodsTypeRector::class,
-        ClosureReturnTypeRector::class,
         CountArrayToEmptyArrayComparisonRector::class => [
             // Keep cosmetic differences from the vendored sebastian/diff implementation to a minimum.
             __DIR__ . '/src/Differ/UnifiedDiffOutputBuilder.php',

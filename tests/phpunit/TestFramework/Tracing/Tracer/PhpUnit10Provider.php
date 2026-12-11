@@ -55,7 +55,7 @@ final class PhpUnit10Provider
         $indexXmlPath = Path::canonicalize($coverageDirectory . '/coverage-xml/index.xml');
         $junitXmlPath = Path::canonicalize($coverageDirectory . '/junit.xml');
 
-        yield 'covered class' => (static function () use ($indexXmlPath, $junitXmlPath) {
+        yield 'covered class' => (static function () use ($indexXmlPath, $junitXmlPath): array {
             $sourcePath = '/path/to/infection/tests/e2e/PHPUnit_10-1/src/Covered/Calculator.php';
             $testPath = '/path/to/infection/tests/e2e/PHPUnit_10-1/tests/Covered/CalculatorTest.php';
 
@@ -177,7 +177,7 @@ final class PhpUnit10Provider
             ];
         })();
 
-        yield 'covered trait' => (static function () use ($indexXmlPath, $junitXmlPath) {
+        yield 'covered trait' => (static function () use ($indexXmlPath, $junitXmlPath): array {
             $sourcePath = '/path/to/infection/tests/e2e/PHPUnit_10-1/src/Covered/LoggerTrait.php';
             $testPath = '/path/to/infection/tests/e2e/PHPUnit_10-1/tests/Covered/UserServiceTest.php';
 
@@ -319,7 +319,7 @@ final class PhpUnit10Provider
             ];
         })();
 
-        yield 'covered class with trait' => (static function () use ($indexXmlPath, $junitXmlPath) {
+        yield 'covered class with trait' => (static function () use ($indexXmlPath, $junitXmlPath): array {
             $sourcePath = '/path/to/infection/tests/e2e/PHPUnit_10-1/src/Covered/UserService.php';
             $testPath = '/path/to/infection/tests/e2e/PHPUnit_10-1/tests/Covered/UserServiceTest.php';
 
@@ -675,7 +675,7 @@ final class PhpUnit10Provider
             ];
         })();
 
-        yield 'covered function' => (static function () use ($indexXmlPath, $junitXmlPath) {
+        yield 'covered function' => (static function () use ($indexXmlPath, $junitXmlPath): array {
             $sourcePath = '/path/to/infection/tests/e2e/PHPUnit_10-1/src/Covered/functions.php';
             $testPath = '/path/to/infection/tests/e2e/PHPUnit_10-1/tests/Covered/FunctionsTest.php';
 
@@ -773,7 +773,7 @@ final class PhpUnit10Provider
             ];
         })();
 
-        yield 'uncovered class' => (static function () use ($indexXmlPath, $junitXmlPath) {
+        yield 'uncovered class' => (static function () use ($indexXmlPath, $junitXmlPath): array {
             $sourcePath = '/path/to/infection/tests/e2e/PHPUnit_10-1/src/Uncovered/Calculator.php';
 
             return [
@@ -790,7 +790,7 @@ final class PhpUnit10Provider
             ];
         })();
 
-        yield 'uncovered trait' => (static function () use ($indexXmlPath, $junitXmlPath) {
+        yield 'uncovered trait' => (static function () use ($indexXmlPath, $junitXmlPath): array {
             $sourcePath = '/path/to/infection/tests/e2e/PHPUnit_10-1/src/Uncovered/LoggerTrait.php';
 
             return [
@@ -807,7 +807,7 @@ final class PhpUnit10Provider
             ];
         })();
 
-        yield 'uncovered class with trait' => (static function () use ($indexXmlPath, $junitXmlPath) {
+        yield 'uncovered class with trait' => (static function () use ($indexXmlPath, $junitXmlPath): array {
             $sourcePath = '/path/to/infection/tests/e2e/PHPUnit_10-1/src/Uncovered/UserService.php';
 
             return [
@@ -824,7 +824,7 @@ final class PhpUnit10Provider
             ];
         })();
 
-        yield 'uncovered functions' => (static function () use ($indexXmlPath, $junitXmlPath) {
+        yield 'uncovered functions' => (static function () use ($indexXmlPath, $junitXmlPath): array {
             $sourcePath = '/path/to/infection/tests/e2e/PHPUnit_10-1/src/Uncovered/functions.php';
 
             return [

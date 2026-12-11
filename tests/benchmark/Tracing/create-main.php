@@ -129,7 +129,7 @@ return static function (int $maxCount, float $percentage = 1.): Closure {
     $tracer = createContainer()->get(Tracer::class);
     $sources = collectSources();
 
-    return static function (?float $dynamicPercentage = null) use ($maxCount, $tracer, $sources, $percentage) {
+    return static function (?float $dynamicPercentage = null) use ($maxCount, $tracer, $sources, $percentage): int {
         $percentage = $dynamicPercentage ?? $percentage;
         Assert::range(
             $percentage,

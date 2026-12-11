@@ -137,7 +137,7 @@ final class FileMutationGeneratorTest extends TestCase
             ->method('traverse')
             ->with($initialStatements)
             ->willReturnCallback(
-                static function () use (&$preTraverserCalled) {
+                static function () use (&$preTraverserCalled): array {
                     $preTraverserCalled = true;
 
                     // The return value is not used. In practice, we directly mutate the
@@ -154,7 +154,7 @@ final class FileMutationGeneratorTest extends TestCase
             ->method('traverse')
             ->with($initialStatements)
             ->willReturnCallback(
-                static function () use (&$preTraverserCalled) {
+                static function () use (&$preTraverserCalled): array {
                     self::assertTrue($preTraverserCalled);
 
                     // The return value is not used. In practice, we directly mutate the

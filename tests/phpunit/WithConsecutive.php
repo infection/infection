@@ -90,7 +90,7 @@ final class WithConsecutive
 
         // build callback
         for ($index = 0; $index < $parametersCount; ++$index) {
-            $result[$index] = Assert::callback(static function ($value) use ($values, $index) {
+            $result[$index] = Assert::callback(static function ($value) use ($values, $index): bool {
                 static $map = null;
                 $map ??= $values[$index];
 

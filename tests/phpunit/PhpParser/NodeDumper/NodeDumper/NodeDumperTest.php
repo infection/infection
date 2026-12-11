@@ -420,7 +420,7 @@ final class NodeDumperTest extends TestCase
 
     public static function decoratedNodesProvider(): iterable
     {
-        yield 'eligible nodes are not decorated by default' => (static function () {
+        yield 'eligible nodes are not decorated by default' => (static function (): array {
             $node = new Assign(
                 new Variable('x'),
                 new String_('value'),
@@ -443,7 +443,7 @@ final class NodeDumperTest extends TestCase
             ;
         })();
 
-        yield 'eligible nodes can be decorated' => (static function () {
+        yield 'eligible nodes can be decorated' => (static function (): array {
             $node = new Assign(
                 new Variable('x'),
                 new String_('value'),
@@ -479,7 +479,7 @@ final class NodeDumperTest extends TestCase
 
     public static function nodesWithAttributesWhichMayCauseCircularDependenciesProvider(): iterable
     {
-        yield 'next attribute' => (static function () {
+        yield 'next attribute' => (static function (): array {
             $node1 = new Node\Stmt\Expression(
                 new Assign(
                     new Variable('x1'),
@@ -515,7 +515,7 @@ final class NodeDumperTest extends TestCase
             ;
         })();
 
-        yield 'next attribute with ID' => (static function () {
+        yield 'next attribute with ID' => (static function (): array {
             $node1 = new Node\Stmt\Expression(
                 new Assign(
                     new Variable('x1'),
@@ -574,7 +574,7 @@ final class NodeDumperTest extends TestCase
             ;
         })();
 
-        yield 'parent attribute' => (static function () {
+        yield 'parent attribute' => (static function (): array {
             $parent = new Node\Stmt\Expression(
                 new Assign(
                     new Variable('x1'),
@@ -604,7 +604,7 @@ final class NodeDumperTest extends TestCase
             ;
         })();
 
-        yield 'parent attribute with ID' => (static function () {
+        yield 'parent attribute with ID' => (static function (): array {
             $parent = new Node\Stmt\Expression(
                 new Assign(
                     new Variable('x1'),
@@ -660,7 +660,7 @@ final class NodeDumperTest extends TestCase
             ;
         })();
 
-        yield 'functionScope' => (static function () {
+        yield 'functionScope' => (static function (): array {
             $node = new Node\Stmt\Expression(
                 new Assign(
                     new Variable('x1'),
@@ -687,7 +687,7 @@ final class NodeDumperTest extends TestCase
             ;
         })();
 
-        yield 'functionScope with ID' => (static function () {
+        yield 'functionScope with ID' => (static function (): array {
             $node = new Node\Stmt\Expression(
                 new Assign(
                     new Variable('x1'),
@@ -733,7 +733,7 @@ final class NodeDumperTest extends TestCase
 
     public static function resolvedNameAttributeProvider(): iterable
     {
-        yield 'resolvedName with FullyQualified name' => (static function () {
+        yield 'resolvedName with FullyQualified name' => (static function (): array {
             $node = new Name('Foo');
             $node->setAttribute(FullyQualifiedClassNameManipulator::RESOLVED_NAME, new FullyQualified('App\\Foo'));
 
@@ -753,7 +753,7 @@ final class NodeDumperTest extends TestCase
             ;
         })();
 
-        yield 'resolvedName with identified FullyQualified name' => (static function () {
+        yield 'resolvedName with identified FullyQualified name' => (static function (): array {
             $node = new Name('Foo');
             $node->setAttribute(FullyQualifiedClassNameManipulator::RESOLVED_NAME, new FullyQualified('App\\Foo'));
             $node->setAttribute(AddIdToTraversedNodesVisitor::NODE_ID_ATTRIBUTE, 10);
@@ -775,7 +775,7 @@ final class NodeDumperTest extends TestCase
             ;
         })();
 
-        yield 'resolvedName with plain Name' => (static function () {
+        yield 'resolvedName with plain Name' => (static function (): array {
             $node = new Name('Bar');
             $node->setAttribute(FullyQualifiedClassNameManipulator::RESOLVED_NAME, new Name('Bar'));
 
@@ -795,7 +795,7 @@ final class NodeDumperTest extends TestCase
             ;
         })();
 
-        yield 'resolvedName with plain identified Name' => (static function () {
+        yield 'resolvedName with plain identified Name' => (static function (): array {
             $node = new Name('Bar');
             $node->setAttribute(FullyQualifiedClassNameManipulator::RESOLVED_NAME, new Name('Bar'));
             $node->setAttribute(AddIdToTraversedNodesVisitor::NODE_ID_ATTRIBUTE, 10);
@@ -817,7 +817,7 @@ final class NodeDumperTest extends TestCase
             ;
         })();
 
-        yield 'resolvedName is not shown without dumpOtherAttributes' => (static function () {
+        yield 'resolvedName is not shown without dumpOtherAttributes' => (static function (): array {
             $node = new Name('Foo');
             $node->setAttribute(FullyQualifiedClassNameManipulator::RESOLVED_NAME, new FullyQualified('App\\Foo'));
 
@@ -834,7 +834,7 @@ final class NodeDumperTest extends TestCase
             ;
         })();
 
-        yield 'namespacedName with FullyQualified name' => (static function () {
+        yield 'namespacedName with FullyQualified name' => (static function (): array {
             $node = new Node\Stmt\Class_('Foo');
             $node->setAttribute(FullyQualifiedClassNameManipulator::RESOLVED_NAMESPACE_NAME, new FullyQualified('App\\Foo'));
 
@@ -855,7 +855,7 @@ final class NodeDumperTest extends TestCase
             ;
         })();
 
-        yield 'namespacedName with identified FullyQualified name' => (static function () {
+        yield 'namespacedName with identified FullyQualified name' => (static function (): array {
             $node = new Node\Stmt\Class_('Foo');
             $node->setAttribute(FullyQualifiedClassNameManipulator::RESOLVED_NAMESPACE_NAME, new FullyQualified('App\\Foo'));
             $node->setAttribute(AddIdToTraversedNodesVisitor::NODE_ID_ATTRIBUTE, 10);
@@ -878,7 +878,7 @@ final class NodeDumperTest extends TestCase
             ;
         })();
 
-        yield 'namespacedName with plain Name' => (static function () {
+        yield 'namespacedName with plain Name' => (static function (): array {
             $node = new Node\Stmt\Function_('bar');
             $node->setAttribute(FullyQualifiedClassNameManipulator::RESOLVED_NAMESPACE_NAME, new Name('bar'));
 
@@ -899,7 +899,7 @@ final class NodeDumperTest extends TestCase
             ;
         })();
 
-        yield 'namespacedName with plain identified Name' => (static function () {
+        yield 'namespacedName with plain identified Name' => (static function (): array {
             $node = new Node\Stmt\Function_('bar');
             $node->setAttribute(FullyQualifiedClassNameManipulator::RESOLVED_NAMESPACE_NAME, new Name('bar'));
             $node->setAttribute(AddIdToTraversedNodesVisitor::NODE_ID_ATTRIBUTE, 10);
@@ -922,7 +922,7 @@ final class NodeDumperTest extends TestCase
             ;
         })();
 
-        yield 'namespacedName is not shown without dumpOtherAttributes' => (static function () {
+        yield 'namespacedName is not shown without dumpOtherAttributes' => (static function (): array {
             $node = new Node\Stmt\Class_('Foo');
             $node->setAttribute(FullyQualifiedClassNameManipulator::RESOLVED_NAMESPACE_NAME, new FullyQualified('App\\Foo'));
 
