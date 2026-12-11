@@ -216,7 +216,7 @@ final class ExcludeUntestedNodesVisitorTest extends VisitorTestCase
             $node->setAttribute(
                 AddTestsVisitor::TESTS,
                 // The values do not really matter
-                static fn () => [
+                static fn (): array => [
                     new TestLocation(
                         method: 'test0',
                         filePath: '/path/to/SourceTest.php',

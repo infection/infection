@@ -47,7 +47,7 @@ final class ExpectsThrowablesTest extends TestCase
 
     public function test_it_fails_if_the_given_action_does_not_throw(): void
     {
-        $action = static fn () => null;
+        $action = static fn (): null => null;
         $fakeException = new Exception('This is not the exception we want to catch.');
 
         try {
@@ -64,7 +64,7 @@ final class ExpectsThrowablesTest extends TestCase
     public function test_it_returns_the_thrown_throwable(): void
     {
         $expected = new Exception('The expected exception.');
-        $action = static fn () => throw $expected;
+        $action = static fn (): never => throw $expected;
 
         $actual = $this->expectToThrow($action);
 

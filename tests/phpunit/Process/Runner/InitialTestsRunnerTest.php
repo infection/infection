@@ -160,7 +160,7 @@ final class InitialTestsRunnerTest extends TestCase
         // Maximum 4: the test script has 4 writes total
         $completedCount = count(array_filter(
             $events,
-            static fn ($e) => $e instanceof InitialTestCaseWasCompleted,
+            static fn ($e): bool => $e instanceof InitialTestCaseWasCompleted,
         ));
         $this->assertGreaterThanOrEqual(1, $completedCount, 'Should process at least one output');
         $this->assertLessThanOrEqual(4, $completedCount, 'Should stop after error, max 4 outputs');

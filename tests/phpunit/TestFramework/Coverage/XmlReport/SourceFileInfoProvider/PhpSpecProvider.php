@@ -52,7 +52,7 @@ final class PhpSpecProvider
         $createPhpSpecScenario = static fn (
             string $relativeCoverageFilePath,
             string $expected,
-        ) => [
+        ): array => [
             $phpSpecIndexPath,
             dirname($phpSpecIndexPath),
             $relativeCoverageFilePath,

@@ -145,7 +145,7 @@ final class ListSourcesCommand extends BaseCommand
         SourceCollector $sourceCollector,
     ): array {
         $paths = array_map(
-            static fn (SplFileInfo $fileInfo) => Path::makeRelative(
+            static fn (SplFileInfo $fileInfo): string => Path::makeRelative(
                 $fileInfo->getRealPath(),
                 $cwd,
             ),

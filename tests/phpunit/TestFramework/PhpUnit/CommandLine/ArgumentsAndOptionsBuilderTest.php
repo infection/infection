@@ -479,7 +479,7 @@ final class ArgumentsAndOptionsBuilderTest extends TestCase
         yield '240 provider keys totaling 29,760 fragment bytes degrade to the method level on Windows' => [
             'executeOnlyCoveringTestCases' => true,
             'testCases' => self::createArray(
-                static fn (int $index) => sprintf(
+                static fn (int $index): string => sprintf(
                     'App\ServiceTest::test_case#dataset_%03d_%s',
                     $index,
                     str_repeat('x', 71),
@@ -494,7 +494,7 @@ final class ArgumentsAndOptionsBuilderTest extends TestCase
         yield 'too many tests; all from the same test case' => [
             true,
             self::createArray(
-                static fn (int $index) => 'App\ServiceTest::test_case' . $index,
+                static fn (int $index): string => 'App\ServiceTest::test_case' . $index,
                 100_000,
             ),
             $phpunit9,
@@ -504,7 +504,7 @@ final class ArgumentsAndOptionsBuilderTest extends TestCase
         yield 'too many tests; all from a different test case' => [
             true,
             self::createArray(
-                static fn (int $index) => 'App\Service1Test::test_something' . $index,
+                static fn (int $index): string => 'App\Service1Test::test_something' . $index,
                 10_000,
             ),
             $phpunit9,
@@ -514,7 +514,7 @@ final class ArgumentsAndOptionsBuilderTest extends TestCase
         yield 'too many tests; all from data providers (<=PHPUnit9)' => [
             true,
             self::createArray(
-                static fn (int $index) => 'App\ServiceTest::test_case with data set "#' . $index . '"',
+                static fn (int $index): string => 'App\ServiceTest::test_case with data set "#' . $index . '"',
                 10_000,
             ),
             $phpunit9,
@@ -524,7 +524,7 @@ final class ArgumentsAndOptionsBuilderTest extends TestCase
         yield 'too many tests; all from data providers (>=PHPUnit10)' => [
             true,
             self::createArray(
-                static fn (int $index) => 'App\ServiceTest::test_case##' . $index,
+                static fn (int $index): string => 'App\ServiceTest::test_case##' . $index,
                 10_000,
             ),
             $phpunit10,
@@ -535,11 +535,11 @@ final class ArgumentsAndOptionsBuilderTest extends TestCase
             true,
             array_merge(
                 self::createArray(
-                    static fn (int $index) => 'App\ServiceTest::test_regular' . $index,
+                    static fn (int $index): string => 'App\ServiceTest::test_regular' . $index,
                     500,
                 ),
                 self::createArray(
-                    static fn (int $index) => 'App\ServiceTest::test_provider with data set "#' . $index . '"',
+                    static fn (int $index): string => 'App\ServiceTest::test_provider with data set "#' . $index . '"',
                     500,
                 ),
             ),
@@ -550,7 +550,7 @@ final class ArgumentsAndOptionsBuilderTest extends TestCase
                     '|',
                     [
                         ...self::createArray(
-                            static fn (int $index) => 'ServiceTest\:\:test_regular' . $index,
+                            static fn (int $index): string => 'ServiceTest\:\:test_regular' . $index,
                             500,
                         ),
                         'ServiceTest\:\:test_provider',
@@ -563,7 +563,7 @@ final class ArgumentsAndOptionsBuilderTest extends TestCase
             true,
             array_merge(
                 self::createArray(
-                    static fn (int $index) => 'App\Service' . ($index % 10) . 'Test::test_method' . $index,
+                    static fn (int $index): string => 'App\Service' . ($index % 10) . 'Test::test_method' . $index,
                     10_000,
                 ),
             ),
@@ -574,7 +574,7 @@ final class ArgumentsAndOptionsBuilderTest extends TestCase
         yield 'too many tests; identical short names from different namespaces' => [
             true,
             self::createArray(
-                static fn (int $index) => 'App\Namespace' . ($index % 5) . '\ServiceTest::test_method' . $index,
+                static fn (int $index): string => 'App\Namespace' . ($index % 5) . '\ServiceTest::test_method' . $index,
                 10_000,
             ),
             $phpunit9,
@@ -584,7 +584,7 @@ final class ArgumentsAndOptionsBuilderTest extends TestCase
         yield 'too many tests; with special characters in data sets (<=PHPUnit9)' => [
             true,
             self::createArray(
-                static fn (int $index) => 'App\ServiceTest::test_case with data set "Special >@&\\::' . $index . '"',
+                static fn (int $index): string => 'App\ServiceTest::test_case with data set "Special >@&\\::' . $index . '"',
                 10_000,
             ),
             $phpunit9,
@@ -594,7 +594,7 @@ final class ArgumentsAndOptionsBuilderTest extends TestCase
         yield 'too many tests; with very long test names' => [
             true,
             self::createArray(
-                static fn (int $index) => 'App\ServiceTest::test_this_is_a_very_long_test_method_name_that_might_cause_issues_with_command_line_length_limits_' . $index,
+                static fn (int $index): string => 'App\ServiceTest::test_this_is_a_very_long_test_method_name_that_might_cause_issues_with_command_line_length_limits_' . $index,
                 10_000,
             ),
             $phpunit9,
@@ -604,7 +604,7 @@ final class ArgumentsAndOptionsBuilderTest extends TestCase
         yield 'too many tests; all from same method with different data sets (<=PHPUnit9)' => [
             true,
             self::createArray(
-                static fn (int $index) => 'App\ServiceTest::test_case with data set "dataset_' . $index . '"',
+                static fn (int $index): string => 'App\ServiceTest::test_case with data set "dataset_' . $index . '"',
                 10_000,
             ),
             $phpunit9,
@@ -615,11 +615,11 @@ final class ArgumentsAndOptionsBuilderTest extends TestCase
             true,
             array_merge(
                 self::createArray(
-                    static fn (int $index) => 'App\ServiceTest::test_something_1' . $index,
+                    static fn (int $index): string => 'App\ServiceTest::test_something_1' . $index,
                     500,
                 ),
                 self::createArray(
-                    static fn (int $index) => 'App\ServiceTest::test_something_else_2' . $index,
+                    static fn (int $index): string => 'App\ServiceTest::test_something_else_2' . $index,
                     500,
                 ),
             ),
@@ -630,11 +630,11 @@ final class ArgumentsAndOptionsBuilderTest extends TestCase
                     '|',
                     array_merge(
                         self::createArray(
-                            static fn (int $index) => 'test_something_1' . $index,
+                            static fn (int $index): string => 'test_something_1' . $index,
                             500,
                         ),
                         self::createArray(
-                            static fn (int $index) => 'test_something_else_2' . $index,
+                            static fn (int $index): string => 'test_something_else_2' . $index,
                             500,
                         ),
                     ),

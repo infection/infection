@@ -143,7 +143,7 @@ final class GitBaseReferenceCommandTest extends TestCase
     private function createCommandTester(): CommandTester
     {
         $container = Container::create();
-        $container->set(Git::class, fn () => $this->git);
+        $container->set(Git::class, fn (): Git => $this->git);
 
         $application = new Application($container);
 

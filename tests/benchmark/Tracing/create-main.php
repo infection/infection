@@ -89,7 +89,7 @@ if (!function_exists('Infection\Benchmark\Tracing\collectSources')) {
         $traceProvider = createContainer()->get(TraceProvider::class);
 
         return array_map(
-            static fn (Trace $trace) => $trace->getSourceFileInfo(),
+            static fn (Trace $trace): SplFileInfo => $trace->getSourceFileInfo(),
             iterator_to_array(
                 $traceProvider->provideTraces(),
                 preserve_keys: false,

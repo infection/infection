@@ -52,7 +52,7 @@ final readonly class PhpUnit09Provider
         $createPhpUnit9Scenario = static fn (
             string $relativeCoverageFilePath,
             string $expected,
-        ) => [
+        ): array => [
             $phpunit9IndexPath,
             dirname($phpunit9IndexPath),
             $relativeCoverageFilePath,

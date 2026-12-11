@@ -280,7 +280,7 @@ final class GitChangedLinesCommandTest extends TestCase
     private function createCommandTester(Git $git): CommandTester
     {
         $container = Container::create();
-        $container->set(Git::class, static fn () => $git);
+        $container->set(Git::class, static fn (): Git => $git);
         $container->set(SchemaConfiguration::class, self::createSchemaConfiguration(...));
 
         $application = new Application($container);
