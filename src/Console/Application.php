@@ -154,7 +154,7 @@ final class Application extends BaseApplication
     {
         parent::configureIO($input, $output);
 
-        if ($this->getContainer()->getCiDetector()->isCiDetected()) {
+        if ($this->container->getCiDetector()->isCiDetected()) {
             $input->setInteractive(false);
         }
 
