@@ -130,9 +130,9 @@ final class TeamCityLoggerState
         $testSuite = $this->findTestSuite($sourceFilePath);
 
         // Note that the test suite may not be opened yet at this point! So there may not be any
-        $finishedTestIds = !$testSuite instanceof TestSuite
-            ? []
-            : array_keys($this->finishedTestIdsAsKeysByTestSuiteNodeId[$testSuite->nodeId] ?? []);
+        $finishedTestIds = $testSuite instanceof TestSuite
+            ? array_keys($this->finishedTestIdsAsKeysByTestSuiteNodeId[$testSuite->nodeId] ?? [])
+            : [];
         $remainingTestIds = array_diff($testIds, $finishedTestIds);
 
         $this->remainingTestIdsByTestSuiteSourceFilePath[$sourceFilePath] = array_fill_keys($remainingTestIds, true);
