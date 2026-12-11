@@ -51,7 +51,7 @@ use PhpParser\Node;
  *
  * @implements ConfigurableMutator<Node\Expr\FuncCall>
  */
-final class BCMath implements ConfigurableMutator
+final readonly class BCMath implements ConfigurableMutator
 {
     use GetConfigClassName;
     use GetMutatorName;
@@ -59,7 +59,7 @@ final class BCMath implements ConfigurableMutator
     /**
      * @var array<string, Closure(Node\Expr\FuncCall): iterable<Node\Expr>>
      */
-    private readonly array $converters;
+    private array $converters;
 
     public function __construct(BCMathConfig $config)
     {
