@@ -154,6 +154,31 @@ final class MultiplicationTest extends BaseMutatorTestCase
             ),
         ];
 
+        yield 'It mutates when class method returns type is float' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    new class
+                    {
+                        public function mul(float $a, float $b): float
+                        {
+                            return $a * $b;
+                        }
+                    };
+                    PHP,
+            ),
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    new class
+                    {
+                        public function mul(float $a, float $b): float
+                        {
+                            return $a / $b;
+                        }
+                    };
+                    PHP,
+            ),
+        ];
+
         yield 'It mutates when class method returns type is integer' => [
             self::wrapCodeInMethod(
                 <<<'PHP'
