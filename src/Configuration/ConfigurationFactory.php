@@ -80,9 +80,8 @@ use Webmozart\Assert\Assert;
 
 /**
  * @internal
- * @final
  */
-class ConfigurationFactory
+final class ConfigurationFactory
 {
     /**
      * Default allowed timeout (on a test basis) in seconds

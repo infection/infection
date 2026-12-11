@@ -46,9 +46,8 @@ use Symfony\Component\Filesystem\Filesystem;
 
 /**
  * @internal
- * @final
  */
-class FileReporterFactory
+final class FileReporterFactory
 {
     public function __construct(
         private readonly MetricsCalculator $metricsCalculator,

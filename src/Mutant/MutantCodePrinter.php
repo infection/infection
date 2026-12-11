@@ -41,9 +41,8 @@ use PhpParser\PrettyPrinterAbstract;
 
 /**
  * @internal
- * @final
  */
-class MutantCodePrinter
+final class MutantCodePrinter
 {
     public function __construct(
         private readonly PrettyPrinterAbstract $printer,
