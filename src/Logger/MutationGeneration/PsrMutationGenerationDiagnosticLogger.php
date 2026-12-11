@@ -69,7 +69,7 @@ final readonly class PsrMutationGenerationDiagnosticLogger implements MutationGe
     #[Override]
     public function hasPendingMessages(): bool
     {
-        if ($this->bufferedLogger === null) {
+        if (!$this->bufferedLogger instanceof BufferedLogger) {
             return false;
         }
 

@@ -37,6 +37,7 @@ namespace Infection\Metrics;
 
 use Generator;
 use Infection\Configuration\Entry\Logs;
+use Infection\Configuration\Entry\StrykerConfig;
 use Infection\Console\LogVerbosity;
 use Infection\Mutant\DetectionStatus;
 use Infection\Reporter\TextFileReporter;
@@ -92,7 +93,7 @@ class TargetDetectionStatusesProvider
         }
 
         $strykerConfig = $this->logConfig->getStrykerConfig();
-        $isStrykerFullReportEnabled = $strykerConfig !== null && $strykerConfig->isForFullReport();
+        $isStrykerFullReportEnabled = $strykerConfig instanceof StrykerConfig && $strykerConfig->isForFullReport();
 
         // Stryker HTML report needs all mutation results.
         if ($isStrykerFullReportEnabled) {

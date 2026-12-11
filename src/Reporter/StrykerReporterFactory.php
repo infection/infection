@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Reporter;
 
 use Infection\Configuration\Entry\Logs;
+use Infection\Configuration\Entry\StrykerConfig;
 use Infection\Environment\BuildContextResolver;
 use Infection\Environment\StrykerApiKeyResolver;
 use Infection\Metrics\MetricsCalculator;
@@ -62,7 +63,7 @@ final readonly class StrykerReporterFactory
     {
         $strykerConfig = $logConfig->getStrykerConfig();
 
-        if ($strykerConfig === null) {
+        if (!$strykerConfig instanceof StrykerConfig) {
             return null;
         }
 

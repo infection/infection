@@ -198,7 +198,7 @@ abstract class AbstractIdenticalComparison implements Mutator
 
         $returnType = $this->getReturnType($call);
 
-        if ($returnType === null) {
+        if (!$returnType instanceof ReflectionType) {
             return null; // unable to reflect the return type
         }
 

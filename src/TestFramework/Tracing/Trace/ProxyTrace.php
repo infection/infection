@@ -71,7 +71,7 @@ final class ProxyTrace implements Trace
 
     public function hasTests(): bool
     {
-        if ($this->lazyTestLocations === null) {
+        if (!$this->lazyTestLocations instanceof Deferred) {
             return false;
         }
 
@@ -85,7 +85,7 @@ final class ProxyTrace implements Trace
 
     public function getAllTestsForMutation(NodeLineRangeData $lineRange, bool $isOnFunctionSignature): iterable
     {
-        if ($this->lazyTestLocations === null) {
+        if (!$this->lazyTestLocations instanceof Deferred) {
             return [];
         }
 
@@ -94,7 +94,7 @@ final class ProxyTrace implements Trace
 
     private function getTestLocator(): TestLocator
     {
-        if ($this->tests !== null) {
+        if ($this->tests instanceof TestLocator) {
             return $this->tests;
         }
 

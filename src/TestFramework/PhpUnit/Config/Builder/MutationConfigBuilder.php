@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\TestFramework\PhpUnit\Config\Builder;
 
+use DOMAttr;
 use DOMNameSpaceNode;
 use DOMNode;
 use DOMNodeList;
@@ -201,7 +202,7 @@ final class MutationConfigBuilder
     {
         $bootstrap = $xPath->queryAttribute('/phpunit/@bootstrap');
 
-        if ($bootstrap !== null) {
+        if ($bootstrap instanceof DOMAttr) {
             $bootstrap->nodeValue = $customAutoloadFilePath;
         } else {
             $xPath

@@ -104,7 +104,7 @@ final readonly class BasicSourceCollector implements SourceCollector
     private function filter(Iterator $iterator): Iterator
     {
         // TODO: could use Finder::setFilter() instead!
-        if ($this->filter !== null) {
+        if ($this->filter instanceof PlainFilter) {
             $iterator = new RealPathFilterIterator(
                 $iterator,
                 $this->filter->values,

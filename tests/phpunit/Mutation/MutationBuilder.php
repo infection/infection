@@ -310,7 +310,7 @@ final class MutationBuilder
 
     private function getMutationHashPropertyReflection(): ReflectionProperty
     {
-        if ($this->hashPropertyReflection === null) {
+        if (!$this->hashPropertyReflection instanceof ReflectionProperty) {
             $classReflection = new ReflectionClass(Mutation::class);
 
             $this->hashPropertyReflection = $classReflection->getProperty('hash');

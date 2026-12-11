@@ -274,7 +274,7 @@ final class InfectionSelector
 
     private static function analyser(): Analyser
     {
-        if (self::$analyser === null) {
+        if (!self::$analyser instanceof Analyser) {
             $container = SingletonContainer::getContainer();
 
             self::$analyser = new Analyser(
@@ -288,7 +288,7 @@ final class InfectionSelector
 
     private static function getIoCodeDetector(ReflectionProvider $reflectionProvider): IoCodeDetector
     {
-        if (self::$ioCodeDetector === null) {
+        if (!self::$ioCodeDetector instanceof IoCodeDetector) {
             self::$ioCodeDetectorReflectionProvider = $reflectionProvider;
 
             return self::$ioCodeDetector = new IoCodeDetector(

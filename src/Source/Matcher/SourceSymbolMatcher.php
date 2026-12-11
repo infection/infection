@@ -93,7 +93,7 @@ final readonly class SourceSymbolMatcher
         ?Node\Stmt\ClassMethod $method,
         SourceSymbolSelector $selector,
     ): bool {
-        if ($class === null) {
+        if (!$class instanceof Node\Stmt\ClassLike) {
             return false;
         }
 
@@ -115,7 +115,7 @@ final readonly class SourceSymbolMatcher
         ?Node\Name $className,
         SourceSymbolSelector $selector,
     ): bool {
-        if ($className === null) {
+        if (!$className instanceof Node\Name) {
             return false;
         }
 
@@ -143,7 +143,7 @@ final readonly class SourceSymbolMatcher
             return true;
         }
 
-        if ($method === null) {
+        if (!$method instanceof Node\Stmt\ClassMethod) {
             return false;
         }
 

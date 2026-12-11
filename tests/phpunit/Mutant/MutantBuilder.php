@@ -73,7 +73,7 @@ final class MutantBuilder
         string $diff = 'diff',
         string $prettyPrintedOriginalCode = '<?php $a = 1;',
     ): Mutant {
-        if ($mutation === null) {
+        if (!$mutation instanceof Mutation) {
             throw new InvalidArgumentException('Mutation cannot be null');
         }
 

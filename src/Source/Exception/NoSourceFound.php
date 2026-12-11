@@ -119,8 +119,8 @@ final class NoSourceFound extends RuntimeException
     public static function noSourceFileFound(?PlainFilter $filter): self
     {
         return new self(
-            isSourceFiltered: $filter !== null,
-            message: $filter !== null
+            isSourceFiltered: $filter instanceof PlainFilter,
+            message: $filter instanceof PlainFilter
                 ? sprintf(
                     'No source file found for the filter applied to the configured sources. The filter used was: "%s".',
                     $filter->toString(),

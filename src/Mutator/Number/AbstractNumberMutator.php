@@ -63,7 +63,7 @@ abstract class AbstractNumberMutator implements Mutator
 
     private function isSizeComparison(?Node $node): bool
     {
-        if ($node === null) {
+        if (!$node instanceof Node) {
             return false;
         }
 
@@ -84,7 +84,7 @@ abstract class AbstractNumberMutator implements Mutator
 
     private function isComparison(?Node $node): bool
     {
-        if ($node === null) {
+        if (!$node instanceof Node) {
             return false;
         }
 

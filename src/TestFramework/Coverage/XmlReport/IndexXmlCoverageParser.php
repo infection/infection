@@ -110,7 +110,7 @@ class IndexXmlCoverageParser
         $lineCoverage = $xPath->queryElement('/p:phpunit/p:project/p:directory[1]/p:totals/p:lines');
 
         if (
-            $lineCoverage === null
+            !$lineCoverage instanceof DOMElement
             || ($coverageCount = $lineCoverage->getAttribute('executed')) === '0'
             || $coverageCount === ''
         ) {

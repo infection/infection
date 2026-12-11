@@ -94,7 +94,7 @@ final class DetectConcreteClassMeaningfulImplementationVisitor extends NodeVisit
             return null;
         }
 
-        if ($this->currentMethod !== null) {
+        if ($this->currentMethod instanceof ClassMethod) {
             if (isset($this->currentMethodStatementIds[spl_object_id($node)])) {
                 $this->isInsideCurrentMethodStatement = true;
 
@@ -127,7 +127,7 @@ final class DetectConcreteClassMeaningfulImplementationVisitor extends NodeVisit
             return null;
         }
 
-        if ($this->currentMethod !== null) {
+        if ($this->currentMethod instanceof ClassMethod) {
             if ($node === $this->currentMethod) {
                 $this->currentMethod = null;
                 $this->isInsideCurrentMethodStatement = false;

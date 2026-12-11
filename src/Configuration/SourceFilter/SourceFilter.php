@@ -56,6 +56,6 @@ final readonly class SourceFilter
 
     public function filtersFiles(): bool
     {
-        return $this->fileFilter !== null;
+        return $this->fileFilter instanceof SourceFileFilter;
     }
 }
