@@ -44,12 +44,11 @@ use Webmozart\Assert\Assert;
 
 /**
  * @internal
- * @final
  */
-class TestLocator
+final readonly class TestLocator
 {
     public function __construct(
-        private readonly TestLocations $testLocations,
+        private TestLocations $testLocations,
     ) {
     }
 

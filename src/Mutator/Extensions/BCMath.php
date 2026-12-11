@@ -51,7 +51,7 @@ use PhpParser\Node;
  *
  * @implements ConfigurableMutator<Node\Expr\FuncCall>
  */
-final class BCMath implements ConfigurableMutator
+final readonly class BCMath implements ConfigurableMutator
 {
     use GetConfigClassName;
     use GetMutatorName;

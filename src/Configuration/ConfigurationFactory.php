@@ -80,9 +80,8 @@ use Webmozart\Assert\Assert;
 
 /**
  * @internal
- * @final
  */
-class ConfigurationFactory
+final readonly class ConfigurationFactory
 {
     /**
      * Default allowed timeout (on a test basis) in seconds
@@ -92,16 +91,16 @@ class ConfigurationFactory
     private const int DEFAULT_DOTS_PER_ROW = 50;
 
     public function __construct(
-        private readonly TmpDirProvider $tmpDirProvider,
-        private readonly MutatorResolver $mutatorResolver,
-        private readonly MutatorFactory $mutatorFactory,
-        private readonly MutatorParser $mutatorParser,
-        private readonly CiDetectorInterface $ciDetector,
-        private readonly Git $git,
-        private readonly ProjectDirectoryProvider $projectDirectoryProvider,
-        private readonly CpuCoresCountProvider $cpuCoresCountProvider,
-        private readonly PositionalArgumentsClassifier $positionalArgumentsClassifier,
-        private readonly FileSystem $fileSystem,
+        private TmpDirProvider $tmpDirProvider,
+        private MutatorResolver $mutatorResolver,
+        private MutatorFactory $mutatorFactory,
+        private MutatorParser $mutatorParser,
+        private CiDetectorInterface $ciDetector,
+        private Git $git,
+        private ProjectDirectoryProvider $projectDirectoryProvider,
+        private CpuCoresCountProvider $cpuCoresCountProvider,
+        private PositionalArgumentsClassifier $positionalArgumentsClassifier,
+        private FileSystem $fileSystem,
     ) {
     }
 

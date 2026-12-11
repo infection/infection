@@ -46,21 +46,20 @@ use Symfony\Component\Filesystem\Filesystem;
 
 /**
  * @internal
- * @final
  */
-class FileReporterFactory
+final readonly class FileReporterFactory
 {
     public function __construct(
-        private readonly MetricsCalculator $metricsCalculator,
-        private readonly ResultsCollector $resultsCollector,
-        private readonly Filesystem $filesystem,
-        private readonly string $logVerbosity,
-        private readonly bool $debugMode,
-        private readonly bool $onlyCoveredCode,
-        private readonly LoggerInterface $logger,
-        private readonly StrykerHtmlReportBuilder $strykerHtmlReportBuilder,
-        private readonly string $projectDirectory,
-        private readonly float $processTimeout,
+        private MetricsCalculator $metricsCalculator,
+        private ResultsCollector $resultsCollector,
+        private Filesystem $filesystem,
+        private string $logVerbosity,
+        private bool $debugMode,
+        private bool $onlyCoveredCode,
+        private LoggerInterface $logger,
+        private StrykerHtmlReportBuilder $strykerHtmlReportBuilder,
+        private string $projectDirectory,
+        private float $processTimeout,
     ) {
     }
 

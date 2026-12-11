@@ -52,9 +52,8 @@ use Webmozart\Assert\Assert;
 
 /**
  * @internal
- * @final
  */
-readonly class Configuration
+final readonly class Configuration
 {
     private const array LOG_VERBOSITY = [
         'all',
