@@ -184,7 +184,7 @@ final class TestFrameworkFinderTest extends FileSystemTestCase
 
         $this->assertSame(
             Path::canonicalize($expected),
-            Path::canonicalize($frameworkFinder->find($mock::PACKAGE)),
+            Path::canonicalize($frameworkFinder->find(MockVendor::PACKAGE)),
         );
 
         $pathAfterTest = self::getPath();
@@ -317,7 +317,7 @@ final class TestFrameworkFinderTest extends FileSystemTestCase
 
         $this->assertSame(
             Path::canonicalize($expected),
-            Path::canonicalize($frameworkFinder->find($mock::PACKAGE)),
+            Path::canonicalize($frameworkFinder->find(MockVendor::PACKAGE)),
             'should return the vendor bin link or .bat',
         );
     }
@@ -336,7 +336,7 @@ final class TestFrameworkFinderTest extends FileSystemTestCase
 
         $this->assertSame(
             Path::canonicalize($mock->getPackageScript()),
-            Path::canonicalize($frameworkFinder->find($mock::PACKAGE)),
+            Path::canonicalize($frameworkFinder->find(MockVendor::PACKAGE)),
             'should return the package script from .bat',
         );
     }

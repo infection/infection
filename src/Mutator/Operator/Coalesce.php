@@ -93,6 +93,6 @@ final class Coalesce implements Mutator
         return $node instanceof Node\Expr\BinaryOp\Coalesce
             && !$node->left instanceof Node\Expr\ConstFetch
             && !$node->left instanceof Node\Expr\ClassConstFetch
-            && !($node->right instanceof Node\Expr\ConstFetch && $node->right->name->toLowerString() === 'null');
+            && (!$node->right instanceof Node\Expr\ConstFetch || $node->right->name->toLowerString() !== 'null');
     }
 }
