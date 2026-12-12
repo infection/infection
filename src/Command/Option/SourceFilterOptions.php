@@ -249,7 +249,7 @@ final class SourceFilterOptions
         array $positionalPaths,
     ): void {
         Assert::false(
-            $plainFilter !== null && $gitFilter !== null,
+            $plainFilter instanceof PlainFilter && $gitFilter instanceof IncompleteGitDiffFilter,
             sprintf(
                 'The options "--%s" and "--%s" are mutually exclusive. Use "--%s" for regular filtering or "--%s" for Git-based filtering.',
                 self::PLAIN_FILTER_NAME,
@@ -260,7 +260,7 @@ final class SourceFilterOptions
         );
 
         Assert::false(
-            $positionalPaths !== [] && $plainFilter !== null,
+            $positionalPaths !== [] && $plainFilter instanceof PlainFilter,
             sprintf(
                 'Cannot pass source paths as positional arguments together with the "--%s" option. Use either form, not both.',
                 self::PLAIN_FILTER_NAME,
@@ -268,7 +268,7 @@ final class SourceFilterOptions
         );
 
         Assert::false(
-            $positionalPaths !== [] && $gitFilter !== null,
+            $positionalPaths !== [] && $gitFilter instanceof IncompleteGitDiffFilter,
             sprintf(
                 'Cannot pass positional paths together with "--%s" / "--%s". Use either form, not both.',
                 self::GIT_DIFF_FILTER_NAME,

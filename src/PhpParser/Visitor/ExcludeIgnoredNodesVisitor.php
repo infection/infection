@@ -51,7 +51,7 @@ final class ExcludeIgnoredNodesVisitor extends NodeVisitorAbstract
 
     public function enterNode(Node $node): ?Node
     {
-        if ($this->excludedStartNode !== null) {
+        if ($this->excludedStartNode instanceof Node) {
             LabelNodesAsEligibleVisitor::markAsIneligible($node);
 
             return null;

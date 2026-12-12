@@ -64,7 +64,7 @@ final class PHPUnitTestClassAnalysis
     {
         return str_ends_with($classReflection->getName(), 'Test')
             && ClassReflectionPredicates::isConcreteClass($classReflection)
-            && $classReflection->getAncestorWithClassName(TestCase::class) !== null;
+            && $classReflection->getAncestorWithClassName(TestCase::class) instanceof ClassReflection;
     }
 
     public static function hasCoversNothing(ClassReflection $classReflection): bool

@@ -45,6 +45,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use function sprintf;
+use Throwable;
 
 #[Group('integration')]
 #[CoversClass(SchemaConfigurationFile::class)]
@@ -123,7 +124,7 @@ final class SchemaConfigurationFileTest extends TestCase
                 $exception->getCode(),
             );
 
-            if ($expectedException->getPrevious() === null) {
+            if (!$expectedException->getPrevious() instanceof Throwable) {
                 $this->assertNull($exception->getPrevious());
             } else {
                 $expectedPrevious = $expectedException->getPrevious();

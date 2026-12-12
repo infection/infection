@@ -180,7 +180,7 @@ class SchemaConfigurationFactory
 
     private static function createStrykerConfig(?stdClass $stryker): ?StrykerConfig
     {
-        if ($stryker === null) {
+        if (!$stryker instanceof stdClass) {
             return null;
         }
 

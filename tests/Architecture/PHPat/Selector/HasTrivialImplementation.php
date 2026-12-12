@@ -46,7 +46,7 @@ final class HasTrivialImplementation implements SelectorInterface
 
     public function __construct(?Analyser $analyser = null)
     {
-        if ($analyser !== null) {
+        if ($analyser instanceof Analyser) {
             $this->analyser = $analyser;
 
             return;

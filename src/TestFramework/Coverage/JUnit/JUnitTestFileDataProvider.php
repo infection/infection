@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\TestFramework\Coverage\JUnit;
 
+use DOMElement;
 use Infection\TestFramework\Coverage\Locator\ReportLocator;
 use Infection\TestFramework\XML\SafeDOMXPath;
 use function Safe\preg_replace;
@@ -63,7 +64,7 @@ final class JUnitTestFileDataProvider implements TestFileDataProvider
         foreach (self::testCaseMapGenerator($testId) as $queryString => $placeholder) {
             $node = $xPath->queryElement(sprintf($queryString, $placeholder));
 
-            if ($node !== null) {
+            if ($node instanceof DOMElement) {
                 $testFound = true;
 
                 break;

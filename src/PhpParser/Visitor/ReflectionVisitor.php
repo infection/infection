@@ -197,9 +197,9 @@ final class ReflectionVisitor extends NodeVisitorAbstract
 
         do {
             $node = ParentConnector::findParent($node);
-        } while ($node !== null && !$node instanceof Node\Param);
+        } while ($node instanceof Node && !$node instanceof Node\Param);
 
-        return $node !== null;
+        return $node instanceof Node\Param;
     }
 
     /**
@@ -209,7 +209,7 @@ final class ReflectionVisitor extends NodeVisitorAbstract
     {
         $parent = ParentConnector::findParent($node);
 
-        if ($parent === null) {
+        if (!$parent instanceof Node) {
             return false;
         }
 
@@ -237,7 +237,7 @@ final class ReflectionVisitor extends NodeVisitorAbstract
     {
         $fqn = FullyQualifiedClassNameManipulator::getFqcn($node);
 
-        if ($fqn !== null) {
+        if ($fqn instanceof Node\Name) {
             try {
                 return CoreClassReflection::fromClassName($fqn->toString());
             } catch (ReflectionException) {
@@ -249,7 +249,7 @@ final class ReflectionVisitor extends NodeVisitorAbstract
         Assert::isInstanceOf($node, Node\Stmt\Class_::class);
         $extends = $node->extends;
 
-        if ($extends !== null) {
+        if ($extends instanceof Node\Name) {
             $name = $extends->getAttribute('resolvedName');
             Assert::isInstanceOf($name, Node\Name::class);
 

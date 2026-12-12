@@ -112,7 +112,7 @@ readonly class NodeTraverserFactory
             ),
         ];
 
-        if ($symbolsVisitor !== null) {
+        if ($symbolsVisitor instanceof CollectSourceSymbolsVisitor) {
             $visitors[] = new ExcludeNonSelectedSourceNodesVisitor(
                 $this->sourceSymbolMatcher,
                 $symbolsVisitor,
@@ -162,7 +162,7 @@ readonly class NodeTraverserFactory
             NameResolverFactory::create(),
         ];
 
-        if ($symbolsVisitor !== null) {
+        if ($symbolsVisitor instanceof CollectSourceSymbolsVisitor) {
             $visitors[] = $symbolsVisitor;
         }
 

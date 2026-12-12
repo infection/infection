@@ -519,7 +519,7 @@ final class IoCodeDetectorVisitor extends NodeVisitorAbstract
 
     private function getUsedName(UseItem $useItem, ?Name $prefix): string
     {
-        if ($prefix === null) {
+        if (!$prefix instanceof Name) {
             return $useItem->name->toString();
         }
 

@@ -136,7 +136,7 @@ final class MutatorTest extends TestCase
 
         $constructorReflection = $mutatorReflection->getConstructor();
 
-        if ($constructorReflection === null) {
+        if (!$constructorReflection instanceof ReflectionMethod) {
             $this->assertFalse(
                 $isConfigurable,
                 sprintf(

@@ -74,7 +74,7 @@ class SourceFileInfoProvider
 
     public function provideXPath(): SafeDOMXPath
     {
-        if ($this->xPath !== null) {
+        if ($this->xPath instanceof SafeDOMXPath) {
             return $this->xPath;
         }
 

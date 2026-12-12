@@ -61,7 +61,7 @@ final class LazySourceCollector implements SourceCollector
 
     public function getCollector(): SourceCollector
     {
-        if ($this->collector === null) {
+        if (!$this->collector instanceof SourceCollector) {
             $collectorOrFactory = $this->collectorOrFactory;
 
             $this->collector = $collectorOrFactory instanceof SourceCollector

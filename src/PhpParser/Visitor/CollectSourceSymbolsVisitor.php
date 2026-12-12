@@ -184,7 +184,7 @@ final class CollectSourceSymbolsVisitor extends NodeVisitorAbstract
 
             $name = FullyQualifiedClassNameManipulator::getFqcn($class);
 
-            if ($name === null) {
+            if (!$name instanceof Node\Name) {
                 continue;
             }
 

@@ -40,6 +40,7 @@ use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorCategory;
 use Infection\PhpParser\Visitor\ReflectionVisitor;
+use Infection\Reflection\ClassReflection;
 use Infection\Reflection\Visibility;
 use PhpParser\Modifiers;
 use PhpParser\Node;
@@ -97,7 +98,7 @@ final class ProtectedVisibility implements Mutator
 
         $class = ReflectionVisitor::findReflectionClass($node);
 
-        if ($node->isFinal() || $class !== null && $class->isFinal()) {
+        if ($node->isFinal() || $class instanceof ClassReflection && $class->isFinal()) {
             return false;
         }
 
