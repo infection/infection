@@ -47,9 +47,9 @@ final class NotIdenticalTest extends BaseMutatorTestCase
      * @param string|string[]|null $expected
      */
     #[DataProvider('mutationsProvider')]
-    public function test_it_can_mutate(string $input, string|array|null $expected = []): void
+    public function test_it_can_mutate(string $input, string|array|null $expected = [], bool $allowInvalidCode = false): void
     {
-        $this->assertMutatesInput($input, $expected);
+        $this->assertMutatesInput($input, $expected, allowInvalidCode: $allowInvalidCode);
     }
 
     public static function mutationsProvider(): iterable
@@ -91,29 +91,32 @@ final class NotIdenticalTest extends BaseMutatorTestCase
             ),
         ];
 
-        yield 'It keeps the parentheses of compared comparisons' => [
+        // https://github.com/nikic/PHP-Parser/issues/1119
+        yield 'It DOES NOT keep the parentheses of compared comparisons due to a PHP-Parser bug' => [
             self::wrapCodeInMethod(
                 <<<'PHP'
                     (null === $a) !== (null === $b);
                     PHP,
             ),
-            self::wrapCodeInMethod(
+            self::wrapCodeInMethod( // Should be: (null === $a) === (null === $b);
                 <<<'PHP'
-                    (null === $a) === (null === $b);
+                    null === $a === null === $b;
                     PHP,
             ),
+            'allowInvalidCode' => true,
         ];
 
-        yield 'It keeps the parentheses of a compared assignment' => [
+        // https://github.com/nikic/PHP-Parser/issues/1119
+        yield 'It DOES NOT keep the parentheses of a compared assignment due to a PHP-Parser bug' => [
             self::wrapCodeInMethod(
                 <<<'PHP'
                     while (($row = $result->fetch()) !== false) {
                     }
                     PHP,
             ),
-            self::wrapCodeInMethod(
+            self::wrapCodeInMethod( // Should be: while (($row = $result->fetch()) === false) {
                 <<<'PHP'
-                    while (($row = $result->fetch()) === false) {
+                    while ($row = $result->fetch() === false) {
                     }
                     PHP,
             ),
