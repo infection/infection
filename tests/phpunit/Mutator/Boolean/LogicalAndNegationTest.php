@@ -121,16 +121,15 @@ final class LogicalAndNegationTest extends BaseMutatorTestCase
             ),
         ];
 
-        // https://github.com/nikic/PHP-Parser/issues/1119
-        yield 'It DOES NOT keep the parentheses of operands due to a PHP-Parser bug' => [
+        yield 'It keeps the parentheses of operands' => [
             self::wrapCodeInMethod(
                 <<<'PHP'
                     $a && ($b || $c);
                     PHP,
             ),
-            self::wrapCodeInMethod( // should be: !($a && ($b || $c));
+            self::wrapCodeInMethod(
                 <<<'PHP'
-                    !($a && $b || $c);
+                    !($a && ($b || $c));
                     PHP,
             ),
         ];
