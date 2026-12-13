@@ -1005,7 +1005,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
         );
 
         set_error_handler(
-            static function (int $type, string $message, string $file, string $line): void {
+            static function (int $type, string $message, string $file, int $line): void {
                 // Silence!
             },
             E_ALL,

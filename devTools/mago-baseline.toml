@@ -454,7 +454,7 @@ count = 1
 file = "src/Config/Guesser/SourceDirGuesser.php"
 code = "less-specific-nested-argument-type"
 message = 'Argument type mismatch for argument #1 of `Infection\Config\Guesser\SourceDirGuesser::parsePath`: expected `array<array-key, string>|string`, but provided type `array<array-key, mixed>|string` is less specific.'
-count = 2
+count = 1
 
 [[issues]]
 file = "src/Config/Guesser/SourceDirGuesser.php"
@@ -603,7 +603,7 @@ count = 1
 [[issues]]
 file = "src/Configuration/ConfigurationFactory.php"
 code = "less-specific-nested-argument-type"
-message = '''Argument type mismatch for argument #1 of `Infection\Mutator\MutatorResolver::resolve`: expected `array<string, bool|stdClass>`, but provided type `array<string, mixed>|array{'@default': mixed}` is less specific.'''
+message = '''Argument type mismatch for argument #1 of `Infection\Mutator\MutatorResolver::resolve`: expected `array<string, bool|stdClass>`, but provided type `array{'@default': mixed}|non-empty-array<string, mixed>` is less specific.'''
 count = 1
 
 [[issues]]
@@ -1004,12 +1004,6 @@ count = 1
 
 [[issues]]
 file = "src/FileSystem/FileSystem.php"
-code = "mixed-assignment"
-message = "Assigning `mixed` type to a variable may lead to unexpected behavior."
-count = 1
-
-[[issues]]
-file = "src/FileSystem/FileSystem.php"
 code = "unused-parameter"
 message = "Parameter `$type` is never used."
 count = 1
@@ -1291,18 +1285,6 @@ message = "Possible argument type mismatch for argument #2 of `str_repeat`: expe
 count = 1
 
 [[issues]]
-file = "src/Metrics/FilteringResultsCollectorFactory.php"
-code = "invalid-argument"
-message = 'Invalid argument type for argument #1 of `count`: expected `Countable|array<array-key, mixed>`, but found `non-empty-array<key-of<enum(Infection\Mutant\DetectionStatus)>, enum(Infection\Mutant\DetectionStatus)>`.'
-count = 1
-
-[[issues]]
-file = "src/Metrics/FilteringResultsCollectorFactory.php"
-code = "invalid-argument"
-message = 'Invalid argument type for argument #2 of `Infection\Metrics\FilteringResultsCollector::__construct`: expected `array<array-key, enum(Infection\Mutant\DetectionStatus)>`, but found `non-empty-array<key-of<enum(Infection\Mutant\DetectionStatus)>, enum(Infection\Mutant\DetectionStatus)>`.'
-count = 1
-
-[[issues]]
 file = "src/Metrics/MinMsiChecker.php"
 code = "unhandled-thrown-type"
 message = 'Potentially unhandled exception `Infection\Metrics\MinMsiCheckFailed` in `Infection\Metrics\MinMsiChecker::checkMinMsi`.'
@@ -1316,12 +1298,6 @@ count = 1
 
 [[issues]]
 file = "src/Metrics/TargetDetectionStatusesProvider.php"
-code = "docblock-type-mismatch"
-message = 'Docblock return type `array<key-of<enum(Infection\Mutant\DetectionStatus)>, enum(Infection\Mutant\DetectionStatus)>` is incompatible with native return type `array<array-key, mixed>`.'
-count = 1
-
-[[issues]]
-file = "src/Metrics/TargetDetectionStatusesProvider.php"
 code = "invalid-return-statement"
 message = 'Invalid return type for function `Infection\Metrics\TargetDetectionStatusesProvider::get`: expected `array<key-of<enum(Infection\Mutant\DetectionStatus)>, enum(Infection\Mutant\DetectionStatus)>`, but found `array<string, enum(Infection\Mutant\DetectionStatus)>`.'
 count = 1
@@ -1331,12 +1307,6 @@ file = "src/Metrics/TargetDetectionStatusesProvider.php"
 code = "yield-from-invalid-key-type"
 message = 'Invalid key type from `yield from`: current generator expects to yield keys of type `string`, but the inner iterable yields keys of type `key-of<Infection\Mutant\DetectionStatus>`.'
 count = 4
-
-[[issues]]
-file = "src/Mutant/DetectionStatus.php"
-code = "docblock-type-mismatch"
-message = 'Docblock return type `array<key-of<Infection\Mutant\DetectionStatus>, Infection\Mutant\DetectionStatus>` is incompatible with native return type `array<array-key, mixed>`.'
-count = 1
 
 [[issues]]
 file = "src/Mutant/DetectionStatus.php"
@@ -2203,6 +2173,12 @@ message = 'Potentially unhandled exception `ReflectionException` in `Infection\R
 count = 1
 
 [[issues]]
+file = "src/Report/DebugEventsDataProducer.php"
+code = "unhandled-thrown-type"
+message = 'Potentially unhandled exception `JsonException` in `Infection\Report\DebugEventsDataProducer::produce`.'
+count = 1
+
+[[issues]]
 file = "src/Report/Framework/Writer/StreamWriter.php"
 code = "match-arm-always-true"
 message = "This match arm is always true, making subsequent arms unreachable."
@@ -2225,6 +2201,12 @@ file = "src/Reporter/FileReporterFactory.php"
 code = "invalid-yield-key-type"
 message = "Invalid key type yielded; expected `string`, but found `null|string`."
 count = 8
+
+[[issues]]
+file = "src/Reporter/GitLabCodeQualityReporter.php"
+code = "unhandled-thrown-type"
+message = 'Potentially unhandled exception `JsonException` in `Infection\Reporter\GitLabCodeQualityReporter::getLines`.'
+count = 1
 
 [[issues]]
 file = "src/Reporter/Html/StrykerHtmlReportBuilder.php"
@@ -2275,6 +2257,12 @@ message = "Assigning `mixed` type to a variable may lead to unexpected behavior.
 count = 1
 
 [[issues]]
+file = "src/Reporter/JsonReporter.php"
+code = "unhandled-thrown-type"
+message = 'Potentially unhandled exception `JsonException` in `Infection\Reporter\JsonReporter::getLines`.'
+count = 1
+
+[[issues]]
 file = "src/Reporter/PerMutatorReporter.php"
 code = "possibly-invalid-argument"
 message = "Possible argument type mismatch for argument #2 of `str_repeat`: expected `non-negative-int`, but possibly received `int`."
@@ -2303,6 +2291,12 @@ file = "src/Reporter/ShowMutationsReporter.php"
 code = "mixed-argument"
 message = "Invalid argument type for argument #2 of `sprintf`: expected `Stringable|null|scalar`, but found `mixed`."
 count = 2
+
+[[issues]]
+file = "src/Reporter/SummaryJsonReporter.php"
+code = "unhandled-thrown-type"
+message = 'Potentially unhandled exception `JsonException` in `Infection\Reporter\SummaryJsonReporter::getLines`.'
+count = 1
 
 [[issues]]
 file = "src/Source/Collector/BasicSourceCollector.php"
@@ -2450,12 +2444,6 @@ count = 1
 
 [[issues]]
 file = "src/TestFramework/Coverage/JUnit/JUnitTestFileDataProvider.php"
-code = "invalid-type-cast"
-message = "Non numeric string of type `string` implicitly cast to `float`."
-count = 1
-
-[[issues]]
-file = "src/TestFramework/Coverage/JUnit/JUnitTestFileDataProvider.php"
 code = "unhandled-thrown-type"
 message = 'Potentially unhandled exception `Infection\TestFramework\Coverage\Locator\Throwable\NoReportFound` in `Infection\TestFramework\Coverage\JUnit\JUnitTestFileDataProvider::getTestFileInfo`.'
 count = 1
@@ -2564,12 +2552,6 @@ count = 1
 
 [[issues]]
 file = "src/TestFramework/Coverage/XmlReport/XmlCoverageParser.php"
-code = "invalid-type-cast"
-message = "Non numeric string of type `string` implicitly cast to `float`."
-count = 1
-
-[[issues]]
-file = "src/TestFramework/Coverage/XmlReport/XmlCoverageParser.php"
 code = "less-specific-argument"
 message = 'Argument type mismatch for argument #2 of `Infection\TestFramework\Tracing\Trace\TestLocations::__construct`: expected `array<string, Infection\TestFramework\Tracing\Trace\SourceMethodLineRange>`, but provided type `array<array-key, Infection\TestFramework\Tracing\Trace\SourceMethodLineRange>` is less specific.'
 count = 1
@@ -2656,12 +2638,6 @@ count = 1
 file = "src/TestFramework/PHPStan/Mutant/PHPStanMutantExecutionResultFactory.php"
 code = "possibly-null-operand"
 message = "Left operand in `>` comparison might be `null` (type `int|null`)."
-count = 1
-
-[[issues]]
-file = "src/TestFramework/PhpUnit/Adapter/PhpUnitAdapter.php"
-code = "invalid-type-cast"
-message = "Non numeric string of type `string` implicitly cast to `float`."
 count = 1
 
 [[issues]]
@@ -2893,12 +2869,6 @@ message = "Right operand in spaceship comparison (`<=>`) might be `null` (type `
 count = 1
 
 [[issues]]
-file = "src/TestFramework/Tracing/TestTotalTimeCalculator.php"
-code = "possibly-invalid-argument"
-message = "Possible argument type mismatch for argument #1 of `array_sum`: expected `array<array-key, numeric>`, but possibly received `array<array-key, float|null>`."
-count = 1
-
-[[issues]]
 file = "src/TestFramework/Tracing/Trace/EmptyTrace.php"
 code = "falsable-return-statement"
 message = '''Function `Infection\TestFramework\Tracing\Trace\EmptyTrace::getRealPath` is declared to return `string` but possibly returns 'false' (inferred as `false|string`).'''
@@ -3010,6 +2980,12 @@ count = 1
 file = "src/Testing/TestFramework/Debug/DebugCommandLine.php"
 code = "invalid-return-statement"
 message = 'Invalid return type for function `Infection\Testing\TestFramework\Debug\DebugCommandLine::filterEmptyArguments`: expected `list<non-empty-string>`, but found `list<string>`.'
+count = 1
+
+[[issues]]
+file = "src/Testing/TestFramework/Debug/DebugCommandLine.php"
+code = "unhandled-thrown-type"
+message = 'Potentially unhandled exception `JsonException` in `Infection\Testing\TestFramework\Debug\DebugCommandLine::create`.'
 count = 1
 
 [[issues]]
@@ -3484,7 +3460,7 @@ count = 1
 file = "tests/phpunit/Console/E2ETest.php"
 code = "mixed-assignment"
 message = "Assigning `mixed` type to a variable may lead to unexpected behavior."
-count = 9
+count = 8
 
 [[issues]]
 file = "tests/phpunit/Console/LogVerbosityTest.php"
@@ -3649,18 +3625,6 @@ message = "Assigning `mixed` type to a variable may lead to unexpected behavior.
 count = 2
 
 [[issues]]
-file = "tests/phpunit/Metrics/TargetDetectionStatusesProviderTest.php"
-code = "invalid-argument"
-message = 'Invalid argument type for argument #2 of `Infection\Tests\Metrics\TargetDetectionStatusesProviderTest::assertProvidesExcluding`: expected `array<array-key, enum(Infection\Mutant\DetectionStatus)>`, but found `array<key-of<enum(Infection\Mutant\DetectionStatus)>, enum(Infection\Mutant\DetectionStatus)>`.'
-count = 10
-
-[[issues]]
-file = "tests/phpunit/Metrics/TargetDetectionStatusesProviderTest.php"
-code = "invalid-argument"
-message = 'Invalid argument type for argument #2 of `Infection\Tests\Metrics\TargetDetectionStatusesProviderTest::assertProvides`: expected `array<array-key, enum(Infection\Mutant\DetectionStatus)>`, but found `array<key-of<enum(Infection\Mutant\DetectionStatus)>, enum(Infection\Mutant\DetectionStatus)>`.'
-count = 4
-
-[[issues]]
 file = "tests/phpunit/Mutant/MutantCodeFactoryTest.php"
 code = "less-specific-nested-argument-type"
 message = 'Argument type mismatch for argument #2 of `Infection\Tests\TestingUtility\PHPUnit\DataProviderFactory::takeArguments`: expected `iterable<array-key, array<array-key, mixed>>`, but provided type `iterable<mixed, mixed>` is less specific.'
@@ -3801,7 +3765,7 @@ count = 1
 [[issues]]
 file = "tests/phpunit/Mutator/MutatorResolverTest.php"
 code = "invalid-argument"
-message = '''Invalid argument type for argument #1 of `Infection\Mutator\MutatorResolver::resolve`: expected `array<string, bool|stdClass>`, but found `array{'@boolean': true, ...<string, array{'ignore': list{string('A::B')}}>}`.'''
+message = '''Invalid argument type for argument #1 of `Infection\Mutator\MutatorResolver::resolve`: expected `array<string, bool|stdClass>`, but found `array{'@boolean': array{'ignore': list{string('A::B')}}|true, ...<string, array{'ignore': list{string('A::B')}}>}`.'''
 count = 1
 
 [[issues]]
@@ -3855,31 +3819,31 @@ count = 2
 [[issues]]
 file = "tests/phpunit/Mutator/MutatorResolverTest.php"
 code = "possibly-invalid-argument"
-message = '''Possible argument type mismatch for argument #1 of `Infection\Mutator\MutatorResolver::resolve`: expected `array<string, bool|stdClass>`, but possibly received `array{'global-ignore': list{string('A::B')}, 'global-ignoreSourceCodeByRegex': list{string('A::B'), string('A::B'), string('C::D')}, ...<string, array{'ignore': list{string('B::C')}, 'ignoreSourceCodeByRegex': list{string('A::B'), string('B::C')}}|array{'settings': array{'mb_substr': false}}|bool>}`.'''
+message = '''Possible argument type mismatch for argument #1 of `Infection\Mutator\MutatorResolver::resolve`: expected `array<string, bool|stdClass>`, but possibly received `array{'global-ignore': array{'ignore': list{string('B::C')}, 'ignoreSourceCodeByRegex': list{string('A::B'), string('B::C')}}|array{'settings': array{'mb_substr': false}}|bool|list{string('A::B')}, 'global-ignoreSourceCodeByRegex': array{'ignore': list{string('B::C')}, 'ignoreSourceCodeByRegex': list{string('A::B'), string('B::C')}}|array{'settings': array{'mb_substr': false}}|bool|list{string('A::B'), string('A::B'), string('C::D')}, ...<string, array{'ignore': list{string('B::C')}, 'ignoreSourceCodeByRegex': list{string('A::B'), string('B::C')}}|array{'settings': array{'mb_substr': false}}|bool>}`.'''
 count = 1
 
 [[issues]]
 file = "tests/phpunit/Mutator/MutatorResolverTest.php"
 code = "possibly-invalid-argument"
-message = '''Possible argument type mismatch for argument #1 of `Infection\Mutator\MutatorResolver::resolve`: expected `array<string, bool|stdClass>`, but possibly received `array{'global-ignore': list{string('A::B')}, 'global-ignoreSourceCodeByRegex': list{string('A::B')}, ...<string, array{'ignore': list{string('B::C')}, 'ignoreSourceCodeByRegex': list{string('B::C')}}|bool>}`.'''
+message = '''Possible argument type mismatch for argument #1 of `Infection\Mutator\MutatorResolver::resolve`: expected `array<string, bool|stdClass>`, but possibly received `array{'global-ignore': array{'ignore': list{string('B::C')}, 'ignoreSourceCodeByRegex': list{string('B::C')}}|bool|list{string('A::B')}, 'global-ignoreSourceCodeByRegex': array{'ignore': list{string('B::C')}, 'ignoreSourceCodeByRegex': list{string('B::C')}}|bool|list{string('A::B')}, ...<string, array{'ignore': list{string('B::C')}, 'ignoreSourceCodeByRegex': list{string('B::C')}}|bool>}`.'''
 count = 1
 
 [[issues]]
 file = "tests/phpunit/Mutator/MutatorResolverTest.php"
 code = "possibly-invalid-argument"
-message = '''Possible argument type mismatch for argument #1 of `Infection\Mutator\MutatorResolver::resolve`: expected `array<string, bool|stdClass>`, but possibly received `array{'global-ignore': list{string('A::B')}, ...<string, array{'ignore': list{string('B::C')}}|bool>}`.'''
+message = '''Possible argument type mismatch for argument #1 of `Infection\Mutator\MutatorResolver::resolve`: expected `array<string, bool|stdClass>`, but possibly received `array{'global-ignore': array{'ignore': list{string('B::C')}}|bool|list{string('A::B')}, ...<string, array{'ignore': list{string('B::C')}}|bool>}`.'''
 count = 1
 
 [[issues]]
 file = "tests/phpunit/Mutator/MutatorResolverTest.php"
 code = "possibly-invalid-argument"
-message = '''Possible argument type mismatch for argument #1 of `Infection\Mutator\MutatorResolver::resolve`: expected `array<string, bool|stdClass>`, but possibly received `array{'global-ignoreSourceCodeByRegex': list{string('A::B'), string('A::B'), string('C::D')}, ...<string, array{'ignoreSourceCodeByRegex': array{}}|array{'settings': array{'mb_substr': false}}|bool>}`.'''
+message = '''Possible argument type mismatch for argument #1 of `Infection\Mutator\MutatorResolver::resolve`: expected `array<string, bool|stdClass>`, but possibly received `array{'global-ignoreSourceCodeByRegex': array{'ignoreSourceCodeByRegex': array{}}|array{'settings': array{'mb_substr': false}}|bool|list{string('A::B'), string('A::B'), string('C::D')}, ...<string, array{'ignoreSourceCodeByRegex': array{}}|array{'settings': array{'mb_substr': false}}|bool>}`.'''
 count = 1
 
 [[issues]]
 file = "tests/phpunit/Mutator/MutatorResolverTest.php"
 code = "possibly-invalid-argument"
-message = '''Possible argument type mismatch for argument #1 of `Infection\Mutator\MutatorResolver::resolve`: expected `array<string, bool|stdClass>`, but possibly received `array{'global-ignoreSourceCodeByRegex': list{string('A::B')}, ...<string, array{'ignoreSourceCodeByRegex': list{string('B::C')}}|bool>}`.'''
+message = '''Possible argument type mismatch for argument #1 of `Infection\Mutator\MutatorResolver::resolve`: expected `array<string, bool|stdClass>`, but possibly received `array{'global-ignoreSourceCodeByRegex': array{'ignoreSourceCodeByRegex': list{string('B::C')}}|bool|list{string('A::B')}, ...<string, array{'ignoreSourceCodeByRegex': list{string('B::C')}}|bool>}`.'''
 count = 1
 
 [[issues]]
@@ -4396,12 +4360,6 @@ count = 5
 file = "tests/phpunit/TestingUtility/Console/Command/TestOptionCommand.php"
 code = "possibly-static-access-on-interface"
 message = 'Potential static method call on interface `Infection\Command\Option\CommandOption` via `class-string`.'
-count = 1
-
-[[issues]]
-file = "tests/phpunit/TestingUtility/Iterable/NonRewindableIteratorTest.php"
-code = "docblock-type-mismatch"
-message = '''Docblock return type `array<('TKey.infection\tests\testingutility\iterable\nonrewindableiteratortest::toarraywithoutrewind() extends mixed), ('TValue.infection\tests\testingutility\iterable\nonrewindableiteratortest::toarraywithoutrewind() extends mixed)>` is incompatible with native return type `array<array-key, mixed>`.'''
 count = 1
 
 [[issues]]
