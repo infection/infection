@@ -88,7 +88,7 @@ final class Division implements Mutator
             return false;
         }
 
-        return !($node->right instanceof Node\Expr\UnaryMinus && $this->isNumericOne($node->right->expr));
+        return !$node->right instanceof Node\Expr\UnaryMinus || !$this->isNumericOne($node->right->expr);
     }
 
     private function isNumericOne(Node $node): bool

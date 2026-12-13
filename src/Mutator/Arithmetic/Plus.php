@@ -86,6 +86,6 @@ final class Plus implements Mutator
             return false;
         }
 
-        return !($node->left instanceof Node\Expr\Array_ || $node->right instanceof Node\Expr\Array_);
+        return !$node->left instanceof Node\Expr\Array_ && !$node->right instanceof Node\Expr\Array_;
     }
 }
