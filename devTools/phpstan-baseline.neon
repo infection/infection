@@ -502,12 +502,6 @@ parameters:
 			path: ../src/Mutator/Util/AbstractSingleSubExprNegation.php
 
 		-
-			rawMessage: Infection\PhpParser\InfectionPrettyPrinter should not exist
-			identifier: phpat.testConcreteSourceClassesHaveTests
-			count: 1
-			path: ../src/PhpParser/InfectionPrettyPrinter.php
-
-		-
 			rawMessage: 'Method Infection\PhpParser\Visitor\AddTestsVisitor::createAllTestsForNodeLocator() should return Closure(): list<Infection\AbstractTestFramework\Coverage\TestLocation> but returns Closure(): array.'
 			identifier: return.type
 			count: 1
