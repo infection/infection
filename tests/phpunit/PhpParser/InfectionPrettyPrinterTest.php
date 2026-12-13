@@ -257,6 +257,17 @@ final class InfectionPrettyPrinterTest extends TestCase
             '$a + ($b  -  $c)',
         ];
 
+        yield 'operand which was a call argument' => [
+            'foo($a  ||  $b) && $c',
+            static function (Expr $node): Expr {
+                Assert::isInstanceOf($node, BinaryOp::class);
+                Assert::isInstanceOf($node->left, Expr\FuncCall::class);
+
+                return new BinaryOp\BooleanAnd($node->left->getArgs()[0]->value, $node->right);
+            },
+            '($a  ||  $b) && $c',
+        ];
+
         yield 'operand which cannot be copied from the original source' => [
             '(include  "a.php") === false',
             static function (Expr $node): Expr {
@@ -286,7 +297,7 @@ final class InfectionPrettyPrinterTest extends TestCase
             $parser->getTokens(),
         );
 
-        $this->assertStringContainsString('?>foo<?php', $printedCode);
+        $this->assertSame("<?php while (\$a) {\n    ?>foo<?php \n}", $printedCode);
     }
 
     public function test_it_does_not_add_parentheses_twice_without_the_original_tokens(): void
