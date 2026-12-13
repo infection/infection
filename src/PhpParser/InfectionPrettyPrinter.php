@@ -45,7 +45,6 @@ use PhpParser\Node\Scalar\String_;
 use PhpParser\PrettyPrinter\Standard;
 use PhpParser\PrettyPrinterAbstract;
 use function Safe\preg_replace;
-use function str_starts_with;
 use function strtr;
 use function substr;
 
@@ -94,7 +93,7 @@ final class InfectionPrettyPrinter extends Standard
         /** @var string $rawValue */
         $rawValue = $node->getAttribute('rawValue', '');
 
-        if ($node->getAttribute('kind') === String_::KIND_SINGLE_QUOTED && str_starts_with($rawValue, "'")) {
+        if ($node->getAttribute('kind') === String_::KIND_SINGLE_QUOTED) {
             $originalValue = strtr(substr($rawValue, 1, -1), ['\\\\' => '\\', '\\\'' => "'"]);
 
             if (parent::pSingleQuotedString($originalValue) === $rawValue) {
