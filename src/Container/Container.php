@@ -111,6 +111,7 @@ use Infection\Metrics\FilteringResultsCollectorFactory;
 use Infection\Metrics\MaxTimeoutsChecker;
 use Infection\Metrics\MetricsCalculator;
 use Infection\Metrics\MinMsiChecker;
+use Infection\Metrics\Percentage\PercentageThresholds;
 use Infection\Metrics\ResultsCollector;
 use Infection\Metrics\TargetDetectionStatusesProvider;
 use Infection\Mutant\MutantCodeFactory;
@@ -521,6 +522,7 @@ final class Container extends DIContainer
                             $config->ignoreMsiWithNoMutations,
                             $config->minMsi,
                             $config->minCoveredMsi,
+                            PercentageThresholds::create(),
                         ),
                         new AdvisoryReporter($output),
                         $container->get(AgentGuidanceReporterBuilder::class)->build(),

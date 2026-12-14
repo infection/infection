@@ -37,6 +37,7 @@ namespace Infection\Tests\Reporter\ShowMetricsReporter;
 
 use Infection\Framework\Str;
 use Infection\Metrics\MetricsCalculator;
+use Infection\Metrics\Percentage\PercentageThresholds;
 use Infection\Reporter\Reporter;
 use Infection\Reporter\ShowMetricsReporter;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -448,6 +449,7 @@ final class ShowMetricsReporterTest extends TestCase
             $scenario->ignoreMsiWithNoMutations,
             $scenario->minMsi,
             $scenario->minCoveredMsi,
+            PercentageThresholds::create(),
         );
     }
 
