@@ -403,6 +403,7 @@ final class ConfigurationFactoryScenario
         bool $ciDetected,
         bool $noProgress,
         bool $expectedNoProgress,
+        bool $forceProgress = false,
     ): self {
         $previousExpected = $this->expected;
         Assert::isInstanceOf($previousExpected, Configuration::class);
@@ -411,7 +412,8 @@ final class ConfigurationFactoryScenario
             ->withCiDetected($ciDetected)
             ->withInput(
                 $this->inputBuilder
-                    ->withNoProgress($noProgress),
+                    ->withNoProgress($noProgress)
+                    ->withForceProgress($forceProgress),
             )
             ->withExpected(
                 ConfigurationBuilder::from($previousExpected)
