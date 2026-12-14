@@ -1,25 +1,64 @@
 name: Release
 
+# See doc/releasing.md. Publishing the draft creates the tag on GitHub.
 on:
-  push:
-    tags:
-      - '*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to release, e.g. 0.35.17 or 0.36.0-rc.1'
+        required: true
+        type: string
+
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.version }}
+  cancel-in-progress: false
 
 permissions: {}
 
+env:
+  VERSION: ${{ inputs.version }}
+
 jobs:
-  release:
-    name: Upload PHAR and signature
+  build-phar:
+    name: Build and sign the PHAR
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
-      contents: write
+      contents: read
+    env:
+      # Infection reads its version from Composer's InstalledVersions.
+      COMPOSER_ROOT_VERSION: ${{ inputs.version }}
     steps:
+      -
+        name: Check the release version and branch
+        run: |
+          if ! [[ "$VERSION" =~ ^([0-9]+[.][0-9]+)[.][0-9]+(-[0-9A-Za-z-]+([.][0-9A-Za-z-]+)*)?$ ]]; then
+            echo "::error::Invalid version. Expected e.g. 0.35.17 or 0.36.0-rc.1."
+            exit 1
+          fi
+
+          branch="${BASH_REMATCH[1]}"
+          if [[ "$GITHUB_REF" != "refs/heads/$branch" ]]; then
+            echo "::error::Run the workflow from the $branch branch to release $VERSION."
+            exit 1
+          fi
+
       -
         name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
+
+      -
+        name: Tag the release locally for Box
+        run: |
+          if git show-ref --verify --quiet "refs/tags/$VERSION"; then
+            echo "::error::Tag $VERSION already exists."
+            exit 1
+          fi
+
+          git tag "$VERSION"
 
       -
         name: Setup PHP
@@ -34,13 +73,6 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       -
-        name: Import GPG key
-        uses: crazy-max/ghaction-import-gpg@2dc316deee8e90f13e1a351ab510b4d5bc0c82cd # v7.0.0
-        with:
-          gpg_private_key: ${{ secrets.GPG_PRIVATE_KEY }}
-          passphrase: ${{ secrets.GPG_PASSPHRASE }}
-
-      -
         name: Install dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
 
@@ -49,40 +81,81 @@ jobs:
         run: make compile
 
       -
+        name: Check the PHAR version
+        run: |
+          actual="$(dist/infection.phar --no-ansi --version)"
+          if [[ "$actual" != *" version $VERSION" ]]; then
+            echo "::error::Expected version $VERSION, got $actual."
+            exit 1
+          fi
+
+      -
+        name: Import GPG key
+        uses: crazy-max/ghaction-import-gpg@2dc316deee8e90f13e1a351ab510b4d5bc0c82cd # v7.0.0
+        with:
+          gpg_private_key: ${{ secrets.GPG_PRIVATE_KEY }}
+          passphrase: ${{ secrets.GPG_PASSPHRASE }}
+
+      -
         name: Sign the PHAR
+        env:
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
         run: |
           gpg --local-user maks.rafalko@gmail.com \
+              --batch \
               --yes \
-              --passphrase="${{ secrets.GPG_PASSPHRASE }}" \
+              --passphrase="$GPG_PASSPHRASE" \
               --detach-sign \
               --output dist/infection.phar.asc \
               dist/infection.phar
 
-      - name: Publish release with PHAR (see doc/releasing.md)
+      -
+        name: Upload the PHAR and signature
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: infection-phar
+          path: |
+            dist/infection.phar
+            dist/infection.phar.asc
+          if-no-files-found: error
+
+  draft-release:
+    name: Draft the release
+    needs: build-phar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      -
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: infection-phar
+
+      -
+        name: Create the draft release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
 
-          # Fails the job on API errors instead of treating them as "no release".
-          releases="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/releases" \
-            --jq '.[] | select(.tag_name == env.GITHUB_REF_NAME) | "\(.id) \(.draft)"')"
+          existing="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" |
+            jq -r '.[] | select(.tag_name == env.VERSION) | .id')"
 
-          if grep -q ' false$' <<< "$releases"; then
-            echo "::error::Release ${GITHUB_REF_NAME} is already published."
+          if [[ -n "$existing" ]]; then
+            echo "::error::A release or draft for $VERSION already exists."
             exit 1
           fi
 
-          drafts="$(grep -c ' true$' <<< "$releases" || true)"
+          prerelease=()
+          if [[ "$VERSION" == *-* ]]; then
+            prerelease=(--prerelease)
+          fi
 
-          case "$drafts" in
-            0) release_id="$(gh api -X POST "repos/${GITHUB_REPOSITORY}/releases" \
-                 -f tag_name="${GITHUB_REF_NAME}" -f name="${GITHUB_REF_NAME}" \
-                 -F draft=true -F generate_release_notes=true --jq .id)" ;;
-            1) release_id="${releases%% *}" ;;
-            *) echo "::error::Found ${drafts} drafts for ${GITHUB_REF_NAME}, expected one."
-               exit 1 ;;
-          esac
-
-          gh release upload "${GITHUB_REF_NAME}" dist/infection.phar dist/infection.phar.asc --clobber
-          gh api -X PATCH "repos/${GITHUB_REPOSITORY}/releases/${release_id}" -F draft=false -f make_latest=legacy > /dev/null
+          gh release create "$VERSION" infection.phar infection.phar.asc \
+            --repo "$GITHUB_REPOSITORY" \
+            --draft \
+            "${prerelease[@]}" \
+            --target "$GITHUB_SHA" \
+            --title "$VERSION" \
+            --generate-notes
