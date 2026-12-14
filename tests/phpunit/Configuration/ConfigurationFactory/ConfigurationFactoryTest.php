@@ -842,12 +842,12 @@ final class ConfigurationFactoryTest extends TestCase
             ),
         ];
 
-        yield 'dotsPerRow not specified in schema and specified in input' => [
+        yield 'a numeric dotsPerRow from input can exceed the terminal width' => [
             $defaultScenario->forValueForDotsPerRow(
                 dotsPerRowFromSchemaConfiguration: null,
-                dotsPerRowFromInput: 20,
-                terminalWidth: 100,
-                expectedDotsPerRow: 20,
+                dotsPerRowFromInput: 120,
+                terminalWidth: 60,
+                expectedDotsPerRow: 120,
             ),
         ];
 
@@ -869,12 +869,12 @@ final class ConfigurationFactoryTest extends TestCase
             ),
         ];
 
-        yield 'the default dotsPerRow is capped at the terminal width' => [
+        yield 'the default dotsPerRow remains 50 on a narrow terminal' => [
             $defaultScenario->forValueForDotsPerRow(
                 dotsPerRowFromSchemaConfiguration: null,
                 dotsPerRowFromInput: null,
                 terminalWidth: 30,
-                expectedDotsPerRow: 30,
+                expectedDotsPerRow: 50,
             ),
         ];
 

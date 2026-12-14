@@ -243,7 +243,7 @@ final class ConsoleDotLoggerTest extends TestCase
 
         yield 'the default leaves room for the count on a narrow terminal' => [
             52,
-            30,
+            self::DEFAULT_DOTS_PER_ROW,
             30,
             <<<'TXT'
 

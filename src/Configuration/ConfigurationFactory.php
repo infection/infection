@@ -69,9 +69,7 @@ use Infection\Reporter\FileReporter;
 use Infection\Resource\Processor\CpuCoresCountProvider;
 use Infection\Source\Exception\NoSourceFound;
 use Infection\TestFramework\TestFrameworkTypes;
-use function is_int;
 use function ltrim;
-use function min;
 use OndraM\CiDetector\CiDetector;
 use OndraM\CiDetector\CiDetectorInterface;
 use OndraM\CiDetector\Exception\CiNotDetectedException;
@@ -599,11 +597,10 @@ final readonly class ConfigurationFactory
     private function resolveDotsPerRow(string|int|null $dotsPerRow, SchemaConfiguration $schema): int
     {
         $dotsPerRow ??= $schema->dotsPerRow ?? self::DEFAULT_DOTS_PER_ROW;
-        $terminalWidth = $this->terminal->getWidth();
 
-        return is_int($dotsPerRow)
-            ? min($dotsPerRow, $terminalWidth)
-            : $terminalWidth;
+        return $dotsPerRow === 'max'
+            ? $this->terminal->getWidth()
+            : $dotsPerRow;
     }
 
     /**
