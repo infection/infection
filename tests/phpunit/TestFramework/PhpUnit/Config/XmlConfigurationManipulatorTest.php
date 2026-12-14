@@ -44,6 +44,7 @@ use Infection\Framework\Str;
 use Infection\TestFramework\PhpUnit\Config\InvalidPhpUnitConfiguration;
 use Infection\TestFramework\PhpUnit\Config\Path\PathReplacer;
 use Infection\TestFramework\PhpUnit\Config\XmlConfigurationManipulator;
+use Infection\TestFramework\PhpUnit\Version\Version;
 use Infection\TestFramework\XML\SafeDOMXPath;
 use Infection\Tests\TestingUtility\PHPUnit\ExpectsThrowables;
 use InvalidArgumentException;
@@ -62,6 +63,7 @@ use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Filesystem\Path;
 
 #[Group('integration')]
+#[CoversClass(Version::class)]
 #[CoversClass(XmlConfigurationManipulator::class)]
 final class XmlConfigurationManipulatorTest extends TestCase
 {
@@ -389,7 +391,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
     {
         $this->assertItChangesPrePHPUnit93Configuration(
             static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->setStopOnFailureOrDefect('9.3', $xPath);
+                $configManipulator->setStopOnFailureOrDefect(new Version('9.3'), $xPath);
             },
             <<<'XML'
                 <?xml version="1.0" encoding="UTF-8"?>
@@ -445,7 +447,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             </phpunit>
             XML,
             static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->setStopOnFailureOrDefect('9.3', $xPath);
+                $configManipulator->setStopOnFailureOrDefect(new Version('9.3'), $xPath);
             },
             <<<'XML'
                 <?xml version="1.0" encoding="UTF-8"?>
@@ -487,7 +489,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             </phpunit>
             XML,
             static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->setStopOnFailureOrDefect('10.0', $xPath);
+                $configManipulator->setStopOnFailureOrDefect(new Version('10.0'), $xPath);
             },
             <<<'XML'
                 <?xml version="1.0" encoding="UTF-8"?>
@@ -610,7 +612,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
             XML,
             static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->deactivateResultCaching('11.0', $xPath);
+                $configManipulator->deactivateResultCaching(new Version('11.0'), $xPath);
             },
             <<<'XML'
                 <?xml version="1.0" encoding="UTF-8"?>
@@ -651,7 +653,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             </phpunit>
             XML,
             static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->deactivateResultCaching('11.0', $xPath);
+                $configManipulator->deactivateResultCaching(new Version('11.0'), $xPath);
             },
             <<<'XML'
                 <?xml version="1.0" encoding="UTF-8"?>
@@ -684,7 +686,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             </phpunit>
             XML,
             static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->deactivateResultCaching('13.3', $xPath);
+                $configManipulator->deactivateResultCaching(new Version('13.3'), $xPath);
             },
             <<<'XML'
                 <?xml version="1.0" encoding="UTF-8"?>
@@ -713,7 +715,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             </phpunit>
             XML,
             static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->deactivateResultCaching('13.3', $xPath);
+                $configManipulator->deactivateResultCaching(new Version('13.3'), $xPath);
             },
             <<<XML
                 <?xml version="1.0" encoding="UTF-8"?>
@@ -755,7 +757,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             </phpunit>
             XML,
             static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->deactivateResultCaching('13.2', $xPath);
+                $configManipulator->deactivateResultCaching(new Version('13.2'), $xPath);
             },
             <<<'XML'
                 <?xml version="1.0" encoding="UTF-8"?>
@@ -825,7 +827,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             </phpunit>
             XML,
             static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->handleResultCacheAndExecutionOrder('13.3', $xPath, 'a1b2c3', '/tmp');
+                $configManipulator->handleResultCacheAndExecutionOrder(new Version('13.3'), $xPath, 'a1b2c3', '/tmp');
             },
             <<<'XML'
                 <?xml version="1.0" encoding="UTF-8"?>
@@ -850,7 +852,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             </phpunit>
             XML,
             static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->handleResultCacheAndExecutionOrder('11.0', $xPath, 'a1b2c3', '/tmp');
+                $configManipulator->handleResultCacheAndExecutionOrder(new Version('11.0'), $xPath, 'a1b2c3', '/tmp');
             },
             <<<'XML'
                 <?xml version="1.0" encoding="UTF-8"?>
@@ -875,7 +877,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             </phpunit>
             XML,
             static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->handleResultCacheAndExecutionOrder('7.3', $xPath, 'a1b2c3', '/tmp');
+                $configManipulator->handleResultCacheAndExecutionOrder(new Version('7.3'), $xPath, 'a1b2c3', '/tmp');
             },
             <<<'XML'
                 <?xml version="1.0" encoding="UTF-8"?>
@@ -900,7 +902,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             </phpunit>
             XML,
             static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->handleResultCacheAndExecutionOrder('7.1', $xPath, 'a1b2c3', '/tmp');
+                $configManipulator->handleResultCacheAndExecutionOrder(new Version('7.1'), $xPath, 'a1b2c3', '/tmp');
             },
             <<<'XML'
                 <?xml version="1.0" encoding="UTF-8"?>
@@ -960,7 +962,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
         $this->expectExceptionMessage('The file "/path/to/phpunit.xml" is not a valid PHPUnit configuration file');
 
         $this->configManipulator->validate(
-            $version,
+            new Version($version),
             '/path/to/phpunit.xml',
             $xPath,
         );
@@ -978,7 +980,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
         $this->expectNotToPerformAssertions();
 
         $this->configManipulator->validate(
-            '9.6',
+            new Version('9.6'),
             '/path/to/phpunit.xml',
             $xPath,
         );
@@ -1004,6 +1006,8 @@ final class XmlConfigurationManipulatorTest extends TestCase
             XML
         );
 
+        $version = new Version('9.6');
+
         set_error_handler(
             // Silence!
             static fn (int $type, string $message, string $file, int $line): bool => true,
@@ -1011,11 +1015,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
         );
 
         try {
-            $this->configManipulator->validate(
-                '9.6',
-                '/path/to/phpunit.xml',
-                $xPath,
-            );
+            $this->configManipulator->validate($version, '/path/to/phpunit.xml', $xPath);
 
             $this->fail('Expected exception to be thrown');
         } catch (InvalidArgumentException|InvalidPhpUnitConfiguration $exception) {
@@ -1041,7 +1041,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
         $this->expectNotToPerformAssertions();
 
         $this->configManipulator->validate(
-            '9.6',
+            new Version('9.6'),
             '/path/to/phpunit.xml',
             $xPath,
         );
@@ -1068,7 +1068,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
         try {
             $this->configManipulator->validate(
-                '9.6',
+                new Version('9.6'),
                 '/path/to/phpunit.xml',
                 $xPath,
             );
@@ -1121,7 +1121,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
         $this->expectNotToPerformAssertions();
 
         $this->configManipulator->validate(
-            '9.6',
+            new Version('9.6'),
             '/path/to/phpunit.xml',
             $xPath,
         );
@@ -1146,7 +1146,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
         try {
             $this->configManipulator->validate(
-                '9.6',
+                new Version('9.6'),
                 '/path/to/phpunit.xml',
                 $xPath,
             );
@@ -1191,7 +1191,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
             $exception = $this->expectToThrow(
                 fn () => $this->configManipulator->validate(
-                    '9.6',
+                    new Version('9.6'),
                     '/path/to/phpunit.xml',
                     $xPath,
                 ),
@@ -1290,7 +1290,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
         );
 
         $configManipulator->validate(
-            '9.6',
+            new Version('9.6'),
             '/path/to/phpunit.xml',
             $xPath,
         );
@@ -1311,7 +1311,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
         $this->expectNotToPerformAssertions();
 
         $this->configManipulator->validate(
-            $version,
+            new Version($version),
             '/path/to/phpunit.xml',
             $xPath,
         );

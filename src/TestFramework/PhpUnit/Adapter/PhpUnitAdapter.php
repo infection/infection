@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\TestFramework\PhpUnit\Adapter;
 
-use function array_key_exists;
 use function explode;
 use function implode;
 use Infection\AbstractTestFramework\InvalidVersion;
@@ -49,7 +48,7 @@ use Infection\Process\MutantProcessContainer;
 use Infection\Process\Runner\InitialTestsRunner;
 use Infection\TestFramework\Common\CommandLineBuilder;
 use Infection\TestFramework\Common\Throwable\InitialTestsFailed;
-use Infection\TestFramework\Common\VersionParser;
+use Infection\TestFramework\Common\Version\VersionFactory;
 use Infection\TestFramework\Contracts\InitialRunResults;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
 use Infection\TestFramework\Contracts\TestFramework;
@@ -61,13 +60,13 @@ use Infection\TestFramework\PhpUnit\Config\Builder\MutationConfigBuilder;
 use Infection\TestFramework\PhpUnit\Config\InvalidPhpUnitConfiguration;
 use Infection\TestFramework\PhpUnit\Log\PhpUnitLogger;
 use Infection\TestFramework\PhpUnit\MemoryLimiter;
+use Infection\TestFramework\PhpUnit\Version\Version;
 use Infection\TestFramework\TestFrameworkExtraOptionsFilter;
 use Override;
 use function Safe\preg_match;
 use function sprintf;
 use Symfony\Component\Process\Exception\RuntimeException as SymfonyProcessRuntimeException;
 use function trim;
-use function version_compare;
 use Webmozart\Assert\Assert;
 
 /**
@@ -81,6 +80,11 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
 
     private readonly CoverageChecker $coverageChecker;
 
+    private ?Version $version = null;
+
+    /**
+     * @param VersionFactory<Version> $versionFactory
+     */
     public function __construct(
         private readonly string $testFrameworkExecutable,
         private readonly string $tmpDir,
@@ -91,7 +95,6 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
         private readonly MutationConfigBuilder $mutationConfigBuilder,
         private readonly ArgumentsAndOptionsBuilder $argumentsAndOptionsBuilder,
         private readonly ShellCommandRunner $shellCommandRunner,
-        private readonly VersionParser $versionParser,
         private readonly CommandLineBuilder $commandLineBuilder,
         private readonly string $testFrameworkConfigPath,
         private readonly PhpUnitLogger $logger,
@@ -101,7 +104,7 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
         private readonly MutantProcessContainerFactory $processFactory,
         private readonly TestFrameworkExtraOptionsFilter $testFrameworkExtraOptionsFilter,
         private readonly MemoryLimiter $memoryLimiter,
-        private ?string $version = null,
+        private readonly VersionFactory $versionFactory,
     ) {
         $this->coverageChecker = $coverageCheckerFactory->create($this);
     }
@@ -119,6 +122,10 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
         }
     }
 
+    /**
+     * @throws InitialTestsFailed
+     * @throws InvalidVersion
+     */
     #[Override]
     public function executeInitialRun(): InitialRunResults
     {
@@ -202,7 +209,7 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
         if ($skipCoverage === false) {
             $generatedOptions = [];
 
-            if (self::supportsExcludingSourceFromCoverage($this->getVersion())) {
+            if ($this->getPhpUnitVersion()->supportsExcludingSourceFromCoverage()) {
                 $generatedOptions[] = '--exclude-source-from-xml-coverage';
             }
 
@@ -241,12 +248,15 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
         return $this->getCommandLine(
             $phpExtraArgs,
             $this->argumentsAndOptionsBuilder->buildForInitialTestsRun(
-                $this->initialConfigBuilder->build($this->getVersion()),
+                $this->initialConfigBuilder->build($this->getPhpUnitVersion()),
                 $extraOptions,
             ),
         );
     }
 
+    /**
+     * @throws InvalidVersion
+     */
     public function getMutantCommandLine(
         array $coverageTests,
         string $mutatedFilePath,
@@ -262,26 +272,21 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
                     $mutatedFilePath,
                     $mutationHash,
                     $mutationOriginalFilePath,
-                    $this->getVersion(),
+                    $this->getPhpUnitVersion(),
                 ),
                 $extraOptions,
                 $coverageTests,
-                $this->getVersion(),
+                $this->getPhpUnitVersion(),
             ),
         );
     }
 
+    /**
+     * @throws InvalidVersion
+     */
     public function getVersion(): string
     {
-        return $this->version ??= $this->versionParser->parse(
-            $this->shellCommandRunner->mustRun(
-                $this->commandLineBuilder->build(
-                    $this->testFrameworkExecutable,
-                    [],
-                    ['--version'],
-                ),
-            ),
-        );
+        return $this->getPhpUnitVersion()->value;
     }
 
     public function testsPass(string $output): bool
@@ -319,12 +324,15 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
         return 'PHPUnit';
     }
 
+    /**
+     * @throws InvalidVersion
+     */
     #[Override]
     public function getInitialTestsFailRecommendations(string $commandLine): string
     {
         $recommendations = $this->createInitialTestsFailRecommendations($commandLine);
 
-        if (self::supportsExecutionOrderDefectsRandom($this->getVersion())) {
+        if ($this->getPhpUnitVersion()->supportsExecutionOrderDefectsRandom()) {
             $recommendations = sprintf(
                 "%s\n\n%s\n\n%s",
                 "Infection runs the test suite in a RANDOM order. Make sure your tests do not have hidden dependencies.\n\n"
@@ -332,7 +340,7 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
                 'If you don\'t want to let Infection run tests in a random order, set the `executionOrder` to some value, for example <phpunit executionOrder="default"',
                 $this->createInitialTestsFailRecommendations($commandLine),
             );
-        } elseif (version_compare($this->getVersion(), '7.2', '>=')) {
+        } elseif ($this->getPhpUnitVersion()->supportsExecutionOrder()) {
             $recommendations = sprintf(
                 "%s\n\n%s\n\n%s",
                 "Infection runs the test suite in a RANDOM order. Make sure your tests do not have hidden dependencies.\n\n"
@@ -346,24 +354,11 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
     }
 
     /**
-     * As of PHPUnit 12.5, the `--exclude-source-from-xml-coverage` is available which removes the `source` element from the XML report which contained the list of tokens of the source code file.
+     * @throws InvalidVersion
      */
-    public static function supportsExcludingSourceFromCoverage(string $version): bool
+    private function getPhpUnitVersion(): Version
     {
-        return version_compare($version, '12.5', '>=');
-    }
-
-    public static function supportsExecutionOrderDefectsRandom(string $version): bool
-    {
-        // ordering by defects needs the test run history, which the initial run deactivates. PHPUnit ignored that combination silently until 13.3 turned it into a warning https://github.com/sebastianbergmann/phpunit/blob/13.3.0/src/TextUI/Application.php
-        if (version_compare($version, '13.0', '>=')) {
-            return false;
-        }
-
-        return
-            version_compare($version, '10.5.48', '>=') && version_compare($version, '11.0', '<')
-            || version_compare($version, '11.5.27', '>=') && version_compare($version, '12.0', '<')
-            || version_compare($version, '12.2.7', '>=');
+        return $this->version ??= $this->versionFactory->detect();
     }
 
     /**
@@ -416,7 +411,7 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
         // PHPUnit 13.2 introduced validation against its bundled schema, without
         // resolving the schema URL declared in the configuration.
         // https://github.com/sebastianbergmann/phpunit/commit/e85b58eda9e750763f3b26fb416612d5931299aa
-        if (!$this->isPhpUnit132OrHigher($this->getVersion())) {
+        if (!$this->getPhpUnitVersion()->supportsConfigurationValidation()) {
             return;
         }
 
@@ -443,16 +438,5 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
                 previous: $processFailed,
             );
         }
-    }
-
-    private function isPhpUnit132OrHigher(string $testFrameworkVersion): bool
-    {
-        static $versions = [];
-
-        if (!array_key_exists($testFrameworkVersion, $versions)) {
-            $versions[$testFrameworkVersion] = version_compare($testFrameworkVersion, '13.2.0', '>=');
-        }
-
-        return $versions[$testFrameworkVersion];
     }
 }

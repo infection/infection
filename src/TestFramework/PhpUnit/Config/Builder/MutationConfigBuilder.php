@@ -41,6 +41,7 @@ use DOMNodeList;
 use Infection\AbstractTestFramework\Coverage\TestLocation;
 use Infection\StreamWrapper\IncludeInterceptor;
 use Infection\TestFramework\PhpUnit\Config\XmlConfigurationManipulator;
+use Infection\TestFramework\PhpUnit\Version\Version;
 use Infection\TestFramework\Tracing\TestRunOrderResolver;
 use Infection\TestFramework\XML\SafeDOMXPath;
 use Phar;
@@ -78,7 +79,7 @@ final class MutationConfigBuilder
         string $mutantFilePath,
         string $mutationHash,
         string $mutationOriginalFilePath,
-        string $version,
+        Version $version,
     ): string {
         $xPath = $this->getXPath();
 

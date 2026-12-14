@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\Logger\ArtefactCollection;
 
+use Infection\AbstractTestFramework\InvalidVersion;
 use Infection\Logger\ArtefactCollection\InitialStaticAnalysisExecution\InitialStaticAnalysisExecutionLogger;
 use Infection\Logger\ArtefactCollection\InitialTestsExecution\InitialTestsExecutionLogger;
 use Infection\TestFramework\Contracts\TestFramework;
@@ -57,7 +58,7 @@ final readonly class ConsoleNoProgressLogger implements InitialStaticAnalysisExe
     {
         try {
             $version = $this->testFramework->getVersion();
-        } catch (InvalidArgumentException) {
+        } catch (InvalidArgumentException|InvalidVersion) {
             $version = 'unknown';
         }
 

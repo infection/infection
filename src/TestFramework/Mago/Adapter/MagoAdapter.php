@@ -36,27 +36,25 @@ declare(strict_types=1);
 namespace Infection\TestFramework\Mago\Adapter;
 
 use function array_merge;
+use Infection\AbstractTestFramework\InvalidVersion;
 use Infection\Mutant\MutantExecutionResultFactory;
 use Infection\Process\Factory\LazyMutantProcessFactory;
 use Infection\StaticAnalysis\StaticAnalysisToolAdapter;
 use Infection\TestFramework\Common\CommandLineBuilder;
-use Infection\TestFramework\Common\VersionParser;
-use Infection\TestFramework\Contracts\ShellCommandRunner;
+use Infection\TestFramework\Common\Version\VersionFactory;
 use Infection\TestFramework\Mago\Process\MagoMutantProcessFactory;
+use Infection\TestFramework\Mago\Version\Version;
 use RuntimeException;
-use Safe\Exceptions\PcreException;
-use function sprintf;
-use Symfony\Component\Process\Exception\ProcessFailedException;
-use Symfony\Component\Process\Exception\ProcessSignaledException;
-use Symfony\Component\Process\Exception\ProcessTimedOutException;
-use function version_compare;
 
 /**
  * @internal
  */
 final class MagoAdapter implements StaticAnalysisToolAdapter
 {
+    private ?Version $version = null;
+
     /**
+     * @param VersionFactory<Version> $versionFactory
      * @param list<string> $staticAnalysisToolOptions
      */
     public function __construct(
@@ -64,11 +62,9 @@ final class MagoAdapter implements StaticAnalysisToolAdapter
         private readonly string $staticAnalysisConfigPath,
         private readonly string $staticAnalysisToolExecutable,
         private readonly CommandLineBuilder $commandLineBuilder,
-        private readonly VersionParser $versionParser,
+        private readonly VersionFactory $versionFactory,
         private readonly float $timeout,
         private readonly array $staticAnalysisToolOptions,
-        private readonly ShellCommandRunner $shellCommandRunner,
-        private ?string $version = null,
     ) {
     }
 
@@ -106,43 +102,26 @@ final class MagoAdapter implements StaticAnalysisToolAdapter
     }
 
     /**
-     * @throws PcreException|ProcessTimedOutException|RuntimeException|ProcessSignaledException|ProcessFailedException
+     * @throws InvalidVersion
      */
     public function getVersion(): string
     {
-        return $this->version ??= $this->retrieveVersion();
+        return $this->getDetectedVersion()->value;
     }
 
     /**
-     * @throws RuntimeException|PcreException
+     * @throws RuntimeException
      */
     public function assertMinimumVersionSatisfied(): void
     {
-        $version = $this->getVersion();
-
-        if (version_compare($version, '1.23.0', '>=')) {
-            return;
-        }
-
-        throw new RuntimeException(sprintf(
-            'Infection requires Mago version >=1.23.0, but "%s" is installed.',
-            $version,
-        ));
+        $this->getDetectedVersion()->assertMinimumVersionSatisfied();
     }
 
     /**
-     * @throws PcreException|ProcessTimedOutException|RuntimeException|ProcessSignaledException|ProcessFailedException
+     * @throws InvalidVersion
      */
-    private function retrieveVersion(): string
+    private function getDetectedVersion(): Version
     {
-        $testFrameworkVersionExecutable = $this->commandLineBuilder->build(
-            $this->staticAnalysisToolExecutable,
-            [],
-            ['--version'],
-        );
-
-        return $this->versionParser->parse(
-            $this->shellCommandRunner->mustRun($testFrameworkVersionExecutable),
-        );
+        return $this->version ??= $this->versionFactory->detect();
     }
 }

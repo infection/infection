@@ -40,6 +40,7 @@ use function array_merge;
 use function implode;
 use function in_array;
 use Infection\AbstractTestFramework\Coverage\TestLocation;
+use Infection\TestFramework\PhpUnit\Version\Version;
 use SplFileInfo;
 use function sprintf;
 
@@ -88,14 +89,14 @@ final readonly class ArgumentsAndOptionsBuilder
      * @param TestLocation[] $tests
      * @return list<string>
      */
-    public function buildForMutant(string $configPath, string $extraOptions, array $tests, string $testFrameworkVersion): array
+    public function buildForMutant(string $configPath, string $extraOptions, array $tests, Version $version): array
     {
         $options = $this->prepareArgumentsAndOptions($configPath, $extraOptions);
 
         if ($this->executeOnlyCoveringTestCases && $tests !== []) {
             $filter = $this->createFilterString(
                 $tests,
-                $testFrameworkVersion,
+                $version,
             );
 
             if ($filter !== null) {
@@ -139,11 +140,11 @@ final readonly class ArgumentsAndOptionsBuilder
      */
     private function createFilterString(
         array $tests,
-        string $testFrameworkVersion,
+        Version $version,
     ): ?string {
         $filters = FilterBuilder::createFilters(
             $tests,
-            $testFrameworkVersion,
+            $version,
             useWindowsFilterLimit: $this->useWindowsFilterLimit,
         );
 

@@ -43,6 +43,7 @@ use Infection\AbstractTestFramework\Coverage\TestLocation;
 use Infection\TestFramework\PhpUnit\CommandLine\ArgumentsAndOptionsBuilder;
 use Infection\TestFramework\PhpUnit\CommandLine\FilterBuilder;
 use Infection\TestFramework\PhpUnit\CommandLine\TestFrameworkExtraArgs;
+use Infection\TestFramework\PhpUnit\Version\Version;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -50,6 +51,7 @@ use SplFileInfo;
 use function sprintf;
 use function str_repeat;
 
+#[CoversClass(Version::class)]
 #[CoversClass(ArgumentsAndOptionsBuilder::class)]
 #[CoversClass(FilterBuilder::class)]
 #[CoversClass(TestFrameworkExtraArgs::class)]
@@ -187,7 +189,7 @@ final class ArgumentsAndOptionsBuilderTest extends TestCase
                 TestLocation::forTestMethod(...),
                 $testCases,
             ),
-            $phpUnitVersion,
+            new Version($phpUnitVersion),
         );
 
         $this->assertSame($expectedArgumentsAndOptions, $actual);
@@ -205,7 +207,7 @@ final class ArgumentsAndOptionsBuilderTest extends TestCase
                 [
                     TestLocation::forTestMethod('App\ServiceTest::test_case#' . $providerKey),
                 ],
-                '10.1',
+                new Version('10.1'),
             ),
         );
     }

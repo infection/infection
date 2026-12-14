@@ -43,6 +43,7 @@ use Infection\StreamWrapper\IncludeInterceptor;
 use Infection\TestFramework\PhpUnit\Config\Builder\MutationConfigBuilder;
 use Infection\TestFramework\PhpUnit\Config\Path\PathReplacer;
 use Infection\TestFramework\PhpUnit\Config\XmlConfigurationManipulator;
+use Infection\TestFramework\PhpUnit\Version\Version;
 use Infection\TestFramework\Tracing\TestRunOrderResolver;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -95,7 +96,7 @@ final class MutationConfigBuilderTest extends TestCase
             self::MUTATED_FILE_PATH,
             self::HASH,
             self::ORIGINAL_FILE_PATH,
-            $version,
+            new Version($version),
         );
 
         $expectedConfigurationPath = self::TMP_DIR . '/phpunitConfiguration.a1b2c3.infection.xml';
@@ -117,7 +118,7 @@ final class MutationConfigBuilderTest extends TestCase
             mutantFilePath: self::MUTATED_FILE_PATH,
             mutationHash: self::HASH,
             mutationOriginalFilePath: self::ORIGINAL_FILE_PATH,
-            version: '7.1',
+            version: new Version('7.1'),
         );
 
         $expectedAutoloadPath = self::TMP_DIR . '/interceptor.autoload.a1b2c3.infection.php';
@@ -136,14 +137,14 @@ final class MutationConfigBuilderTest extends TestCase
             self::MUTATED_FILE_PATH,
             'first',
             self::ORIGINAL_FILE_PATH,
-            '7.1',
+            new Version('7.1'),
         );
         $builder->build(
             [new TestLocation('BarTest::test_bar', '/path/to/BarTest.php', 1.)],
             self::MUTATED_FILE_PATH,
             'second',
             self::ORIGINAL_FILE_PATH,
-            '7.1',
+            new Version('7.1'),
         );
 
         $this->assertSame(

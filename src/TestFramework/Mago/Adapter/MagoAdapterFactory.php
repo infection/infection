@@ -42,6 +42,7 @@ use Infection\TestFramework\Common\CommandLineBuilder;
 use Infection\TestFramework\Common\VersionParser;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
 use Infection\TestFramework\Mago\Mutant\MagoMutantExecutionResultFactory;
+use Infection\TestFramework\Mago\Version\ShellCommandVersionFactory;
 use Symfony\Component\Process\PhpExecutableFinder;
 
 /**
@@ -62,17 +63,21 @@ final class MagoAdapterFactory implements StaticAnalysisToolAdapterFactory
         array $staticAnalysisToolOptions,
         ShellCommandRunner $shellCommandRunner,
     ): StaticAnalysisToolAdapter {
+        $commandLineBuilder = new CommandLineBuilder(new PhpExecutableFinder());
+
         return new MagoAdapter(
             new MagoMutantExecutionResultFactory(),
             $staticAnalysisConfigPath,
             $staticAnalysisToolExecutable,
-            new CommandLineBuilder(
-                new PhpExecutableFinder(),
+            $commandLineBuilder,
+            new ShellCommandVersionFactory(
+                $staticAnalysisToolExecutable,
+                $commandLineBuilder,
+                $shellCommandRunner,
+                new VersionParser(),
             ),
-            new VersionParser(),
             $timeout,
             $staticAnalysisToolOptions,
-            $shellCommandRunner,
         );
     }
 }

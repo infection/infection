@@ -36,19 +36,16 @@ declare(strict_types=1);
 namespace Infection\TestFramework\PHPStan\Adapter;
 
 use function array_merge;
-use function explode;
+use Infection\AbstractTestFramework\InvalidVersion;
 use Infection\Mutant\MutantExecutionResultFactory;
 use Infection\Process\Factory\LazyMutantProcessFactory;
 use Infection\StaticAnalysis\StaticAnalysisToolAdapter;
 use Infection\TestFramework\Common\CommandLineBuilder;
-use Infection\TestFramework\Common\VersionParser;
-use Infection\TestFramework\Contracts\ShellCommandRunner;
+use Infection\TestFramework\Common\Version\VersionFactory;
 use Infection\TestFramework\PHPStan\Process\PHPStanMutantProcessFactory;
+use Infection\TestFramework\PHPStan\Version\Version;
 use RuntimeException;
-use function sprintf;
-use function str_starts_with;
 use Symfony\Component\Filesystem\Filesystem;
-use function version_compare;
 
 /**
  * @internal
@@ -65,13 +62,12 @@ final class PHPStanAdapter implements StaticAnalysisToolAdapter
      *
      * @see https://github.com/phpstan/phpstan-src/blob/3f716d44cde31076dc33a2f835872d7e2d26f0e7/src/Process/ProcessHelper.php#L41-L44
      */
-    private const array PHP_EXTRA_ARGS = ['-d memory_limit=-1'];
+    public const array PHP_EXTRA_ARGS = ['-d memory_limit=-1'];
 
-    private const int VERSION_1 = 1;
-
-    private const int VERSION_2 = 2;
+    private ?Version $version = null;
 
     /**
+     * @param VersionFactory<Version> $versionFactory
      * @param list<string> $staticAnalysisToolOptions
      */
     public function __construct(
@@ -80,12 +76,10 @@ final class PHPStanAdapter implements StaticAnalysisToolAdapter
         private readonly string $staticAnalysisConfigPath,
         private readonly string $staticAnalysisToolExecutable,
         private readonly CommandLineBuilder $commandLineBuilder,
-        private readonly VersionParser $versionParser,
+        private readonly VersionFactory $versionFactory,
         private readonly float $timeout,
         private readonly string $tmpDir,
         private readonly array $staticAnalysisToolOptions,
-        private readonly ShellCommandRunner $shellCommandRunner,
-        private ?string $version = null,
     ) {
     }
 
@@ -128,63 +122,27 @@ final class PHPStanAdapter implements StaticAnalysisToolAdapter
         );
     }
 
+    /**
+     * @throws InvalidVersion
+     */
     public function getVersion(): string
     {
-        return $this->version ??= $this->retrieveVersion();
+        return $this->getDetectedVersion()->value;
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function assertMinimumVersionSatisfied(): void
     {
-        $version = $this->getVersion();
-
-        // running on phpstan-src itself
-        if (str_starts_with($version, 'dev-')) {
-            return;
-        }
-
-        $majorVersion = (int) explode('.', $version)[0];
-
-        // we assume all versions greater than 2.1.17 have needed functionality
-        if ($majorVersion > self::VERSION_2) {
-            return;
-        }
-
-        if (
-            $majorVersion === self::VERSION_2
-            && (
-                version_compare($version, '2.1.17', '>=')
-                || str_starts_with($version, '2.1.x-dev') // allow dev versions for development
-            )
-        ) {
-            return;
-        }
-
-        if (
-            $majorVersion === self::VERSION_1
-            && (
-                version_compare($version, '1.12.27', '>=')
-                || str_starts_with($version, '1.12.x-dev') // allow dev versions for development
-            )
-        ) {
-            return;
-        }
-
-        throw new RuntimeException(sprintf(
-            'Infection requires PHPStan version >=1.12.27 or >=2.1.17, but "%s" is installed.',
-            $version,
-        ));
+        $this->getDetectedVersion()->assertMinimumVersionSatisfied();
     }
 
-    private function retrieveVersion(): string
+    /**
+     * @throws InvalidVersion
+     */
+    private function getDetectedVersion(): Version
     {
-        $testFrameworkVersionExecutable = $this->commandLineBuilder->build(
-            $this->staticAnalysisToolExecutable,
-            self::PHP_EXTRA_ARGS,
-            ['--version'],
-        );
-
-        return $this->versionParser->parse(
-            $this->shellCommandRunner->mustRun($testFrameworkVersionExecutable),
-        );
+        return $this->version ??= $this->versionFactory->detect();
     }
 }

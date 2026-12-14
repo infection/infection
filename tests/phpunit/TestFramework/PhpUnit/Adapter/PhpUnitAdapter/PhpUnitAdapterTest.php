@@ -46,7 +46,7 @@ use Infection\Process\MutantProcessContainer;
 use Infection\Process\Runner\InitialTestsRunner;
 use Infection\TestFramework\Common\CommandLineBuilder;
 use Infection\TestFramework\Common\Throwable\InitialTestsFailed;
-use Infection\TestFramework\Common\VersionParser;
+use Infection\TestFramework\Common\Version\VersionFactory;
 use Infection\TestFramework\Contracts\InitialRunResults;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
 use Infection\TestFramework\Coverage\CoverageCheckerFactory;
@@ -65,6 +65,7 @@ use Infection\TestFramework\PhpUnit\Config\XmlConfigurationVersionProvider;
 use Infection\TestFramework\PhpUnit\Log\PhpUnitLogger;
 use Infection\TestFramework\PhpUnit\MemoryLimiter;
 use Infection\TestFramework\PhpUnit\MemoryLimiterEnvironment;
+use Infection\TestFramework\PhpUnit\Version\Version;
 use Infection\TestFramework\TestFrameworkExtraOptionsFilter;
 use Infection\TestFramework\Tracing\TestRunOrderResolver;
 use Infection\Tests\Configuration\ConfigurationBuilder;
@@ -74,13 +75,16 @@ use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use SplFileInfo;
+use function sprintf;
 use Symfony\Component\Process\Exception\RuntimeException as SymfonyProcessRuntimeException;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
 
 #[AllowMockObjectsWithoutExpectations]
+#[CoversClass(Version::class)]
 #[CoversClass(PhpUnitAdapter::class)]
 final class PhpUnitAdapterTest extends TestCase
 {
@@ -323,30 +327,51 @@ final class PhpUnitAdapterTest extends TestCase
         yield 'initial tests are skipped' => [true];
     }
 
-    public function test_it_retrieves_version(): void
+    #[DataProvider('executionOrderRecommendationProvider')]
+    public function test_it_recommends_the_execution_order_supported_by_phpunit(
+        string $version,
+        ?string $expectedOrder,
+    ): void {
+        $adapter = $this->createAdapter('<phpunit/>', $version);
+        $recommendations = $adapter->getInitialTestsFailRecommendations('vendor/bin/phpunit');
+
+        if ($expectedOrder === null) {
+            $this->assertStringNotContainsString('executionOrder', $recommendations);
+
+            return;
+        }
+
+        $this->assertStringContainsString(
+            sprintf('executionOrder="%s"', $expectedOrder),
+            $recommendations,
+        );
+    }
+
+    public static function executionOrderRecommendationProvider(): iterable
     {
-        $shellCommandRunner = $this->createMock(ShellCommandRunner::class);
-        $shellCommandRunner
+        yield 'no execution order before PHPUnit 7.2' => ['7.1', null];
+
+        yield 'random order from PHPUnit 7.2' => ['7.2', 'random'];
+
+        yield 'defects first when supported' => ['12.2.7', 'defects,random'];
+
+        yield 'random order without test history' => ['13.3', 'random'];
+    }
+
+    public function test_it_retrieves_version_once(): void
+    {
+        /** @var VersionFactory<Version>&MockObject $factory */
+        $factory = $this->createMock(VersionFactory::class);
+        $factory
             ->expects($this->once())
-            ->method('mustRun')
-            ->with([self::PHP_EXECUTABLE, '/path/to/phpunit', '--version'])
-            ->willReturn('PHPUnit 10.5.1 by Sebastian Bergmann and contributors.')
+            ->method('detect')
+            ->willReturn(new Version('10.5.1'))
         ;
 
-        $expected = '10.5.1';
+        $adapter = $this->createAdapter('<phpunit/>', versionFactory: $factory);
 
-        $adapter = $this->createAdapter(
-            <<<'XML'
-                <?xml version="1.0" encoding="UTF-8"?>
-                <phpunit/>
-                XML,
-            version: null,
-            shellCommandRunner: $shellCommandRunner,
-        );
-
-        $actual = $adapter->getVersion();
-
-        $this->assertSame($expected, $actual);
+        $this->assertSame('10.5.1', $adapter->getVersion());
+        $this->assertSame('10.5.1', $adapter->getVersion());
     }
 
     #[DataProvider('passOutputProvider')]
@@ -632,67 +657,6 @@ final class PhpUnitAdapterTest extends TestCase
         yield ['OK, but incomplete, skipped, or risky tests!', false];
 
         yield ['ParseError: syntax error, unexpected ">"', true];
-    }
-
-    #[DataProvider('executionOrderProvider')]
-    public function test_supports_execution_order_defects_random(bool $expected, string $version): void
-    {
-        $this->assertSame($expected, PhpUnitAdapter::supportsExecutionOrderDefectsRandom($version));
-    }
-
-    public static function executionOrderProvider(): iterable
-    {
-        yield [false, '10.0'];
-
-        yield [false, '10.5.47'];
-
-        yield [true, '10.5.48'];
-
-        yield [true, '10.5.999'];
-
-        yield [false, '11.0'];
-
-        yield [false, '11.5.26'];
-
-        yield [true, '11.5.27'];
-
-        yield [true, '11.5.599'];
-
-        yield [false, '12.0'];
-
-        yield [false, '12.1'];
-
-        yield [false, '12.2.6'];
-
-        yield [true, '12.2.7'];
-
-        yield [true, '12.2.99'];
-
-        // because it's silently ignored https://github.com/infection/infection/pull/3458#discussion_r3743322156
-        yield [false, '13.0'];
-
-        yield [false, '13.2.99'];
-
-        yield [false, '13.3'];
-
-        yield [false, '14.0'];
-    }
-
-    #[DataProvider('coverageWithoutSourceProvider')]
-    public function test_supports_coverage_without_source(string $version, bool $expected): void
-    {
-        $this->assertSame($expected, PhpUnitAdapter::supportsExcludingSourceFromCoverage($version));
-    }
-
-    public static function coverageWithoutSourceProvider(): iterable
-    {
-        yield ['11.5.599', false];
-
-        yield ['12.0', false];
-
-        yield ['12.5', true];
-
-        yield ['13.0', true];
     }
 
     public static function initialTestRunProvider(): iterable
@@ -1970,10 +1934,11 @@ final class PhpUnitAdapterTest extends TestCase
     /**
      * @param SplFileInfo[] $filteredSourceFilesToMutate
      * @param MapSourceClassToTestStrategy::*|null $mapSourceClassToTestStrategy
+     * @param VersionFactory<Version>|null $versionFactory
      */
     private function createAdapter(
         string $testFrameworkConfigContent,
-        ?string $version = self::DEFAULT_PHPUNIT_VERSION,
+        string $version = self::DEFAULT_PHPUNIT_VERSION,
         array $filteredSourceFilesToMutate = [],
         bool $executeOnlyCoveringTestCases = false,
         ?string $mapSourceClassToTestStrategy = null,
@@ -1983,6 +1948,7 @@ final class PhpUnitAdapterTest extends TestCase
         ?InitialTestsRunner $initialTestsRunner = null,
         ?MutantProcessContainerFactory $processFactory = null,
         ?PhpUnitLogger $logger = null,
+        ?VersionFactory $versionFactory = null,
     ): PhpUnitAdapter {
         $configuration ??= ConfigurationBuilder::withMinimalTestData()->build();
         $tmpDir = '/tmp';
@@ -2000,6 +1966,12 @@ final class PhpUnitAdapterTest extends TestCase
             ),
             $testFrameworkConfigDir,
         );
+
+        if ($versionFactory === null) {
+            /** @var VersionFactory<Version>&Stub $versionFactory */
+            $versionFactory = $this->createStub(VersionFactory::class);
+            $versionFactory->method('detect')->willReturn(new Version($version));
+        }
 
         return new PhpUnitAdapter(
             '/path/to/phpunit',
@@ -2031,7 +2003,6 @@ final class PhpUnitAdapterTest extends TestCase
                 false,
             ),
             $shellCommandRunner ?? $this->createStub(ShellCommandRunner::class),
-            new VersionParser(),    // won't be used since we pass the version
             new CommandLineBuilder($this->phpExecutableFinderMock),
             '/path/to/project/tools/phpunit/phpunit.xml',
             $logger ?? $this->createStub(PhpUnitLogger::class),
@@ -2051,7 +2022,7 @@ final class PhpUnitAdapterTest extends TestCase
             $processFactory ?? $this->createStub(MutantProcessContainerFactory::class),
             new TestFrameworkExtraOptionsFilter(),
             $memoryLimiter ?? new MemoryLimiter($this->createStub(MemoryLimiterEnvironment::class)),
-            $version,
+            $versionFactory,
         );
     }
 }

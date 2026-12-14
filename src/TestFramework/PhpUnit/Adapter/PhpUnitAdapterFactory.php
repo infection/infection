@@ -57,6 +57,7 @@ use Infection\TestFramework\PhpUnit\Config\XmlConfigurationVersionProvider;
 use Infection\TestFramework\PhpUnit\Log\PsrPhpUnitLogger;
 use Infection\TestFramework\PhpUnit\MemoryLimiter;
 use Infection\TestFramework\PhpUnit\MemoryLimiterEnvironment;
+use Infection\TestFramework\PhpUnit\Version\ShellCommandVersionFactory;
 use Infection\TestFramework\TestFrameworkExtraOptionsFilter;
 use Infection\TestFramework\Tracing\TestRunOrderResolver;
 use Psr\Log\LoggerInterface;
@@ -108,6 +109,8 @@ final class PhpUnitAdapterFactory implements TestFrameworkFactory
             $testFrameworkConfigDir,
         );
 
+        $commandLineBuilder = new CommandLineBuilder(new PhpExecutableFinder());
+
         return new PhpUnitAdapter(
             $testFrameworkExecutable,
             $tmpDir,
@@ -152,10 +155,7 @@ final class PhpUnitAdapterFactory implements TestFrameworkFactory
                 $useWindowsFilterLimit,
             ),
             $shellCommandRunner,
-            new VersionParser(),
-            new CommandLineBuilder(
-                new PhpExecutableFinder(),
-            ),
+            $commandLineBuilder,
             $testFrameworkConfigPath,
             new PsrPhpUnitLogger($logger),
             $coverageCheckerFactory,
@@ -164,6 +164,12 @@ final class PhpUnitAdapterFactory implements TestFrameworkFactory
             $processFactory,
             $testFrameworkExtraOptionsFilter,
             new MemoryLimiter(new MemoryLimiterEnvironment()),
+            new ShellCommandVersionFactory(
+                $testFrameworkExecutable,
+                $commandLineBuilder,
+                $shellCommandRunner,
+                new VersionParser(),
+            ),
         );
     }
 

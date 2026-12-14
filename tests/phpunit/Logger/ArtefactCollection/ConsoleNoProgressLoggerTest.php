@@ -35,11 +35,14 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Logger\ArtefactCollection;
 
+use Infection\AbstractTestFramework\InvalidVersion;
 use Infection\Framework\Str;
 use Infection\Logger\ArtefactCollection\ConsoleNoProgressLogger;
 use Infection\Logger\ArtefactCollection\InitialTestsExecution\InitialTestsExecutionLogger;
 use Infection\TestFramework\Contracts\TestFramework;
+use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Output\BufferedOutput;
@@ -89,5 +92,35 @@ final class ConsoleNoProgressLoggerTest extends TestCase
         $actual = Str::toUnixLineEndings($this->output->fetch());
 
         $this->assertSame($expected, $actual);
+    }
+
+    public static function versionFailureProvider(): iterable
+    {
+        yield 'legacy adapter' => [new InvalidArgumentException()];
+
+        yield 'invalid version' => [new InvalidVersion()];
+    }
+
+    #[DataProvider('versionFailureProvider')]
+    public function test_it_reports_an_unknown_version_when_detection_fails(
+        InvalidArgumentException|InvalidVersion $exception,
+    ): void {
+        $this->testFrameworkMock
+            ->expects($this->once())
+            ->method('getName')
+            ->willReturn('PHPUnit')
+        ;
+        $this->testFrameworkMock
+            ->expects($this->once())
+            ->method('getVersion')
+            ->willThrowException($exception)
+        ;
+
+        $this->logger->start();
+
+        $this->assertStringContainsString(
+            'Running initial tests with PHPUnit version unknown',
+            $this->output->fetch(),
+        );
     }
 }

@@ -35,12 +35,14 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Logger\ArtefactCollection;
 
+use Infection\AbstractTestFramework\InvalidVersion;
 use Infection\Logger\ArtefactCollection\ConsoleProgressBarLogger;
 use Infection\Logger\ArtefactCollection\InitialTestsExecution\InitialTestsExecutionLogger;
 use Infection\TestFramework\Contracts\TestFramework;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -74,8 +76,17 @@ final class ConsoleProgressBarLoggerTest extends TestCase
         $this->createLogger(debug: false)->start();
     }
 
-    public function test_it_sets_test_framework_version_as_unknown_in_case_of_exception_on_start(): void
+    public static function versionFailureProvider(): iterable
     {
+        yield 'legacy adapter' => [new InvalidArgumentException()];
+
+        yield 'invalid version' => [new InvalidVersion()];
+    }
+
+    #[DataProvider('versionFailureProvider')]
+    public function test_it_reports_an_unknown_version_when_detection_fails(
+        InvalidArgumentException|InvalidVersion $exception,
+    ): void {
         $this->outputMock
             ->expects($this->once())
             ->method('writeln')
@@ -97,7 +108,7 @@ final class ConsoleProgressBarLoggerTest extends TestCase
         ;
         $this->testFrameworkMock
             ->method('getVersion')
-            ->willThrowException(new InvalidArgumentException())
+            ->willThrowException($exception)
         ;
 
         $this->createLogger(debug: false)->start();

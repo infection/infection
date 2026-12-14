@@ -43,8 +43,10 @@ use Infection\TestFramework\PhpUnit\Config\InvalidPhpUnitConfiguration;
 use Infection\TestFramework\PhpUnit\Config\Path\PathReplacer;
 use Infection\TestFramework\PhpUnit\Config\XmlConfigurationManipulator;
 use Infection\TestFramework\PhpUnit\Config\XmlConfigurationVersionProvider;
+use Infection\TestFramework\PhpUnit\Version\Version;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -54,7 +56,9 @@ use function sprintf;
 use Symfony\Component\Filesystem\Path;
 
 #[Group('integration')]
+#[CoversClass(Version::class)]
 #[CoversClass(InitialConfigBuilder::class)]
+#[CoversMethod(XmlConfigurationManipulator::class, 'addFailOnAttributesIfNotSet')]
 final class InitialConfigBuilderTest extends TestCase
 {
     private const string FIXTURES = __DIR__ . '/Fixtures';
@@ -79,7 +83,7 @@ final class InitialConfigBuilderTest extends TestCase
 
     public function test_it_builds_and_dump_the_xml_configuration(): void
     {
-        $configurationPath = $this->builder->build('6.5');
+        $configurationPath = $this->builder->build(new Version('6.5'));
 
         $this->assertSame(
             self::TMP_DIR . '/phpunitConfiguration.initial.infection.xml',
@@ -117,7 +121,7 @@ final class InitialConfigBuilderTest extends TestCase
         );
 
         try {
-            $builder->build('x');
+            $builder->build(new Version('x'));
 
             $this->fail('Expected an exception to be thrown.');
         } catch (InvalidPhpUnitConfiguration $exception) {
@@ -148,7 +152,7 @@ final class InitialConfigBuilderTest extends TestCase
             $this->expectExceptionMessage("Element 'phpunit', attribute 'foo': The attribute 'foo' is not allowed.");
         }
 
-        $path = $builder->build($version);
+        $path = $builder->build(new Version($version));
 
         $this->assertStringContainsString(
             'foo="bar"',
@@ -179,7 +183,7 @@ final class InitialConfigBuilderTest extends TestCase
             $filteredSourceFilesToMutate,
         );
 
-        $path = $builder->build($version);
+        $path = $builder->build(new Version($version));
         $actual = $this->filesystem->readFile($path);
 
         $this->assertSame($expected, $actual);

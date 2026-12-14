@@ -37,17 +37,15 @@ namespace Infection\Tests\TestFramework\Mago\Adapter;
 
 use Infection\Mutant\MutantExecutionResultFactory;
 use Infection\TestFramework\Common\CommandLineBuilder;
-use Infection\TestFramework\Common\VersionParser;
-use Infection\TestFramework\Contracts\ShellCommandRunner;
+use Infection\TestFramework\Common\Version\VersionFactory;
 use Infection\TestFramework\Mago\Adapter\MagoAdapter;
 use Infection\TestFramework\Mago\Process\MagoMutantProcessFactory;
+use Infection\TestFramework\Mago\Version\Version;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
-use function sprintf;
 
 #[AllowMockObjectsWithoutExpectations]
 #[CoversClass(MagoAdapter::class)]
@@ -57,23 +55,26 @@ final class MagoAdapterTest extends TestCase
 
     private CommandLineBuilder&MockObject $commandLineBuilder;
 
-    private ShellCommandRunner $shellCommandRunner;
+    /**
+     * @var VersionFactory<Version>&MockObject
+     */
+    private VersionFactory&MockObject $versionFactory;
 
     protected function setUp(): void
     {
         $this->commandLineBuilder = $this->createMock(CommandLineBuilder::class);
-        $this->shellCommandRunner = $this->createStub(ShellCommandRunner::class);
+        /** @var VersionFactory<Version>&MockObject $versionFactory */
+        $versionFactory = $this->createMock(VersionFactory::class);
+        $this->versionFactory = $versionFactory;
 
         $this->adapter = new MagoAdapter(
             $this->createStub(MutantExecutionResultFactory::class),
             '/path/to/mago-config-path',
             '/path/to/mago',
             $this->commandLineBuilder,
-            new VersionParser(),
+            $this->versionFactory,
             31.0,
             [],
-            $this->shellCommandRunner,
-            '9.0',
         );
     }
 
@@ -105,11 +106,9 @@ final class MagoAdapterTest extends TestCase
             '/path/to/mago-config-path',
             '/path/to/mago',
             $this->commandLineBuilder,
-            new VersionParser(),
+            $this->versionFactory,
             31.0,
             ['--sort'],
-            $this->shellCommandRunner,
-            '9.0',
         );
 
         $this->commandLineBuilder
@@ -137,11 +136,9 @@ final class MagoAdapterTest extends TestCase
             '/path/to/mago-config-path',
             '/path/to/mago',
             $this->commandLineBuilder,
-            new VersionParser(),
+            $this->versionFactory,
             31.0,
             ['--no-progress'],
-            $this->shellCommandRunner,
-            '9.0',
         );
 
         $this->commandLineBuilder
@@ -170,11 +167,9 @@ final class MagoAdapterTest extends TestCase
             '/path/to/mago-config-path',
             '/path/to/mago',
             $this->commandLineBuilder,
-            new VersionParser(),
+            $this->versionFactory,
             31.0,
             ['--no-stubs', '--baseline /path/to/baseline.toml'],
-            $this->shellCommandRunner,
-            '9.0',
         );
 
         $this->commandLineBuilder
@@ -198,41 +193,30 @@ final class MagoAdapterTest extends TestCase
         ], $adapter->getInitialRunCommandLine());
     }
 
-    public function test_it_returns_version(): void
+    public function test_it_reuses_the_detected_version_for_the_minimum_version_check(): void
     {
+        $this->versionFactory
+            ->expects($this->once())
+            ->method('detect')
+            ->willReturn(new Version('9.0'))
+        ;
+
         $this->assertSame('9.0', $this->adapter->getVersion());
+        $this->adapter->assertMinimumVersionSatisfied();
     }
 
-    public function test_it_retrieves_version_with_the_shell_command_line_executor(): void
+    public function test_it_rejects_an_unsupported_version(): void
     {
-        $shellCommandRunner = $this->createMock(ShellCommandRunner::class);
-
-        $this->commandLineBuilder
+        $this->versionFactory
             ->expects($this->once())
-            ->method('build')
-            ->with('/path/to/mago', [], ['--version'])
-            ->willReturn(['/path/to/mago', '--version'])
+            ->method('detect')
+            ->willReturn(new Version('0.12.0'))
         ;
 
-        $shellCommandRunner
-            ->expects($this->once())
-            ->method('mustRun')
-            ->with(['/path/to/mago', '--version'])
-            ->willReturn('mago 1.23.0')
-        ;
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Infection requires Mago version');
 
-        $adapter = new MagoAdapter(
-            $this->createStub(MutantExecutionResultFactory::class),
-            '/path/to/mago-config-path',
-            '/path/to/mago',
-            $this->commandLineBuilder,
-            new VersionParser(),
-            31.0,
-            [],
-            $shellCommandRunner,
-        );
-
-        $this->assertSame('1.23.0', $adapter->getVersion());
+        $this->adapter->assertMinimumVersionSatisfied();
     }
 
     public function test_it_creates_mutant_process_creator(): void
@@ -241,72 +225,5 @@ final class MagoAdapterTest extends TestCase
             MagoMutantProcessFactory::class,
             $this->adapter->createMutantProcessFactory(),
         );
-    }
-
-    #[DataProvider('provideValidVersions')]
-    public function test_it_accepts_valid_versions(string $version): void
-    {
-        $this->expectNotToPerformAssertions();
-
-        $adapter = new MagoAdapter(
-            $this->createStub(MutantExecutionResultFactory::class),
-            '/path/to/mago-config-path',
-            '/path/to/mago',
-            $this->commandLineBuilder,
-            new VersionParser(),
-            31.0,
-            [],
-            $this->shellCommandRunner,
-            $version,
-        );
-
-        // This should not throw an exception
-        $adapter->assertMinimumVersionSatisfied();
-    }
-
-    #[DataProvider('provideInvalidVersions')]
-    public function test_it_rejects_invalid_versions(string $version): void
-    {
-        $adapter = new MagoAdapter(
-            $this->createStub(MutantExecutionResultFactory::class),
-            '/path/to/mago-config-path',
-            '/path/to/mago',
-            $this->commandLineBuilder,
-            new VersionParser(),
-            31.0,
-            [],
-            $this->shellCommandRunner,
-            $version,
-        );
-
-        $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(sprintf(
-            'Infection requires Mago version >=1.23.0, but "%s" is installed.',
-            $version,
-        ));
-
-        $adapter->assertMinimumVersionSatisfied();
-    }
-
-    public static function provideValidVersions(): iterable
-    {
-        yield 'major version 1 with valid minor' => ['1.23.0'];
-
-        yield 'major version 1 with valid patch' => ['1.23.1'];
-
-        yield 'major version 2' => ['2.0.0'];
-    }
-
-    public static function provideInvalidVersions(): iterable
-    {
-        yield 'major version 1 with too low minor' => ['1.19.0'];
-
-        yield 'major version 1 with too low patch' => ['1.12.26'];
-
-        yield 'major version 1 with too low minor and patch' => ['1.11.0'];
-
-        yield 'major version 0' => ['0.12.0'];
-
-        yield 'dev version 1.0.x' => ['1.0.x-dev@cfa0299'];
     }
 }
