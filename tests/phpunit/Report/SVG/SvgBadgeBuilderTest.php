@@ -102,12 +102,70 @@ final class SvgBadgeBuilderTest extends TestCase
         yield 'high' => [PercentageLevel::HIGH, '#4c1'];
     }
 
+    public function test_it_fits_and_escapes_a_custom_label(): void
+    {
+        $label = 'API & "UI" <Métriques>';
+
+        $badge = self::build(label: $label);
+
+        $width = (int) $badge['width'];
+
+        $this->assertSame($label . ': 75%', (string) $badge->title);
+        $this->assertSame($label . ': 75%', (string) $badge['aria-label']);
+        $this->assertSame($label, (string) ($badge->g[1]->text[1] ?? ''));
+        $this->assertGreaterThan(140, $width);
+        $this->assertSame("0 0 {$width} 20", (string) $badge['viewBox']);
+    }
+
+    #[DataProvider('wideLabelProvider')]
+    public function test_it_keeps_wide_labels_within_the_label_background(
+        string $label,
+        int $minimumHalfWidth,
+    ): void {
+        $badge = self::build(label: $label);
+
+        $labelWidth = (int) ($badge->g[0]->rect[0]['width'] ?? 0);
+        $labelCenter = (int) ($badge->g[1]->text[1]['x'] ?? 0);
+
+        $this->assertGreaterThanOrEqual($minimumHalfWidth, $labelCenter);
+        $this->assertGreaterThanOrEqual($minimumHalfWidth, $labelWidth - $labelCenter);
+    }
+
+    public static function wideLabelProvider(): iterable
+    {
+        // Distances from the text anchor to the furthest glyph edge in DejaVu Sans at 11 px, rounded up.
+        yield 'long uppercase label' => ['MUTATION COVERAGE STANDARD FOR QUALITY ASSURANCE', 166];
+
+        yield 'repeated wide ASCII glyph' => ['WWWWWWWWWW', 55];
+
+        yield 'repeated em dash' => ['——————————', 55];
+    }
+
+    public function test_it_keeps_a_label_with_narrow_glyphs_compact(): void
+    {
+        $badge = self::build(label: 'API mutation score');
+
+        $width = (int) $badge['width'];
+
+        $this->assertLessThanOrEqual(170, $width);
+    }
+
+    public function test_it_replaces_invalid_label_characters(): void
+    {
+        $badge = self::build(label: "API\x01\xFF");
+
+        $title = (string) $badge->title;
+
+        $this->assertSame("API\u{FFFD}\u{FFFD}: 75%", $title);
+    }
+
     private static function build(
         float $displayedMsi = 75.,
         PercentageLevel $scoreLevel = PercentageLevel::MEDIUM,
+        string $label = 'mutation score',
     ): SimpleXMLElement {
         return new SimpleXMLElement(
-            SvgBadgeBuilder::build($displayedMsi, $scoreLevel),
+            SvgBadgeBuilder::build($displayedMsi, $scoreLevel, $label),
         );
     }
 }

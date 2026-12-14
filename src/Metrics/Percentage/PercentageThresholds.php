@@ -35,6 +35,10 @@ declare(strict_types=1);
 
 namespace Infection\Metrics\Percentage;
 
+use function max;
+use function min;
+use Webmozart\Assert\Assert;
+
 /**
  * @internal
  */
@@ -50,9 +54,18 @@ final readonly class PercentageThresholds
     ) {
     }
 
-    public static function create(): self
-    {
-        return new self(self::DEFAULT_MEDIUM, self::DEFAULT_HIGH);
+    public static function create(
+        ?float $medium = null,
+        ?float $high = null,
+    ): self {
+        $medium ??= min(self::DEFAULT_MEDIUM, $high ?? self::DEFAULT_HIGH);
+        $high ??= max(self::DEFAULT_HIGH, $medium);
+
+        Assert::range($medium, 0., 100., 'The medium threshold must be between 0 and 100.');
+        Assert::range($high, 0., 100., 'The high threshold must be between 0 and 100.');
+        Assert::lessThanEq($medium, $high, 'The medium threshold must be less than or equal to the high threshold.');
+
+        return new self($medium, $high);
     }
 
     public function levelFor(float $percentage): PercentageLevel

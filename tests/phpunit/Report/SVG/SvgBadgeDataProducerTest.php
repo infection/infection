@@ -54,6 +54,7 @@ final class SvgBadgeDataProducerTest extends TestCase
         $producer = new SvgBadgeDataProducer(
             $metricsCalculator->getMutationScoreIndicator(...),
             PercentageThresholds::create(),
+            'mutation score',
         );
 
         $svg = $producer->produce();
@@ -70,6 +71,7 @@ final class SvgBadgeDataProducerTest extends TestCase
         $producer = new SvgBadgeDataProducer(
             static fn (): float => $msi,
             PercentageThresholds::create(),
+            'mutation score',
         );
         $svg = $producer->produce();
 
@@ -94,5 +96,18 @@ final class SvgBadgeDataProducerTest extends TestCase
         yield 'medium threshold' => [90., '90%', '#4c1'];
 
         yield 'all mutations killed' => [100., '100%', '#4c1'];
+    }
+
+    public function test_it_uses_the_unrounded_score_for_custom_thresholds(): void
+    {
+        $producer = new SvgBadgeDataProducer(
+            static fn (): float => 75.5,
+            PercentageThresholds::create(high: 75.5),
+            'mutation score',
+        );
+        $svg = $producer->produce();
+
+        $this->assertStringContainsString('<title>mutation score: 75%</title>', $svg);
+        $this->assertStringContainsString('fill="#4c1"', $svg);
     }
 }

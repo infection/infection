@@ -38,6 +38,7 @@ namespace Infection\Tests\Configuration\Entry;
 use Infection\Configuration\Entry\Logs;
 use Infection\Configuration\Entry\StrykerConfig;
 use Infection\Configuration\Entry\SvgBadgeConfig;
+use Infection\Metrics\Percentage\PercentageThresholds;
 
 final class LogsBuilder
 {
@@ -107,7 +108,7 @@ final class LogsBuilder
             strykerConfig: StrykerConfig::forFullReport('master'),
             summaryJsonLogFilePath: '/var/log/infection/summary.json',
             debugEventsLogFilePath: '/var/log/infection/debug-events.jsonl',
-            svgBadge: new SvgBadgeConfig('/var/log/infection/badge.svg'),
+            svgBadge: new SvgBadgeConfig('/var/log/infection/badge.svg', PercentageThresholds::create()),
         );
     }
 

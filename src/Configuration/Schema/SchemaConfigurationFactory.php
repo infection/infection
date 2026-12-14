@@ -45,6 +45,8 @@ use Infection\Configuration\Entry\PhpUnit;
 use Infection\Configuration\Entry\Source;
 use Infection\Configuration\Entry\StrykerConfig;
 use Infection\Configuration\Entry\SvgBadgeConfig;
+use Infection\Metrics\Percentage\PercentageThresholds;
+use Infection\Report\SVG\SvgBadgeMetric;
 use Infection\StaticAnalysis\StaticAnalysisToolTypes;
 use Infection\TestFramework\TestFrameworkTypes;
 use function property_exists;
@@ -165,7 +167,7 @@ class SchemaConfigurationFactory
     {
         /** @var string|null $debugEvents */
         $debugEvents = $logs->debugEvents ?? null;
-        /** @var string|null $svgBadge */
+        /** @var string|stdClass|null $svgBadge */
         $svgBadge = $logs->svgBadge ?? null;
 
         return new Logs(
@@ -184,11 +186,20 @@ class SchemaConfigurationFactory
         );
     }
 
-    private static function createSvgBadgeConfig(?string $svgBadge): ?SvgBadgeConfig
+    private static function createSvgBadgeConfig(string|stdClass|null $svgBadge): ?SvgBadgeConfig
     {
-        $path = self::normalizeString($svgBadge);
+        /** @var string|null $path */
+        $path = $svgBadge instanceof stdClass
+            ? $svgBadge->path
+            : $svgBadge;
+        $path = self::normalizeString($path);
 
         if ($path === null) {
+            Assert::false(
+                $svgBadge instanceof stdClass,
+                'The "logs.svgBadge.path" option requires a file path.',
+            );
+
             return null;
         }
 
@@ -197,7 +208,23 @@ class SchemaConfigurationFactory
             'The "logs.svgBadge" option requires a file path.',
         );
 
-        return new SvgBadgeConfig($path);
+        $options = $svgBadge instanceof stdClass ? $svgBadge : null;
+        /** @var object{medium?: float|int, high?: float|int}|null $thresholds */
+        $thresholds = $options->thresholds ?? null;
+        /** @var string $metric */
+        $metric = $options->metric ?? SvgBadgeMetric::MSI->value;
+        /** @var string|null $label */
+        $label = $options->label ?? null;
+
+        return new SvgBadgeConfig(
+            $path,
+            PercentageThresholds::create(
+                medium: $thresholds->medium ?? null,
+                high: $thresholds->high ?? null,
+            ),
+            SvgBadgeMetric::from($metric),
+            $label,
+        );
     }
 
     private static function isPhpStream(string $path): bool
