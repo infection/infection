@@ -36,7 +36,6 @@ declare(strict_types=1);
 namespace Infection\TestFramework\PhpUnit\Config;
 
 use function array_filter;
-use function array_key_exists;
 use DOMDocument;
 use DOMElement;
 use DOMNode;
@@ -46,6 +45,7 @@ use function filter_var;
 use function implode;
 use function in_array;
 use Infection\TestFramework\PhpUnit\Config\Path\PathReplacer;
+use Infection\TestFramework\PhpUnit\Version\Version;
 use Infection\TestFramework\XML\SafeDOMXPath;
 use function libxml_clear_errors;
 use const LIBXML_ERR_ERROR;
@@ -56,7 +56,6 @@ use function libxml_use_internal_errors;
 use LibXMLError;
 use LogicException;
 use function sprintf;
-use function version_compare;
 use Webmozart\Assert\Assert;
 
 /**
@@ -114,10 +113,10 @@ final readonly class XmlConfigurationManipulator
         }
     }
 
-    public function deactivateResultCaching(string $version, SafeDOMXPath $xPath): void
+    public function deactivateResultCaching(Version $version, SafeDOMXPath $xPath): void
     {
         // PHPUnit 13.3 deprecated cacheResult in favour of recordTestRunHistory
-        if (version_compare($version, '13.3', '<')) {
+        if (!$version->usesTestRunHistory()) {
             $this->setAttributeValue($xPath, 'cacheResult', 'false');
 
             return;
@@ -128,12 +127,14 @@ final readonly class XmlConfigurationManipulator
         $this->removeExecutionOrdersRequiringTestRunHistory($xPath);
     }
 
-    public function handleResultCacheAndExecutionOrder(string $version, SafeDOMXPath $xPath, string $mutationHash, string $tmpDir): void
+    public function handleResultCacheAndExecutionOrder(Version $version, SafeDOMXPath $xPath, string $mutationHash, string $tmpDir): void
     {
         // starting from PHPUnit 11.0 the cacheResultFile was removed, we now set cacheDirectory instead https://github.com/sebastianbergmann/phpunit/blob/11.0.0/phpunit.xsd
-        if (version_compare($version, '11.0', '>=')) {
+        if ($version->requiresCacheDirectory()) {
             // PHPUnit 13.3 deprecated cacheResult in favour of recordTestRunHistory
-            $attribute = version_compare($version, '13.3', '>=') ? 'recordTestRunHistory' : 'cacheResult';
+            $attribute = $version->usesTestRunHistory()
+                ? 'recordTestRunHistory'
+                : 'cacheResult';
 
             $this->setAttributeValue($xPath, $attribute, 'true');
             $this->setAttributeValue($xPath, 'cacheDirectory', sprintf('%s/.phpunit.result.cache.%s', $tmpDir, $mutationHash));
@@ -143,7 +144,7 @@ final readonly class XmlConfigurationManipulator
         }
 
         // starting from PHPUnit 7.3 we can set cache result and "defects" execution order https://github.com/sebastianbergmann/phpunit/blob/7.3.0/phpunit.xsd
-        if (version_compare($version, '7.3', '>=')) {
+        if ($version->supportsDefectsOrder()) {
             $this->setAttributeValue($xPath, 'cacheResult', 'true');
             $this->setAttributeValue($xPath, 'cacheResultFile', sprintf('.phpunit.result.cache.%s', $mutationHash));
             $this->setAttributeValue($xPath, 'executionOrder', 'defects');
@@ -152,7 +153,7 @@ final readonly class XmlConfigurationManipulator
         }
 
         // from 7.2 to 7.3 we only can set "default" execution order and no cache result https://github.com/sebastianbergmann/phpunit/blob/7.2.0/phpunit.xsd
-        if (version_compare($version, '7.2', '>=')) {
+        if ($version->supportsExecutionOrder()) {
             $this->setAttributeValue($xPath, 'executionOrder', 'default');
         }
     }
@@ -162,10 +163,10 @@ final readonly class XmlConfigurationManipulator
         $this->setAttributeValue($xPath, 'stderr', 'false');
     }
 
-    public function setStopOnFailureOrDefect(string $version, SafeDOMXPath $xPath): void
+    public function setStopOnFailureOrDefect(Version $version, SafeDOMXPath $xPath): void
     {
         // with phpunit 10.0  we need to use stopOnDefect instead: https://github.com/sebastianbergmann/phpunit/blob/10.0.0/ChangeLog-10.0.md
-        if (version_compare($version, '10.0', '>=')) {
+        if ($version->supportsStopOnDefect()) {
             $this->setAttributeValue($xPath, 'stopOnDefect', 'true');
 
             return;
@@ -222,7 +223,7 @@ final readonly class XmlConfigurationManipulator
      * @throws InvalidPhpUnitConfiguration
      */
     public function validate(
-        string $version,
+        Version $version,
         string $configPath,
         SafeDOMXPath $xPath,
     ): void {
@@ -267,9 +268,9 @@ final readonly class XmlConfigurationManipulator
         );
     }
 
-    public function addFailOnAttributesIfNotSet(string $version, SafeDOMXPath $xPath): void
+    public function addFailOnAttributesIfNotSet(Version $version, SafeDOMXPath $xPath): void
     {
-        if (version_compare($version, '5.2', '<')) {
+        if (!$version->supportsFailOnAttributes()) {
             return;
         }
 
@@ -281,14 +282,14 @@ final readonly class XmlConfigurationManipulator
      * @throws InvalidPhpUnitConfiguration
      */
     private function validateAgainstSchemaIfNecessary(
-        string $version,
+        Version $version,
         string $configPath,
         SafeDOMXPath $xPath,
     ): void {
         // PHPUnit 9 and older only print schema errors and can exit successfully even with
         // failOnWarning enabled. PHPUnit 10+ reports them as test runner warnings, which
         // fail Infection's initial run, so avoid resolving external schemas for those versions.
-        if (self::isPhpUnit10OrHigher($version)) {
+        if ($version->reportsSchemaErrorsAsWarnings()) {
             return;
         }
 
@@ -297,21 +298,6 @@ final readonly class XmlConfigurationManipulator
             $xPath->document,
             $xPath->queryAttribute('/phpunit/@xsi:noNamespaceSchemaLocation')?->nodeValue,
         );
-    }
-
-    private static function isPhpUnit10OrHigher(string $version): bool
-    {
-        static $versions = [];
-
-        if (!array_key_exists($version, $versions)) {
-            $versions[$version] = version_compare(
-                $version,
-                '10.0',
-                '>=',
-            );
-        }
-
-        return $versions[$version];
     }
 
     /**

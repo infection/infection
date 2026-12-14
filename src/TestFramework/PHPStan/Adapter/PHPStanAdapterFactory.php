@@ -43,6 +43,7 @@ use Infection\TestFramework\Common\Process\ProcessFactory;
 use Infection\TestFramework\Common\VersionParser;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
 use Infection\TestFramework\PHPStan\Mutant\PHPStanMutantDetectionStatusResolver;
+use Infection\TestFramework\PHPStan\Version\ShellCommandVersionFactory;
 use Override;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Process\PhpExecutableFinder;
@@ -71,20 +72,25 @@ final class PHPStanAdapterFactory implements StaticAnalysisToolAdapterFactory
     ): StaticAnalysisToolAdapter {
         Assert::notNull($fileSystem);
 
+        $commandLineBuilder = new CommandLineBuilder(new PhpExecutableFinder());
+
         return new PHPStanAdapter(
             $processFactory,
             $fileSystem,
             new PHPStanMutantDetectionStatusResolver(),
             $staticAnalysisConfigPath,
             $staticAnalysisToolExecutable,
-            new CommandLineBuilder(
-                new PhpExecutableFinder(),
+            $commandLineBuilder,
+            new ShellCommandVersionFactory(
+                $staticAnalysisToolExecutable,
+                PHPStanAdapter::PHP_EXTRA_ARGS,
+                $commandLineBuilder,
+                $shellCommandRunner,
+                new VersionParser(),
             ),
-            new VersionParser(),
             $timeout,
             $tmpDir,
             $staticAnalysisToolOptions,
-            $shellCommandRunner,
         );
     }
 }

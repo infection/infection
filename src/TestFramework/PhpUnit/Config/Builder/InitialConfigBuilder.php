@@ -35,10 +35,10 @@ declare(strict_types=1);
 
 namespace Infection\TestFramework\PhpUnit\Config\Builder;
 
-use Infection\TestFramework\PhpUnit\Adapter\PhpUnitAdapter;
 use Infection\TestFramework\PhpUnit\Config\InvalidPhpUnitConfiguration;
 use Infection\TestFramework\PhpUnit\Config\XmlConfigurationManipulator;
 use Infection\TestFramework\PhpUnit\Config\XmlConfigurationVersionProvider;
+use Infection\TestFramework\PhpUnit\Version\Version;
 use Infection\TestFramework\XML\SafeDOMXPath;
 use function sprintf;
 use Symfony\Component\Filesystem\Filesystem;
@@ -75,7 +75,7 @@ final readonly class InitialConfigBuilder
     /**
      * @throws InvalidPhpUnitConfiguration
      */
-    public function build(string $version): string
+    public function build(Version $version): string
     {
         $path = $this->buildPath();
 
@@ -115,9 +115,9 @@ final readonly class InitialConfigBuilder
         return $this->tmpDir . '/phpunitConfiguration.initial.infection.xml';
     }
 
-    private function addCoverageNodes(string $version, SafeDOMXPath $xPath): void
+    private function addCoverageNodes(Version $version, SafeDOMXPath $xPath): void
     {
-        if (version_compare($version, '12.0', '>=')) {
+        if ($version->requiresOriginalCoverageSources()) {
             // For PHPUnit 12.0+, preserve the original coverage configuration as-is.
             // Otherwise, if the initial tests executed cover code that is outside
             // configured sources, PHPUnit will fail with a warning.
@@ -133,19 +133,19 @@ final readonly class InitialConfigBuilder
             return;
         }
 
-        if (version_compare($version, '10.1', '>=')) {
+        if ($version->supportsSourceElement()) {
             $this->configManipulator->addOrUpdateSourceIncludeNodes($xPath, $this->srcDirs, $this->filteredSourceFilesToMutate);
 
             return;
         }
 
-        if (version_compare($version, '10', '>=')) {
+        if ($version->requiresCoverageElement()) {
             $this->configManipulator->addOrUpdateCoverageIncludeNodes($xPath, $this->srcDirs, $this->filteredSourceFilesToMutate);
 
             return;
         }
 
-        if (version_compare($version, '9.3', '<')) {
+        if (!$version->supportsCoverageElement()) {
             $this->configManipulator->addOrUpdateLegacyCoverageWhitelistNodes($xPath, $this->srcDirs, $this->filteredSourceFilesToMutate);
 
             return;
@@ -161,13 +161,13 @@ final readonly class InitialConfigBuilder
         $this->configManipulator->addOrUpdateLegacyCoverageWhitelistNodes($xPath, $this->srcDirs, $this->filteredSourceFilesToMutate);
     }
 
-    private function addRandomTestsOrderAttributesIfNotSet(string $version, SafeDOMXPath $xPath): void
+    private function addRandomTestsOrderAttributesIfNotSet(Version $version, SafeDOMXPath $xPath): void
     {
-        if (PhpUnitAdapter::supportsExecutionOrderDefectsRandom($version)) {
+        if ($version->supportsExecutionOrderDefectsRandom()) {
             if ($this->addAttributeIfNotSet('executionOrder', 'defects,random', $xPath)) {
                 $this->addAttributeIfNotSet('resolveDependencies', 'true', $xPath);
             }
-        } elseif (version_compare($version, '7.2', '>=')) {
+        } elseif ($version->supportsExecutionOrder()) {
             if ($this->addAttributeIfNotSet('executionOrder', 'random', $xPath)) {
                 $this->addAttributeIfNotSet('resolveDependencies', 'true', $xPath);
             }
