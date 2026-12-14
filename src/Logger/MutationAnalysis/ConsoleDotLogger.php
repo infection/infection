@@ -35,11 +35,11 @@ declare(strict_types=1);
 
 namespace Infection\Logger\MutationAnalysis;
 
+use Infection\Framework\Console\Terminal;
 use Infection\Framework\Iterable\IterableCounter;
 use Infection\Mutant\DetectionStatus;
 use Infection\Mutant\MutantExecutionResult;
 use Infection\Mutation\Mutation;
-use function is_int;
 use function max;
 use function min;
 use Override;
@@ -47,7 +47,6 @@ use function sprintf;
 use function str_repeat;
 use function strlen;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Component\Console\Terminal;
 use Webmozart\Assert\Assert;
 
 /**
@@ -62,14 +61,14 @@ final class ConsoleDotLogger extends AbstractMutationAnalysisLogger
      */
     private ?int $mutationCount = null;
 
-    private ?int $resolvedDotsPerRow = null;
+    private int $dotsPerRow;
 
     /**
-     * @param positive-int|'max' $dotsPerRow
+     * @param positive-int $maxDotsPerRow
      */
     public function __construct(
         private readonly OutputInterface $output,
-        private readonly int|string $dotsPerRow,
+        private readonly int $maxDotsPerRow,
         private readonly Terminal $terminal,
     ) {
     }
@@ -80,7 +79,7 @@ final class ConsoleDotLogger extends AbstractMutationAnalysisLogger
         parent::startAnalysis($mutationCount);
 
         $this->mutationCount = $mutationCount;
-        $this->resolvedDotsPerRow = null;
+        $this->dotsPerRow = $this->resolveDotsPerRow($mutationCount);
 
         $this->output->writeln([
             '',
@@ -115,13 +114,12 @@ final class ConsoleDotLogger extends AbstractMutationAnalysisLogger
             self::getCharacter($executionResult),
         );
 
-        $dotsPerRow = $this->getDotsPerRow();
-        $remainder = $this->callsCount % $dotsPerRow;
+        $remainder = $this->callsCount % $this->dotsPerRow;
         $endOfRow = $remainder === 0;
         $lastDot = $mutationCount === $this->callsCount;
 
         if ($lastDot && !$endOfRow) {
-            $this->output->write(str_repeat(' ', $dotsPerRow - $remainder));
+            $this->output->write(str_repeat(' ', $this->dotsPerRow - $remainder));
         }
 
         if ($lastDot || $endOfRow) {
@@ -140,33 +138,19 @@ final class ConsoleDotLogger extends AbstractMutationAnalysisLogger
         }
     }
 
-    private function getDotsPerRow(): int
-    {
-        if ($this->resolvedDotsPerRow !== null) {
-            return $this->resolvedDotsPerRow;
-        }
-
-        Assert::notNull($this->mutationCount);
-
-        return $this->resolvedDotsPerRow = $this->resolveDotsPerRow($this->mutationCount);
-    }
-
     /**
      * @param positive-int|IterableCounter::UNKNOWN_COUNT $mutationCount
      */
     private function resolveDotsPerRow(int $mutationCount): int
     {
-        if (is_int($this->dotsPerRow)) {
-            return $this->dotsPerRow;
-        }
-
-        $resolved = max(1, $this->terminal->getWidth() - self::suffixLength($mutationCount));
+        $availableWidth = max(1, $this->terminal->getWidth() - self::suffixLength($mutationCount));
+        $dotsPerRow = min($this->maxDotsPerRow, $availableWidth);
 
         if ($mutationCount === IterableCounter::UNKNOWN_COUNT) {
-            return $resolved;
+            return $dotsPerRow;
         }
 
-        return min($resolved, $mutationCount);
+        return min($dotsPerRow, $mutationCount);
     }
 
     /**

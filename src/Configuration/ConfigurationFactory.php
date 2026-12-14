@@ -58,6 +58,7 @@ use Infection\Configuration\SourceFilter\SourceFilter;
 use Infection\FileSystem\FileSystem;
 use Infection\FileSystem\Locator\FileOrDirectoryNotFound;
 use Infection\FileSystem\TmpDirProvider;
+use Infection\Framework\Console\Terminal;
 use Infection\Git\Git;
 use Infection\Mutator\ConfigurableMutator;
 use Infection\Mutator\Mutator;
@@ -68,7 +69,9 @@ use Infection\Reporter\FileReporter;
 use Infection\Resource\Processor\CpuCoresCountProvider;
 use Infection\Source\Exception\NoSourceFound;
 use Infection\TestFramework\TestFrameworkTypes;
+use function is_int;
 use function ltrim;
+use function min;
 use OndraM\CiDetector\CiDetector;
 use OndraM\CiDetector\CiDetectorInterface;
 use OndraM\CiDetector\Exception\CiNotDetectedException;
@@ -101,6 +104,7 @@ final readonly class ConfigurationFactory
         private CpuCoresCountProvider $cpuCoresCountProvider,
         private PositionalArgumentsClassifier $positionalArgumentsClassifier,
         private FileSystem $fileSystem,
+        private Terminal $terminal,
     ) {
     }
 
@@ -220,7 +224,7 @@ final readonly class ConfigurationFactory
             maxTimeouts: self::retrieveMaxTimeouts($maxTimeouts, $schema),
             msiPrecision: $msiPrecision,
             threadCount: $this->retrieveThreadCount($threadCount, $schema),
-            dotsPerRow: self::retrieveDotsPerRow($dotsPerRow, $schema),
+            dotsPerRow: $this->resolveDotsPerRow($dotsPerRow, $schema),
             isDryRun: $dryRun,
             ignoreSourceCodeMutatorsMap: $ignoreSourceCodeMutatorsMap,
             executeOnlyCoveringTestCases: $executeOnlyCoveringTestCases,
@@ -590,11 +594,16 @@ final readonly class ConfigurationFactory
     /**
      * @param positive-int|'max'|null $dotsPerRow
      *
-     * @return positive-int|'max'
+     * @return positive-int
      */
-    private static function retrieveDotsPerRow(string|int|null $dotsPerRow, SchemaConfiguration $schema): int|string
+    private function resolveDotsPerRow(string|int|null $dotsPerRow, SchemaConfiguration $schema): int
     {
-        return $dotsPerRow ?? $schema->dotsPerRow ?? self::DEFAULT_DOTS_PER_ROW;
+        $dotsPerRow ??= $schema->dotsPerRow ?? self::DEFAULT_DOTS_PER_ROW;
+        $terminalWidth = $this->terminal->getWidth();
+
+        return is_int($dotsPerRow)
+            ? min($dotsPerRow, $terminalWidth)
+            : $terminalWidth;
     }
 
     /**

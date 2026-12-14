@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Logger\MutationAnalysis;
 
+use Infection\Framework\Console\Terminal;
 use Infection\Framework\Enum\EnumBucket;
 use Infection\Logger\MutationAnalysis\ConsoleDotLogger;
 use Infection\Logger\MutationAnalysis\ConsoleProgressBarLogger;
@@ -48,6 +49,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Console\Terminal as SymfonyTerminal;
 
 #[Group('integration')]
 #[CoversClass(MutationAnalysisLoggerFactory::class)]
@@ -71,6 +73,7 @@ final class MutationAnalysisLoggerFactoryTest extends TestCase
                 differ: SingletonContainer::getContainer()->getDiffer(),
             ),
             '/path/to/project/infection.json5',
+            new Terminal(new SymfonyTerminal()),
         );
 
         $logger = $factory->create($name, 50);

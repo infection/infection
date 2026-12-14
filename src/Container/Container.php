@@ -93,6 +93,7 @@ use Infection\FileSystem\Locator\FileOrDirectoryNotFound;
 use Infection\FileSystem\Locator\RootsFileLocator;
 use Infection\FileSystem\Locator\RootsFileOrDirectoryLocator;
 use Infection\FileSystem\ProjectDirProvider;
+use Infection\Framework\Console\Terminal;
 use Infection\Git\CiAwareGit;
 use Infection\Git\CommandLineGit;
 use Infection\Git\Git;
@@ -671,6 +672,7 @@ final class Container extends DIContainer
                 $container->getOutput(),
                 $container->get(TeamCity::class),
                 $container->getConfiguration()->configurationPathname,
+                $container->get(Terminal::class),
             ),
             ProjectDirectoryProvider::class => static fn (self $container): ProjectDirectoryProvider => new ChainProjectDirectoryProvider(
                 new EnvironmentVariableBasedProjectDirectoryProvider(
