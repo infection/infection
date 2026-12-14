@@ -124,6 +124,7 @@ final readonly class ConfigurationFactory
         bool $debug,
         bool $withUncovered,
         bool $noProgress,
+        bool $forceProgress,
         ?bool $ignoreMsiWithNoMutations,
         ?float $minMsi,
         ?int $numberOfShownMutations,
@@ -213,7 +214,7 @@ final readonly class ConfigurationFactory
             skipInitialTests: $skipInitialTests,
             isDebugEnabled: $debug,
             withUncovered: $withUncovered,
-            noProgress: $this->retrieveNoProgress($noProgress),
+            noProgress: $this->retrieveNoProgress($noProgress, $forceProgress),
             ignoreMsiWithNoMutations: self::retrieveIgnoreMsiWithNoMutations($ignoreMsiWithNoMutations, $schema),
             minMsi: self::retrieveMinMsi($minMsi, $schema),
             numberOfShownMutations: $numberOfShownMutations,
@@ -380,9 +381,9 @@ final readonly class ConfigurationFactory
         return $staticAnalysisToolOptions ?? $schema->staticAnalysisToolOptions;
     }
 
-    private function retrieveNoProgress(bool $noProgress): bool
+    private function retrieveNoProgress(bool $noProgress, bool $forceProgress): bool
     {
-        return $noProgress || $this->ciDetector->isCiDetected();
+        return $noProgress || (!$forceProgress && $this->ciDetector->isCiDetected());
     }
 
     private static function retrieveIgnoreMsiWithNoMutations(

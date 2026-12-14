@@ -56,6 +56,7 @@ final class ConfigurationFactoryInputBuilder
         private bool $debug,
         private bool $withUncovered,
         private bool $noProgress,
+        private bool $forceProgress,
         private ?bool $ignoreMsiWithNoMutations,
         private ?float $minMsi,
         private ?int $numberOfShownMutations,
@@ -139,6 +140,14 @@ final class ConfigurationFactoryInputBuilder
     {
         $clone = clone $this;
         $clone->noProgress = $noProgress;
+
+        return $clone;
+    }
+
+    public function withForceProgress(bool $forceProgress): self
+    {
+        $clone = clone $this;
+        $clone->forceProgress = $forceProgress;
 
         return $clone;
     }
@@ -389,34 +398,35 @@ final class ConfigurationFactoryInputBuilder
      *     5: bool,
      *     6: bool,
      *     7: bool,
-     *     8: bool|null,
-     *     9: float|null,
-     *     10: int|null,
-     *     11: float|null,
-     *     12: bool,
-     *     13: int|null,
-     *     14: int,
-     *     15: string,
-     *     16: string|null,
+     *     8: bool,
+     *     9: bool|null,
+     *     10: float|null,
+     *     11: int|null,
+     *     12: float|null,
+     *     13: bool,
+     *     14: int|null,
+     *     15: int,
+     *     16: string,
      *     17: string|null,
      *     18: string|null,
      *     19: string|null,
-     *     20: PlainFilter|IncompleteGitDiffFilter|PositionalArgumentsFilter|null,
-     *     21: positive-int|'auto'|'max'|null,
-     *     22: positive-int|'max'|null,
-     *     23: bool,
-     *     24: bool|null,
-     *     25: string|null,
+     *     20: string|null,
+     *     21: PlainFilter|IncompleteGitDiffFilter|PositionalArgumentsFilter|null,
+     *     22: positive-int|'auto'|'max'|null,
+     *     23: positive-int|'max'|null,
+     *     24: bool,
+     *     25: bool|null,
      *     26: string|null,
      *     27: string|null,
      *     28: string|null,
      *     29: string|null,
-     *     30: bool,
+     *     30: string|null,
      *     31: bool,
-     *     32: string|null,
-     *     33: non-empty-string|null,
-     *     34: string|null,
-     *     35: list<non-empty-string>,
+     *     32: bool,
+     *     33: string|null,
+     *     34: non-empty-string|null,
+     *     35: string|null,
+     *     36: list<non-empty-string>,
      * }
      */
     public function build(SchemaConfiguration $schema): array
@@ -430,6 +440,7 @@ final class ConfigurationFactoryInputBuilder
             $this->debug,
             $this->withUncovered,
             $this->noProgress,
+            $this->forceProgress,
             $this->ignoreMsiWithNoMutations,
             $this->minMsi,
             $this->numberOfShownMutations,

@@ -192,6 +192,7 @@ final class ConfigurationFactoryTest extends TestCase
                 debug: false,
                 withUncovered: false,
                 noProgress: false,
+                forceProgress: false,
                 ignoreMsiWithNoMutations: false,
                 minMsi: null,
                 numberOfShownMutations: 0,
@@ -267,6 +268,7 @@ final class ConfigurationFactoryTest extends TestCase
             debug: false,
             withUncovered: false,
             noProgress: false,
+            forceProgress: false,
             ignoreMsiWithNoMutations: false,
             minMsi: null,
             numberOfShownMutations: 0,
@@ -629,6 +631,15 @@ final class ConfigurationFactoryTest extends TestCase
                 true,
                 false,
                 true,
+            ),
+        ];
+
+        yield 'forced progress in CI environment' => [
+            $defaultScenario->forValueForNoProgress(
+                ciDetected: true,
+                noProgress: false,
+                expectedNoProgress: false,
+                forceProgress: true,
             ),
         ];
 
@@ -1823,6 +1834,7 @@ final class ConfigurationFactoryTest extends TestCase
                     debug: true,
                     withUncovered: true,
                     noProgress: true,
+                    forceProgress: false,
                     ignoreMsiWithNoMutations: true,
                     minMsi: 72.3,
                     numberOfShownMutations: 20,

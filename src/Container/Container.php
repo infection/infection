@@ -41,7 +41,6 @@ use Closure;
 use DIContainer\Container as DIContainer;
 use function dirname;
 use Infection\CI\MemoizedCiDetector;
-use Infection\CI\NullCiDetector;
 use Infection\Configuration\Configuration;
 use Infection\Configuration\ConfigurationFactory;
 use Infection\Configuration\ProjectDirectoryProvider\ChainProjectDirectoryProvider;
@@ -628,6 +627,7 @@ final class Container extends DIContainer
                 );
             },
             MemoizedComposerExecutableFinder::class => static fn (): ComposerExecutableFinder => new MemoizedComposerExecutableFinder(new ConcreteComposerExecutableFinder()),
+            CiDetector::class => MemoizedCiDetector::class,
             ShellCommandRunner::class => SymfonyProcessShellCommandRunner::class,
             Git::class => static fn (self $container): Git => new CiAwareGit(
                 new CommandLineGit(
@@ -763,11 +763,6 @@ final class Container extends DIContainer
         }
 
         $clone->offsetSet(
-            CiDetector::class,
-            static fn (): CiDetector => $forceProgress ? new NullCiDetector() : new MemoizedCiDetector(),
-        );
-
-        $clone->offsetSet(
             LoggerInterface::class,
             static fn (): LoggerInterface => $logger,
         );
@@ -812,6 +807,7 @@ final class Container extends DIContainer
                 debug: $debug,
                 withUncovered: $withUncovered,
                 noProgress: $noProgress,
+                forceProgress: $forceProgress,
                 ignoreMsiWithNoMutations: $ignoreMsiWithNoMutations,
                 minMsi: $minMsi,
                 numberOfShownMutations: $numberOfShownMutations,
