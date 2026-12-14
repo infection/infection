@@ -41,6 +41,7 @@ use Infection\Command\ConfigureCommand;
 use Infection\Command\Debug\DumpAstCommand;
 use Infection\Command\Debug\ListSymbolsCommand;
 use Infection\Command\Debug\MockTeamCityCommand;
+use Infection\Command\Debug\SvgBadgeCommand;
 use Infection\Command\DescribeCommand;
 use Infection\Command\Git\GitBaseReferenceCommand;
 use Infection\Command\Git\GitChangedFilesCommand;
@@ -100,6 +101,8 @@ final class ApplicationTest extends TestCase
         yield 'mock TeamCity' => [MockTeamCityCommand::class];
 
         yield 'run' => [RunCommand::class];
+
+        yield 'SVG badge' => [SvgBadgeCommand::class];
     }
 
     /**

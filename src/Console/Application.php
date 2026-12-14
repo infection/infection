@@ -40,6 +40,7 @@ use Infection\Command\ConfigureCommand;
 use Infection\Command\Debug\DumpAstCommand;
 use Infection\Command\Debug\ListSymbolsCommand;
 use Infection\Command\Debug\MockTeamCityCommand;
+use Infection\Command\Debug\SvgBadgeCommand;
 use Infection\Command\DescribeCommand;
 use Infection\Command\Git\GitBaseReferenceCommand;
 use Infection\Command\Git\GitChangedFilesCommand;
@@ -136,6 +137,7 @@ final class Application extends BaseApplication
                 new MockTeamCityCommand($fileSystem),
                 new DumpAstCommand($fileSystem),
                 new ListSymbolsCommand($fileSystem),
+                new SvgBadgeCommand(),
                 new GitBaseReferenceCommand(),
                 new GitChangedFilesCommand(),
                 new GitChangedLinesCommand(),
