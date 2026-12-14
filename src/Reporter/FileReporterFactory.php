@@ -39,6 +39,7 @@ use Infection\Configuration\Entry\Logs;
 use Infection\Console\LogVerbosity;
 use Infection\Metrics\MetricsCalculator;
 use Infection\Metrics\ResultsCollector;
+use Infection\Report\Framework\Writer\ReportFilePathCollector;
 use Infection\Reporter\Html\HtmlFileReporter;
 use Infection\Reporter\Html\StrykerHtmlReportBuilder;
 use Psr\Log\LoggerInterface;
@@ -63,12 +64,12 @@ final readonly class FileReporterFactory
     ) {
     }
 
-    public function createFromConfiguration(Logs $logConfig): Reporter
+    public function createFromConfiguration(Logs $logConfig, ReportFilePathCollector $collector): Reporter
     {
         $reporters = [];
 
         foreach ($this->createLineReporters($logConfig) as $filePath => $lineLogger) {
-            $reporters[] = $this->wrapWithFileLogger($filePath, $lineLogger);
+            $reporters[] = $this->wrapWithFileLogger($filePath, $lineLogger, $collector);
         }
 
         return new FederatedReporter(...$reporters);
@@ -120,13 +121,17 @@ final readonly class FileReporterFactory
         }
     }
 
-    private function wrapWithFileLogger(string $filePath, LineMutationTestingResultsReporter $lineLogger): Reporter
-    {
+    private function wrapWithFileLogger(
+        string $filePath,
+        LineMutationTestingResultsReporter $lineLogger,
+        ReportFilePathCollector $collector,
+    ): Reporter {
         return new FileReporter(
             $filePath,
             $this->filesystem,
             $lineLogger,
             $this->logger,
+            $collector,
         );
     }
 
