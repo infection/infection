@@ -62,6 +62,7 @@ use Infection\Console\LogVerbosity;
 use Infection\Differ\Differ;
 use Infection\FileSystem\FileSystem;
 use Infection\FileSystem\TmpDirProvider;
+use Infection\Framework\Console\Terminal;
 use Infection\Mutator\Arithmetic\AssignmentEqual;
 use Infection\Mutator\Boolean\EqualIdentical;
 use Infection\Mutator\Boolean\TrueValue;
@@ -90,6 +91,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use function str_contains;
+use Symfony\Component\Console\Terminal as SymfonyTerminal;
 use Symfony\Component\Filesystem\Path;
 use function sys_get_temp_dir;
 
@@ -121,6 +123,7 @@ final class ConfigurationFactoryTest extends TestCase
             $scenario->githubActionsDetected,
             $scenario->resolvedProjectDirectory,
             $scenario->cpuCoresCountProvider,
+            $scenario->terminalWidth,
         );
 
         if ($scenario->expected instanceof Exception) {
@@ -834,41 +837,64 @@ final class ConfigurationFactoryTest extends TestCase
 
         yield 'dotsPerRow not specified in schema and not specified in input' => [
             $defaultScenario->forValueForDotsPerRow(
-                null,
-                null,
-                50,
+                dotsPerRowFromSchemaConfiguration: null,
+                dotsPerRowFromInput: null,
+                terminalWidth: 100,
+                expectedDotsPerRow: 50,
             ),
         ];
 
         yield 'dotsPerRow specified in schema and not specified in input' => [
             $defaultScenario->forValueForDotsPerRow(
-                80,
-                null,
-                80,
+                dotsPerRowFromSchemaConfiguration: 80,
+                dotsPerRowFromInput: null,
+                terminalWidth: 100,
+                expectedDotsPerRow: 80,
             ),
         ];
 
-        yield 'dotsPerRow not specified in schema and specified in input' => [
+        yield 'a numeric dotsPerRow from input can exceed the terminal width' => [
             $defaultScenario->forValueForDotsPerRow(
-                null,
-                20,
-                20,
+                dotsPerRowFromSchemaConfiguration: null,
+                dotsPerRowFromInput: 120,
+                terminalWidth: 60,
+                expectedDotsPerRow: 120,
             ),
         ];
 
         yield 'dotsPerRow specified in schema and specified in input' => [
             $defaultScenario->forValueForDotsPerRow(
-                80,
-                20,
-                20,
+                dotsPerRowFromSchemaConfiguration: 80,
+                dotsPerRowFromInput: 20,
+                terminalWidth: 100,
+                expectedDotsPerRow: 20,
             ),
         ];
 
         yield 'dotsPerRow set to max in schema' => [
             $defaultScenario->forValueForDotsPerRow(
-                'max',
-                null,
-                'max',
+                dotsPerRowFromSchemaConfiguration: 'max',
+                dotsPerRowFromInput: null,
+                terminalWidth: 100,
+                expectedDotsPerRow: 100,
+            ),
+        ];
+
+        yield 'the default dotsPerRow remains 50 on a narrow terminal' => [
+            $defaultScenario->forValueForDotsPerRow(
+                dotsPerRowFromSchemaConfiguration: null,
+                dotsPerRowFromInput: null,
+                terminalWidth: 30,
+                expectedDotsPerRow: 50,
+            ),
+        ];
+
+        yield 'max in input overrides a numeric limit in the schema' => [
+            $defaultScenario->forValueForDotsPerRow(
+                dotsPerRowFromSchemaConfiguration: 20,
+                dotsPerRowFromInput: 'max',
+                terminalWidth: 100,
+                expectedDotsPerRow: 100,
             ),
         ];
 
@@ -1960,7 +1986,11 @@ final class ConfigurationFactoryTest extends TestCase
         bool $githubActionsDetected,
         ?string $projectDirectory,
         CpuCoresCountProvider $cpuCoresCountProvider,
+        int $terminalWidth = 100,
     ): ConfigurationFactory {
+        $terminal = $this->createStub(SymfonyTerminal::class);
+        $terminal->method('getWidth')->willReturn($terminalWidth);
+
         $projectDirectoryProviderStub = $this->createStub(ProjectDirectoryProvider::class);
         $projectDirectoryProviderStub
             ->method('provide')
@@ -1988,6 +2018,7 @@ final class ConfigurationFactoryTest extends TestCase
             $cpuCoresCountProvider,
             new PositionalArgumentsClassifier($fileSystem, new SourceSymbolSelectorParser()),
             new FileSystem(),
+            new Terminal($terminal),
         );
     }
 }
