@@ -65,7 +65,7 @@ final class ConfigurationBuilder
      * @param array<string, Mutator<Node>> $mutators
      * @param array<string, array<int, string>> $ignoreSourceCodeMutatorsMap
      * @param positive-int $threadCount
-     * @param positive-int|'max' $dotsPerRow
+     * @param positive-int $dotsPerRow
      * @param non-empty-string $configPathname
      * @param non-empty-string $projectDirectory
      * @param list<non-empty-string> $mutantIds
@@ -101,7 +101,7 @@ final class ConfigurationBuilder
         private ?int $maxTimeouts,
         private int $msiPrecision,
         private int $threadCount,
-        private int|string $dotsPerRow,
+        private int $dotsPerRow,
         private bool $dryRun,
         private array $ignoreSourceCodeMutatorsMap,
         private bool $executeOnlyCoveringTestCases,
@@ -561,9 +561,9 @@ final class ConfigurationBuilder
     }
 
     /**
-     * @param positive-int|'max' $dotsPerRow
+     * @param positive-int $dotsPerRow
      */
-    public function withDotsPerRow(int|string $dotsPerRow): self
+    public function withDotsPerRow(int $dotsPerRow): self
     {
         $clone = clone $this;
         $clone->dotsPerRow = $dotsPerRow;

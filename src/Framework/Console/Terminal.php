@@ -33,33 +33,36 @@
 
 declare(strict_types=1);
 
-namespace Infection\Tests\CI;
+namespace Infection\Framework\Console;
 
-use Infection\CI\NullCiDetector;
-use OndraM\CiDetector\Env;
-use OndraM\CiDetector\Exception\CiNotDetectedException;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\TestCase;
+use function max;
+use Symfony\Component\Console\Terminal as SymfonyTerminal;
 
-#[CoversClass(NullCiDetector::class)]
-final class NullCiDetectorTest extends TestCase
+/**
+ * SymfonyTerminal does not provide a consistent terminal width if the value comes from `COLUMNS`, also accepts
+ * nonsensical values (0 or negative) and does not cache the result (understable for SymfonyTerminal, but not for us).
+ *
+ * This class serves as a small adapter to palliate to those shortcomings.
+ *
+ * @internal
+ */
+final class Terminal
 {
-    public function test_it_can_be_instantiated_from_environment(): void
-    {
-        $detector = NullCiDetector::fromEnvironment(new Env());
+    /**
+     * @var positive-int|null
+     */
+    private ?int $width = null;
 
-        $this->assertInstanceOf(NullCiDetector::class, $detector);
+    public function __construct(
+        private readonly SymfonyTerminal $terminal,
+    ) {
     }
 
-    public function test_it_does_not_detect_any__ci(): void
+    /**
+     * @return positive-int
+     */
+    public function getWidth(): int
     {
-        $detector = new NullCiDetector();
-
-        $this->assertFalse($detector->isCiDetected());
-
-        $this->expectException(CiNotDetectedException::class);
-        $this->expectExceptionMessage('No CI server detectable with this detector');
-
-        $detector->detect();
+        return $this->width ??= max(1, $this->terminal->getWidth());
     }
 }
