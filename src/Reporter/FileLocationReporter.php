@@ -62,15 +62,22 @@ final readonly class FileLocationReporter implements Reporter
         $this->decoratedReporter->report();
 
         $hasReporters = false;
+        $hasWrittenFiles = false;
 
         foreach ($this->getFileReporters($this->decoratedReporter) as $fileReporter) {
-            if (!$hasReporters) {
+            $hasReporters = true;
+
+            if (!$fileReporter->hasWrittenFile()) {
+                continue;
+            }
+
+            if (!$hasWrittenFiles) {
                 $this->output->writeln(['', 'Generated Reports:']);
             }
             $this->output->writeln(
                 $this->addIndentation(sprintf('- %s', $fileReporter->getFilePath())),
             );
-            $hasReporters = true;
+            $hasWrittenFiles = true;
         }
 
         if ($hasReporters) {
