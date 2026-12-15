@@ -468,11 +468,20 @@ final class XmlConfigurationManipulatorTest extends TestCase
         }
     }
 
-    public function test_it_removes_existing_loggers_from_pre_93_configuration(): void
+    #[DataProvider('existingLoggersProvider')]
+    public function test_it_removes_existing_loggers(string $inputXml, string $expectedXml): void
     {
         $this->assertItChangesXML(
-            self::PRE_PHPUNIT_93_CONFIGURATION,
+            $inputXml,
             $this->configManipulator->removeExistingLoggers(...),
+            $expectedXml,
+        );
+    }
+
+    public static function existingLoggersProvider(): iterable
+    {
+        yield 'pre-PHPUnit 9.3 coverage logger' => [
+            self::PRE_PHPUNIT_93_CONFIGURATION,
             <<<'XML'
                 <?xml version="1.0" encoding="UTF-8"?>
                 <phpunit
@@ -500,7 +509,111 @@ final class XmlConfigurationManipulatorTest extends TestCase
                     </filter>
                 </phpunit>
                 XML,
-        );
+        ];
+
+        yield 'PHPUnit 9.3 logging and coverage reports' => [
+            <<<'XML_WRAP'
+                <?xml version="1.0" encoding="UTF-8"?>
+                <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                         xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/9.3/phpunit.xsd">
+
+                    <coverage includeUncoveredFiles="true"
+                              processUncoveredFiles="true"
+                              ignoreDeprecatedCodeUnits="true"
+                              disableCodeCoverageIgnore="true">
+                        <include>
+                            <directory suffix=".php">src</directory>
+                        </include>
+
+                        <exclude>
+                            <directory suffix=".php">src/generated</directory>
+                            <file>src/autoload.php</file>
+                        </exclude>
+
+                        <report>
+                            <clover outputFile="clover.xml"/>
+                            <crap4j outputFile="crap4j.xml" threshold="50"/>
+                            <html outputDirectory="html-coverage" lowUpperBound="50" highLowerBound="90"/>
+                            <php outputFile="coverage.php"/>
+                            <text outputFile="coverage.txt" showUncoveredFiles="false" showOnlySummary="true"/>
+                            <xml outputDirectory="xml-coverage"/>
+                        </report>
+                    </coverage>
+
+                    <logging>
+                        <junit outputFile="junit.xml"/>
+                        <teamcity outputFile="teamcity.txt"/>
+                        <testdoxHtml outputFile="testdox.html"/>
+                        <testdoxText outputFile="testdox.txt"/>
+                        <testdoxXml outputFile="testdox.xml"/>
+                        <text outputFile="logfile.txt"/>
+                    </logging>
+                </phpunit>
+                XML_WRAP,
+            <<<'XML_WRAP'
+                <?xml version="1.0" encoding="UTF-8"?>
+                <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                         xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/9.3/phpunit.xsd">
+
+                    <coverage includeUncoveredFiles="true"
+                              processUncoveredFiles="true"
+                              ignoreDeprecatedCodeUnits="true"
+                              disableCodeCoverageIgnore="true">
+                        <include>
+                            <directory suffix=".php">src</directory>
+                        </include>
+
+                        <exclude>
+                            <directory suffix=".php">src/generated</directory>
+                            <file>src/autoload.php</file>
+                        </exclude>
+                    </coverage>
+                </phpunit>
+                XML_WRAP,
+        ];
+
+        yield 'logging without coverage' => [
+            <<<'XML'
+                <phpunit>
+                    <logging>
+                        <otr outputFile="events.xml"/>
+                    </logging>
+                </phpunit>
+                XML,
+            <<<'XML'
+                <phpunit/>
+                XML,
+        ];
+
+        yield 'coverage report without logging' => [
+            <<<'XML'
+                <phpunit>
+                    <coverage>
+                        <report>
+                            <openclover outputFile="coverage.xml"/>
+                        </report>
+                    </coverage>
+                </phpunit>
+                XML,
+            <<<'XML'
+                <phpunit>
+                    <coverage/>
+                </phpunit>
+                XML,
+        ];
+
+        $withoutLoggers = <<<'XML'
+            <phpunit>
+                <source>
+                    <include>
+                        <directory>src</directory>
+                    </include>
+                </source>
+                <coverage includeUncoveredFiles="false"/>
+            </phpunit>
+            XML;
+
+        yield 'no logging or coverage reports' => [$withoutLoggers, $withoutLoggers];
     }
 
     public function test_it_adds_coverage_whitelist_directories_to_pre_93_configuration(): void
@@ -683,26 +796,6 @@ final class XmlConfigurationManipulatorTest extends TestCase
                   </source>
                 </phpunit>
                 XML,
-        );
-    }
-
-    public function test_it_removes_existing_loggers_from_post_93_configuration(): void
-    {
-        $this->assertItChangesPostPHPUnit93Configuration(
-            $this->configManipulator->removeExistingLoggers(...),
-            <<<'XML_WRAP'
-                <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/9.3/phpunit.xsd">
-                  <coverage disableCodeCoverageIgnore="true" ignoreDeprecatedCodeUnits="true" includeUncoveredFiles="true" processUncoveredFiles="true">
-                    <include>
-                      <directory suffix=".php">src</directory>
-                    </include>
-                    <exclude>
-                      <directory suffix=".php">src/generated</directory>
-                      <file>src/autoload.php</file>
-                    </exclude>
-                  </coverage>
-                </phpunit>
-                XML_WRAP,
         );
     }
 
@@ -1746,54 +1839,6 @@ final class XmlConfigurationManipulatorTest extends TestCase
             libxml_clear_errors();
             libxml_use_internal_errors($original);
         };
-    }
-
-    /**
-     * @param Closure(SafeDOMXPath):void $changeXml
-     */
-    private function assertItChangesPostPHPUnit93Configuration(Closure $changeXml, string $expectedXml): void
-    {
-        $this->assertItChangesXML(<<<'XML_WRAP'
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                     xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/9.3/phpunit.xsd">
-
-                <coverage includeUncoveredFiles="true"
-                          processUncoveredFiles="true"
-                          ignoreDeprecatedCodeUnits="true"
-                          disableCodeCoverageIgnore="true">
-                    <include>
-                        <directory suffix=".php">src</directory>
-                    </include>
-
-                    <exclude>
-                        <directory suffix=".php">src/generated</directory>
-                        <file>src/autoload.php</file>
-                    </exclude>
-
-                    <report>
-                        <clover outputFile="clover.xml"/>
-                        <crap4j outputFile="crap4j.xml" threshold="50"/>
-                        <html outputDirectory="html-coverage" lowUpperBound="50" highLowerBound="90"/>
-                        <php outputFile="coverage.php"/>
-                        <text outputFile="coverage.txt" showUncoveredFiles="false" showOnlySummary="true"/>
-                        <xml outputDirectory="xml-coverage"/>
-                    </report>
-                </coverage>
-
-                <logging>
-                    <junit outputFile="junit.xml"/>
-                    <teamcity outputFile="teamcity.txt"/>
-                    <testdoxHtml outputFile="testdox.html"/>
-                    <testdoxText outputFile="testdox.txt"/>
-                    <testdoxXml outputFile="testdox.xml"/>
-                    <text outputFile="logfile.txt"/>
-                </logging>
-            </phpunit>
-            XML_WRAP,
-            $changeXml,
-            $expectedXml,
-        );
     }
 
     /**
