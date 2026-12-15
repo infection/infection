@@ -389,60 +389,42 @@ final readonly class XmlConfigurationManipulator
      * @param string[] $srcDirs
      * @param string[] $filteredSourceFilesToMutate
      */
-    private function addOrUpdateCoverageNodes(string $parentName, string $listName, SafeDOMXPath $xPath, array $srcDirs, array $filteredSourceFilesToMutate): void
+    private function addOrUpdateCoverageNodes(
+        string $parentName,
+        string $listName,
+        SafeDOMXPath $xPath,
+        array $srcDirs,
+        array $filteredSourceFilesToMutate,
+    ): void
     {
-        $coverageNodeExists = $this->nodeExists($xPath, "{$parentName}/{$listName}");
+        $parent = $this->getOrCreateNode($xPath, $parentName, $xPath->getElement('/phpunit'));
+        $list = $this->getOrCreateNode($xPath, $listName, $parent);
+        $entries = $xPath->queryList('directory|file', $list);
+        $filtered = $filteredSourceFilesToMutate !== [];
 
-        if ($coverageNodeExists) {
-            if ($filteredSourceFilesToMutate === []) {
-                // use original phpunit.xml's coverage setting since all files need to be mutated (no filter is set)
-                return;
-            }
-
-            $this->removeCoverageChildNode($xPath, "{$parentName}/{$listName}");
+        if (!$filtered && $entries->length > 0) {
+            return;
         }
 
-        $filterNode = $this->getOrCreateNode($xPath, $xPath->document, $parentName);
-
-        $listNode = $xPath->document->createElement($listName);
-
-        if ($filteredSourceFilesToMutate === []) {
-            foreach ($srcDirs as $srcDir) {
-                $directoryNode = $xPath->document->createElement(
-                    'directory',
-                    $srcDir,
-                );
-
-                $listNode->appendChild($directoryNode);
-            }
-        } else {
-            foreach ($filteredSourceFilesToMutate as $sourceFileRealPath) {
-                $directoryNode = $xPath->document->createElement(
-                    'file',
-                    $sourceFileRealPath,
-                );
-
-                $listNode->appendChild($directoryNode);
-            }
+        // Keep the legacy whitelist's attributes and nested exclusions.
+        foreach ($entries as $entry) {
+            Assert::isInstanceOf(
+                $entry,
+                DOMElement::class,
+                'Expected a coverage directory or file element.',
+            );
+            $entry->remove();
         }
 
-        $filterNode->appendChild($listNode);
-    }
+        $paths = $filtered ? $filteredSourceFilesToMutate : $srcDirs;
+        $elementName = $filtered ? 'file' : 'directory';
+        $firstChild = $list->firstChild;
 
-    private function nodeExists(SafeDOMXPath $xPath, string $nodeName): bool
-    {
-        return $xPath->queryCount(sprintf('/phpunit/%s', $nodeName)) > 0;
-    }
-
-    private function createNode(DOMDocument $dom, string $nodeName): DOMElement
-    {
-        $node = $dom->createElement($nodeName);
-        $document = $dom->documentElement;
-
-        Assert::isInstanceOf($document, DOMElement::class);
-        $document->appendChild($node);
-
-        return $node;
+        foreach ($paths as $path) {
+            $entry = new DOMElement($elementName);
+            $entry->textContent = $path;
+            $list->insertBefore($entry, $firstChild);
+        }
     }
 
     private function getXmlErrorsString(): string
@@ -561,23 +543,18 @@ final readonly class XmlConfigurationManipulator
         throw new LogicException(sprintf('Unknown lib XML error level "%s"', $error->level));
     }
 
-    private function removeCoverageChildNode(SafeDOMXPath $xPath, string $nodeQuery): void
+    private function getOrCreateNode(SafeDOMXPath $xPath, string $nodeName, DOMElement $parent): DOMElement
     {
-        foreach ($xPath->queryList($nodeQuery) as $node) {
-            Assert::isInstanceOf($node, DOMNode::class);
-            $node->parentNode?->removeChild($node);
-        }
-    }
-
-    private function getOrCreateNode(SafeDOMXPath $xPath, DOMDocument $dom, string $nodeName): DOMElement
-    {
-        $node = $xPath->queryElement(sprintf('/phpunit/%s', $nodeName));
+        $node = $xPath->queryElement($nodeName, $parent);
 
         if ($node !== null) {
             return $node;
         }
 
-        return $this->createNode($dom, $nodeName);
+        $node = new DOMElement($nodeName);
+        $parent->appendChild($node);
+
+        return $node;
     }
 
     private function addAttributeIfNotSet(string $attribute, string $value, SafeDOMXPath $xPath): bool

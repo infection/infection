@@ -160,6 +160,27 @@ final class XmlConfigurationManipulatorTest extends TestCase
                 XML,
         ];
 
+        yield 'ampersand in a whitelist path' => [
+            <<<'XML'
+                <phpunit>
+                    <filter>
+                        <whitelist>
+                            <directory>src/A&amp;B</directory>
+                        </whitelist>
+                    </filter>
+                </phpunit>
+                XML,
+            <<<'XML'
+                <phpunit>
+                    <filter>
+                        <whitelist>
+                            <directory>/src/A&amp;B</directory>
+                        </whitelist>
+                    </filter>
+                </phpunit>
+                XML,
+        ];
+
         yield 'directory path surrounded by tabs and newlines' => [
             <<<'XML'
                 <phpunit cacheTokens="true">
@@ -718,7 +739,6 @@ final class XmlConfigurationManipulatorTest extends TestCase
             $existingWhitelist,
         ];
 
-        // TODO: Replacing the whitelist also discards its attributes and exclusions.
         yield 'replaces existing whitelist entries with filtered files' => [
             $existingWhitelist,
             $srcDirs,
@@ -726,42 +746,69 @@ final class XmlConfigurationManipulatorTest extends TestCase
             <<<'XML'
                 <phpunit>
                     <filter>
-                        <whitelist>
+                        <whitelist addUncoveredFilesFromWhitelist="false" processUncoveredFilesFromWhitelist="true">
                             <file>src/File1.php</file>
                             <file>examples/File2.php</file>
+                            <exclude>
+                                <directory>src/generated/</directory>
+                            </exclude>
                         </whitelist>
                     </filter>
                 </phpunit>
                 XML,
         ];
 
-        $emptyWhitelist = <<<'XML'
-            <phpunit>
-                <filter>
-                    <whitelist/>
-                </filter>
-            </phpunit>
-            XML;
+        yield 'empty whitelist' => [
+            <<<'XML'
+                <phpunit>
+                    <filter>
+                        <whitelist/>
+                    </filter>
+                </phpunit>
+                XML,
+            $srcDirs,
+            [],
+            <<<'XML'
+                <phpunit>
+                    <filter>
+                        <whitelist>
+                            <directory>src/</directory>
+                            <directory>examples/</directory>
+                        </whitelist>
+                    </filter>
+                </phpunit>
+                XML,
+        ];
 
-        // TODO: Populate an empty whitelist with the source directories.
-        yield 'empty whitelist' => [$emptyWhitelist, $srcDirs, [], $emptyWhitelist];
+        yield 'whitelist with only exclusions' => [
+            <<<'XML'
+                <phpunit>
+                    <filter>
+                        <whitelist>
+                            <exclude>
+                                <file>src/Excluded.php</file>
+                            </exclude>
+                        </whitelist>
+                    </filter>
+                </phpunit>
+                XML,
+            $srcDirs,
+            [],
+            <<<'XML'
+                <phpunit>
+                    <filter>
+                        <whitelist>
+                            <directory>src/</directory>
+                            <directory>examples/</directory>
+                            <exclude>
+                                <file>src/Excluded.php</file>
+                            </exclude>
+                        </whitelist>
+                    </filter>
+                </phpunit>
+                XML,
+        ];
 
-        $exclusionsOnly = <<<'XML'
-            <phpunit>
-                <filter>
-                    <whitelist>
-                        <exclude>
-                            <file>src/Excluded.php</file>
-                        </exclude>
-                    </whitelist>
-                </filter>
-            </phpunit>
-            XML;
-
-        // TODO: Add source directories alongside the exclusions.
-        yield 'whitelist with only exclusions' => [$exclusionsOnly, $srcDirs, [], $exclusionsOnly];
-
-        // TODO: Preserve the literal &amp; in the directory name.
         yield 'XML entity in a source directory name' => [
             $withoutFilter,
             ['src/A&amp;B'],
@@ -770,14 +817,13 @@ final class XmlConfigurationManipulatorTest extends TestCase
                 <phpunit cacheTokens="true">
                     <filter>
                         <whitelist>
-                            <directory>src/A&amp;B</directory>
+                            <directory>src/A&amp;amp;B</directory>
                         </whitelist>
                     </filter>
                 </phpunit>
                 XML,
         ];
 
-        // TODO: Preserve the literal &amp; in the file name.
         yield 'XML entity in a filtered file name' => [
             $withoutFilter,
             $srcDirs,
@@ -786,7 +832,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
                 <phpunit cacheTokens="true">
                     <filter>
                         <whitelist>
-                            <file>src/A&amp;B.php</file>
+                            <file>src/A&amp;amp;B.php</file>
                         </whitelist>
                     </filter>
                 </phpunit>
