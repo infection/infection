@@ -82,9 +82,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
     public function test_it_replaces_with_absolute_paths(): void
     {
         $this->assertItChangesPrePHPUnit93Configuration(
-            static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->replaceWithAbsolutePaths($xPath);
-            },
+            $this->configManipulator->replaceWithAbsolutePaths(...),
             <<<'XML'
                 <?xml version="1.0" encoding="UTF-8"?>
                 <phpunit
@@ -132,9 +130,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
                 	</testsuites>
                 </phpunit>
                 XML,
-            static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->replaceWithAbsolutePaths($xPath);
-            },
+            $this->configManipulator->replaceWithAbsolutePaths(...),
             <<<'XML'
                 <phpunit cacheTokens="true">
                   <testsuites>
@@ -150,9 +146,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
     public function test_it_removes_existing_loggers_from_pre_93_configuration(): void
     {
         $this->assertItChangesPrePHPUnit93Configuration(
-            static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->removeExistingLoggers($xPath);
-            },
+            $this->configManipulator->removeExistingLoggers(...),
             <<<'XML'
                 <?xml version="1.0" encoding="UTF-8"?>
                 <phpunit
@@ -190,8 +184,8 @@ final class XmlConfigurationManipulatorTest extends TestCase
                 <phpunit cacheTokens="true">
                 </phpunit>
                 XML,
-            static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->addOrUpdateLegacyCoverageWhitelistNodes($xPath, ['src/', 'examples/'], []);
+            function (SafeDOMXPath $xPath): void {
+                $this->configManipulator->addOrUpdateLegacyCoverageWhitelistNodes($xPath, ['src/', 'examples/'], []);
             },
             <<<'XML'
                 <phpunit cacheTokens="true">
@@ -213,8 +207,8 @@ final class XmlConfigurationManipulatorTest extends TestCase
                 <phpunit cacheTokens="true">
                 </phpunit>
                 XML,
-            static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->addOrUpdateLegacyCoverageWhitelistNodes(
+            function (SafeDOMXPath $xPath): void {
+                $this->configManipulator->addOrUpdateLegacyCoverageWhitelistNodes(
                     $xPath,
                     ['src/', 'examples/'],
                     ['src/File1.php', 'example/File2.php'],
@@ -240,8 +234,8 @@ final class XmlConfigurationManipulatorTest extends TestCase
                 <phpunit cacheTokens="true">
                 </phpunit>
                 XML,
-            static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->addOrUpdateCoverageIncludeNodes($xPath, ['src/', 'examples/'], []);
+            function (SafeDOMXPath $xPath): void {
+                $this->configManipulator->addOrUpdateCoverageIncludeNodes($xPath, ['src/', 'examples/'], []);
             },
             <<<'XML'
                 <phpunit cacheTokens="true">
@@ -263,8 +257,9 @@ final class XmlConfigurationManipulatorTest extends TestCase
                 <phpunit cacheTokens="true">
                 </phpunit>
                 XML,
-            static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->addOrUpdateCoverageIncludeNodes($xPath,
+            function (SafeDOMXPath $xPath): void {
+                $this->configManipulator->addOrUpdateCoverageIncludeNodes(
+                    $xPath,
                     ['src/', 'examples/'],
                     ['src/File1.php', 'example/File2.php'],
                 );
@@ -289,8 +284,8 @@ final class XmlConfigurationManipulatorTest extends TestCase
                 <phpunit cacheTokens="true">
                 </phpunit>
                 XML,
-            static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->addOrUpdateSourceIncludeNodes($xPath, ['src/', 'examples/'], []);
+            function (SafeDOMXPath $xPath): void {
+                $this->configManipulator->addOrUpdateSourceIncludeNodes($xPath, ['src/', 'examples/'], []);
             },
             <<<'XML'
                 <phpunit cacheTokens="true">
@@ -317,8 +312,8 @@ final class XmlConfigurationManipulatorTest extends TestCase
                   </source>
                 </phpunit>
                 XML,
-            static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->addOrUpdateSourceIncludeNodes($xPath, ['src/', 'examples/'], []);
+            function (SafeDOMXPath $xPath): void {
+                $this->configManipulator->addOrUpdateSourceIncludeNodes($xPath, ['src/', 'examples/'], []);
             },
             <<<'XML'
                 <phpunit cacheTokens="true">
@@ -345,8 +340,8 @@ final class XmlConfigurationManipulatorTest extends TestCase
                   </source>
                 </phpunit>
                 XML,
-            static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->addOrUpdateSourceIncludeNodes(
+            function (SafeDOMXPath $xPath): void {
+                $this->configManipulator->addOrUpdateSourceIncludeNodes(
                     $xPath,
                     ['src/', 'examples/'],
                     ['src/File1.php', 'example/File2.php'],
@@ -368,9 +363,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
     public function test_it_removes_existing_loggers_from_post_93_configuration(): void
     {
         $this->assertItChangesPostPHPUnit93Configuration(
-            static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->removeExistingLoggers($xPath);
-            },
+            $this->configManipulator->removeExistingLoggers(...),
             <<<'XML_WRAP'
                 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/9.3/phpunit.xsd">
                   <coverage disableCodeCoverageIgnore="true" ignoreDeprecatedCodeUnits="true" includeUncoveredFiles="true" processUncoveredFiles="true">
@@ -390,8 +383,8 @@ final class XmlConfigurationManipulatorTest extends TestCase
     public function test_it_sets_set_stop_on_failure(): void
     {
         $this->assertItChangesPrePHPUnit93Configuration(
-            static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->setStopOnFailureOrDefect(new Version('9.3'), $xPath);
+            function (SafeDOMXPath $xPath): void {
+                $this->configManipulator->setStopOnFailureOrDefect(new Version('9.3'), $xPath);
             },
             <<<'XML'
                 <?xml version="1.0" encoding="UTF-8"?>
@@ -446,8 +439,8 @@ final class XmlConfigurationManipulatorTest extends TestCase
             >
             </phpunit>
             XML,
-            static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->setStopOnFailureOrDefect(new Version('9.3'), $xPath);
+            function (SafeDOMXPath $xPath): void {
+                $this->configManipulator->setStopOnFailureOrDefect(new Version('9.3'), $xPath);
             },
             <<<'XML'
                 <?xml version="1.0" encoding="UTF-8"?>
@@ -488,8 +481,8 @@ final class XmlConfigurationManipulatorTest extends TestCase
             >
             </phpunit>
             XML,
-            static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->setStopOnFailureOrDefect(new Version('10.0'), $xPath);
+            function (SafeDOMXPath $xPath): void {
+                $this->configManipulator->setStopOnFailureOrDefect(new Version('10.0'), $xPath);
             },
             <<<'XML'
                 <?xml version="1.0" encoding="UTF-8"?>
@@ -514,9 +507,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
     public function test_it_deactivates_colors(): void
     {
         $this->assertItChangesPrePHPUnit93Configuration(
-            static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->deactivateColours($xPath);
-            },
+            $this->configManipulator->deactivateColours(...),
             <<<'XML'
                 <?xml version="1.0" encoding="UTF-8"?>
                 <phpunit
@@ -568,9 +559,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             >
             </phpunit>
             XML,
-            static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->deactivateColours($xPath);
-            },
+            $this->configManipulator->deactivateColours(...),
             <<<'XML'
                 <?xml version="1.0" encoding="UTF-8"?>
                 <phpunit
@@ -611,8 +600,8 @@ final class XmlConfigurationManipulatorTest extends TestCase
             </phpunit>
 
             XML,
-            static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->deactivateResultCaching(new Version('11.0'), $xPath);
+            function (SafeDOMXPath $xPath): void {
+                $this->configManipulator->deactivateResultCaching(new Version('11.0'), $xPath);
             },
             <<<'XML'
                 <?xml version="1.0" encoding="UTF-8"?>
@@ -652,8 +641,8 @@ final class XmlConfigurationManipulatorTest extends TestCase
             >
             </phpunit>
             XML,
-            static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->deactivateResultCaching(new Version('11.0'), $xPath);
+            function (SafeDOMXPath $xPath): void {
+                $this->configManipulator->deactivateResultCaching(new Version('11.0'), $xPath);
             },
             <<<'XML'
                 <?xml version="1.0" encoding="UTF-8"?>
@@ -685,8 +674,8 @@ final class XmlConfigurationManipulatorTest extends TestCase
             >
             </phpunit>
             XML,
-            static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->deactivateResultCaching(new Version('13.3'), $xPath);
+            function (SafeDOMXPath $xPath): void {
+                $this->configManipulator->deactivateResultCaching(new Version('13.3'), $xPath);
             },
             <<<'XML'
                 <?xml version="1.0" encoding="UTF-8"?>
@@ -714,8 +703,8 @@ final class XmlConfigurationManipulatorTest extends TestCase
             >
             </phpunit>
             XML,
-            static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->deactivateResultCaching(new Version('13.3'), $xPath);
+            function (SafeDOMXPath $xPath): void {
+                $this->configManipulator->deactivateResultCaching(new Version('13.3'), $xPath);
             },
             <<<XML
                 <?xml version="1.0" encoding="UTF-8"?>
@@ -756,8 +745,8 @@ final class XmlConfigurationManipulatorTest extends TestCase
             >
             </phpunit>
             XML,
-            static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->deactivateResultCaching(new Version('13.2'), $xPath);
+            function (SafeDOMXPath $xPath): void {
+                $this->configManipulator->deactivateResultCaching(new Version('13.2'), $xPath);
             },
             <<<'XML'
                 <?xml version="1.0" encoding="UTF-8"?>
@@ -780,9 +769,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             >
             </phpunit>
             XML,
-            static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->deactivateStderrRedirection($xPath);
-            },
+            $this->configManipulator->deactivateStderrRedirection(...),
             <<<'XML'
                 <?xml version="1.0" encoding="UTF-8"?>
                 <phpunit
@@ -803,9 +790,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             >
             </phpunit>
             XML,
-            static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->deactivateStderrRedirection($xPath);
-            },
+            $this->configManipulator->deactivateStderrRedirection(...),
             <<<'XML'
                 <?xml version="1.0" encoding="UTF-8"?>
                 <phpunit
@@ -826,8 +811,8 @@ final class XmlConfigurationManipulatorTest extends TestCase
             >
             </phpunit>
             XML,
-            static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->handleResultCacheAndExecutionOrder(new Version('13.3'), $xPath, 'a1b2c3', '/tmp');
+            function (SafeDOMXPath $xPath): void {
+                $this->configManipulator->handleResultCacheAndExecutionOrder(new Version('13.3'), $xPath, 'a1b2c3', '/tmp');
             },
             <<<'XML'
                 <?xml version="1.0" encoding="UTF-8"?>
@@ -851,8 +836,8 @@ final class XmlConfigurationManipulatorTest extends TestCase
             >
             </phpunit>
             XML,
-            static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->handleResultCacheAndExecutionOrder(new Version('11.0'), $xPath, 'a1b2c3', '/tmp');
+            function (SafeDOMXPath $xPath): void {
+                $this->configManipulator->handleResultCacheAndExecutionOrder(new Version('11.0'), $xPath, 'a1b2c3', '/tmp');
             },
             <<<'XML'
                 <?xml version="1.0" encoding="UTF-8"?>
@@ -876,8 +861,8 @@ final class XmlConfigurationManipulatorTest extends TestCase
             >
             </phpunit>
             XML,
-            static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->handleResultCacheAndExecutionOrder(new Version('7.3'), $xPath, 'a1b2c3', '/tmp');
+            function (SafeDOMXPath $xPath): void {
+                $this->configManipulator->handleResultCacheAndExecutionOrder(new Version('7.3'), $xPath, 'a1b2c3', '/tmp');
             },
             <<<'XML'
                 <?xml version="1.0" encoding="UTF-8"?>
@@ -901,8 +886,8 @@ final class XmlConfigurationManipulatorTest extends TestCase
             >
             </phpunit>
             XML,
-            static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->handleResultCacheAndExecutionOrder(new Version('7.1'), $xPath, 'a1b2c3', '/tmp');
+            function (SafeDOMXPath $xPath): void {
+                $this->configManipulator->handleResultCacheAndExecutionOrder(new Version('7.1'), $xPath, 'a1b2c3', '/tmp');
             },
             <<<'XML'
                 <?xml version="1.0" encoding="UTF-8"?>
@@ -932,9 +917,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             >
             </phpunit>
             XML,
-            static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->removeExistingPrinters($xPath);
-            },
+            $this->configManipulator->removeExistingPrinters(...),
             <<<'XML'
                 <?xml version="1.0" encoding="UTF-8"?>
                 <phpunit
@@ -1344,9 +1327,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             </phpunit>
 
             XML,
-            static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->removeDefaultTestSuite($xPath);
-            },
+            $this->configManipulator->removeDefaultTestSuite(...),
             <<<'XML'
                 <?xml version="1.0" encoding="UTF-8"?>
                 <phpunit
@@ -1371,9 +1352,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             </phpunit>
 
             XML,
-            static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->removeWarningWhenPhpIsNotConfiguredForDevelopment($xPath);
-            },
+            $this->configManipulator->removeWarningWhenPhpIsNotConfiguredForDevelopment(...),
             <<<'XML'
                 <?xml version="1.0" encoding="UTF-8"?>
                 <phpunit
@@ -1441,6 +1420,9 @@ final class XmlConfigurationManipulatorTest extends TestCase
         };
     }
 
+    /**
+     * @param Closure(SafeDOMXPath):void $changeXml
+     */
     private function assertItChangesPostPHPUnit93Configuration(Closure $changeXml, string $expectedXml): void
     {
         $this->assertItChangesXML(<<<'XML_WRAP'
@@ -1486,6 +1468,9 @@ final class XmlConfigurationManipulatorTest extends TestCase
         );
     }
 
+    /**
+     * @param Closure(SafeDOMXPath):void $changeXml
+     */
     private function assertItChangesPrePHPUnit93Configuration(Closure $changeXml, string $expectedXml): void
     {
         $this->assertItChangesXML(<<<'XML'
@@ -1525,11 +1510,14 @@ final class XmlConfigurationManipulatorTest extends TestCase
         );
     }
 
+    /**
+     * @param Closure(SafeDOMXPath):void $changeXml
+     */
     private function assertItChangesXML(string $inputXml, Closure $changeXml, string $expectedXml): void
     {
         $xPath = $this->createXPath($inputXml);
 
-        $changeXml($this->configManipulator, $xPath);
+        $changeXml($xPath);
 
         $actualXml = $xPath->document->saveXML();
 
