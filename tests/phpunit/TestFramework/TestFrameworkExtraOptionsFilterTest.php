@@ -73,7 +73,7 @@ final class TestFrameworkExtraOptionsFilterTest extends TestCase
 
         yield ['--a --filter="some Test#2" --b=value', '--a --b=value'];
 
-        yield ['--a --filter=\'some Test#2\' --b=value', '--a --b=value'];
+        yield ["--a --filter='some Test#2' --b=value", '--a --b=value'];
 
         yield ['--testsuite=someTest#2 --a --b=value', '--a --b=value'];
 
@@ -83,7 +83,7 @@ final class TestFrameworkExtraOptionsFilterTest extends TestCase
 
         yield ['--a --testsuite="some Test#2" --b=value', '--a --b=value'];
 
-        yield ['--a --testsuite=\'some Test#2\' --b=value', '--a --b=value'];
+        yield ["--a --testsuite='some Test#2' --b=value", '--a --b=value'];
 
         yield ['--configuration=someTest#2 --a --b=value', '--a --b=value'];
 
@@ -93,7 +93,7 @@ final class TestFrameworkExtraOptionsFilterTest extends TestCase
 
         yield ['--a --configuration="some Test#2" --b=value', '--a --b=value'];
 
-        yield ['--a --configuration=\'some Test#2\' --b=value', '--a --b=value'];
+        yield ["--a --configuration='some Test#2' --b=value", '--a --b=value'];
 
         yield ['--configuration phpunit.xml --filter="a test" tests/FooTest.php --colors=always', 'tests/FooTest.php --colors=always'];
 

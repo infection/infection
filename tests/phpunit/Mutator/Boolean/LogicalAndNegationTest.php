@@ -120,5 +120,18 @@ final class LogicalAndNegationTest extends BaseMutatorTestCase
                     PHP,
             ),
         ];
+
+        yield 'It keeps the parentheses of operands' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    $a && ($b || $c);
+                    PHP,
+            ),
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    !($a && ($b || $c));
+                    PHP,
+            ),
+        ];
     }
 }

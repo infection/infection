@@ -113,7 +113,7 @@ abstract class BaseReportLocator implements ReportLocator
         $reportPathnames = take($this->createIndexFinder($this->sourceDirectory))
             // TODO: address this... eventually
             // @phpstan-ignore argument.templateType
-            ->map(static fn (SplFileInfo $fileInfo) => Path::canonicalize($fileInfo->getPathname()))
+            ->map(static fn (SplFileInfo $fileInfo): string => Path::canonicalize($fileInfo->getPathname()))
             ->toList()
         ;
 

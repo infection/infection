@@ -110,12 +110,6 @@ count = 1
 
 [[issues]]
 file = "src/Command/DescribeCommand.php"
-code = "impossible-condition"
-message = "This condition (type `false`) will always evaluate to false."
-count = 1
-
-[[issues]]
-file = "src/Command/DescribeCommand.php"
 code = "mixed-argument"
 message = 'Invalid argument type for argument #1 of `Infection\Mutator\MutatorResolver::isValidMutator`: expected `string`, but found `mixed`.'
 count = 1
@@ -130,7 +124,7 @@ count = 1
 file = "src/Command/DescribeCommand.php"
 code = "mixed-argument"
 message = "Invalid argument type for argument #2 of `sprintf`: expected `Stringable|null|scalar`, but found `mixed`."
-count = 2
+count = 1
 
 [[issues]]
 file = "src/Command/DescribeCommand.php"
@@ -142,18 +136,6 @@ count = 3
 file = "src/Command/DescribeCommand.php"
 code = "possibly-static-access-on-interface"
 message = 'Potential static method call on interface `Infection\Mutator\Mutator` via `class-string`.'
-count = 1
-
-[[issues]]
-file = "src/Command/DescribeCommand.php"
-code = "redundant-comparison"
-message = "Redundant `===` comparison: left-hand side is never identical to right-hand side."
-count = 1
-
-[[issues]]
-file = "src/Command/DescribeCommand.php"
-code = "redundant-docblock-type"
-message = "Redundant docblock type for variable `$definition`."
 count = 1
 
 [[issues]]
@@ -229,12 +211,6 @@ message = 'Potentially unhandled exception `Infection\TestFramework\Contracts\Th
 count = 1
 
 [[issues]]
-file = "src/Command/InitialTest/Option/InitialTestsPhpOptionsOption.php"
-code = "unused-template-parameter"
-message = 'Template parameter `T` is never used in method `Infection\Command\InitialTest\Option\InitialTestsPhpOptionsOption::addOption`.'
-count = 1
-
-[[issues]]
 file = "src/Command/ListSourcesCommand.php"
 code = "possibly-false-argument"
 message = 'Argument #1 of method `Symfony\Component\Filesystem\Path::makeRelative` is possibly `false`, but parameter type `string` does not accept it.'
@@ -295,12 +271,6 @@ message = 'Could not infer a precise return type for function `Infection\Command
 count = 1
 
 [[issues]]
-file = "src/Command/Option/DebugOption.php"
-code = "unused-template-parameter"
-message = 'Template parameter `T` is never used in method `Infection\Command\Option\DebugOption::addOption`.'
-count = 1
-
-[[issues]]
 file = "src/Command/Option/MapSourceClassToTestOption.php"
 code = "mixed-argument"
 message = 'Invalid argument type for argument #1 of `Infection\Command\Option\MapSourceClassToTestOption::assertIsValid`: expected `string`, but found `nonnull`.'
@@ -310,12 +280,6 @@ count = 1
 file = "src/Command/Option/MapSourceClassToTestOption.php"
 code = "mixed-assignment"
 message = "Assigning `mixed` type to a variable may lead to unexpected behavior."
-count = 1
-
-[[issues]]
-file = "src/Command/Option/MapSourceClassToTestOption.php"
-code = "unused-template-parameter"
-message = 'Template parameter `T` is never used in method `Infection\Command\Option\MapSourceClassToTestOption::addOption`.'
 count = 1
 
 [[issues]]
@@ -340,18 +304,6 @@ count = 2
 file = "src/Command/Option/SourceFilterOptions.php"
 code = "mixed-operand"
 message = "Casting `mixed` to `bool`."
-count = 1
-
-[[issues]]
-file = "src/Command/Option/TestFrameworkOption.php"
-code = "unused-template-parameter"
-message = 'Template parameter `T` is never used in method `Infection\Command\Option\TestFrameworkOption::addOption`.'
-count = 1
-
-[[issues]]
-file = "src/Command/Option/TestFrameworkOptionsOption.php"
-code = "unused-template-parameter"
-message = 'Template parameter `T` is never used in method `Infection\Command\Option\TestFrameworkOptionsOption::addOption`.'
 count = 1
 
 [[issues]]
@@ -502,7 +454,7 @@ count = 1
 file = "src/Config/Guesser/SourceDirGuesser.php"
 code = "less-specific-nested-argument-type"
 message = 'Argument type mismatch for argument #1 of `Infection\Config\Guesser\SourceDirGuesser::parsePath`: expected `array<array-key, string>|string`, but provided type `array<array-key, mixed>|string` is less specific.'
-count = 2
+count = 1
 
 [[issues]]
 file = "src/Config/Guesser/SourceDirGuesser.php"
@@ -651,7 +603,7 @@ count = 1
 [[issues]]
 file = "src/Configuration/ConfigurationFactory.php"
 code = "less-specific-nested-argument-type"
-message = '''Argument type mismatch for argument #1 of `Infection\Mutator\MutatorResolver::resolve`: expected `array<string, bool|stdClass>`, but provided type `array<string, mixed>|array{'@default': mixed}` is less specific.'''
+message = '''Argument type mismatch for argument #1 of `Infection\Mutator\MutatorResolver::resolve`: expected `array<string, bool|stdClass>`, but provided type `array{'@default': mixed}|non-empty-array<string, mixed>` is less specific.'''
 count = 1
 
 [[issues]]
@@ -895,444 +847,6 @@ message = "Argument type mismatch for template `T`."
 count = 1
 
 [[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\FileSystem\Locator\FileOrDirectoryNotFound` in `Infection\Container\Container::getProcessRunner`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\FileSystem\Locator\FileOrDirectoryNotFound` in `{closure:src/Container/Container.php:295:47}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\FileSystem\Locator\FileOrDirectoryNotFound` in `{closure:src/Container/Container.php:303:46}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\FileSystem\Locator\FileOrDirectoryNotFound` in `{closure:src/Container/Container.php:308:31}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\FileSystem\Locator\FileOrDirectoryNotFound` in `{closure:src/Container/Container.php:330:49}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\FileSystem\Locator\FileOrDirectoryNotFound` in `{closure:src/Container/Container.php:343:37}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\FileSystem\Locator\FileOrDirectoryNotFound` in `{closure:src/Container/Container.php:349:39}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\FileSystem\Locator\FileOrDirectoryNotFound` in `{closure:src/Container/Container.php:354:45}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\FileSystem\Locator\FileOrDirectoryNotFound` in `{closure:src/Container/Container.php:357:50}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\FileSystem\Locator\FileOrDirectoryNotFound` in `{closure:src/Container/Container.php:361:51}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\FileSystem\Locator\FileOrDirectoryNotFound` in `{closure:src/Container/Container.php:370:41}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\FileSystem\Locator\FileOrDirectoryNotFound` in `{closure:src/Container/Container.php:382:42}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\FileSystem\Locator\FileOrDirectoryNotFound` in `{closure:src/Container/Container.php:386:37}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\FileSystem\Locator\FileOrDirectoryNotFound` in `{closure:src/Container/Container.php:396:42}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\FileSystem\Locator\FileOrDirectoryNotFound` in `{closure:src/Container/Container.php:399:46}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\FileSystem\Locator\FileOrDirectoryNotFound` in `{closure:src/Container/Container.php:418:76}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\FileSystem\Locator\FileOrDirectoryNotFound` in `{closure:src/Container/Container.php:427:58}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\FileSystem\Locator\FileOrDirectoryNotFound` in `{closure:src/Container/Container.php:438:67}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\FileSystem\Locator\FileOrDirectoryNotFound` in `{closure:src/Container/Container.php:450:58}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\FileSystem\Locator\FileOrDirectoryNotFound` in `{closure:src/Container/Container.php:454:55}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\FileSystem\Locator\FileOrDirectoryNotFound` in `{closure:src/Container/Container.php:467:51}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\FileSystem\Locator\FileOrDirectoryNotFound` in `{closure:src/Container/Container.php:474:44}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\FileSystem\Locator\FileOrDirectoryNotFound` in `{closure:src/Container/Container.php:482:43}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\FileSystem\Locator\FileOrDirectoryNotFound` in `{closure:src/Container/Container.php:498:32}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\FileSystem\Locator\FileOrDirectoryNotFound` in `{closure:src/Container/Container.php:550:55}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\FileSystem\Locator\FileOrDirectoryNotFound` in `{closure:src/Container/Container.php:562:30}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\FileSystem\Locator\FileOrDirectoryNotFound` in `{closure:src/Container/Container.php:578:51}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\FileSystem\Locator\FileOrDirectoryNotFound` in `{closure:src/Container/Container.php:582:53}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\FileSystem\Locator\FileOrDirectoryNotFound` in `{closure:src/Container/Container.php:599:41}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\FileSystem\Locator\FileOrDirectoryNotFound` in `{closure:src/Container/Container.php:610:45}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\FileSystem\Locator\FileOrDirectoryNotFound` in `{closure:src/Container/Container.php:637:41}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\FileSystem\Locator\FileOrDirectoryNotFound` in `{closure:src/Container/Container.php:652:17}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\FileSystem\Locator\FileOrDirectoryNotFound` in `{closure:src/Container/Container.php:664:32}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\FileSystem\Locator\FileOrDirectoryNotFound` in `{closure:src/Container/Container.php:668:53}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\FileSystem\Locator\FileOrDirectoryNotFound` in `{closure:src/Container/Container.php:690:37}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\FileSystem\Locator\FileOrDirectoryNotFound` in `{closure:src/Container/Container.php:790:13}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\Git\Throwable\GitDiffFailed` in `{closure:src/Container/Container.php:652:17}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\Source\Exception\NoSourceFound` in `Infection\Container\Container::getProcessRunner`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\Source\Exception\NoSourceFound` in `{closure:src/Container/Container.php:295:47}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\Source\Exception\NoSourceFound` in `{closure:src/Container/Container.php:303:46}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\Source\Exception\NoSourceFound` in `{closure:src/Container/Container.php:308:31}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\Source\Exception\NoSourceFound` in `{closure:src/Container/Container.php:330:49}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\Source\Exception\NoSourceFound` in `{closure:src/Container/Container.php:343:37}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\Source\Exception\NoSourceFound` in `{closure:src/Container/Container.php:349:39}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\Source\Exception\NoSourceFound` in `{closure:src/Container/Container.php:354:45}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\Source\Exception\NoSourceFound` in `{closure:src/Container/Container.php:357:50}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\Source\Exception\NoSourceFound` in `{closure:src/Container/Container.php:361:51}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\Source\Exception\NoSourceFound` in `{closure:src/Container/Container.php:370:41}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\Source\Exception\NoSourceFound` in `{closure:src/Container/Container.php:382:42}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\Source\Exception\NoSourceFound` in `{closure:src/Container/Container.php:386:37}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\Source\Exception\NoSourceFound` in `{closure:src/Container/Container.php:396:42}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\Source\Exception\NoSourceFound` in `{closure:src/Container/Container.php:399:46}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\Source\Exception\NoSourceFound` in `{closure:src/Container/Container.php:418:76}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\Source\Exception\NoSourceFound` in `{closure:src/Container/Container.php:427:58}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\Source\Exception\NoSourceFound` in `{closure:src/Container/Container.php:438:67}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\Source\Exception\NoSourceFound` in `{closure:src/Container/Container.php:450:58}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\Source\Exception\NoSourceFound` in `{closure:src/Container/Container.php:454:55}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\Source\Exception\NoSourceFound` in `{closure:src/Container/Container.php:467:51}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\Source\Exception\NoSourceFound` in `{closure:src/Container/Container.php:474:44}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\Source\Exception\NoSourceFound` in `{closure:src/Container/Container.php:482:43}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\Source\Exception\NoSourceFound` in `{closure:src/Container/Container.php:498:32}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\Source\Exception\NoSourceFound` in `{closure:src/Container/Container.php:550:55}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\Source\Exception\NoSourceFound` in `{closure:src/Container/Container.php:562:30}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\Source\Exception\NoSourceFound` in `{closure:src/Container/Container.php:578:51}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\Source\Exception\NoSourceFound` in `{closure:src/Container/Container.php:582:53}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\Source\Exception\NoSourceFound` in `{closure:src/Container/Container.php:599:41}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\Source\Exception\NoSourceFound` in `{closure:src/Container/Container.php:610:45}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\Source\Exception\NoSourceFound` in `{closure:src/Container/Container.php:637:41}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\Source\Exception\NoSourceFound` in `{closure:src/Container/Container.php:652:17}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\Source\Exception\NoSourceFound` in `{closure:src/Container/Container.php:664:32}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\Source\Exception\NoSourceFound` in `{closure:src/Container/Container.php:668:53}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\Source\Exception\NoSourceFound` in `{closure:src/Container/Container.php:690:37}`.'
-count = 1
-
-[[issues]]
-file = "src/Container/Container.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\Source\Exception\NoSourceFound` in `{closure:src/Container/Container.php:790:13}`.'
-count = 1
-
-[[issues]]
 file = "src/Differ/ChangedLinesParser.php"
 code = "invalid-return-statement"
 message = 'Invalid return type for function `Infection\Differ\ChangedLinesParser::parseFilePathFromLine`: expected `string`, but found `null|string`.'
@@ -1400,12 +914,6 @@ count = 1
 
 [[issues]]
 file = "src/Differ/UnifiedDiffOutputBuilder.php"
-code = "missing-parameter-type"
-message = "Parameter `$output` is missing a type hint."
-count = 2
-
-[[issues]]
-file = "src/Differ/UnifiedDiffOutputBuilder.php"
 code = "mixed-assignment"
 message = "Assigning `mixed` type to a variable may lead to unexpected behavior."
 count = 3
@@ -1430,13 +938,13 @@ count = 1
 
 [[issues]]
 file = "src/Environment/StrykerApiKeyResolver.php"
-code = "redundant-logical-operation"
+code = "redundant-condition-given-docblock-type"
 message = "Redundant `||` operation: left operand is evaluated and right operand is always falsy."
 count = 1
 
 [[issues]]
 file = "src/Environment/StrykerApiKeyResolver.php"
-code = "redundant-type-comparison"
+code = "redundant-condition-given-docblock-type"
 message = "Redundant type assertion: `$environment[$name]` is already `string`."
 count = 1
 
@@ -1492,12 +1000,6 @@ count = 1
 file = "src/FileSystem/FileSystem.php"
 code = "mixed-argument"
 message = 'Invalid argument type for argument #1 of `Symfony\Component\Filesystem\Exception\IOException::__construct`: expected `string`, but found `nonnull`.'
-count = 1
-
-[[issues]]
-file = "src/FileSystem/FileSystem.php"
-code = "mixed-assignment"
-message = "Assigning `mixed` type to a variable may lead to unexpected behavior."
 count = 1
 
 [[issues]]
@@ -1683,7 +1185,7 @@ count = 1
 [[issues]]
 file = "src/Framework/Enum/EnumBucket.php"
 code = "invalid-argument"
-message = '''Invalid argument type for argument #1 of `array_map`: expected `(callable(('T.infection\framework\enum\enumbucket extends BackedEnum)|(BackedEnum&'T.infection\framework\enum\enumbucket extends BackedEnum)): string)|(callable(('T.infection\framework\enum\enumbucket extends BackedEnum)|(BackedEnum&'T.infection\framework\enum\enumbucket extends BackedEnum), ('S.array_map() extends mixed)): string)|null`, but found `(closure(BackedEnum&'T.infection\framework\enum\enumbucket extends BackedEnum): string)`.'''
+message = '''Invalid argument type for argument #1 of `array_map`: expected `(callable(('T.infection\framework\enum\enumbucket extends BackedEnum)|(BackedEnum&'T.infection\framework\enum\enumbucket extends BackedEnum)): string)|null`, but found `(closure(BackedEnum&'T.infection\framework\enum\enumbucket extends BackedEnum): string)`.'''
 count = 3
 
 [[issues]]
@@ -1783,24 +1285,6 @@ message = "Possible argument type mismatch for argument #2 of `str_repeat`: expe
 count = 1
 
 [[issues]]
-file = "src/Logger/MutationAnalysis/TeamCity/TeamCityLoggerState.php"
-code = "redundant-null-coalesce"
-message = "Redundant null coalesce: left-hand side can never be `null` or undefined."
-count = 1
-
-[[issues]]
-file = "src/Metrics/FilteringResultsCollectorFactory.php"
-code = "invalid-argument"
-message = 'Invalid argument type for argument #1 of `count`: expected `Countable|array<array-key, mixed>`, but found `non-empty-array<key-of<enum(Infection\Mutant\DetectionStatus)>, enum(Infection\Mutant\DetectionStatus)>`.'
-count = 1
-
-[[issues]]
-file = "src/Metrics/FilteringResultsCollectorFactory.php"
-code = "invalid-argument"
-message = 'Invalid argument type for argument #2 of `Infection\Metrics\FilteringResultsCollector::__construct`: expected `array<array-key, enum(Infection\Mutant\DetectionStatus)>`, but found `non-empty-array<key-of<enum(Infection\Mutant\DetectionStatus)>, enum(Infection\Mutant\DetectionStatus)>`.'
-count = 1
-
-[[issues]]
 file = "src/Metrics/MinMsiChecker.php"
 code = "unhandled-thrown-type"
 message = 'Potentially unhandled exception `Infection\Metrics\MinMsiCheckFailed` in `Infection\Metrics\MinMsiChecker::checkMinMsi`.'
@@ -1814,12 +1298,6 @@ count = 1
 
 [[issues]]
 file = "src/Metrics/TargetDetectionStatusesProvider.php"
-code = "docblock-type-mismatch"
-message = 'Docblock return type `array<key-of<enum(Infection\Mutant\DetectionStatus)>, enum(Infection\Mutant\DetectionStatus)>` is incompatible with native return type `array<array-key, mixed>`.'
-count = 1
-
-[[issues]]
-file = "src/Metrics/TargetDetectionStatusesProvider.php"
 code = "invalid-return-statement"
 message = 'Invalid return type for function `Infection\Metrics\TargetDetectionStatusesProvider::get`: expected `array<key-of<enum(Infection\Mutant\DetectionStatus)>, enum(Infection\Mutant\DetectionStatus)>`, but found `array<string, enum(Infection\Mutant\DetectionStatus)>`.'
 count = 1
@@ -1829,12 +1307,6 @@ file = "src/Metrics/TargetDetectionStatusesProvider.php"
 code = "yield-from-invalid-key-type"
 message = 'Invalid key type from `yield from`: current generator expects to yield keys of type `string`, but the inner iterable yields keys of type `key-of<Infection\Mutant\DetectionStatus>`.'
 count = 4
-
-[[issues]]
-file = "src/Mutant/DetectionStatus.php"
-code = "docblock-type-mismatch"
-message = 'Docblock return type `array<key-of<Infection\Mutant\DetectionStatus>, Infection\Mutant\DetectionStatus>` is incompatible with native return type `array<array-key, mixed>`.'
-count = 1
 
 [[issues]]
 file = "src/Mutant/DetectionStatus.php"
@@ -2432,12 +1904,6 @@ count = 1
 
 [[issues]]
 file = "src/PhpParser/NodeDumper/NodeDumper.php"
-code = "missing-constant-type"
-message = "Class constant `IGNORE_ATTRIBUTES` is missing a type hint."
-count = 1
-
-[[issues]]
-file = "src/PhpParser/NodeDumper/NodeDumper.php"
 code = "mixed-argument"
 message = "Invalid argument type for argument #2 of `sprintf`: expected `Stringable|null|scalar`, but found `mixed`."
 count = 1
@@ -2707,6 +2173,12 @@ message = 'Potentially unhandled exception `ReflectionException` in `Infection\R
 count = 1
 
 [[issues]]
+file = "src/Report/DebugEventsDataProducer.php"
+code = "unhandled-thrown-type"
+message = 'Potentially unhandled exception `JsonException` in `Infection\Report\DebugEventsDataProducer::produce`.'
+count = 1
+
+[[issues]]
 file = "src/Report/Framework/Writer/StreamWriter.php"
 code = "match-arm-always-true"
 message = "This match arm is always true, making subsequent arms unreachable."
@@ -2729,6 +2201,12 @@ file = "src/Reporter/FileReporterFactory.php"
 code = "invalid-yield-key-type"
 message = "Invalid key type yielded; expected `string`, but found `null|string`."
 count = 8
+
+[[issues]]
+file = "src/Reporter/GitLabCodeQualityReporter.php"
+code = "unhandled-thrown-type"
+message = 'Potentially unhandled exception `JsonException` in `Infection\Reporter\GitLabCodeQualityReporter::getLines`.'
+count = 1
 
 [[issues]]
 file = "src/Reporter/Html/StrykerHtmlReportBuilder.php"
@@ -2779,6 +2257,12 @@ message = "Assigning `mixed` type to a variable may lead to unexpected behavior.
 count = 1
 
 [[issues]]
+file = "src/Reporter/JsonReporter.php"
+code = "unhandled-thrown-type"
+message = 'Potentially unhandled exception `JsonException` in `Infection\Reporter\JsonReporter::getLines`.'
+count = 1
+
+[[issues]]
 file = "src/Reporter/PerMutatorReporter.php"
 code = "possibly-invalid-argument"
 message = "Possible argument type mismatch for argument #2 of `str_repeat`: expected `non-negative-int`, but possibly received `int`."
@@ -2807,6 +2291,18 @@ file = "src/Reporter/ShowMutationsReporter.php"
 code = "mixed-argument"
 message = "Invalid argument type for argument #2 of `sprintf`: expected `Stringable|null|scalar`, but found `mixed`."
 count = 2
+
+[[issues]]
+file = "src/Reporter/SummaryJsonReporter.php"
+code = "unhandled-thrown-type"
+message = 'Potentially unhandled exception `JsonException` in `Infection\Reporter\SummaryJsonReporter::getLines`.'
+count = 1
+
+[[issues]]
+file = "src/Source/Collector/BasicSourceCollector.php"
+code = "less-specific-nested-argument-type"
+message = 'Argument type mismatch for argument #1 of `Symfony\Component\Finder\Iterator\MultiplePcreFilterIterator::__construct`: expected `Iterator<string, Symfony\Component\Finder\SplFileInfo>`, but provided type `Infection\FileSystem\Finder\Iterator\RealPathFilterIterator<mixed, mixed>|Iterator<mixed, Symfony\Component\Finder\SplFileInfo>` is less specific.'
+count = 1
 
 [[issues]]
 file = "src/Source/Collector/BasicSourceCollector.php"
@@ -2948,12 +2444,6 @@ count = 1
 
 [[issues]]
 file = "src/TestFramework/Coverage/JUnit/JUnitTestFileDataProvider.php"
-code = "invalid-type-cast"
-message = "Non numeric string of type `string` implicitly cast to `float`."
-count = 1
-
-[[issues]]
-file = "src/TestFramework/Coverage/JUnit/JUnitTestFileDataProvider.php"
 code = "unhandled-thrown-type"
 message = 'Potentially unhandled exception `Infection\TestFramework\Coverage\Locator\Throwable\NoReportFound` in `Infection\TestFramework\Coverage\JUnit\JUnitTestFileDataProvider::getTestFileInfo`.'
 count = 1
@@ -3062,12 +2552,6 @@ count = 1
 
 [[issues]]
 file = "src/TestFramework/Coverage/XmlReport/XmlCoverageParser.php"
-code = "invalid-type-cast"
-message = "Non numeric string of type `string` implicitly cast to `float`."
-count = 1
-
-[[issues]]
-file = "src/TestFramework/Coverage/XmlReport/XmlCoverageParser.php"
 code = "less-specific-argument"
 message = 'Argument type mismatch for argument #2 of `Infection\TestFramework\Tracing\Trace\TestLocations::__construct`: expected `array<string, Infection\TestFramework\Tracing\Trace\SourceMethodLineRange>`, but provided type `array<array-key, Infection\TestFramework\Tracing\Trace\SourceMethodLineRange>` is less specific.'
 count = 1
@@ -3154,12 +2638,6 @@ count = 1
 file = "src/TestFramework/PHPStan/Mutant/PHPStanMutantExecutionResultFactory.php"
 code = "possibly-null-operand"
 message = "Left operand in `>` comparison might be `null` (type `int|null`)."
-count = 1
-
-[[issues]]
-file = "src/TestFramework/PhpUnit/Adapter/PhpUnitAdapter.php"
-code = "invalid-type-cast"
-message = "Non numeric string of type `string` implicitly cast to `float`."
 count = 1
 
 [[issues]]
@@ -3391,12 +2869,6 @@ message = "Right operand in spaceship comparison (`<=>`) might be `null` (type `
 count = 1
 
 [[issues]]
-file = "src/TestFramework/Tracing/TestTotalTimeCalculator.php"
-code = "possibly-invalid-argument"
-message = "Possible argument type mismatch for argument #1 of `array_sum`: expected `array<array-key, numeric>`, but possibly received `array<array-key, float|null>`."
-count = 1
-
-[[issues]]
 file = "src/TestFramework/Tracing/Trace/EmptyTrace.php"
 code = "falsable-return-statement"
 message = '''Function `Infection\TestFramework\Tracing\Trace\EmptyTrace::getRealPath` is declared to return `string` but possibly returns 'false' (inferred as `false|string`).'''
@@ -3508,6 +2980,12 @@ count = 1
 file = "src/Testing/TestFramework/Debug/DebugCommandLine.php"
 code = "invalid-return-statement"
 message = 'Invalid return type for function `Infection\Testing\TestFramework\Debug\DebugCommandLine::filterEmptyArguments`: expected `list<non-empty-string>`, but found `list<string>`.'
+count = 1
+
+[[issues]]
+file = "src/Testing/TestFramework/Debug/DebugCommandLine.php"
+code = "unhandled-thrown-type"
+message = 'Potentially unhandled exception `JsonException` in `Infection\Testing\TestFramework\Debug\DebugCommandLine::create`.'
 count = 1
 
 [[issues]]
@@ -3662,21 +3140,33 @@ count = 1
 
 [[issues]]
 file = "tests/benchmark/ParseGitDiff/generator.php"
-code = "impossible-condition"
+code = "docblock-type-contradiction"
 message = "This condition (type `false`) will always evaluate to false."
-count = 11
+count = 9
 
 [[issues]]
 file = "tests/benchmark/ParseGitDiff/generator.php"
-code = "redundant-comparison"
-message = "Redundant `<=` comparison: left-hand side is never less than or equal to right-hand side."
-count = 8
+code = "impossible-condition"
+message = "This condition (type `false`) will always evaluate to false."
+count = 2
 
 [[issues]]
 file = "tests/benchmark/ParseGitDiff/generator.php"
 code = "redundant-comparison"
 message = "Redundant `===` comparison: left-hand side is never identical to right-hand side."
-count = 3
+count = 2
+
+[[issues]]
+file = "tests/benchmark/ParseGitDiff/generator.php"
+code = "redundant-condition-given-docblock-type"
+message = "Redundant `<=` comparison: left-hand side is never less than or equal to right-hand side."
+count = 8
+
+[[issues]]
+file = "tests/benchmark/ParseGitDiff/generator.php"
+code = "redundant-condition-given-docblock-type"
+message = "Redundant `===` comparison: left-hand side is never identical to right-hand side."
+count = 1
 
 [[issues]]
 file = "tests/benchmark/ParseGitDiff/profile.php"
@@ -3778,24 +3268,6 @@ count = 1
 file = "tests/phpunit/AutoReview/Mutator/MutatorProvider.php"
 code = "less-specific-nested-argument-type"
 message = "Argument type mismatch for argument #1 of `array_column`: expected `array<array-key, array<int(1), ('V.array_column() extends mixed)>|object>|list<array<int(1), ('V.array_column() extends mixed)>|object>`, but provided type `array<array-key, mixed>` is less specific."
-count = 1
-
-[[issues]]
-file = "tests/phpunit/AutoReview/Mutator/MutatorProvider.php"
-code = "missing-property-type"
-message = "Property `$configurableMutatorClasses` is missing a type hint."
-count = 1
-
-[[issues]]
-file = "tests/phpunit/AutoReview/Mutator/MutatorProvider.php"
-code = "mixed-argument"
-message = 'Invalid argument type for argument #1 of `Safe\class_implements`: expected `object|string`, but found `mixed`.'
-count = 1
-
-[[issues]]
-file = "tests/phpunit/AutoReview/Mutator/MutatorProvider.php"
-code = "mixed-assignment"
-message = "Assigning `mixed` type to a variable may lead to unexpected behavior."
 count = 1
 
 [[issues]]
@@ -3908,18 +3380,6 @@ count = 8
 
 [[issues]]
 file = "tests/phpunit/Config/ValueProvider/BaseProviderTestCase.php"
-code = "missing-parameter-type"
-message = "Parameter `$stream` is missing a type hint."
-count = 1
-
-[[issues]]
-file = "tests/phpunit/Config/ValueProvider/BaseProviderTestCase.php"
-code = "missing-return-type"
-message = "Function `getInputStream` is missing a return type hint."
-count = 1
-
-[[issues]]
-file = "tests/phpunit/Config/ValueProvider/BaseProviderTestCase.php"
 code = "reference-to-undefined-variable"
 message = "Reference created from a previously undefined variable `$exitcode`."
 count = 1
@@ -4000,7 +3460,7 @@ count = 1
 file = "tests/phpunit/Console/E2ETest.php"
 code = "mixed-assignment"
 message = "Assigning `mixed` type to a variable may lead to unexpected behavior."
-count = 9
+count = 8
 
 [[issues]]
 file = "tests/phpunit/Console/LogVerbosityTest.php"
@@ -4165,18 +3625,6 @@ message = "Assigning `mixed` type to a variable may lead to unexpected behavior.
 count = 2
 
 [[issues]]
-file = "tests/phpunit/Metrics/TargetDetectionStatusesProviderTest.php"
-code = "invalid-argument"
-message = 'Invalid argument type for argument #2 of `Infection\Tests\Metrics\TargetDetectionStatusesProviderTest::assertProvidesExcluding`: expected `array<array-key, enum(Infection\Mutant\DetectionStatus)>`, but found `array<key-of<enum(Infection\Mutant\DetectionStatus)>, enum(Infection\Mutant\DetectionStatus)>`.'
-count = 10
-
-[[issues]]
-file = "tests/phpunit/Metrics/TargetDetectionStatusesProviderTest.php"
-code = "invalid-argument"
-message = 'Invalid argument type for argument #2 of `Infection\Tests\Metrics\TargetDetectionStatusesProviderTest::assertProvides`: expected `array<array-key, enum(Infection\Mutant\DetectionStatus)>`, but found `array<key-of<enum(Infection\Mutant\DetectionStatus)>, enum(Infection\Mutant\DetectionStatus)>`.'
-count = 4
-
-[[issues]]
 file = "tests/phpunit/Mutant/MutantCodeFactoryTest.php"
 code = "less-specific-nested-argument-type"
 message = 'Argument type mismatch for argument #2 of `Infection\Tests\TestingUtility\PHPUnit\DataProviderFactory::takeArguments`: expected `iterable<array-key, array<array-key, mixed>>`, but provided type `iterable<mixed, mixed>` is less specific.'
@@ -4228,12 +3676,6 @@ count = 1
 file = "tests/phpunit/Mutator/Extensions/BCMathConfigTest.php"
 code = "possibly-invalid-argument"
 message = '''Possible argument type mismatch for argument #1 of `Infection\Mutator\Extensions\BCMathConfig::__construct`: expected `array<string, bool>`, but possibly received `array{'foo': string('bar')}`.'''
-count = 1
-
-[[issues]]
-file = "tests/phpunit/Mutator/Extensions/BCMathTest.php"
-code = "invalid-argument"
-message = "Invalid argument type for argument #1 of `array_map`: expected `(callable(int): truthy-string)|(callable(int, ('S.array_map() extends mixed)): truthy-string)|null`, but found `(closure(string): truthy-string)`."
 count = 1
 
 [[issues]]
@@ -4323,7 +3765,7 @@ count = 1
 [[issues]]
 file = "tests/phpunit/Mutator/MutatorResolverTest.php"
 code = "invalid-argument"
-message = '''Invalid argument type for argument #1 of `Infection\Mutator\MutatorResolver::resolve`: expected `array<string, bool|stdClass>`, but found `array{'@boolean': true, ...<string, array{'ignore': list{string('A::B')}}>}`.'''
+message = '''Invalid argument type for argument #1 of `Infection\Mutator\MutatorResolver::resolve`: expected `array<string, bool|stdClass>`, but found `array{'@boolean': array{'ignore': list{string('A::B')}}|true, ...<string, array{'ignore': list{string('A::B')}}>}`.'''
 count = 1
 
 [[issues]]
@@ -4377,31 +3819,31 @@ count = 2
 [[issues]]
 file = "tests/phpunit/Mutator/MutatorResolverTest.php"
 code = "possibly-invalid-argument"
-message = '''Possible argument type mismatch for argument #1 of `Infection\Mutator\MutatorResolver::resolve`: expected `array<string, bool|stdClass>`, but possibly received `array{'global-ignore': list{string('A::B')}, 'global-ignoreSourceCodeByRegex': list{string('A::B'), string('A::B'), string('C::D')}, ...<string, array{'ignore': list{string('B::C')}, 'ignoreSourceCodeByRegex': list{string('A::B'), string('B::C')}}|array{'settings': array{'mb_substr': false}}|bool>}`.'''
+message = '''Possible argument type mismatch for argument #1 of `Infection\Mutator\MutatorResolver::resolve`: expected `array<string, bool|stdClass>`, but possibly received `array{'global-ignore': array{'ignore': list{string('B::C')}, 'ignoreSourceCodeByRegex': list{string('A::B'), string('B::C')}}|array{'settings': array{'mb_substr': false}}|bool|list{string('A::B')}, 'global-ignoreSourceCodeByRegex': array{'ignore': list{string('B::C')}, 'ignoreSourceCodeByRegex': list{string('A::B'), string('B::C')}}|array{'settings': array{'mb_substr': false}}|bool|list{string('A::B'), string('A::B'), string('C::D')}, ...<string, array{'ignore': list{string('B::C')}, 'ignoreSourceCodeByRegex': list{string('A::B'), string('B::C')}}|array{'settings': array{'mb_substr': false}}|bool>}`.'''
 count = 1
 
 [[issues]]
 file = "tests/phpunit/Mutator/MutatorResolverTest.php"
 code = "possibly-invalid-argument"
-message = '''Possible argument type mismatch for argument #1 of `Infection\Mutator\MutatorResolver::resolve`: expected `array<string, bool|stdClass>`, but possibly received `array{'global-ignore': list{string('A::B')}, 'global-ignoreSourceCodeByRegex': list{string('A::B')}, ...<string, array{'ignore': list{string('B::C')}, 'ignoreSourceCodeByRegex': list{string('B::C')}}|bool>}`.'''
+message = '''Possible argument type mismatch for argument #1 of `Infection\Mutator\MutatorResolver::resolve`: expected `array<string, bool|stdClass>`, but possibly received `array{'global-ignore': array{'ignore': list{string('B::C')}, 'ignoreSourceCodeByRegex': list{string('B::C')}}|bool|list{string('A::B')}, 'global-ignoreSourceCodeByRegex': array{'ignore': list{string('B::C')}, 'ignoreSourceCodeByRegex': list{string('B::C')}}|bool|list{string('A::B')}, ...<string, array{'ignore': list{string('B::C')}, 'ignoreSourceCodeByRegex': list{string('B::C')}}|bool>}`.'''
 count = 1
 
 [[issues]]
 file = "tests/phpunit/Mutator/MutatorResolverTest.php"
 code = "possibly-invalid-argument"
-message = '''Possible argument type mismatch for argument #1 of `Infection\Mutator\MutatorResolver::resolve`: expected `array<string, bool|stdClass>`, but possibly received `array{'global-ignore': list{string('A::B')}, ...<string, array{'ignore': list{string('B::C')}}|bool>}`.'''
+message = '''Possible argument type mismatch for argument #1 of `Infection\Mutator\MutatorResolver::resolve`: expected `array<string, bool|stdClass>`, but possibly received `array{'global-ignore': array{'ignore': list{string('B::C')}}|bool|list{string('A::B')}, ...<string, array{'ignore': list{string('B::C')}}|bool>}`.'''
 count = 1
 
 [[issues]]
 file = "tests/phpunit/Mutator/MutatorResolverTest.php"
 code = "possibly-invalid-argument"
-message = '''Possible argument type mismatch for argument #1 of `Infection\Mutator\MutatorResolver::resolve`: expected `array<string, bool|stdClass>`, but possibly received `array{'global-ignoreSourceCodeByRegex': list{string('A::B'), string('A::B'), string('C::D')}, ...<string, array{'ignoreSourceCodeByRegex': array{}}|array{'settings': array{'mb_substr': false}}|bool>}`.'''
+message = '''Possible argument type mismatch for argument #1 of `Infection\Mutator\MutatorResolver::resolve`: expected `array<string, bool|stdClass>`, but possibly received `array{'global-ignoreSourceCodeByRegex': array{'ignoreSourceCodeByRegex': array{}}|array{'settings': array{'mb_substr': false}}|bool|list{string('A::B'), string('A::B'), string('C::D')}, ...<string, array{'ignoreSourceCodeByRegex': array{}}|array{'settings': array{'mb_substr': false}}|bool>}`.'''
 count = 1
 
 [[issues]]
 file = "tests/phpunit/Mutator/MutatorResolverTest.php"
 code = "possibly-invalid-argument"
-message = '''Possible argument type mismatch for argument #1 of `Infection\Mutator\MutatorResolver::resolve`: expected `array<string, bool|stdClass>`, but possibly received `array{'global-ignoreSourceCodeByRegex': list{string('A::B')}, ...<string, array{'ignoreSourceCodeByRegex': list{string('B::C')}}|bool>}`.'''
+message = '''Possible argument type mismatch for argument #1 of `Infection\Mutator\MutatorResolver::resolve`: expected `array<string, bool|stdClass>`, but possibly received `array{'global-ignoreSourceCodeByRegex': array{'ignoreSourceCodeByRegex': list{string('B::C')}}|bool|list{string('A::B')}, ...<string, array{'ignoreSourceCodeByRegex': list{string('B::C')}}|bool>}`.'''
 count = 1
 
 [[issues]]
@@ -4501,39 +3943,9 @@ message = "This member selector uses a non-literal string type (`string`); its s
 count = 1
 
 [[issues]]
-file = "tests/phpunit/PhpParser/NodeDumper/NodeDumper/NodeDumperScenario.php"
-code = "docblock-parameter-narrowing"
-message = 'Docblock type `PhpParser\Node|list<PhpParser\Node>` for parameter `$node` drops part of native type `PhpParser\Node|array<array-key, mixed>|string`.'
-count = 1
-
-[[issues]]
-file = "tests/phpunit/PhpParser/NodeDumper/NodeDumper/NodeDumperScenario.php"
-code = "invalid-argument"
-message = 'Invalid argument type for argument #1 of `Infection\Tests\PhpParser\NodeDumper\NodeDumper\NodeDumperScenario::__construct`: expected `PhpParser\Node|list<PhpParser\Node>`, but found `string`.'
-count = 1
-
-[[issues]]
-file = "tests/phpunit/PhpParser/NodeDumper/NodeDumper/NodeDumperTest.php"
-code = "impossible-condition"
-message = "This condition (type `false`) will always evaluate to false."
-count = 1
-
-[[issues]]
-file = "tests/phpunit/PhpParser/NodeDumper/NodeDumper/NodeDumperTest.php"
-code = "impossible-type-comparison"
-message = 'Impossible type assertion: `$node` of type `PhpParser\Node|list<PhpParser\Node>` can never be `string`.'
-count = 1
-
-[[issues]]
 file = "tests/phpunit/PhpParser/NodeDumper/NodeDumper/NodeDumperTest.php"
 code = "invalid-argument"
 message = '''Invalid argument type for argument #1 of `Infection\Tests\PhpParser\NodeDumper\NodeDumper\NodeDumperScenario::forNode`: expected `PhpParser\Node|list<PhpParser\Node>`, but found `array{0: string('Foo'), 1: string('Bar'), 'Key': string('FooBar')}`.'''
-count = 1
-
-[[issues]]
-file = "tests/phpunit/PhpParser/NodeDumper/NodeDumper/NodeDumperTest.php"
-code = "no-value"
-message = 'Argument #1 passed to method `PhpParser\Parser::parse` has type `never`, meaning it cannot produce a value.'
 count = 1
 
 [[issues]]
@@ -4753,12 +4165,6 @@ message = "Redundant docblock type for variable `$git`."
 count = 1
 
 [[issues]]
-file = "tests/phpunit/TestFramework/Coverage/CoveredTraceProviderTest.php"
-code = "impossible-type-comparison"
-message = 'Impossible type assertion: `$traces` of type `array<array-key, Infection\TestFramework\Tracing\Trace\Trace>` can never be `list{int(1), int(2), int(3)}`.'
-count = 1
-
-[[issues]]
 file = "tests/phpunit/TestFramework/Coverage/JUnit/JUnitTestExecutionInfoAdderTest.php"
 code = "redundant-docblock-type"
 message = "Redundant docblock type for variable `$actual`."
@@ -4775,12 +4181,6 @@ file = "tests/phpunit/TestFramework/Coverage/XmlReport/TestLocatorTest.php"
 code = "less-specific-nested-argument-type"
 message = 'Argument type mismatch for argument #2 of `Infection\Tests\TestingUtility\PHPUnit\DataProviderFactory::takeArguments`: expected `iterable<array-key, array<array-key, mixed>>`, but provided type `iterable<mixed, mixed>` is less specific.'
 count = 1
-
-[[issues]]
-file = "tests/phpunit/TestFramework/Coverage/XmlReport/TestLocatorTest.php"
-code = "possibly-invalid-argument"
-message = 'Possible argument type mismatch for argument #1 of `Infection\Tests\TestFramework\Tracing\Trace\TestLocationsNormalizer::normalize`: expected `array<array-key, Infection\AbstractTestFramework\Coverage\TestLocation|Infection\TestFramework\Tracing\Trace\TestLocations>`, but possibly received `iterable<mixed, Infection\AbstractTestFramework\Coverage\TestLocation>`.'
-count = 2
 
 [[issues]]
 file = "tests/phpunit/TestFramework/LegacyStaticAnalysisBridgeTest.php"
@@ -4922,12 +4322,6 @@ count = 4
 
 [[issues]]
 file = "tests/phpunit/TestFramework/Tracing/Trace/TestLocationsNormalizer.php"
-code = "impossible-condition"
-message = "This condition (type `false`) will always evaluate to false."
-count = 1
-
-[[issues]]
-file = "tests/phpunit/TestFramework/Tracing/Trace/TestLocationsNormalizer.php"
 code = "invalid-type-cast"
 message = "Casting `mixed` to `array`."
 count = 1
@@ -4936,12 +4330,6 @@ count = 1
 file = "tests/phpunit/TestFramework/Tracing/Trace/TestLocationsNormalizer.php"
 code = "mixed-return-statement"
 message = 'Could not infer a precise return type for function `Infection\Tests\TestFramework\Tracing\Trace\TestLocationsNormalizer::normalize`. Saw type `mixed`.'
-count = 1
-
-[[issues]]
-file = "tests/phpunit/TestFramework/Tracing/Trace/TestLocationsNormalizer.php"
-code = "no-value"
-message = "Argument #1 passed to function `iterator_to_array` has type `never`, meaning it cannot produce a value."
 count = 1
 
 [[issues]]
@@ -4972,12 +4360,6 @@ count = 5
 file = "tests/phpunit/TestingUtility/Console/Command/TestOptionCommand.php"
 code = "possibly-static-access-on-interface"
 message = 'Potential static method call on interface `Infection\Command\Option\CommandOption` via `class-string`.'
-count = 1
-
-[[issues]]
-file = "tests/phpunit/TestingUtility/Iterable/NonRewindableIteratorTest.php"
-code = "docblock-type-mismatch"
-message = '''Docblock return type `array<('TKey.infection\tests\testingutility\iterable\nonrewindableiteratortest::toarraywithoutrewind() extends mixed), ('TValue.infection\tests\testingutility\iterable\nonrewindableiteratortest::toarraywithoutrewind() extends mixed)>` is incompatible with native return type `array<array-key, mixed>`.'''
 count = 1
 
 [[issues]]

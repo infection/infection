@@ -140,10 +140,10 @@ final class TraceProviderAdapterTracerTest extends TestCase
         $this->assertSame(2, $tracesIterator->getIndex());
 
         // We exhaust the remainder of the iterator by looking for a non-existent trace
-        $this->expectToThrow(fn () => $this->tracer->trace($unknownFileInfo));
+        $this->expectToThrow(fn (): Trace => $this->tracer->trace($unknownFileInfo));
         $this->assertSame(4, $tracesIterator->getIndex());
 
-        $this->expectToThrow(fn () => $this->tracer->trace($unknownFileInfo));
+        $this->expectToThrow(fn (): Trace => $this->tracer->trace($unknownFileInfo));
 
         // We still can fetch traces despite the generator being exhausted
         $this->assertSame($trace3, $this->tracer->trace($fileInfo3));

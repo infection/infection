@@ -109,10 +109,10 @@ final class JUnitTestFileDataProviderTest extends TestCase
 
         if (is_string($expected)) {
             $resultOfTheFirstCall = $this->expectToThrow(
-                static fn () => $provider->getTestFileInfo($testId),
+                static fn (): TestFileTimeData => $provider->getTestFileInfo($testId),
             );
             $resultOfTheSecondCall = $this->expectToThrow(
-                static fn () => $provider->getTestFileInfo($testId),
+                static fn (): TestFileTimeData => $provider->getTestFileInfo($testId),
             );
 
             $this->assertEquals($resultOfTheFirstCall, $resultOfTheSecondCall);

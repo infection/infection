@@ -48,20 +48,23 @@ use Symfony\Component\Filesystem\Filesystem;
 /**
  * @internal
  */
-final readonly class FileReporter implements Reporter
+final class FileReporter implements Reporter
 {
     public const array ALLOWED_PHP_STREAMS = ['php://stdout', 'php://stderr', 'php://output'];
 
+    private bool $fileWritten = false;
+
     public function __construct(
-        private string $filePath,
-        private Filesystem $fileSystem,
-        private LineMutationTestingResultsReporter $lineReporter,
-        private LoggerInterface $logger,
+        private readonly string $filePath,
+        private readonly Filesystem $fileSystem,
+        private readonly LineMutationTestingResultsReporter $lineReporter,
+        private readonly LoggerInterface $logger,
     ) {
     }
 
     public function report(): void
     {
+        $this->fileWritten = false;
         $content = implode(PHP_EOL, $this->lineReporter->getLines());
 
         // If the output should be written to a stream then just write it directly
@@ -83,6 +86,7 @@ final readonly class FileReporter implements Reporter
 
         try {
             $this->fileSystem->dumpFile($this->filePath, $content);
+            $this->fileWritten = true;
         } catch (IOException $exception) {
             $this->logger->error(sprintf(
                 '<error>%s</error>',
@@ -94,5 +98,10 @@ final readonly class FileReporter implements Reporter
     public function getFilePath(): string
     {
         return $this->filePath;
+    }
+
+    public function hasWrittenFile(): bool
+    {
+        return $this->fileWritten;
     }
 }

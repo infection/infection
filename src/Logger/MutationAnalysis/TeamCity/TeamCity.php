@@ -269,6 +269,6 @@ final readonly class TeamCity
             );
         }
 
-        return sprintf('\'%s\'', $escapedValue);
+        return sprintf("'%s'", $escapedValue);
     }
 }

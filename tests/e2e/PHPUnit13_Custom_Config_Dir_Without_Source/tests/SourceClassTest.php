@@ -1,12 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace PHPUnit13CustomConfigDirWithoutSource\Test;
 
 use PHPUnit13CustomConfigDirWithoutSource\ExtraSourceClass;
 use PHPUnit13CustomConfigDirWithoutSource\SourceClass;
 use PHPUnit\Framework\TestCase;
 
-class SourceClassTest extends TestCase
+final class SourceClassTest extends TestCase
 {
     public function test_hello(): void
     {

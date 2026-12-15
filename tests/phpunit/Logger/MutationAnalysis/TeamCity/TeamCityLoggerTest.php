@@ -688,7 +688,7 @@ final class TeamCityLoggerTest extends TestCase
     ): void {
         $uniqueHashes = array_unique(
             array_map(
-                static fn (Mutation $mutation) => $mutation->getHash(),
+                static fn (Mutation $mutation): string => $mutation->getHash(),
                 $mutations,
             ),
         );

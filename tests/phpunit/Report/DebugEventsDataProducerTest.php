@@ -90,7 +90,7 @@ final class DebugEventsDataProducerTest extends TestCase
                 );
             })
             ->cast(
-                static fn (string $record) => json_decode(
+                static fn (string $record): mixed => json_decode(
                     $record,
                     true,
                 ),

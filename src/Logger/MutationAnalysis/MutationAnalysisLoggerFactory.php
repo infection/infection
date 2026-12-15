@@ -36,13 +36,13 @@ declare(strict_types=1);
 namespace Infection\Logger\MutationAnalysis;
 
 use function dirname;
+use Infection\Framework\Console\Terminal;
 use Infection\Logger\Console\BasicConsoleLogger;
 use Infection\Logger\MutationAnalysis\TeamCity\TeamCity;
 use Infection\Logger\MutationAnalysis\TeamCity\TeamCityLogger;
 use Infection\Logger\MutationAnalysis\TeamCity\TeamCityLoggerState;
 use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Component\Console\Terminal;
 
 /**
  * @internal
@@ -53,21 +53,26 @@ final readonly class MutationAnalysisLoggerFactory
         private OutputInterface $output,
         private TeamCity $teamCity,
         private string $configurationPathname,
+        private Terminal $terminal,
     ) {
     }
 
     /**
-     * @param positive-int|'max' $dotsPerRow
+     * @param positive-int $dotsPerRow
      */
     public function create(
         MutationAnalysisLoggerName $name,
-        int|string $dotsPerRow,
+        int $dotsPerRow,
     ): MutationAnalysisLogger {
         return match ($name) {
             MutationAnalysisLoggerName::PROGRESS => new ConsoleProgressBarLogger(
                 new ProgressBar($this->output),
             ),
-            MutationAnalysisLoggerName::DOT => new ConsoleDotLogger($this->output, $dotsPerRow, new Terminal()),
+            MutationAnalysisLoggerName::DOT => new ConsoleDotLogger(
+                $this->output,
+                $dotsPerRow,
+                $this->terminal,
+            ),
             MutationAnalysisLoggerName::TEAMCITY => new TeamCityLogger(
                 $this->teamCity,
                 new TeamCityLoggerState(),

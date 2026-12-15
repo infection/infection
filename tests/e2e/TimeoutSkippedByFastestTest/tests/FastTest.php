@@ -1,11 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace TimeoutSkippedByFastestTest\Test;
 
 use PHPUnit\Framework\TestCase;
 use TimeoutSkippedByFastestTest\SourceClass;
 
-class FastTest extends TestCase
+final class FastTest extends TestCase
 {
     public function test_it_adds_2_numbers(): void
     {

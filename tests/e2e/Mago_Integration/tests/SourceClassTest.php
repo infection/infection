@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Mago_Integration\Test;
 
 use Mago_Integration\SourceClass;

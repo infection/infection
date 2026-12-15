@@ -52,7 +52,7 @@ final class CodeceptionProvider
         $createCodeceptionScenario = static fn (
             string $relativeCoverageFilePath,
             string $expected,
-        ) => [
+        ): array => [
             $codeceptionIndexPath,
             dirname($codeceptionIndexPath),
             $relativeCoverageFilePath,

@@ -174,7 +174,7 @@ final class MutatorFactoryTest extends TestCase
         $this->assertSame('Spaceship', $name);
     }
 
-    private function createBoolNode(string $boolean, string $functionName, ClassReflection $reflectionMock): Node
+    private function createBoolNode(string $boolean, string $functionName, ClassReflection $reflectionMock): Node\Expr\ConstFetch
     {
         return new Node\Expr\ConstFetch(
             new Node\Name($boolean),

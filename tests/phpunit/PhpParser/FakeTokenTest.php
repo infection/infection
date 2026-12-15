@@ -75,8 +75,8 @@ final class FakeTokenTest extends TestCase
         );
 
         $predefinedMethods = [
-            'tokenize' => static fn (Token $token) => $token::tokenize(''),
-            'is' => static fn (Token $token) => $token->is(10),
+            'tokenize' => static fn (Token $token): array => $token::tokenize(''),
+            'is' => static fn (Token $token): bool => $token->is(10),
         ];
 
         $skippedMethods = [

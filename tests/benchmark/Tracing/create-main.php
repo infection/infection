@@ -89,7 +89,7 @@ if (!function_exists('Infection\Benchmark\Tracing\collectSources')) {
         $traceProvider = createContainer()->get(TraceProvider::class);
 
         return array_map(
-            static fn (Trace $trace) => $trace->getSourceFileInfo(),
+            static fn (Trace $trace): SplFileInfo => $trace->getSourceFileInfo(),
             iterator_to_array(
                 $traceProvider->provideTraces(),
                 preserve_keys: false,
@@ -129,7 +129,7 @@ return static function (int $maxCount, float $percentage = 1.): Closure {
     $tracer = createContainer()->get(Tracer::class);
     $sources = collectSources();
 
-    return static function (?float $dynamicPercentage = null) use ($maxCount, $tracer, $sources, $percentage) {
+    return static function (?float $dynamicPercentage = null) use ($maxCount, $tracer, $sources, $percentage): int {
         $percentage = $dynamicPercentage ?? $percentage;
         Assert::range(
             $percentage,

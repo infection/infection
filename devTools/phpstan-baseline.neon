@@ -149,7 +149,7 @@ parameters:
 
 		-
 			rawMessage: '''
-				Return type of method Infection\Container\Container::getStaticAnalysisTestFramework() has typehint with deprecated interface Infection\TestFramework\Contracts\StaticAnalysisTestFramework:
+				Return type of anonymous function has typehint with deprecated interface Infection\TestFramework\Contracts\StaticAnalysisTestFramework:
 				Remove once CombinedTestFramework composes static analysis with the test suite.
 			'''
 			identifier: return.deprecatedInterface
@@ -157,10 +157,13 @@ parameters:
 			path: ../src/Container/Container.php
 
 		-
-			rawMessage: 'Call to function array_filter() requires parameter #2 to be passed to avoid loose comparison semantics.'
-			identifier: arrayFilter.strict
-			count: 2
-			path: ../src/Differ/DiffColorizer.php
+			rawMessage: '''
+				Return type of method Infection\Container\Container::getStaticAnalysisTestFramework() has typehint with deprecated interface Infection\TestFramework\Contracts\StaticAnalysisTestFramework:
+				Remove once CombinedTestFramework composes static analysis with the test suite.
+			'''
+			identifier: return.deprecatedInterface
+			count: 1
+			path: ../src/Container/Container.php
 
 		-
 			rawMessage: Variable $end might not be defined.
@@ -281,6 +284,12 @@ parameters:
 			identifier: phpat.testSourceConcreteClassesAreFinals
 			count: 1
 			path: ../src/FileSystem/Finder/TestFrameworkFinder.php
+
+		-
+			rawMessage: Anonymous function never returns int so it can be removed from the return type.
+			identifier: return.unusedType
+			count: 2
+			path: ../src/Framework/Enum/ImplodableEnum.php
 
 		-
 			rawMessage: Infection\Framework\OperatingSystem should not exist
@@ -430,7 +439,7 @@ parameters:
 			path: ../src/Mutator/MutatorResolver.php
 
 		-
-			rawMessage: 'Parameter &$mutators by-ref type of method Infection\Mutator\MutatorResolver::registerFromClass() expects array<string, array<string, string>>, array<string, array<string, array<string>|string>> given.'
+			rawMessage: 'Parameter &$mutators by-ref type of method Infection\Mutator\MutatorResolver::registerFromClass() expects array<string, array<string, string>>, array<string, array<string, array<string>>|array<string, string>> given.'
 			identifier: parameterByRef.type
 			count: 1
 			path: ../src/Mutator/MutatorResolver.php
@@ -491,12 +500,6 @@ parameters:
 			identifier: method.childParameterType
 			count: 1
 			path: ../src/Mutator/Util/AbstractSingleSubExprNegation.php
-
-		-
-			rawMessage: Infection\PhpParser\InfectionPrettyPrinter should not exist
-			identifier: phpat.testConcreteSourceClassesHaveTests
-			count: 1
-			path: ../src/PhpParser/InfectionPrettyPrinter.php
 
 		-
 			rawMessage: 'Method Infection\PhpParser\Visitor\AddTestsVisitor::createAllTestsForNodeLocator() should return Closure(): list<Infection\AbstractTestFramework\Coverage\TestLocation> but returns Closure(): array.'
@@ -1395,12 +1398,6 @@ parameters:
 			path: ../tests/phpunit/Mutator/Extensions/BCMathConfigTest.php
 
 		-
-			rawMessage: 'Parameter #1 $callback of function array_map expects (callable(int<1, max>): mixed)|null, Closure(string): non-falsy-string given.'
-			identifier: argument.type
-			count: 1
-			path: ../tests/phpunit/Mutator/Extensions/BCMathTest.php
-
-		-
 			rawMessage: 'Parameter #1 $settings of class Infection\Mutator\Extensions\MBStringConfig constructor expects array<string, bool>, array<string, string> given.'
 			identifier: argument.type
 			count: 1
@@ -1458,31 +1455,31 @@ parameters:
 			path: ../tests/phpunit/Mutator/MutatorResolverTest.php
 
 		-
-			rawMessage: 'Parameter #1 $mutatorSettings of method Infection\Mutator\MutatorResolver::resolve() expects array<string, bool|stdClass>, array<string, array<int|string, array<int|string, bool|string>|string>|bool> given.'
+			rawMessage: 'Parameter #1 $mutatorSettings of method Infection\Mutator\MutatorResolver::resolve() expects array<string, bool|stdClass>, array<string, array<string, array<string, bool>>|array<string, list<string>>|bool|list<string>> given.'
 			identifier: argument.type
 			count: 1
 			path: ../tests/phpunit/Mutator/MutatorResolverTest.php
 
 		-
-			rawMessage: 'Parameter #1 $mutatorSettings of method Infection\Mutator\MutatorResolver::resolve() expects array<string, bool|stdClass>, array<string, array<int|string, array<string, bool>|string>|bool> given.'
+			rawMessage: 'Parameter #1 $mutatorSettings of method Infection\Mutator\MutatorResolver::resolve() expects array<string, bool|stdClass>, array<string, array<string, array<string, bool>>|bool|list<string>> given.'
 			identifier: argument.type
 			count: 1
 			path: ../tests/phpunit/Mutator/MutatorResolverTest.php
 
 		-
-			rawMessage: 'Parameter #1 $mutatorSettings of method Infection\Mutator\MutatorResolver::resolve() expects array<string, bool|stdClass>, array<string, array<int|string, list<string>|string>> given.'
+			rawMessage: 'Parameter #1 $mutatorSettings of method Infection\Mutator\MutatorResolver::resolve() expects array<string, bool|stdClass>, array<string, array<string, list<string>>> given.'
 			identifier: argument.type
 			count: 1
 			path: ../tests/phpunit/Mutator/MutatorResolverTest.php
 
 		-
-			rawMessage: 'Parameter #1 $mutatorSettings of method Infection\Mutator\MutatorResolver::resolve() expects array<string, bool|stdClass>, array<string, array<int|string, list<string>|string>|bool> given.'
+			rawMessage: 'Parameter #1 $mutatorSettings of method Infection\Mutator\MutatorResolver::resolve() expects array<string, bool|stdClass>, array<string, array<string, list<string>>|bool|list<string>> given.'
 			identifier: argument.type
 			count: 3
 			path: ../tests/phpunit/Mutator/MutatorResolverTest.php
 
 		-
-			rawMessage: 'Parameter #1 $mutatorSettings of method Infection\Mutator\MutatorResolver::resolve() expects array<string, bool|stdClass>, array<string, array<string, list<string>>> given.'
+			rawMessage: 'Parameter #1 $mutatorSettings of method Infection\Mutator\MutatorResolver::resolve() expects array<string, bool|stdClass>, array<string, array<string, list<string>>|list<string>> given.'
 			identifier: argument.type
 			count: 1
 			path: ../tests/phpunit/Mutator/MutatorResolverTest.php
@@ -1976,12 +1973,6 @@ parameters:
 		-
 			rawMessage: Dead catch - InvalidArgumentException is never thrown in the try block.
 			identifier: catch.neverThrown
-			count: 1
-			path: ../tests/phpunit/TestFramework/PhpUnit/Config/XmlConfigurationManipulatorTest.php
-
-		-
-			rawMessage: 'Parameter #1 $callback of function set_error_handler expects (callable(int, string, string, int): bool)|null, Closure(int, string, string, string): void given.'
-			identifier: argument.type
 			count: 1
 			path: ../tests/phpunit/TestFramework/PhpUnit/Config/XmlConfigurationManipulatorTest.php
 

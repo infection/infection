@@ -33,27 +33,44 @@
 
 declare(strict_types=1);
 
-namespace Infection\CI;
+namespace Infection\Tests\Framework\Console;
 
-use OndraM\CiDetector\Ci\CiInterface;
-use OndraM\CiDetector\CiDetector;
-use OndraM\CiDetector\Exception\CiNotDetectedException;
-use Override;
+use Infection\Framework\Console\Terminal;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Console\Terminal as SymfonyTerminal;
 
-/**
- * @internal
- */
-final class NullCiDetector extends CiDetector
+#[CoversClass(Terminal::class)]
+final class TerminalTest extends TestCase
 {
-    #[Override]
-    public function isCiDetected(): bool
+    #[DataProvider('widthProvider')]
+    public function test_it_memoizes_the_width(int $reportedWidth, int $expectedWidth): void
     {
-        return false;
+        $symfonyTerminal = $this->createMock(SymfonyTerminal::class);
+        $symfonyTerminal
+            ->expects($this->once())
+            ->method('getWidth')
+            ->willReturn($reportedWidth)
+        ;
+
+        $terminal = new Terminal($symfonyTerminal);
+
+        $expected = [$expectedWidth, $expectedWidth];
+        $actual = [
+            $terminal->getWidth(),
+            $terminal->getWidth(),
+        ];
+
+        $this->assertSame($expected, $actual);
     }
 
-    #[Override]
-    public function detect(): CiInterface
+    public static function widthProvider(): iterable
     {
-        throw new CiNotDetectedException('No CI server detectable with this detector');
+        yield 'positive width' => [80, 80];
+
+        yield 'zero width' => [0, 1];
+
+        yield 'negative width' => [-10, 1];
     }
 }

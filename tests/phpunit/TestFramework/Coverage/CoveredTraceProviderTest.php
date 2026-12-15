@@ -37,7 +37,6 @@ namespace Infection\Tests\TestFramework\Coverage;
 
 use Infection\TestFramework\Coverage\CoveredTraceProvider;
 use Infection\TestFramework\Coverage\JUnit\JUnitTestExecutionInfoAdder;
-use Infection\TestFramework\Tracing\Trace\Trace;
 use Infection\TestFramework\Tracing\TraceProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -66,7 +65,6 @@ final class CoveredTraceProviderTest extends TestCase
 
         $provider = new CoveredTraceProvider($traceProviderMock, $testFileDataAdder);
 
-        /** @var array<Trace> $traces */
         $traces = $provider->provideTraces();
 
         $this->assertSame($canary, $traces);

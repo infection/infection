@@ -55,7 +55,7 @@ final class CodeceptionProvider
         $indexXmlPath = Path::canonicalize($coverageDirectory . '/coverage-xml/index.xml');
         $junitXmlPath = Path::canonicalize($coverageDirectory . '/junit.xml');
 
-        yield 'covered class' => (static function () use ($indexXmlPath, $junitXmlPath) {
+        yield 'covered class' => (static function () use ($indexXmlPath, $junitXmlPath): array {
             $sourcePath = '/path/to/codeception-adapter/tests/e2e/Codeception_With_Suite_Overridings/src/Covered/Calculator.php';
             $acceptanceTestPath = '/path/to/codeception-adapter/tests/e2e/Codeception_With_Suite_Overridings/tests/acceptance/calculator.feature';
             $functionalTestPath = '/path/to/codeception-adapter/tests/e2e/Codeception_With_Suite_Overridings/tests/functional/CalculatorCest.php';
@@ -269,7 +269,7 @@ final class CodeceptionProvider
             ];
         })();
 
-        yield 'covered trait' => (static function () use ($indexXmlPath, $junitXmlPath) {
+        yield 'covered trait' => (static function () use ($indexXmlPath, $junitXmlPath): array {
             $sourcePath = '/path/to/codeception-adapter/tests/e2e/Codeception_With_Suite_Overridings/src/Covered/LoggerTrait.php';
             $functionalTestPath = '/path/to/codeception-adapter/tests/e2e/Codeception_With_Suite_Overridings/tests/functional/UserServiceCest.php';
             $unitTestPath = '/path/to/codeception-adapter/tests/e2e/Codeception_With_Suite_Overridings/tests/unit/Covered/UserServiceTest.php';
@@ -432,7 +432,7 @@ final class CodeceptionProvider
             ];
         })();
 
-        yield 'covered class with trait' => (static function () use ($indexXmlPath, $junitXmlPath) {
+        yield 'covered class with trait' => (static function () use ($indexXmlPath, $junitXmlPath): array {
             $sourcePath = '/path/to/codeception-adapter/tests/e2e/Codeception_With_Suite_Overridings/src/Covered/UserService.php';
             $functionalTestPath = '/path/to/codeception-adapter/tests/e2e/Codeception_With_Suite_Overridings/tests/functional/UserServiceCest.php';
             $unitTestPath = '/path/to/codeception-adapter/tests/e2e/Codeception_With_Suite_Overridings/tests/unit/Covered/UserServiceTest.php';
@@ -1114,7 +1114,7 @@ final class CodeceptionProvider
             ];
         })();
 
-        yield 'covered function' => (static function () use ($indexXmlPath, $junitXmlPath) {
+        yield 'covered function' => (static function () use ($indexXmlPath, $junitXmlPath): array {
             $sourcePath = '/path/to/codeception-adapter/tests/e2e/Codeception_With_Suite_Overridings/src/Covered/functions.php';
             $testPath = '/path/to/codeception-adapter/tests/e2e/Codeception_With_Suite_Overridings/tests/unit/Covered/FormatNameFunctionTest.php';
 
@@ -1232,7 +1232,7 @@ final class CodeceptionProvider
             ];
         })();
 
-        yield 'covered class (root level)' => (static function () use ($indexXmlPath, $junitXmlPath) {
+        yield 'covered class (root level)' => (static function () use ($indexXmlPath, $junitXmlPath): array {
             $sourcePath = '/path/to/codeception-adapter/tests/e2e/Codeception_With_Suite_Overridings/src/Database.php';
             $testPath = '/path/to/codeception-adapter/tests/e2e/Codeception_With_Suite_Overridings/tests/integration/DatabaseTest.php';
 

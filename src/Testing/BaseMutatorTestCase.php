@@ -211,7 +211,7 @@ abstract class BaseMutatorTestCase extends TestCase
         return implode(
             "\n",
             array_map(
-                static fn (string $line) => self::WRAPPED_CODE_METHOD_BODY_INDENT . $line,
+                static fn (string $line): string => self::WRAPPED_CODE_METHOD_BODY_INDENT . $line,
                 explode(
                     "\n",
                     $code,

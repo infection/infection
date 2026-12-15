@@ -1,0 +1,7 @@
+variant = "loose"
+
+[[issues]]
+file = "src/SourceClass.php"
+code = "mixed-return-statement"
+message = "Could not infer a precise return type for function `foo`. Saw type `mixed`."
+count = 1

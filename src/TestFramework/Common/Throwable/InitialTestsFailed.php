@@ -106,7 +106,7 @@ final class InitialTestsFailed extends RuntimeException implements InitialTestsF
                 $exitCode,
             ),
             sprintf(
-                'Refer to the %s\'s output below:',
+                "Refer to the %s's output below:",
                 $testFramework,
             ),
         ];

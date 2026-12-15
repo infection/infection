@@ -57,7 +57,7 @@ final readonly class AggregateReporterFactory implements ReporterFactory
     {
         return new AggregateReporter(
             array_map(
-                static fn (ReporterFactory $factory) => $factory->create($logConfig),
+                static fn (ReporterFactory $factory): Reporter => $factory->create($logConfig),
                 $this->factories,
             ),
         );

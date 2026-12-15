@@ -70,7 +70,7 @@ final class MakefileTest extends BaseMakefileTestCase
     public function test_it_declares_test_rules(): void
     {
         $testRuleTargets = array_map(
-            static fn (Rule $rule) => $rule->getTarget(),
+            static fn (Rule $rule): string => $rule->getTarget(),
             self::getTestRules(false),
         );
 
@@ -87,7 +87,7 @@ final class MakefileTest extends BaseMakefileTestCase
     public function test_it_declares_docker_test_rules(): void
     {
         $testRuleTargets = array_map(
-            static fn (Rule $rule) => $rule->getTarget(),
+            static fn (Rule $rule): string => $rule->getTarget(),
             self::getTestRules(true),
         );
 
@@ -295,8 +295,8 @@ final class MakefileTest extends BaseMakefileTestCase
     private static function getTestRules(bool $dockerTargets): array
     {
         $filterDockerTarget = $dockerTargets
-            ? static fn (string $target) => str_ends_with($target, '-docker')
-            : static fn (string $target) => !str_ends_with($target, '-docker');
+            ? static fn (string $target): bool => str_ends_with($target, '-docker')
+            : static fn (string $target): bool => !str_ends_with($target, '-docker');
 
         return array_values(
             array_filter(
@@ -335,7 +335,7 @@ final class MakefileTest extends BaseMakefileTestCase
 
         return array_values(
             array_map(
-                static fn (Rule $rule) => $rule->getTarget(),
+                static fn (Rule $rule): string => $rule->getTarget(),
                 $subTestRules,
             ),
         );
@@ -349,7 +349,7 @@ final class MakefileTest extends BaseMakefileTestCase
     private static function getRootTestTargets(array $testRules, int $dashCount): array
     {
         $testTargets = array_map(
-            static fn (Rule $rule) => $rule->getTarget(),
+            static fn (Rule $rule): string => $rule->getTarget(),
             $testRules,
         );
 

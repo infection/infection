@@ -141,7 +141,7 @@ final class ParallelProcessRunnerTest extends TestCase
 
         $queueMock = $this->createMock(ProcessQueue::class);
 
-        /** @var list<string> */
+        /** @var list<string> $callSequence */
         $callSequence = [];
 
         // enqueueFrom should be called before any isEmpty checks

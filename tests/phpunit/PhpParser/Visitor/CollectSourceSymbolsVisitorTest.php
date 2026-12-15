@@ -240,6 +240,7 @@ final class CollectSourceSymbolsVisitorTest extends VisitorTestCase
         //
         $class = new Class_('Outer');
         $class->namespacedName = new Name('App\Outer');
+
         $method = new ClassMethod('run');
         $anonymousClass = new Class_(null);
         $anonymousMethod = new ClassMethod('hidden');

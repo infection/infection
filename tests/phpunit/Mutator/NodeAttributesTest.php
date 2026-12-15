@@ -60,7 +60,7 @@ final class NodeAttributesTest extends TestCase
 
     public static function nodeProvider(): iterable
     {
-        yield 'nominal' => (static function () {
+        yield 'nominal' => (static function (): array {
             $attributes = [
                 'startLine' => 1,
                 'endLine' => 2,
@@ -73,7 +73,10 @@ final class NodeAttributesTest extends TestCase
             $node->setAttributes($attributes);
             $node->setAttribute('origNode', $node);
 
-            return [$node, $attributes];
+            return [
+                $node,
+                $attributes,
+            ];
         })();
 
         yield 'no attributes' => [

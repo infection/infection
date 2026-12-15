@@ -58,6 +58,7 @@ use Infection\Configuration\SourceFilter\SourceFilter;
 use Infection\FileSystem\FileSystem;
 use Infection\FileSystem\Locator\FileOrDirectoryNotFound;
 use Infection\FileSystem\TmpDirProvider;
+use Infection\Framework\Console\Terminal;
 use Infection\Git\Git;
 use Infection\Mutator\ConfigurableMutator;
 use Infection\Mutator\Mutator;
@@ -80,9 +81,8 @@ use Webmozart\Assert\Assert;
 
 /**
  * @internal
- * @final
  */
-class ConfigurationFactory
+final readonly class ConfigurationFactory
 {
     /**
      * Default allowed timeout (on a test basis) in seconds
@@ -92,16 +92,17 @@ class ConfigurationFactory
     private const int DEFAULT_DOTS_PER_ROW = 50;
 
     public function __construct(
-        private readonly TmpDirProvider $tmpDirProvider,
-        private readonly MutatorResolver $mutatorResolver,
-        private readonly MutatorFactory $mutatorFactory,
-        private readonly MutatorParser $mutatorParser,
-        private readonly CiDetectorInterface $ciDetector,
-        private readonly Git $git,
-        private readonly ProjectDirectoryProvider $projectDirectoryProvider,
-        private readonly CpuCoresCountProvider $cpuCoresCountProvider,
-        private readonly PositionalArgumentsClassifier $positionalArgumentsClassifier,
-        private readonly FileSystem $fileSystem,
+        private TmpDirProvider $tmpDirProvider,
+        private MutatorResolver $mutatorResolver,
+        private MutatorFactory $mutatorFactory,
+        private MutatorParser $mutatorParser,
+        private CiDetectorInterface $ciDetector,
+        private Git $git,
+        private ProjectDirectoryProvider $projectDirectoryProvider,
+        private CpuCoresCountProvider $cpuCoresCountProvider,
+        private PositionalArgumentsClassifier $positionalArgumentsClassifier,
+        private FileSystem $fileSystem,
+        private Terminal $terminal,
     ) {
     }
 
@@ -123,6 +124,7 @@ class ConfigurationFactory
         bool $debug,
         bool $withUncovered,
         bool $noProgress,
+        bool $forceProgress,
         ?bool $ignoreMsiWithNoMutations,
         ?float $minMsi,
         ?int $numberOfShownMutations,
@@ -212,7 +214,7 @@ class ConfigurationFactory
             skipInitialTests: $skipInitialTests,
             isDebugEnabled: $debug,
             withUncovered: $withUncovered,
-            noProgress: $this->retrieveNoProgress($noProgress),
+            noProgress: $this->retrieveNoProgress($noProgress, $forceProgress),
             ignoreMsiWithNoMutations: self::retrieveIgnoreMsiWithNoMutations($ignoreMsiWithNoMutations, $schema),
             minMsi: self::retrieveMinMsi($minMsi, $schema),
             numberOfShownMutations: $numberOfShownMutations,
@@ -221,7 +223,7 @@ class ConfigurationFactory
             maxTimeouts: self::retrieveMaxTimeouts($maxTimeouts, $schema),
             msiPrecision: $msiPrecision,
             threadCount: $this->retrieveThreadCount($threadCount, $schema),
-            dotsPerRow: self::retrieveDotsPerRow($dotsPerRow, $schema),
+            dotsPerRow: $this->resolveDotsPerRow($dotsPerRow, $schema),
             isDryRun: $dryRun,
             ignoreSourceCodeMutatorsMap: $ignoreSourceCodeMutatorsMap,
             executeOnlyCoveringTestCases: $executeOnlyCoveringTestCases,
@@ -366,7 +368,7 @@ class ConfigurationFactory
         return implode(
             ' ',
             array_map(
-                static fn ($option): string => '--' . $option,
+                static fn (string $option): string => '--' . $option,
                 explode(' --', ltrim($extraOptions, '-')),
             ),
         );
@@ -379,9 +381,9 @@ class ConfigurationFactory
         return $staticAnalysisToolOptions ?? $schema->staticAnalysisToolOptions;
     }
 
-    private function retrieveNoProgress(bool $noProgress): bool
+    private function retrieveNoProgress(bool $noProgress, bool $forceProgress): bool
     {
-        return $noProgress || $this->ciDetector->isCiDetected();
+        return $noProgress || (!$forceProgress && $this->ciDetector->isCiDetected());
     }
 
     private static function retrieveIgnoreMsiWithNoMutations(
@@ -591,11 +593,15 @@ class ConfigurationFactory
     /**
      * @param positive-int|'max'|null $dotsPerRow
      *
-     * @return positive-int|'max'
+     * @return positive-int
      */
-    private static function retrieveDotsPerRow(string|int|null $dotsPerRow, SchemaConfiguration $schema): int|string
+    private function resolveDotsPerRow(string|int|null $dotsPerRow, SchemaConfiguration $schema): int
     {
-        return $dotsPerRow ?? $schema->dotsPerRow ?? self::DEFAULT_DOTS_PER_ROW;
+        $dotsPerRow ??= $schema->dotsPerRow ?? self::DEFAULT_DOTS_PER_ROW;
+
+        return $dotsPerRow === 'max'
+            ? $this->terminal->getWidth()
+            : $dotsPerRow;
     }
 
     /**

@@ -45,6 +45,7 @@ use Infection\Differ\ChangedLinesRange;
 use Infection\Git\Git;
 use Infection\Tests\Configuration\Schema\SchemaConfigurationBuilder;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -57,6 +58,7 @@ use Symfony\Component\Filesystem\Path;
 
 #[Group('integration')]
 #[CoversClass(GitChangedLinesCommand::class)]
+#[AllowMockObjectsWithoutExpectations]
 final class GitChangedLinesCommandTest extends TestCase
 {
     private const string REFERENCE = 'xyz1234';
@@ -278,7 +280,7 @@ final class GitChangedLinesCommandTest extends TestCase
     private function createCommandTester(Git $git): CommandTester
     {
         $container = Container::create();
-        $container->set(Git::class, static fn () => $git);
+        $container->set(Git::class, static fn (): Git => $git);
         $container->set(SchemaConfiguration::class, self::createSchemaConfiguration(...));
 
         $application = new Application($container);

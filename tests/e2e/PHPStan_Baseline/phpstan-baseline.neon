@@ -1,0 +1,7 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Function foo\(\) should return string but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: src/SourceClass.php

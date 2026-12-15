@@ -273,7 +273,7 @@ final class BasicSourceCollectorTest extends FileSystemTestCase
         $fileInfos = $collector->collect();
 
         $actual = take($fileInfos)
-            ->map(static fn (FinderSplFileInfo $fileInfo) => Path::normalize($fileInfo->getRelativePathname()))
+            ->map(static fn (FinderSplFileInfo $fileInfo): string => Path::normalize($fileInfo->getRelativePathname()))
             ->toList()
         ;
 

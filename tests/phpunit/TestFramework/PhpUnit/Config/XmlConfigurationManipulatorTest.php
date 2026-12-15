@@ -1005,9 +1005,8 @@ final class XmlConfigurationManipulatorTest extends TestCase
         );
 
         set_error_handler(
-            static function (int $type, string $message, string $file, string $line): void {
-                // Silence!
-            },
+            // Silence!
+            static fn (int $type, string $message, string $file, int $line): bool => true,
             E_ALL,
         );
 
@@ -1160,7 +1159,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             $this->assertSame(
                 $initialInternalErrors,
                 $actual,
-                'Schema validation must restore the caller\'s libxml error-handling setting, even when it throws.',
+                "Schema validation must restore the caller's libxml error-handling setting, even when it throws.",
             );
             $this->assertSame(
                 [],

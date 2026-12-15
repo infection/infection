@@ -209,15 +209,17 @@ final class LogicalOr implements Mutator
                 return false;
             }
 
+            // Equivalent mutation: the default arm is unreachable.
+            // @infection-ignore MatchArmRemoval
             return (match ("{$leftSigil}::{$rightSigil}") {
-                '<::>' => static fn () => $valueRight < $valueLeft, // a<5 && a>7; 7<a<5; 7<5;
-                '<::>=' => static fn () => $valueRight < $valueLeft, // a<5 && a>=7; 7<=a<5; 7<5;
-                '<=::>=' => static fn () => $valueRight <= $valueLeft, // a<=5 && a>=7; 7<=a<=5; 7<=5;
-                '<=::>' => static fn () => $valueRight < $valueLeft, // a<=5 && a>7; 7<a<=5; 7<5;
-                '>::<' => static fn () => $valueRight > $valueLeft, // a>5 && a<7; 7>a>5; 7>5;
-                '>::<=' => static fn () => $valueRight > $valueLeft, // a>5 && a<=7; 7>=a>5; 7>5;
-                '>=::<=' => static fn () => $valueRight >= $valueLeft, // a>=5 && a<=7; 7>=a>=5; 7>=5;
-                '>=::<' => static fn () => $valueRight > $valueLeft, // a>=5 && a<7; 7>a>=5; 7>5;
+                '<::>' => static fn (): bool => $valueRight < $valueLeft, // a<5 && a>7; 7<a<5; 7<5;
+                '<::>=' => static fn (): bool => $valueRight < $valueLeft, // a<5 && a>=7; 7<=a<5; 7<5;
+                '<=::>=' => static fn (): bool => $valueRight <= $valueLeft, // a<=5 && a>=7; 7<=a<=5; 7<=5;
+                '<=::>' => static fn (): bool => $valueRight < $valueLeft, // a<=5 && a>7; 7<a<=5; 7<5;
+                '>::<' => static fn (): bool => $valueRight > $valueLeft, // a>5 && a<7; 7>a>5; 7>5;
+                '>::<=' => static fn (): bool => $valueRight > $valueLeft, // a>5 && a<=7; 7>=a>5; 7>5;
+                '>=::<=' => static fn (): bool => $valueRight >= $valueLeft, // a>=5 && a<=7; 7>=a>=5; 7>=5;
+                '>=::<' => static fn (): bool => $valueRight > $valueLeft, // a>=5 && a<7; 7>a>=5; 7>5;
                 default => throw new LogicException("This is an unreachable statement, sigils found: {$leftSigil}::{$rightSigil}"),
             })();
         }

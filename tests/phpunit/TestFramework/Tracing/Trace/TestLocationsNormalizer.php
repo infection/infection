@@ -50,7 +50,7 @@ final class TestLocationsNormalizer
     use CannotBeInstantiated;
 
     /**
-     * @param TestLocations[]|TestLocation[] $value
+     * @param iterable<TestLocations|TestLocation> $value
      *
      * @return array<string|int, mixed>
      */

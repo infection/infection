@@ -146,7 +146,8 @@ final readonly class StrykerHtmlReportBuilder
 
         $usedTests = [];
 
-        $uniqueTests = array_reduce($allTests, static function (array $carry, TestLocation $testLocation) use (&$usedTests) {
+        /** @var list<TestLocation> $uniqueTests */
+        $uniqueTests = array_reduce($allTests, static function (array $carry, TestLocation $testLocation) use (&$usedTests): array {
             $key = $testLocation->getMethod();
 
             if (!array_key_exists($key, $usedTests)) {
@@ -215,8 +216,6 @@ final readonly class StrykerHtmlReportBuilder
             Assert::isInstanceOf($result, MutantExecutionResult::class);
 
             $originalCode = file_get_contents($path);
-
-            Assert::string($originalCode);
 
             $files[$relativePath] = [
                 'language' => 'php',

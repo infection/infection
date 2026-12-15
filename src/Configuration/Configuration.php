@@ -45,16 +45,14 @@ use Infection\Configuration\SourceFilter\SourceFilter;
 use Infection\Mutator\Mutator;
 use Infection\StaticAnalysis\StaticAnalysisToolTypes;
 use Infection\TestFramework\TestFrameworkTypes;
-use function is_string;
 use function ltrim;
 use PhpParser\Node;
 use Webmozart\Assert\Assert;
 
 /**
  * @internal
- * @final
  */
-readonly class Configuration
+final readonly class Configuration
 {
     private const array LOG_VERBOSITY = [
         'all',
@@ -67,7 +65,7 @@ readonly class Configuration
      * @param array<string, array<int, string>> $ignoreSourceCodeMutatorsMap
      * @param list<non-empty-string> $mutantIds
      * @param positive-int $threadCount
-     * @param positive-int|'max' $dotsPerRow
+     * @param positive-int $dotsPerRow
      * @param non-empty-string $configurationPathname
      * @param non-empty-string $projectDirectory Absolute path.
      */
@@ -102,7 +100,7 @@ readonly class Configuration
         public ?int $maxTimeouts,
         public int $msiPrecision,
         public int $threadCount,
-        public int|string $dotsPerRow,
+        public int $dotsPerRow,
         public bool $isDryRun,
         public array $ignoreSourceCodeMutatorsMap,
         public bool $executeOnlyCoveringTestCases,
@@ -120,12 +118,7 @@ readonly class Configuration
         Assert::nullOrOneOf($staticAnalysisTool, StaticAnalysisToolTypes::getTypes());
         Assert::nullOrGreaterThanEq($minMsi, 0.);
         Assert::greaterThanEq($threadCount, 0);
-
-        if (is_string($dotsPerRow)) {
-            Assert::same($dotsPerRow, 'max');
-        } else {
-            Assert::greaterThanEq($dotsPerRow, 1);
-        }
+        Assert::greaterThanEq($dotsPerRow, 1);
     }
 
     public function isStaticAnalysisEnabled(): bool
@@ -156,7 +149,7 @@ readonly class Configuration
     private function parseStaticAnalysisToolOptions(string $extraOptions): array
     {
         return array_map(
-            static fn ($option): string => '--' . $option,
+            static fn (string $option): string => '--' . $option,
             explode(' --', ltrim($extraOptions, '-')),
         );
     }

@@ -65,7 +65,7 @@ final class ConfigurableTestFrameworkFactoryTest extends TestCase
     public static function provideUnconfiguredOperation(): iterable
     {
         yield 'create test framework' => [
-            static fn (self $test) => $test->createTestFramework(),
+            static fn (self $test): TestFramework => $test->createTestFramework(),
         ];
 
         yield 'get adapter name' => [ConfigurableTestFrameworkFactory::getAdapterName(...)];

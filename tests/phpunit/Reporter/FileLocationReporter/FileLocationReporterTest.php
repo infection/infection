@@ -82,8 +82,8 @@ final class FileLocationReporterTest extends TestCase
 
     public static function reporterProvider(): iterable
     {
-        $nullReporterFactory = static fn () => new InvokableReporter();
-        $helloWorldReporterFactory = static fn (OutputInterface $output) => new InvokableReporter(
+        $nullReporterFactory = static fn (): InvokableReporter => new InvokableReporter();
+        $helloWorldReporterFactory = static fn (OutputInterface $output): InvokableReporter => new InvokableReporter(
             static fn () => $output->writeln('Hello world!'),
         );
 
@@ -143,7 +143,7 @@ final class FileLocationReporterTest extends TestCase
         ];
 
         yield 'one file reporter when all the mutations are shown' => [
-            static fn () => new FileReporter(
+            static fn (): FileReporter => new FileReporter(
                 '/path/to/report.txt',
                 new DummyFileSystem(),
                 new DummyLineMutationTestingResultsReporter([]),
@@ -159,7 +159,7 @@ final class FileLocationReporterTest extends TestCase
         ];
 
         yield 'one file reporter when no mutations are shown' => [
-            static fn () => new FileReporter(
+            static fn (): FileReporter => new FileReporter(
                 '/path/to/report.txt',
                 new DummyFileSystem(),
                 new DummyLineMutationTestingResultsReporter([]),
@@ -175,7 +175,7 @@ final class FileLocationReporterTest extends TestCase
         ];
 
         yield 'one file reporter when some mutations are shown' => [
-            static fn () => new FileReporter(
+            static fn (): FileReporter => new FileReporter(
                 '/path/to/report.txt',
                 new DummyFileSystem(),
                 new DummyLineMutationTestingResultsReporter([]),
@@ -191,7 +191,7 @@ final class FileLocationReporterTest extends TestCase
         ];
 
         yield 'one file reporter with a relative path' => [
-            static fn () => new FileReporter(
+            static fn (): FileReporter => new FileReporter(
                 'relative-path/to/report.txt',
                 new DummyFileSystem(),
                 new DummyLineMutationTestingResultsReporter([]),
@@ -207,7 +207,7 @@ final class FileLocationReporterTest extends TestCase
         ];
 
         yield 'nominal' => [
-            static fn (OutputInterface $output) => new FederatedReporter(
+            static fn (OutputInterface $output): FederatedReporter => new FederatedReporter(
                 new InvokableReporter(
                     static fn () => $output->writeln('DecoratedReporter #1'),
                 ),

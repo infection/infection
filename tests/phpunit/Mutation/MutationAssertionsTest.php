@@ -79,7 +79,7 @@ final class MutationAssertionsTest extends TestCase
         ];
 
         yield 'equal but different states' => [
-            (static function () {
+            (static function (): Mutation {
                 $mutation = MutationBuilder::withCompleteTestData()->build();
 
                 self::fetchLazyState($mutation);

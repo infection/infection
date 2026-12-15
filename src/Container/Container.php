@@ -41,7 +41,6 @@ use Closure;
 use DIContainer\Container as DIContainer;
 use function dirname;
 use Infection\CI\MemoizedCiDetector;
-use Infection\CI\NullCiDetector;
 use Infection\Configuration\Configuration;
 use Infection\Configuration\ConfigurationFactory;
 use Infection\Configuration\ProjectDirectoryProvider\ChainProjectDirectoryProvider;
@@ -93,6 +92,7 @@ use Infection\FileSystem\Locator\FileOrDirectoryNotFound;
 use Infection\FileSystem\Locator\RootsFileLocator;
 use Infection\FileSystem\Locator\RootsFileOrDirectoryLocator;
 use Infection\FileSystem\ProjectDirProvider;
+use Infection\Framework\Console\Terminal;
 use Infection\Git\CiAwareGit;
 use Infection\Git\CommandLineGit;
 use Infection\Git\Git;
@@ -197,6 +197,8 @@ use Webmozart\Assert\Assert;
 
 /**
  * @internal
+ *
+ * @mago-ignore analysis:unhandled-thrown-type
  */
 final class Container extends DIContainer
 {
@@ -280,7 +282,7 @@ final class Container extends DIContainer
     {
         $container = new self([
             IndexXmlCoverageParser::class => IndexXmlCoverageParserBuilder::class,
-            Tracer::class => static fn (self $container) => new TraceProviderAdapterTracer(
+            Tracer::class => static fn (self $container): TraceProviderAdapterTracer => new TraceProviderAdapterTracer(
                 $container->getTraceProvider(),
             ),
             TraceProvider::class => static fn (self $container): TraceProvider => new CoveredTraceProvider(
@@ -292,7 +294,7 @@ final class Container extends DIContainer
                 $container->getIndexXmlCoverageParser(),
                 $container->getXmlCoverageParser(),
             ),
-            IndexXmlCoverageLocator::class => static fn (self $container) => IndexXmlCoverageLocator::create(
+            IndexXmlCoverageLocator::class => static fn (self $container): IndexXmlCoverageLocator => IndexXmlCoverageLocator::create(
                 $container->getFileSystem(),
                 $container->getConfiguration()->coveragePath,
             ),
@@ -379,7 +381,7 @@ final class Container extends DIContainer
                 [$container->getProjectDir()],
                 $container->getFileSystem(),
             ),
-            JUnitReportLocator::class => static fn (self $container) => JUnitReportLocator::create(
+            JUnitReportLocator::class => static fn (self $container): JUnitReportLocator => JUnitReportLocator::create(
                 $container->getFileSystem(),
                 $container->getConfiguration()->coveragePath,
             ),
@@ -471,7 +473,7 @@ final class Container extends DIContainer
                 $container->getConfiguration()->threadCount,
                 $container->getOutput(),
             ),
-            NodeTraverserFactory::class => static fn (self $container) => new NodeTraverserFactory(
+            NodeTraverserFactory::class => static fn (self $container): NodeTraverserFactory => new NodeTraverserFactory(
                 $container->getSourceLineMatcher(),
                 $container->getLineRangeCalculator(),
                 $container->getConfiguration()->mutateOnlyCoveredCode(),
@@ -575,7 +577,7 @@ final class Container extends DIContainer
                 $container->getTestFramework(),
                 $container->get(MemoizedTestFileDataProvider::class),
             ),
-            StaticAnalysisTestFramework::class => static fn (self $container) => $container->getStaticAnalysisToolFactory()->create(
+            StaticAnalysisTestFramework::class => static fn (self $container): StaticAnalysisTestFramework => $container->getStaticAnalysisToolFactory()->create(
                 $container->getConfiguration()->staticAnalysisTool,
                 $container->getConfiguration()->processTimeout,
             ),
@@ -625,6 +627,7 @@ final class Container extends DIContainer
                 );
             },
             MemoizedComposerExecutableFinder::class => static fn (): ComposerExecutableFinder => new MemoizedComposerExecutableFinder(new ConcreteComposerExecutableFinder()),
+            CiDetector::class => MemoizedCiDetector::class,
             ShellCommandRunner::class => SymfonyProcessShellCommandRunner::class,
             Git::class => static fn (self $container): Git => new CiAwareGit(
                 new CommandLineGit(
@@ -669,6 +672,7 @@ final class Container extends DIContainer
                 $container->getOutput(),
                 $container->get(TeamCity::class),
                 $container->getConfiguration()->configurationPathname,
+                $container->get(Terminal::class),
             ),
             ProjectDirectoryProvider::class => static fn (self $container): ProjectDirectoryProvider => new ChainProjectDirectoryProvider(
                 new EnvironmentVariableBasedProjectDirectoryProvider(
@@ -759,11 +763,6 @@ final class Container extends DIContainer
         }
 
         $clone->offsetSet(
-            CiDetector::class,
-            static fn (): CiDetector => $forceProgress ? new NullCiDetector() : new MemoizedCiDetector(),
-        );
-
-        $clone->offsetSet(
             LoggerInterface::class,
             static fn (): LoggerInterface => $logger,
         );
@@ -808,6 +807,7 @@ final class Container extends DIContainer
                 debug: $debug,
                 withUncovered: $withUncovered,
                 noProgress: $noProgress,
+                forceProgress: $forceProgress,
                 ignoreMsiWithNoMutations: $ignoreMsiWithNoMutations,
                 minMsi: $minMsi,
                 numberOfShownMutations: $numberOfShownMutations,

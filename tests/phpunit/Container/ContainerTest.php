@@ -51,6 +51,7 @@ use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\WithEnvironmentVariable;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\LogLevel;
@@ -138,6 +139,18 @@ final class ContainerTest extends TestCase
         foreach ($traces as $trace) {
             $this->fail();
         }
+    }
+
+    #[WithEnvironmentVariable('GITHUB_ACTIONS', 'true')]
+    public function test_it_keeps_automatic_github_annotations_when_progress_is_forced(): void
+    {
+        $configuration = Container::create()
+            ->withValues(new NullLogger(), new NullOutput(), forceProgress: true)
+            ->getConfiguration()
+        ;
+
+        $this->assertFalse($configuration->noProgress);
+        $this->assertTrue($configuration->logs->getUseGitHubAnnotationsLogger());
     }
 
     public function test_it_provides_a_friendly_error_when_attempting_to_configure_it_with_both_no_progress_and_force_progress(): void
@@ -355,7 +368,7 @@ final class ContainerTest extends TestCase
      * @template T of object
      *
      * @param class-string<T> $id
-     * @phpstan-return ?T
+     * @return ?T
      */
     private static function createService(Container $container, string $id): ?object
     {

@@ -85,6 +85,7 @@ final class DescribeCommandTest extends TestCase
         $tester = new CommandTester($app->find('describe'));
 
         $tester->setInputs(['FalseValue']);
+
         $result = $tester->execute([]);
         $this->assertSame(0, $result);
 

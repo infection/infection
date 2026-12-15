@@ -1,0 +1,8 @@
+version = "1"
+
+[source]
+workspace = "."
+paths = ["src/"]
+
+[analyzer]
+baseline = "baseline.toml"

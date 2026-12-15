@@ -48,7 +48,7 @@ final readonly class InvokableReporter implements Reporter
     public function __construct(
         ?Closure $report = null,
     ) {
-        $this->report = $report ?? static fn () => null;
+        $this->report = $report ?? static fn (): null => null;
     }
 
     public function report(): void

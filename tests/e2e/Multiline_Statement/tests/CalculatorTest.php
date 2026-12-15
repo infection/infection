@@ -4,7 +4,7 @@ namespace MultilineStatement;
 
 use PHPUnit\Framework\TestCase;
 
-class CalculatorTest extends TestCase
+final class CalculatorTest extends TestCase
 {
     /** @var Calculator */
     private $calculator;
@@ -15,42 +15,42 @@ class CalculatorTest extends TestCase
         $this->calculator = new Calculator();
     }
 
-    public function testCalculateInMultipleLines()
+    public function testCalculateInMultipleLines(): void
     {
         $result = $this->calculator->calculateInMultipleLines(110);
 
         $this->assertGreaterThanOrEqual(110., $result);
     }
 
-    public function testCalculateInMultipleLinesCustom()
+    public function testCalculateInMultipleLinesCustom(): void
     {
         $result = $this->calculator->calculateInMultipleLines(110, 200, 300);
 
         $this->assertSame(165., $result);
     }
 
-    public function testCalculateInSingleLine()
+    public function testCalculateInSingleLine(): void
     {
         $result = $this->calculator->calculateInSingleLine(110);
 
         $this->assertGreaterThanOrEqual(110., $result);
     }
 
-    public function testCalculateInMultipleLinesFloat()
+    public function testCalculateInMultipleLinesFloat(): void
     {
         $result = $this->calculator->calculateInMultipleLines(10.5);
 
         $this->assertSame(10.5, $result);
     }
 
-    public function testCalculateInSingleLineFloat()
+    public function testCalculateInSingleLineFloat(): void
     {
         $result = $this->calculator->calculateInSingleLine(10.5);
 
         $this->assertSame(10.5, $result);
     }
 
-    public function testCalculationsAreTheSame()
+    public function testCalculationsAreTheSame(): void
     {
         $value = 100;
 

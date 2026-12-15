@@ -51,7 +51,7 @@ use PhpParser\Node;
  *
  * @implements ConfigurableMutator<Node\Expr\FuncCall>
  */
-final class BCMath implements ConfigurableMutator
+final readonly class BCMath implements ConfigurableMutator
 {
     use GetConfigClassName;
     use GetMutatorName;
@@ -208,7 +208,7 @@ final class BCMath implements ConfigurableMutator
     }
 
     /**
-     * @phpstan-param class-string<Node\Expr\BinaryOp> $operator
+     * @param class-string<Node\Expr\BinaryOp> $operator
      *
      * @return Closure(Node\Expr\FuncCall): iterable<Node\Expr\BinaryOp>
      */

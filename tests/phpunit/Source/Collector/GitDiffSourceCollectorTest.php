@@ -137,7 +137,7 @@ final class GitDiffSourceCollectorTest extends TestCase
 
         $expected = NoSourceFound::noSourceFileFoundForGitDiff('AM', 'main', $previous);
 
-        $actual = $this->expectToThrow(static fn () => $collector->collect());
+        $actual = $this->expectToThrow(static fn (): array => $collector->collect());
 
         $this->assertEquals($expected, $actual);
         $this->assertSame($previous, $actual->getPrevious());

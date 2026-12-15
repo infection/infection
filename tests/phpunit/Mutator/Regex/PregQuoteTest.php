@@ -207,7 +207,7 @@ final class PregQuoteTest extends BaseMutatorTestCase
             ),
         ];
 
-        yield 'It does not mutate when the function name can\'t be determined' => [
+        yield "It does not mutate when the function name can't be determined" => [
             self::wrapCodeInMethod(
                 <<<'PHP'
                     $a = $method($foo->bar(), '/');

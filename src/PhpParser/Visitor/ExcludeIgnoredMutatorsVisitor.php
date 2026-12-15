@@ -127,7 +127,7 @@ final class ExcludeIgnoredMutatorsVisitor extends NodeVisitorAbstract
 
         return take($comments)
             ->map(self::findAnnotationsInComment(...))
-            ->map(fn (string $names) => $this->parseMutatorNames($node, $names))
+            ->map(fn (string $names): Generator => $this->parseMutatorNames($node, $names))
             ->toList()
         ;
     }
