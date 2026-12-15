@@ -42,7 +42,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use function Safe\set_include_path;
-use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Filesystem\Path;
 
 #[Group('integration')]
@@ -53,8 +52,9 @@ final class PathReplacerTest extends TestCase
     public function test_it_replaces_relative_path_with_absolute_path(
         string $originalPath,
         string $expectedPath,
+        string $directorySeparator = '/',
     ): void {
-        $pathReplacer = new PathReplacer(new Filesystem(), '/project/config');
+        $pathReplacer = new PathReplacer('/project/config', $directorySeparator);
         $node = new DOMText($originalPath);
 
         $pathReplacer->replaceInNode($node);
@@ -70,14 +70,11 @@ final class PathReplacerTest extends TestCase
 
         yield 'baseline in a hidden directory' => ['.phpunit/baseline.xml', '/project/config/.phpunit/baseline.xml'];
 
-        // TODO Preserve the dot segments.
-        yield 'leading dot' => ['./autoload.php', '/project/config/autoload.php'];
+        yield 'leading dot' => ['./autoload.php', '/project/config/./autoload.php'];
 
-        // TODO Preserve the dot segments.
-        yield 'consecutive dot segments' => ['././tests', '/project/config/./tests'];
+        yield 'consecutive dot segments' => ['././tests', '/project/config/././tests'];
 
-        // TODO Preserve the dot segments.
-        yield 'embedded dot' => ['src/./Foo', '/project/config/src/Foo'];
+        yield 'embedded dot' => ['src/./Foo', '/project/config/src/./Foo'];
 
         yield 'trailing dot' => ['src/.', '/project/config/src/.'];
 
@@ -87,25 +84,41 @@ final class PathReplacerTest extends TestCase
 
         yield 'potential symlink before parent segment' => ['link/../tests', '/project/config/link/../tests'];
 
-        // TODO Preserve the dot segments.
-        yield 'glob' => ['./*Bundle', '/project/config/*Bundle'];
+        yield 'glob' => ['./*Bundle', '/project/config/./*Bundle'];
 
         yield 'glob in sibling directory' => ['../packages/*/tests', '/project/config/../packages/*/tests'];
 
-        // TODO Preserve the dot segments.
-        yield 'surrounding whitespace' => ["\t./tests\n", '/project/config/tests'];
+        yield 'surrounding whitespace' => ["\t./tests\n", '/project/config/./tests'];
 
         yield 'absolute file' => ['/autoload.php', '/autoload.php'];
 
         yield 'absolute stream URI' => ['phar://app.phar/autoload.php', 'phar://app.phar/autoload.php'];
 
-        // TODO Trim absolute paths.
-        yield 'absolute path with whitespace' => ["\t/tests\n", "\t/tests\n"];
+        yield 'absolute path with whitespace' => ["\t/tests\n", '/tests'];
 
-        if (!(new Filesystem())->isAbsolutePath('\\autoload.php')) {
-            // TODO Preserve the leading backslash on Unix.
-            yield 'relative path starting with a backslash' => ['\\autoload.php', '/project/config/autoload.php'];
-        }
+        yield 'single-letter stream scheme' => ['x://tests', 'x://tests'];
+
+        yield 'leading backslash on Unix' => ['\\autoload.php', '/project/config/\\autoload.php'];
+
+        yield 'Windows drive on Unix' => ['C:/tests', '/project/config/C:/tests'];
+
+        yield 'relative path on Windows' => ['tests/Unit', '/project/config\\tests/Unit', '\\'];
+
+        yield 'Windows root' => ['\\tests', '\\tests', '\\'];
+
+        yield 'Windows network share' => ['\\\\server\\tests', '\\\\server\\tests', '\\'];
+
+        yield 'Windows drive root' => ['C:\\', 'C:\\', '\\'];
+
+        yield 'Windows drive with backslashes' => ['C:\\tests', 'C:\\tests', '\\'];
+
+        yield 'Windows drive with slashes' => ['c:/tests', 'c:/tests', '\\'];
+
+        yield 'Windows drive-relative path' => ['C:tests', '/project/config\\C:tests', '\\'];
+
+        yield 'Windows drive without a path' => ['C:', '/project/config\\C:', '\\'];
+
+        yield 'empty path on Windows' => ['', '/project/config\\', '\\'];
     }
 
     #[DataProvider('includePathProvider')]
@@ -115,7 +128,7 @@ final class PathReplacerTest extends TestCase
         string $expectedFile,
     ): void {
         $fixtures = Path::canonicalize(__DIR__ . '/../../../../Fixtures/ConfigLocator');
-        $replacer = new PathReplacer(new Filesystem(), $fixtures . '/XmlFile');
+        $replacer = new PathReplacer($fixtures . '/XmlFile');
         $node = new DOMText($file);
         $previousIncludePath = set_include_path($fixtures . '/BothXmlAndDist');
 

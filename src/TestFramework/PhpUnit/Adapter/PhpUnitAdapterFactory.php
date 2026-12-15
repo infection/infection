@@ -37,6 +37,7 @@ namespace Infection\TestFramework\PhpUnit\Adapter;
 
 use function array_map;
 use function array_values;
+use function dirname;
 use Infection\CannotBeInstantiated;
 use Infection\Config\ValueProvider\PCOVDirectoryProvider;
 use Infection\Configuration\Configuration;
@@ -105,7 +106,7 @@ final class PhpUnitAdapterFactory implements TestFrameworkFactory
         $testFrameworkConfigContent = $fileSystem->readFile($testFrameworkConfigPath);
 
         $configManipulator = new XmlConfigurationManipulator(
-            new PathReplacer($fileSystem, $testFrameworkConfigDir),
+            new PathReplacer(dirname($testFrameworkConfigPath)),
             $testFrameworkConfigDir,
         );
 
