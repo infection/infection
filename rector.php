@@ -188,6 +188,10 @@ $config = RectorConfig::configure()
         SimplifyUselessVariableRector::class => [
             __DIR__ . '/src/StaticAnalysis/StaticAnalysisToolTypes.php',
         ],
+        UseClassKeywordForClassNameResolutionRector::class => [
+            // Keep the generated PHP code readable as a single string.
+            __DIR__ . '/src/TestFramework/PhpUnit/Config/Builder/MutationConfigBuilder.php',
+        ],
     ])
 ;
 
