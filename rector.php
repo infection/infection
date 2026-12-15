@@ -56,6 +56,7 @@ use Rector\Php81\Rector\Property\ReadOnlyPropertyRector;
 use Rector\PHPUnit\CodeQuality\Rector\ClassMethod\AddInstanceofAssertForNullableInstanceRector;
 use Rector\PHPUnit\CodeQuality\Rector\ClassMethod\DataProviderArrayItemsNewLinedRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertCompareOnCountableWithMethodToAssertCountRector;
+use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertComparisonToSpecificMethodRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertEmptyNullableObjectToAssertInstanceofRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\MergeWithCallableAndWillReturnRector;
 use Rector\PHPUnit\PHPUnit120\Rector\Class_\AllowMockObjectsForDataProviderRector;
@@ -146,6 +147,10 @@ $config = RectorConfig::configure()
         ],
         ExplicitNullableObjectInstanceRector::class,
         AssertCompareOnCountableWithMethodToAssertCountRector::class,
+        AssertComparisonToSpecificMethodRector::class => [
+            // The e2e fixtures use various PHPUnit versions and their asserts are written on purpose.
+            __DIR__ . '/tests/e2e/',
+        ],
         AssertEmptyNullableObjectToAssertInstanceofRector::class,
         CountArrayToEmptyArrayComparisonRector::class => [
             // Keep cosmetic differences from the vendored sebastian/diff implementation to a minimum.
