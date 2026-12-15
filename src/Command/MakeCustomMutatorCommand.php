@@ -42,6 +42,7 @@ use function Safe\file_get_contents;
 use function Safe\getcwd;
 use function sprintf;
 use function str_replace;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -52,6 +53,7 @@ use function ucfirst;
 /**
  * @internal
  */
+#[AsCommand(name: 'make:mutator', description: 'Creates a custom mutator')]
 final class MakeCustomMutatorCommand extends BaseCommand
 {
     private const string MUTATOR_NAME_ARGUMENT = 'Mutator name';
@@ -59,8 +61,6 @@ final class MakeCustomMutatorCommand extends BaseCommand
     protected function configure(): void
     {
         $this
-            ->setName('make:mutator')
-            ->setDescription('Creates a custom mutator')
             ->addArgument(self::MUTATOR_NAME_ARGUMENT, InputArgument::REQUIRED)
         ;
     }

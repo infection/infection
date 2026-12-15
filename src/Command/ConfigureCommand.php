@@ -63,6 +63,7 @@ use function Safe\json_encode;
 use function sprintf;
 use stdClass;
 use function str_starts_with;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Helper\FormatterHelper;
 use Symfony\Component\Console\Helper\QuestionHelper;
 use Symfony\Component\Console\Input\InputOption;
@@ -70,6 +71,7 @@ use Symfony\Component\Console\Input\InputOption;
 /**
  * @internal
  */
+#[AsCommand(name: 'configure', description: 'Create Infection config')]
 final class ConfigureCommand extends BaseCommand
 {
     public const string NONINTERACTIVE_MODE_ERROR = 'Infection config generator requires an interactive mode.';
@@ -85,8 +87,6 @@ final class ConfigureCommand extends BaseCommand
     protected function configure(): void
     {
         $this
-            ->setName('configure')
-            ->setDescription('Create Infection config')
             ->addOption(
                 self::OPTION_TEST_FRAMEWORK,
                 null,
