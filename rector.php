@@ -185,6 +185,10 @@ $config = RectorConfig::configure()
         SimplifyIfReturnBoolRector::class => [
             __DIR__ . '/src/Process/OriginalPhpProcess.php',
         ],
+        SimplifyQuoteEscapeRector::class => [
+            // Keep the quote pairs written in the same style.
+            __DIR__ . '/src/TestFramework/PhpUnit/CommandLine/TestFrameworkExtraArgs.php',
+        ],
         SimplifyUselessVariableRector::class => [
             __DIR__ . '/src/StaticAnalysis/StaticAnalysisToolTypes.php',
         ],
