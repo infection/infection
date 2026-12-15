@@ -40,6 +40,8 @@ use Rector\CodeQuality\Rector\FunctionLike\SimplifyUselessVariableRector;
 use Rector\CodeQuality\Rector\If_\ExplicitNullableObjectInstanceRector;
 use Rector\CodeQuality\Rector\If_\SimplifyIfReturnBoolRector;
 use Rector\CodeQuality\Rector\Include_\AbsolutizeRequireAndIncludePathRector;
+use Rector\CodingStyle\Rector\String_\SimplifyQuoteEscapeRector;
+use Rector\CodingStyle\Rector\String_\UseClassKeywordForClassNameResolutionRector;
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedConstructorParamRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPrivateMethodParameterRector;
@@ -54,9 +56,12 @@ use Rector\Php81\Rector\Property\ReadOnlyPropertyRector;
 use Rector\PHPUnit\CodeQuality\Rector\ClassMethod\AddInstanceofAssertForNullableInstanceRector;
 use Rector\PHPUnit\CodeQuality\Rector\ClassMethod\DataProviderArrayItemsNewLinedRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertCompareOnCountableWithMethodToAssertCountRector;
+use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertComparisonToSpecificMethodRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertEmptyNullableObjectToAssertInstanceofRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\MergeWithCallableAndWillReturnRector;
+use Rector\PHPUnit\PHPUnit120\Rector\Class_\AllowMockObjectsForDataProviderRector;
 use Rector\Privatization\Rector\ClassMethod\PrivatizeFinalClassMethodRector;
+use Rector\Privatization\Rector\MethodCall\PrivatizeLocalGetterToPropertyRector;
 use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddReturnTypeDeclarationBasedOnParentClassMethodRector;
 use Rector\TypeDeclaration\Rector\Property\TypedPropertyFromAssignsRector;
@@ -70,6 +75,7 @@ use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\AddReturnDocblockForArray
 use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\AddReturnDocblockForCommonObjectDenominatorRector;
 use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\AddReturnDocblockForJsonArrayRector;
 use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\DocblockGetterReturnArrayFromPropertyDocblockVarRector;
+use Rector\TypeDeclarationDocblocks\Rector\Property\MergePhpstanDocTagIntoNativeRector;
 
 $skippedPaths = [
     __DIR__ . '/src/PhpParser/NodeDumper/NodeDumper.php',
@@ -108,15 +114,20 @@ $config = RectorConfig::configure()
         AddReturnDocblockForCommonObjectDenominatorRector::class,
         AddReturnDocblockForJsonArrayRector::class,
         AddParamArrayDocblockFromDimFetchAccessRector::class,
+        AllowMockObjectsForDataProviderRector::class,
         ClassMethodArrayDocblockParamFromLocalCallsRector::class,
         CountArrayToEmptyArrayComparisonRector::class,
         DocblockGetterReturnArrayFromPropertyDocblockVarRector::class,
         DocblockVarArrayFromGetterReturnRector::class,
         DocblockVarArrayFromPropertyDefaultsRector::class,
         DocblockVarFromParamDocblockInConstructorRector::class,
+        MergePhpstanDocTagIntoNativeRector::class,
         PrivatizeFinalClassMethodRector::class,
         PrivatizeFinalClassPropertyRector::class,
+        PrivatizeLocalGetterToPropertyRector::class,
+        SimplifyQuoteEscapeRector::class,
         TypedPropertyFromAssignsRector::class,
+        UseClassKeywordForClassNameResolutionRector::class,
         VarTagOnParameterToParamTagRector::class,
     ])
     ->withConfiguredRule(
@@ -136,6 +147,10 @@ $config = RectorConfig::configure()
         ],
         ExplicitNullableObjectInstanceRector::class,
         AssertCompareOnCountableWithMethodToAssertCountRector::class,
+        AssertComparisonToSpecificMethodRector::class => [
+            // The e2e fixtures use various PHPUnit versions and their asserts are written on purpose.
+            __DIR__ . '/tests/e2e/',
+        ],
         AssertEmptyNullableObjectToAssertInstanceofRector::class,
         CountArrayToEmptyArrayComparisonRector::class => [
             // Keep cosmetic differences from the vendored sebastian/diff implementation to a minimum.
@@ -175,8 +190,16 @@ $config = RectorConfig::configure()
         SimplifyIfReturnBoolRector::class => [
             __DIR__ . '/src/Process/OriginalPhpProcess.php',
         ],
+        SimplifyQuoteEscapeRector::class => [
+            // Keep the quote pairs written in the same style.
+            __DIR__ . '/src/TestFramework/PhpUnit/CommandLine/TestFrameworkExtraArgs.php',
+        ],
         SimplifyUselessVariableRector::class => [
             __DIR__ . '/src/StaticAnalysis/StaticAnalysisToolTypes.php',
+        ],
+        UseClassKeywordForClassNameResolutionRector::class => [
+            // Keep the generated PHP code readable as a single string.
+            __DIR__ . '/src/TestFramework/PhpUnit/Config/Builder/MutationConfigBuilder.php',
         ],
     ])
 ;
