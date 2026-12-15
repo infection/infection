@@ -35,15 +35,17 @@ declare(strict_types=1);
 
 namespace Infection\TestFramework\PhpUnit\Config\Path;
 
+use const DIRECTORY_SEPARATOR;
 use DOMNameSpaceNode;
 use DOMNode;
 use function is_file;
-use function ltrim;
 use Safe\Exceptions\StreamException;
+use function Safe\preg_match;
 use function Safe\stream_resolve_include_path;
-use function sprintf;
-use function str_replace;
-use Symfony\Component\Filesystem\Filesystem;
+use function str_contains;
+use function str_starts_with;
+use function strlen;
+use function substr;
 use function trim;
 
 /**
@@ -51,9 +53,11 @@ use function trim;
  */
 final readonly class PathReplacer
 {
+    private const int WINDOWS_DRIVE_PREFIX_LENGTH = 3;
+
     public function __construct(
-        private Filesystem $filesystem,
-        private string $phpUnitConfigDir = '',
+        private string $phpUnitConfigDir,
+        private string $directorySeparator = DIRECTORY_SEPARATOR,
     ) {
     }
 
@@ -63,24 +67,53 @@ final readonly class PathReplacer
      */
     public function replaceInNode(DOMNameSpaceNode|DOMNode $domElement, bool $useIncludePath = false): void
     {
-        $path = trim((string) $domElement->nodeValue);
+        $domElement->nodeValue = $this->toAbsolutePath(
+            (string) $domElement->nodeValue,
+            $useIncludePath,
+        );
+    }
 
-        if (!$this->filesystem->isAbsolutePath($path)) {
-            $newPath = sprintf(
-                '%s/%s',
-                $this->phpUnitConfigDir,
-                ltrim($path, '\/'),
-            );
+    /**
+     * Adapted from PHPUnit 13.3.0, Copyright (c) 2001-2026, Sebastian Bergmann (BSD 3-Clause).
+     * https://github.com/sebastianbergmann/phpunit/blob/13.3.0/src/TextUI/Configuration/Xml/Loader.php#L285-L312
+     *
+     * Preserve path segments because PHPUnit compares explicit test file paths as strings.
+     */
+    private function toAbsolutePath(string $path, bool $useIncludePath): string
+    {
+        $path = trim($path);
 
-            // remove all occurrences of "/./". realpath can't be used because of glob patterns
-            $newPath = str_replace('/./', '/', $newPath);
-
-            if ($useIncludePath && !is_file($newPath)) {
-                $newPath = self::findInIncludePath($path) ?? $newPath;
-            }
-
-            $domElement->nodeValue = $newPath;
+        if (str_starts_with($path, '/')) {
+            return $path;
         }
+
+        // Infection specific: use the same separator for Windows detection and path construction.
+        if (
+            $this->directorySeparator === '\\'
+            && $path !== ''
+            && (
+                $path[0] === '\\'
+                || (
+                    strlen($path) >= self::WINDOWS_DRIVE_PREFIX_LENGTH
+                    && preg_match('#^[A-Z]:[/\\\]#i', substr($path, 0, self::WINDOWS_DRIVE_PREFIX_LENGTH)) === 1
+                )
+            )
+        ) {
+            return $path;
+        }
+
+        if (str_contains($path, '://')) {
+            return $path;
+        }
+
+        $file = $this->phpUnitConfigDir . $this->directorySeparator . $path;
+
+        // Infection specific: retain the PHPUnit 9 fallback for extensions and listeners.
+        if ($useIncludePath && !is_file($file)) {
+            return self::findInIncludePath($path) ?? $file;
+        }
+
+        return $file;
     }
 
     private static function findInIncludePath(string $path): ?string
