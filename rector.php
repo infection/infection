@@ -63,6 +63,7 @@ use Rector\PHPUnit\PHPUnit120\Rector\Class_\AllowMockObjectsForDataProviderRecto
 use Rector\Privatization\Rector\ClassMethod\PrivatizeFinalClassMethodRector;
 use Rector\Privatization\Rector\MethodCall\PrivatizeLocalGetterToPropertyRector;
 use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
+use Rector\Symfony\Symfony61\Rector\Class_\CommandConfigureToAttributeRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddReturnTypeDeclarationBasedOnParentClassMethodRector;
 use Rector\TypeDeclaration\Rector\Property\TypedPropertyFromAssignsRector;
 use Rector\TypeDeclarationDocblocks\Rector\Class_\ClassMethodArrayDocblockParamFromLocalCallsRector;
@@ -116,6 +117,7 @@ $config = RectorConfig::configure()
         AddParamArrayDocblockFromDimFetchAccessRector::class,
         AllowMockObjectsForDataProviderRector::class,
         ClassMethodArrayDocblockParamFromLocalCallsRector::class,
+        CommandConfigureToAttributeRector::class,
         CountArrayToEmptyArrayComparisonRector::class,
         DocblockGetterReturnArrayFromPropertyDocblockVarRector::class,
         DocblockVarArrayFromGetterReturnRector::class,

@@ -42,6 +42,7 @@ use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorResolver;
 use Infection\Mutator\ProfileList;
 use function sprintf;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Question\Question;
 use Webmozart\Assert\Assert;
@@ -49,13 +50,12 @@ use Webmozart\Assert\Assert;
 /**
  * @internal
  */
+#[AsCommand(name: 'describe', description: 'Describes a mutator')]
 final class DescribeCommand extends BaseCommand
 {
     protected function configure(): void
     {
         $this
-            ->setName('describe')
-            ->setDescription('Describes a mutator')
             ->addArgument('Mutator name', InputArgument::OPTIONAL)
         ;
     }

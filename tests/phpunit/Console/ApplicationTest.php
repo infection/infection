@@ -57,6 +57,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\WithEnvironmentVariable;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -210,7 +211,7 @@ final class ApplicationTest extends TestCase
      */
     private function createRunCommandSpy(): Command
     {
-        return new class extends Command {
+        return new #[AsCommand(name: 'run')] class extends Command {
             public bool $wasExecuted = false;
 
             public ?bool $wasInteractive = null;
@@ -218,7 +219,6 @@ final class ApplicationTest extends TestCase
             protected function configure(): void
             {
                 $this
-                    ->setName('run')
                     ->addArgument('paths', InputArgument::IS_ARRAY | InputArgument::OPTIONAL)
                 ;
             }
