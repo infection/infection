@@ -6,7 +6,6 @@ namespace Infection\Tests\Fixtures\Event;
 
 use Infection\Event\Subscriber\EventSubscriber;
 use Infection\Event\Subscriber\SubscriberFactory;
-use Symfony\Component\Console\Output\OutputInterface;
 
 final readonly class DummySubscriberFactory implements SubscriberFactory
 {
