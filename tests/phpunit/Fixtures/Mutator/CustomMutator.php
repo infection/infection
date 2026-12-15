@@ -8,7 +8,6 @@ namespace Infection\Tests\Fixtures\Mutator;
 use Infection\Mutator\Definition;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorCategory;
-use Infection\Tests\UnsupportedMethod;
 use PhpParser\Node;
 
 final class CustomMutator implements Mutator
