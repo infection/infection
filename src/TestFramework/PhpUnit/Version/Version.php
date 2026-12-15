@@ -75,9 +75,18 @@ final class Version extends BaseVersion
         return $this->isAtLeast('13.3');
     }
 
-    public function supportsStopOnDefect(): bool
+    public function requiresSeparateStopOnError(): bool
     {
         return $this->isAtLeast('10.0');
+    }
+
+    public function requiresBothDeprecationFlagsToStop(): bool
+    {
+        // These releases split failOnDeprecation from failOnPhpunitDeprecation
+        // while stopOnDeprecation still covered both kinds of deprecation.
+        return
+            $this->isAtLeast('10.5.32') && !$this->isAtLeast('11.0')
+            || $this->isAtLeast('11.3.3') && !$this->isAtLeast('11.5');
     }
 
     public function supportsFailOnAttributes(): bool
