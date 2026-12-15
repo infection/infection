@@ -1001,183 +1001,95 @@ final class XmlConfigurationManipulatorTest extends TestCase
         );
     }
 
-    public function test_it_sets_cache_result_to_false_when_it_exists(): void
+    #[DataProvider('resultCachingProvider')]
+    public function test_it_deactivates_result_caching(string $version, string $inputXml, string $expectedXml): void
     {
-        $this->assertItChangesXML(<<<'XML'
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit
-                backupGlobals="false"
-                backupStaticAttributes="false"
-                bootstrap="app/autoload2.php"
-                cacheResult="true"
-                convertErrorsToExceptions="true"
-                convertNoticesToExceptions="true"
-                convertWarningsToExceptions="true"
-                printerClass="Fake\Printer\Class"
-                processIsolation="false"
-                stopOnFailure="false"
-                syntaxCheck="false"
-            >
-            </phpunit>
-
-            XML,
-            function (SafeDOMXPath $xPath): void {
-                $this->configManipulator->deactivateResultCaching(new Version('11.0'), $xPath);
+        $this->assertItChangesXML(
+            $inputXml,
+            function (SafeDOMXPath $xPath) use ($version): void {
+                $this->configManipulator->deactivateResultCaching(new Version($version), $xPath);
             },
-            <<<'XML'
-                <?xml version="1.0" encoding="UTF-8"?>
-                <phpunit
-                    backupGlobals="false"
-                    backupStaticAttributes="false"
-                    bootstrap="app/autoload2.php"
-                    cacheResult="false"
-                    convertErrorsToExceptions="true"
-                    convertNoticesToExceptions="true"
-                    convertWarningsToExceptions="true"
-                    printerClass="Fake\Printer\Class"
-                    processIsolation="false"
-                    stopOnFailure="false"
-                    syntaxCheck="false"
-                >
-                </phpunit>
-                XML,
+            $expectedXml,
         );
     }
 
-    public function test_it_sets_cache_result_to_false_when_it_does_not_exist(): void
+    public static function resultCachingProvider(): iterable
     {
-        $this->assertItChangesXML(<<<'XML'
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit
-                backupGlobals="false"
-                backupStaticAttributes="false"
-                bootstrap="app/autoload2.php"
-                convertErrorsToExceptions="true"
-                convertNoticesToExceptions="true"
-                convertWarningsToExceptions="true"
-                printerClass="Fake\Printer\Class"
-                processIsolation="false"
-                stopOnFailure="false"
-                syntaxCheck="false"
-            >
-            </phpunit>
-            XML,
-            function (SafeDOMXPath $xPath): void {
-                $this->configManipulator->deactivateResultCaching(new Version('11.0'), $xPath);
-            },
+        yield 'overrides cacheResult when enabled' => [
+            '11.0',
             <<<'XML'
-                <?xml version="1.0" encoding="UTF-8"?>
-                <phpunit
-                    backupGlobals="false"
-                    backupStaticAttributes="false"
-                    bootstrap="app/autoload2.php"
-                    cacheResult="false"
-                    convertErrorsToExceptions="true"
-                    convertNoticesToExceptions="true"
-                    convertWarningsToExceptions="true"
-                    printerClass="Fake\Printer\Class"
-                    processIsolation="false"
-                    stopOnFailure="false"
-                    syntaxCheck="false"
-                >
-                </phpunit>
+                <phpunit bootstrap="app/autoload2.php" cacheResult="true"/>
                 XML,
-        );
-    }
-
-    public function test_it_sets_record_test_run_history_to_false_for_phpunit_13_3(): void
-    {
-        $this->assertItChangesXML(<<<'XML'
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit
-                cacheResult="true"
-                syntaxCheck="false"
-            >
-            </phpunit>
-            XML,
-            function (SafeDOMXPath $xPath): void {
-                $this->configManipulator->deactivateResultCaching(new Version('13.3'), $xPath);
-            },
             <<<'XML'
-                <?xml version="1.0" encoding="UTF-8"?>
-                <phpunit
-                    cacheResult="true"
-                    recordTestRunHistory="false"
-                    syntaxCheck="false"
-                >
-                </phpunit>
+                <phpunit bootstrap="app/autoload2.php" cacheResult="false"/>
                 XML,
-        );
-    }
+        ];
 
-    /**
-     * @param non-empty-string $executionOrder
-     * @param non-empty-string $expectedExecutionOrder
-     */
-    #[DataProvider('executionOrderProvider')]
-    public function test_it_removes_the_execution_orders_requiring_the_test_run_history_for_phpunit_13_3(string $executionOrder, string $expectedExecutionOrder): void
-    {
-        $this->assertItChangesXML(<<<XML
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit
-                executionOrder="{$executionOrder}"
-            >
-            </phpunit>
-            XML,
-            function (SafeDOMXPath $xPath): void {
-                $this->configManipulator->deactivateResultCaching(new Version('13.3'), $xPath);
-            },
+        yield 'adds cacheResult when omitted' => [
+            '11.0',
+            <<<'XML'
+                <phpunit/>
+                XML,
+            <<<'XML'
+                <phpunit cacheResult="false"/>
+                XML,
+        ];
+
+        yield 'PHPUnit 13.2 keeps the execution order' => [
+            '13.2',
+            <<<'XML'
+                <phpunit executionOrder="depends,defects"/>
+                XML,
+            <<<'XML'
+                <phpunit executionOrder="depends,defects" cacheResult="false"/>
+                XML,
+        ];
+
+        yield 'PHPUnit 13.3 preserves the deprecated cacheResult attribute' => [
+            '13.3',
+            <<<'XML'
+                <phpunit cacheResult="true"/>
+                XML,
+            <<<'XML'
+                <phpunit cacheResult="true" recordTestRunHistory="false"/>
+                XML,
+        ];
+
+        yield 'PHPUnit 13.3 disables explicitly enabled test run history' => [
+            '13.3',
+            <<<'XML'
+                <phpunit recordTestRunHistory="true"/>
+                XML,
+            <<<'XML'
+                <phpunit recordTestRunHistory="false"/>
+                XML,
+        ];
+
+        $withExecutionOrder = static fn (string $order, string $expectedOrder): array => [
+            '13.3',
             <<<XML
-                <?xml version="1.0" encoding="UTF-8"?>
-                <phpunit
-                    executionOrder="{$expectedExecutionOrder}"
-                    recordTestRunHistory="false"
-                >
-                </phpunit>
+                <phpunit executionOrder="{$order}"/>
                 XML,
-        );
-    }
-
-    public static function executionOrderProvider(): iterable
-    {
-        yield 'defects only' => ['defects', 'default'];
-
-        yield 'defects first' => ['defects,random', 'random'];
-
-        yield 'defects last' => ['depends,defects', 'depends'];
-
-        yield 'duration ascending only' => ['duration-ascending', 'default'];
-
-        yield 'duration descending only' => ['duration-descending', 'default'];
-
-        yield 'deprecated duration alias' => ['duration', 'default'];
-
-        yield 'defects and duration' => ['depends,defects,duration-ascending', 'depends'];
-
-        yield 'no order requiring the test run history' => ['depends,random', 'depends,random'];
-    }
-
-    public function test_it_keeps_the_execution_order_untouched_for_phpunit_13_2(): void
-    {
-        $this->assertItChangesXML(<<<'XML'
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit
-                executionOrder="depends,defects"
-            >
-            </phpunit>
-            XML,
-            function (SafeDOMXPath $xPath): void {
-                $this->configManipulator->deactivateResultCaching(new Version('13.2'), $xPath);
-            },
-            <<<'XML'
-                <?xml version="1.0" encoding="UTF-8"?>
-                <phpunit
-                    cacheResult="false"
-                    executionOrder="depends,defects"
-                >
-                </phpunit>
+            <<<XML
+                <phpunit executionOrder="{$expectedOrder}" recordTestRunHistory="false"/>
                 XML,
-        );
+        ];
+
+        yield 'defects only' => $withExecutionOrder('defects', 'default');
+
+        yield 'defects first' => $withExecutionOrder('defects,random', 'random');
+
+        yield 'defects last' => $withExecutionOrder('depends,defects', 'depends');
+
+        yield 'duration ascending only' => $withExecutionOrder('duration-ascending', 'default');
+
+        yield 'duration descending only' => $withExecutionOrder('duration-descending', 'default');
+
+        yield 'deprecated duration alias' => $withExecutionOrder('duration', 'default');
+
+        yield 'defects and duration' => $withExecutionOrder('depends,defects,duration-ascending', 'depends');
+
+        yield 'no order requiring the test run history' => $withExecutionOrder('depends,random', 'depends,random');
     }
 
     public function test_it_sets_stderr_to_false_when_it_exists(): void
