@@ -91,7 +91,6 @@ final readonly class XmlConfigurationManipulator
             '/phpunit/@cacheDirectory',
             '/phpunit/@cacheResultFile',
             '/phpunit/@extensionsDirectory',
-            '/phpunit/@printerFile',
             '/phpunit/@testSuiteLoaderFile',
             '/phpunit/coverage/@cacheDirectory',
             '/phpunit/php/includePath[. != ""]',
@@ -232,10 +231,15 @@ final readonly class XmlConfigurationManipulator
 
     public function removeExistingPrinters(SafeDOMXPath $xPath): void
     {
-        $this->removeAttribute(
-            $xPath,
-            'printerClass',
-        );
+        $root = $xPath->getElement('/phpunit');
+
+        // Introduced in 11.3.0
+        $root->removeAttribute('testdoxSummary');
+        // Introduced in 8.1.0
+        $root->removeAttribute('testdox');
+        // PHPUnit9<= only
+        $root->removeAttribute('printerClass');
+        $root->removeAttribute('printerFile');
     }
 
     /**

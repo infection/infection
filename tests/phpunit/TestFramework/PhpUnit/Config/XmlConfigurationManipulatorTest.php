@@ -334,15 +334,11 @@ final class XmlConfigurationManipulatorTest extends TestCase
                 XML,
         ];
 
-        // TODO: Skip printerFile once removeExistingPrinters removes it.
-        yield 'PHPUnit 9 printer' => [
-            <<<'XML'
-                <phpunit printerClass="Printer" printerFile="tests/Printer.php"/>
-                XML,
-            <<<'XML'
-                <phpunit printerClass="Printer" printerFile="/tests/Printer.php"/>
-                XML,
-        ];
+        $printer = <<<'XML'
+            <phpunit printerClass="Printer" printerFile="tests/Printer.php"/>
+            XML;
+
+        yield 'printer paths are left for removeExistingPrinters' => [$printer, $printer];
 
         yield 'PHPUnit 9 extension file and constructor arguments' => [
             <<<'XML'
@@ -1415,33 +1411,40 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
     public static function existingPrintersProvider(): iterable
     {
-        // TODO: Remove printerFile along with printerClass.
         yield 'PHPUnit 9 custom printer' => [
             <<<'XML'
                 <phpunit bootstrap="autoload.php" printerClass="Printer" printerFile="tests/Printer.php"/>
                 XML,
             <<<'XML'
-                <phpunit bootstrap="autoload.php" printerFile="tests/Printer.php"/>
+                <phpunit bootstrap="autoload.php"/>
                 XML,
         ];
 
-        $testDoxWithPrinterFile = <<<'XML'
-            <phpunit testdox="true" printerFile="tests/Printer.php"/>
-            XML;
+        yield 'PHPUnit 9 TestDox with a printer file' => [
+            <<<'XML'
+                <phpunit testdox="true" printerFile="tests/Printer.php"/>
+                XML,
+            <<<'XML'
+                <phpunit/>
+                XML,
+        ];
 
-        // TODO: TestDox can still load printerFile.
-        yield 'PHPUnit 9 TestDox with a printer file' => [$testDoxWithPrinterFile, $testDoxWithPrinterFile];
-
-        $testDoxWithExtension = <<<'XML'
-            <phpunit testdox="true" testdoxSummary="true">
-                <extensions>
-                    <bootstrap class="CustomPrinterExtension"/>
-                </extensions>
-            </phpunit>
-            XML;
-
-        // TODO: Remove testdox and testdoxSummary without touching extensions.
-        yield 'TestDox with a summary and a printer extension' => [$testDoxWithExtension, $testDoxWithExtension];
+        yield 'TestDox and its summary are removed while extensions are preserved' => [
+            <<<'XML'
+                <phpunit testdox="true" testdoxSummary="true">
+                    <extensions>
+                        <bootstrap class="CustomPrinterExtension"/>
+                    </extensions>
+                </phpunit>
+                XML,
+            <<<'XML'
+                <phpunit>
+                    <extensions>
+                        <bootstrap class="CustomPrinterExtension"/>
+                    </extensions>
+                </phpunit>
+                XML,
+        ];
 
         $logging = <<<'XML'
             <phpunit>
