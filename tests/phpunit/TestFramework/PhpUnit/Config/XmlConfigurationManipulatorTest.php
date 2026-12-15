@@ -1621,43 +1621,73 @@ final class XmlConfigurationManipulatorTest extends TestCase
         );
     }
 
-    public function test_it_consider_as_valid_a_phpunit_xml_configuration_without_xsd(): void
+    #[DataProvider('acceptedConfigurationProvider')]
+    public function test_it_accepts_the_configuration(string $version, string $xml): void
     {
-        $xPath = $this->createXPath(<<<XML
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit>
-            </phpunit>
-            XML
-        );
-
         $this->expectNotToPerformAssertions();
 
-        $this->configManipulator->validate(
-            new Version('9.6'),
-            '/path/to/phpunit.xml',
-            $xPath,
+        $configManipulator = new XmlConfigurationManipulator(
+            new PathReplacer(__DIR__),
+            __DIR__,
         );
+
+        $configManipulator->validate(
+            new Version($version),
+            __DIR__ . '/phpunit.xml',
+            $this->createXPath($xml),
+        );
+    }
+
+    public static function acceptedConfigurationProvider(): iterable
+    {
+        yield 'PHPUnit 9 without a schema' => [
+            '9.6',
+            <<<'XML'
+                <phpunit/>
+                XML,
+        ];
+
+        yield 'PHPUnit 9 with the xsi namespace but no schema location' => [
+            '9.6',
+            <<<'XML'
+                <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"/>
+                XML,
+        ];
+
+        $schema = '../../../../../vendor/phpunit/phpunit/schema/9.6.xsd';
+
+        yield 'PHPUnit 9 resolves the schema relative to the configuration directory' => [
+            '9.6',
+            <<<XML
+                <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                         xsi:noNamespaceSchemaLocation="$schema"/>
+                XML,
+        ];
+
+        $unreachableSchema = <<<'XML'
+            <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                     xsi:noNamespaceSchemaLocation="https://unreachable.invalid/phpunit.xsd"
+                     foo="bar">
+                <invalid/>
+            </phpunit>
+            XML;
+
+        yield 'PHPUnit 10 skips the declared schema' => ['10.0', $unreachableSchema];
+
+        yield 'PHPUnit 11 skips the declared schema' => ['11.0', $unreachableSchema];
+
+        yield 'PHPUnit 13.5 skips the declared schema' => ['13.5', $unreachableSchema];
     }
 
     /**
      * @param list<string> $errorMessages
      */
     #[DataProvider('invalidSchemaProvider')]
-    public function test_it_cannot_validates_xml_if_schema_file_is_invalid(
+    public function test_it_rejects_an_invalid_schema_location(
         string $xsdSchema,
         array $errorMessages,
     ): void {
-        $xPath = $this->createXPath(<<<XML
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit
-                xsi:noNamespaceSchemaLocation="$xsdSchema"
-                xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                foo="bar"
-            >
-                <invalid></invalid>
-            </phpunit>
-            XML
-        );
+        $xPath = $this->createInvalidConfiguration($xsdSchema);
 
         $version = new Version('9.6');
 
@@ -1681,43 +1711,14 @@ final class XmlConfigurationManipulatorTest extends TestCase
         }
     }
 
-    public function test_it_works_if_schema_location_is_absent_but_xmlns_xsi_is_present(): void
-    {
-        $xPath = $this->createXPath(<<<XML_WRAP
-            <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                    bootstrap="vendor/autoload.php"
-                    colors="true">
-            </phpunit>
-            XML_WRAP
-        );
-
-        $this->expectNotToPerformAssertions();
-
-        $this->configManipulator->validate(
-            new Version('9.6'),
-            '/path/to/phpunit.xml',
-            $xPath,
-        );
-    }
-
     /**
      * require an external connection to download the XSD
      */
     #[DataProvider('schemaProvider')]
     #[Group('integration')]
-    public function test_it_validates_xml_by_xsd(string $xsdSchema): void
+    public function test_it_reports_schema_violations(string $xsdSchema): void
     {
-        $xPath = $this->createXPath(<<<XML
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit
-                xsi:noNamespaceSchemaLocation="$xsdSchema"
-                xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                foo="bar"
-            >
-                <invalid></invalid>
-            </phpunit>
-            XML
-        );
+        $xPath = $this->createInvalidConfiguration($xsdSchema);
 
         try {
             $this->configManipulator->validate(
@@ -1923,65 +1924,11 @@ final class XmlConfigurationManipulatorTest extends TestCase
         ];
     }
 
-    public function test_it_uses_the_configured_phpunit_config_dir_to_build_schema_paths(): void
-    {
-        $this->expectNotToPerformAssertions();
-
-        $configManipulator = new XmlConfigurationManipulator(
-            new PathReplacer('', '/'),
-            __DIR__ . '/../../../../..',
-        );
-
-        $xPath = $this->createXPath(<<<XML_WRAP
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit
-                xsi:noNamespaceSchemaLocation="./vendor/phpunit/phpunit/phpunit.xsd"
-                xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-            >
-            </phpunit>
-            XML_WRAP
-        );
-
-        $configManipulator->validate(
-            new Version('9.6'),
-            '/path/to/phpunit.xml',
-            $xPath,
-        );
-    }
-
-    #[DataProvider('modernPhpUnitVersionProvider')]
-    public function test_it_does_not_resolve_the_declared_schema_for_phpunit_10_or_newer(string $version): void
-    {
-        $xPath = $this->createXPath(<<<'XML'
-            <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                     xsi:noNamespaceSchemaLocation="https://unreachable.invalid/phpunit.xsd"
-                     foo="bar">
-                <invalid/>
-            </phpunit>
-            XML
-        );
-
-        $this->expectNotToPerformAssertions();
-
-        $this->configManipulator->validate(
-            new Version($version),
-            '/path/to/phpunit.xml',
-            $xPath,
-        );
-    }
-
     public static function rootValidationVersionProvider(): iterable
     {
         yield 'PHPUnit 9' => ['9.6'];
 
         yield 'PHPUnit 10' => ['10.0'];
-    }
-
-    public static function modernPhpUnitVersionProvider(): iterable
-    {
-        yield 'PHPUnit 10 boundary' => ['10.0'];
-
-        yield 'PHPUnit 11' => ['11.0'];
     }
 
     public function test_it_removes_default_test_suite(): void
@@ -2230,6 +2177,21 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
         $this->assertNotFalse($actualXml);
         $this->assertXmlStringEqualsXmlString($expectedXml, $actualXml);
+    }
+
+    private function createInvalidConfiguration(string $xsdSchema): SafeDOMXPath
+    {
+        return $this->createXPath(<<<XML
+            <?xml version="1.0" encoding="UTF-8"?>
+            <phpunit
+                xsi:noNamespaceSchemaLocation="$xsdSchema"
+                xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                foo="bar"
+            >
+                <invalid></invalid>
+            </phpunit>
+            XML
+        );
     }
 
     private function createXPath(string $xml): SafeDOMXPath
