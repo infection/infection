@@ -290,7 +290,7 @@ final class InitialConfigBuilderTest extends TestCase
               ~
               ~ License: https://opensource.org/licenses/BSD-3-Clause New BSD License
               -->
-            <phpunit backupGlobals="false" backupStaticAttributes="false" bootstrap="{$projectPath}/app/autoload2.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" defaultTestSuite="unit" executionOrder="random" resolveDependencies="true" failOnRisky="true" failOnWarning="true" stopOnFailure="true" cacheResult="false" stderr="false">
+            <phpunit backupGlobals="false" backupStaticAttributes="false" bootstrap="{$projectPath}/app/autoload2.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" defaultTestSuite="unit" executionOrder="random" resolveDependencies="true" failOnRisky="true" failOnWarning="true" stopOnFailure="true" stopOnRisky="true" stopOnWarning="true" cacheResult="false" stderr="false">
               <testsuites>
                 <testsuite name="Application Test Suite">
                   <directory>{$projectPath}/./*Bundle</directory>
@@ -312,7 +312,7 @@ final class InitialConfigBuilderTest extends TestCase
 
         $existingExecutionOrder = <<<XML
             <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit backupGlobals="false" backupStaticAttributes="false" bootstrap="{$projectPath}/app/autoload2.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" executionOrder="reverse" failOnRisky="true" failOnWarning="true" stopOnFailure="true" cacheResult="false" stderr="false">
+            <phpunit backupGlobals="false" backupStaticAttributes="false" bootstrap="{$projectPath}/app/autoload2.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" executionOrder="reverse" failOnRisky="true" failOnWarning="true" stopOnFailure="true" stopOnRisky="true" stopOnWarning="true" cacheResult="false" stderr="false">
               <testsuites>
                 <testsuite name="Application Test Suite">
                   <directory>{$projectPath}/./*Bundle</directory>
@@ -330,7 +330,7 @@ final class InitialConfigBuilderTest extends TestCase
 
         $existingFailOnRisky = <<<XML
             <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit backupGlobals="false" backupStaticAttributes="false" bootstrap="{$projectPath}/app/autoload2.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" executionOrder="reverse" failOnRisky="false" failOnWarning="true" stopOnFailure="true" cacheResult="false" stderr="false">
+            <phpunit backupGlobals="false" backupStaticAttributes="false" bootstrap="{$projectPath}/app/autoload2.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" executionOrder="reverse" failOnRisky="false" failOnWarning="true" stopOnFailure="true" stopOnWarning="true" cacheResult="false" stderr="false">
               <testsuites>
                 <testsuite name="Application Test Suite">
                   <directory>{$projectPath}/./*Bundle</directory>
@@ -348,7 +348,7 @@ final class InitialConfigBuilderTest extends TestCase
 
         $existingFailOnWarning = <<<XML
             <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit backupGlobals="false" backupStaticAttributes="false" bootstrap="{$projectPath}/app/autoload2.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" executionOrder="reverse" failOnWarning="false" failOnRisky="true" stopOnFailure="true" cacheResult="false" stderr="false">
+            <phpunit backupGlobals="false" backupStaticAttributes="false" bootstrap="{$projectPath}/app/autoload2.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" executionOrder="reverse" failOnWarning="false" failOnRisky="true" stopOnFailure="true" stopOnRisky="true" cacheResult="false" stderr="false">
               <testsuites>
                 <testsuite name="Application Test Suite">
                   <directory>{$projectPath}/./*Bundle</directory>
@@ -366,7 +366,7 @@ final class InitialConfigBuilderTest extends TestCase
 
         $filteredSource93 = <<<XML
             <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit backupGlobals="false" backupStaticAttributes="false" bootstrap="{$projectPath}/app/autoload2.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" executionOrder="random" resolveDependencies="true" failOnRisky="true" failOnWarning="true" stopOnFailure="true" cacheResult="false" stderr="false">
+            <phpunit backupGlobals="false" backupStaticAttributes="false" bootstrap="{$projectPath}/app/autoload2.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" executionOrder="random" resolveDependencies="true" failOnRisky="true" failOnWarning="true" stopOnFailure="true" stopOnRisky="true" stopOnWarning="true" cacheResult="false" stderr="false">
               <testsuites>
                 <testsuite name="Application Test Suite">
                   <directory>{$projectPath}/./*Bundle</directory>
@@ -383,7 +383,7 @@ final class InitialConfigBuilderTest extends TestCase
 
         $missingWhitelist65 = <<<XML
             <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit backupGlobals="false" backupStaticAttributes="false" bootstrap="{$projectPath}/app/autoload2.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" failOnRisky="true" failOnWarning="true" stopOnFailure="true" cacheResult="false" stderr="false">
+            <phpunit backupGlobals="false" backupStaticAttributes="false" bootstrap="{$projectPath}/app/autoload2.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" failOnRisky="true" failOnWarning="true" stopOnFailure="true" stopOnRisky="true" stopOnWarning="true" cacheResult="false" stderr="false">
               <testsuites>
                 <testsuite name="Application Test Suite">
                   <directory>{$projectPath}/./*Bundle</directory>
@@ -401,7 +401,7 @@ final class InitialConfigBuilderTest extends TestCase
 
         $missingWhitelist93 = <<<XML
             <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit backupGlobals="false" backupStaticAttributes="false" bootstrap="{$projectPath}/app/autoload2.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" executionOrder="random" resolveDependencies="true" failOnRisky="true" failOnWarning="true" stopOnFailure="true" cacheResult="false" stderr="false">
+            <phpunit backupGlobals="false" backupStaticAttributes="false" bootstrap="{$projectPath}/app/autoload2.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" executionOrder="random" resolveDependencies="true" failOnRisky="true" failOnWarning="true" stopOnFailure="true" stopOnRisky="true" stopOnWarning="true" cacheResult="false" stderr="false">
               <testsuites>
                 <testsuite name="Application Test Suite">
                   <directory>{$projectPath}/./*Bundle</directory>
@@ -479,7 +479,7 @@ final class InitialConfigBuilderTest extends TestCase
 
         $phpunit94 = <<<XML
             <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit backupGlobals="false" backupStaticAttributes="false" bootstrap="{$projectPath}/app/autoload2.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" defaultTestSuite="unit" executionOrder="random" resolveDependencies="true" failOnRisky="true" failOnWarning="true" stopOnFailure="true" cacheResult="false" stderr="false">
+            <phpunit backupGlobals="false" backupStaticAttributes="false" bootstrap="{$projectPath}/app/autoload2.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" defaultTestSuite="unit" executionOrder="random" resolveDependencies="true" failOnRisky="true" failOnWarning="true" stopOnFailure="true" stopOnRisky="true" stopOnWarning="true" cacheResult="false" stderr="false">
               <testsuites>
                 <testsuite name="Application Test Suite">
                   <directory>{$projectPath}/./*Bundle</directory>
@@ -547,7 +547,7 @@ final class InitialConfigBuilderTest extends TestCase
               ~
               ~ License: https://opensource.org/licenses/BSD-3-Clause New BSD License
               -->
-            <phpunit backupGlobals="false" backupStaticAttributes="false" bootstrap="{$projectPath}/app/autoload2.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" defaultTestSuite="unit" failOnRisky="true" failOnWarning="true" stopOnFailure="true" cacheResult="false" stderr="false">
+            <phpunit backupGlobals="false" backupStaticAttributes="false" bootstrap="{$projectPath}/app/autoload2.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" defaultTestSuite="unit" failOnRisky="true" failOnWarning="true" stopOnFailure="true" stopOnRisky="true" stopOnWarning="true" cacheResult="false" stderr="false">
               <testsuites>
                 <testsuite name="Application Test Suite">
                   <directory>{$projectPath}/./*Bundle</directory>

@@ -152,7 +152,7 @@ final class MutationConfigBuilderTest extends TestCase
         $this->assertSame(
             <<<'XML'
                 <?xml version="1.0"?>
-                <phpunit bootstrap="/tmp/infection/interceptor.autoload.first.infection.php" failOnRisky="true" failOnWarning="true" stopOnFailure="true" colors="false" stderr="false">
+                <phpunit bootstrap="/tmp/infection/interceptor.autoload.first.infection.php" failOnRisky="true" failOnWarning="true" stopOnFailure="true" stopOnRisky="true" stopOnWarning="true" colors="false" stderr="false">
                   <testsuite name="Infection testsuite with filtered tests">
                     <file>/path/to/FooTest.php</file>
                   </testsuite>
@@ -164,7 +164,7 @@ final class MutationConfigBuilderTest extends TestCase
         $this->assertSame(
             <<<'XML'
                 <?xml version="1.0"?>
-                <phpunit bootstrap="/tmp/infection/interceptor.autoload.second.infection.php" failOnRisky="true" failOnWarning="true" stopOnFailure="true" colors="false" stderr="false">
+                <phpunit bootstrap="/tmp/infection/interceptor.autoload.second.infection.php" failOnRisky="true" failOnWarning="true" stopOnFailure="true" stopOnRisky="true" stopOnWarning="true" colors="false" stderr="false">
                   <testsuite name="Infection testsuite with filtered tests">
                     <file>/path/to/BarTest.php</file>
                   </testsuite>
@@ -230,7 +230,7 @@ final class MutationConfigBuilderTest extends TestCase
                   ~
                   ~ License: https://opensource.org/licenses/BSD-3-Clause New BSD License
                   -->
-                <phpunit backupGlobals="false" backupStaticAttributes="false" bootstrap="{$tmp}/interceptor.autoload.a1b2c3.infection.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" failOnRisky="true" failOnWarning="true" stopOnFailure="true" stderr="false">
+                <phpunit backupGlobals="false" backupStaticAttributes="false" bootstrap="{$tmp}/interceptor.autoload.a1b2c3.infection.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" failOnRisky="true" failOnWarning="true" stopOnFailure="true" stopOnRisky="true" stopOnWarning="true" stderr="false">
                   <testsuites>
                     <testsuite name="Infection testsuite with filtered tests"/>
                   </testsuites>
@@ -255,7 +255,7 @@ final class MutationConfigBuilderTest extends TestCase
             '7.1',
             <<<XML
                 <?xml version="1.0" encoding="UTF-8"?>
-                <phpunit failOnRisky="true" failOnWarning="true" stopOnFailure="true" colors="false" stderr="false" bootstrap="{$tmp}/interceptor.autoload.a1b2c3.infection.php">
+                <phpunit failOnRisky="true" failOnWarning="true" stopOnFailure="true" stopOnRisky="true" stopOnWarning="true" colors="false" stderr="false" bootstrap="{$tmp}/interceptor.autoload.a1b2c3.infection.php">
                   <testsuites>
                     <testsuite name="Infection testsuite with filtered tests"/>
                   </testsuites>
@@ -275,7 +275,7 @@ final class MutationConfigBuilderTest extends TestCase
                   ~
                   ~ License: https://opensource.org/licenses/BSD-3-Clause New BSD License
                   -->
-                <phpunit backupGlobals="false" backupStaticAttributes="false" bootstrap="{$tmp}/interceptor.autoload.a1b2c3.infection.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" failOnRisky="true" failOnWarning="true" stopOnFailure="true" stderr="false">
+                <phpunit backupGlobals="false" backupStaticAttributes="false" bootstrap="{$tmp}/interceptor.autoload.a1b2c3.infection.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" failOnRisky="true" failOnWarning="true" stopOnFailure="true" stopOnRisky="true" stopOnWarning="true" stderr="false">
                   <filter>
                     <whitelist>
                       <directory>{$projectPath}/src/</directory>
@@ -301,7 +301,7 @@ final class MutationConfigBuilderTest extends TestCase
             '7.1',
             <<<XML
                 <?xml version="1.0" encoding="UTF-8"?>
-                <phpunit backupGlobals="false" backupStaticAttributes="false" bootstrap="{$tmp}/interceptor.autoload.a1b2c3.infection.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" failOnRisky="true" failOnWarning="true" stopOnFailure="true" stderr="false">
+                <phpunit backupGlobals="false" backupStaticAttributes="false" bootstrap="{$tmp}/interceptor.autoload.a1b2c3.infection.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" failOnRisky="true" failOnWarning="true" stopOnFailure="true" stopOnRisky="true" stopOnWarning="true" stderr="false">
                   <testsuites>
                     <testsuite name="Infection testsuite with filtered tests">
                       <file>/path/to/B.php</file>
@@ -324,42 +324,42 @@ final class MutationConfigBuilderTest extends TestCase
             $loadFixture('phpunit_without_coverage_whitelist.xml'),
             [],
             '5.2',
-            $createConfiguration('backupGlobals="false" backupStaticAttributes="false" bootstrap="/tmp/infection/interceptor.autoload.a1b2c3.infection.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" failOnRisky="true" failOnWarning="true" stopOnFailure="true" stderr="false"'),
+            $createConfiguration('backupGlobals="false" backupStaticAttributes="false" bootstrap="/tmp/infection/interceptor.autoload.a1b2c3.infection.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" failOnRisky="true" failOnWarning="true" stopOnFailure="true" stopOnRisky="true" stopOnWarning="true" stderr="false"'),
         ];
 
         yield 'PHPUnit 5.3 adds fail-on attributes' => [
             $loadFixture('phpunit_without_coverage_whitelist.xml'),
             [],
             '5.3.1',
-            $createConfiguration('backupGlobals="false" backupStaticAttributes="false" bootstrap="/tmp/infection/interceptor.autoload.a1b2c3.infection.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" failOnRisky="true" failOnWarning="true" stopOnFailure="true" stderr="false"'),
+            $createConfiguration('backupGlobals="false" backupStaticAttributes="false" bootstrap="/tmp/infection/interceptor.autoload.a1b2c3.infection.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" failOnRisky="true" failOnWarning="true" stopOnFailure="true" stopOnRisky="true" stopOnWarning="true" stderr="false"'),
         ];
 
         yield 'an existing failOnRisky value is preserved' => [
             $loadFixture('phpunit_with_fail_on_risky_set.xml'),
             [],
             '5.2',
-            $createConfiguration('backupGlobals="false" backupStaticAttributes="false" bootstrap="/tmp/infection/interceptor.autoload.a1b2c3.infection.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" executionOrder="reverse" failOnRisky="false" failOnWarning="true" stopOnFailure="true" stderr="false"'),
+            $createConfiguration('backupGlobals="false" backupStaticAttributes="false" bootstrap="/tmp/infection/interceptor.autoload.a1b2c3.infection.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" executionOrder="reverse" failOnRisky="false" failOnWarning="true" stopOnFailure="true" stopOnWarning="true" stderr="false"'),
         ];
 
         yield 'an existing failOnWarning value is preserved' => [
             $loadFixture('phpunit_with_fail_on_warning_set.xml'),
             [],
             '5.2',
-            $createConfiguration('backupGlobals="false" backupStaticAttributes="false" bootstrap="/tmp/infection/interceptor.autoload.a1b2c3.infection.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" executionOrder="reverse" failOnWarning="false" failOnRisky="true" stopOnFailure="true" stderr="false"'),
+            $createConfiguration('backupGlobals="false" backupStaticAttributes="false" bootstrap="/tmp/infection/interceptor.autoload.a1b2c3.infection.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" executionOrder="reverse" failOnWarning="false" failOnRisky="true" stopOnFailure="true" stopOnRisky="true" stderr="false"'),
         ];
 
         yield 'PHPUnit 7.2 sets the default execution order when absent' => [
             $loadFixture('phpunit_without_coverage_whitelist.xml'),
             [],
             '7.2',
-            $createConfiguration('backupGlobals="false" backupStaticAttributes="false" bootstrap="/tmp/infection/interceptor.autoload.a1b2c3.infection.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" executionOrder="default" failOnRisky="true" failOnWarning="true" stopOnFailure="true" stderr="false"'),
+            $createConfiguration('backupGlobals="false" backupStaticAttributes="false" bootstrap="/tmp/infection/interceptor.autoload.a1b2c3.infection.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" executionOrder="default" failOnRisky="true" failOnWarning="true" stopOnFailure="true" stopOnRisky="true" stopOnWarning="true" stderr="false"'),
         ];
 
         yield 'PHPUnit 7.2 replaces an existing execution order' => [
             $loadFixture('phpunit_with_order_set.xml'),
             [],
             '7.2',
-            $createConfiguration('backupGlobals="false" backupStaticAttributes="false" bootstrap="/tmp/infection/interceptor.autoload.a1b2c3.infection.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" executionOrder="default" failOnRisky="true" failOnWarning="true" stopOnFailure="true" stderr="false"'),
+            $createConfiguration('backupGlobals="false" backupStaticAttributes="false" bootstrap="/tmp/infection/interceptor.autoload.a1b2c3.infection.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" executionOrder="default" failOnRisky="true" failOnWarning="true" stopOnFailure="true" stopOnRisky="true" stopOnWarning="true" stderr="false"'),
         ];
 
         yield 'PHPUnit 13.3 does not warn about the memory limit of mutant processes' => [
@@ -378,7 +378,7 @@ final class MutationConfigBuilderTest extends TestCase
             $loadFixture('phpunit_with_order_set.xml'),
             [],
             '7.3',
-            $createConfiguration('backupGlobals="false" backupStaticAttributes="false" bootstrap="/tmp/infection/interceptor.autoload.a1b2c3.infection.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" executionOrder="defects" cacheResult="true" cacheResultFile=".phpunit.result.cache.a1b2c3" failOnRisky="true" failOnWarning="true" stopOnFailure="true" stderr="false"'),
+            $createConfiguration('backupGlobals="false" backupStaticAttributes="false" bootstrap="/tmp/infection/interceptor.autoload.a1b2c3.infection.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" executionOrder="defects" cacheResult="true" cacheResultFile=".phpunit.result.cache.a1b2c3" failOnRisky="true" failOnWarning="true" stopOnFailure="true" stopOnRisky="true" stopOnWarning="true" stderr="false"'),
         ];
     }
 
