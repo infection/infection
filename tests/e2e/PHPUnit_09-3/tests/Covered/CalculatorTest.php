@@ -89,6 +89,6 @@ final class CalculatorTest extends TestCase
         // Verify that 0 behaves the same as positive numbers (returned as-is)
         // If the mutant changes < to <=, it would negate 0, but -0 === 0 in PHP
         // This mutant is technically equivalent and cannot be caught
-        $this->assertTrue($result === 0);
+        $this->assertSame(0, $result);
     }
 }
