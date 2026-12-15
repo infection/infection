@@ -4,10 +4,10 @@ Killed mutants:
 ===============
 
 Mutator: PublicVisibility
-Line 7
+Line 9
 
 Mutator: TrueValue
-Line 9
+Line 11
 
 
 Killed by Static Analysis mutants:

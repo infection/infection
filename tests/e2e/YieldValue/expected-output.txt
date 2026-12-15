@@ -4,10 +4,10 @@ Killed mutants:
 ===============
 
 Mutator: Yield_
-Line 18
+Line 20
 
 Mutator: YieldValue
-Line 18
+Line 20
 
 
 Killed by Static Analysis mutants:
@@ -35,7 +35,7 @@ Not Covered mutants:
 ====================
 
 Mutator: Yield_
-Line 15
+Line 17
 
 Mutator: YieldValue
-Line 15
+Line 17
