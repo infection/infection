@@ -613,54 +613,185 @@ final class XmlConfigurationManipulatorTest extends TestCase
         yield 'no logging or coverage reports' => [$withoutLoggers, $withoutLoggers];
     }
 
-    public function test_it_adds_coverage_whitelist_directories_to_pre_93_configuration(): void
-    {
+    /**
+     * @param list<string> $srcDirs
+     * @param list<string> $filteredSourceFilesToMutate
+     */
+    #[DataProvider('legacyCoverageWhitelistProvider')]
+    public function test_it_adds_or_updates_the_legacy_coverage_whitelist(
+        string $inputXml,
+        array $srcDirs,
+        array $filteredSourceFilesToMutate,
+        string $expectedXml,
+    ): void {
         $this->assertItChangesXML(
-            <<<'XML'
-                <phpunit cacheTokens="true">
-                </phpunit>
-                XML,
-            function (SafeDOMXPath $xPath): void {
-                $this->configManipulator->addOrUpdateLegacyCoverageWhitelistNodes($xPath, ['src/', 'examples/'], []);
+            $inputXml,
+            function (SafeDOMXPath $xPath) use ($srcDirs, $filteredSourceFilesToMutate): void {
+                $this->configManipulator->addOrUpdateLegacyCoverageWhitelistNodes(
+                    $xPath,
+                    $srcDirs,
+                    $filteredSourceFilesToMutate,
+                );
             },
-            <<<'XML'
-                <phpunit cacheTokens="true">
-                  <filter>
-                    <whitelist>
-                      <directory>src/</directory>
-                      <directory>examples/</directory>
-                    </whitelist>
-                  </filter>
-                </phpunit>
-                XML,
+            $expectedXml,
         );
     }
 
-    public function test_it_adds_coverage_whitelist_files_to_pre_93_configuration(): void
+    public static function legacyCoverageWhitelistProvider(): iterable
     {
-        $this->assertItChangesXML(
+        $withoutFilter = <<<'XML'
+            <phpunit cacheTokens="true"/>
+            XML;
+
+        $srcDirs = ['src/', 'examples/'];
+        $filteredFiles = ['src/File1.php', 'examples/File2.php'];
+
+        yield 'creates a whitelist from source directories' => [
+            $withoutFilter,
+            $srcDirs,
+            [],
             <<<'XML'
                 <phpunit cacheTokens="true">
+                    <filter>
+                        <whitelist>
+                            <directory>src/</directory>
+                            <directory>examples/</directory>
+                        </whitelist>
+                    </filter>
                 </phpunit>
                 XML,
-            function (SafeDOMXPath $xPath): void {
-                $this->configManipulator->addOrUpdateLegacyCoverageWhitelistNodes(
-                    $xPath,
-                    ['src/', 'examples/'],
-                    ['src/File1.php', 'example/File2.php'],
-                );
-            },
+        ];
+
+        yield 'creates a whitelist from filtered files' => [
+            $withoutFilter,
+            $srcDirs,
+            $filteredFiles,
             <<<'XML'
                 <phpunit cacheTokens="true">
-                  <filter>
-                    <whitelist>
-                      <file>src/File1.php</file>
-                      <file>example/File2.php</file>
+                    <filter>
+                        <whitelist>
+                            <file>src/File1.php</file>
+                            <file>examples/File2.php</file>
+                        </whitelist>
+                    </filter>
+                </phpunit>
+                XML,
+        ];
+
+        yield 'reuses an existing filter without a whitelist' => [
+            <<<'XML'
+                <phpunit>
+                    <filter/>
+                </phpunit>
+                XML,
+            ['src/'],
+            [],
+            <<<'XML'
+                <phpunit>
+                    <filter>
+                        <whitelist>
+                            <directory>src/</directory>
+                        </whitelist>
+                    </filter>
+                </phpunit>
+                XML,
+        ];
+
+        $existingWhitelist = <<<'XML'
+            <phpunit>
+                <filter>
+                    <whitelist addUncoveredFilesFromWhitelist="false" processUncoveredFilesFromWhitelist="true">
+                        <directory suffix=".php">src/</directory>
+                        <file>bootstrap.php</file>
+                        <exclude>
+                            <directory>src/generated/</directory>
+                        </exclude>
                     </whitelist>
-                  </filter>
+                </filter>
+            </phpunit>
+            XML;
+
+        yield 'preserves an existing whitelist without a file filter' => [
+            $existingWhitelist,
+            $srcDirs,
+            [],
+            $existingWhitelist,
+        ];
+
+        // TODO: Replacing the whitelist also discards its attributes and exclusions.
+        yield 'replaces existing whitelist entries with filtered files' => [
+            $existingWhitelist,
+            $srcDirs,
+            $filteredFiles,
+            <<<'XML'
+                <phpunit>
+                    <filter>
+                        <whitelist>
+                            <file>src/File1.php</file>
+                            <file>examples/File2.php</file>
+                        </whitelist>
+                    </filter>
                 </phpunit>
                 XML,
-        );
+        ];
+
+        $emptyWhitelist = <<<'XML'
+            <phpunit>
+                <filter>
+                    <whitelist/>
+                </filter>
+            </phpunit>
+            XML;
+
+        // TODO: Populate an empty whitelist with the source directories.
+        yield 'empty whitelist' => [$emptyWhitelist, $srcDirs, [], $emptyWhitelist];
+
+        $exclusionsOnly = <<<'XML'
+            <phpunit>
+                <filter>
+                    <whitelist>
+                        <exclude>
+                            <file>src/Excluded.php</file>
+                        </exclude>
+                    </whitelist>
+                </filter>
+            </phpunit>
+            XML;
+
+        // TODO: Add source directories alongside the exclusions.
+        yield 'whitelist with only exclusions' => [$exclusionsOnly, $srcDirs, [], $exclusionsOnly];
+
+        // TODO: Preserve the literal &amp; in the directory name.
+        yield 'XML entity in a source directory name' => [
+            $withoutFilter,
+            ['src/A&amp;B'],
+            [],
+            <<<'XML'
+                <phpunit cacheTokens="true">
+                    <filter>
+                        <whitelist>
+                            <directory>src/A&amp;B</directory>
+                        </whitelist>
+                    </filter>
+                </phpunit>
+                XML,
+        ];
+
+        // TODO: Preserve the literal &amp; in the file name.
+        yield 'XML entity in a filtered file name' => [
+            $withoutFilter,
+            $srcDirs,
+            ['src/A&amp;B.php'],
+            <<<'XML'
+                <phpunit cacheTokens="true">
+                    <filter>
+                        <whitelist>
+                            <file>src/A&amp;B.php</file>
+                        </whitelist>
+                    </filter>
+                </phpunit>
+                XML,
+        ];
     }
 
     public function test_it_adds_coverage_whitelist_directories_to_post_93_configuration(): void
