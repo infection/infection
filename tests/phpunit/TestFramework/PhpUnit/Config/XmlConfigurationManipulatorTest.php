@@ -115,6 +115,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
     #[DataProvider('absolutePathsProvider')]
     public function test_it_replaces_with_absolute_paths(string $inputXml, string $expectedXml): void
     {
+        // This test checks which XML nodes contain paths. PathReplacerTest covers how each path is resolved.
         $this->assertItChangesXML(
             $inputXml,
             $this->configManipulator->replaceWithAbsolutePaths(...),
@@ -246,6 +247,52 @@ final class XmlConfigurationManipulatorTest extends TestCase
                     <testsuites>
                         <testsuite name="Unit" bootstrap="tests/bootstrap.php"/>
                     </testsuites>
+                </phpunit>
+                XML,
+        ];
+
+        $emptyPaths = <<<'XML'
+            <phpunit>
+                <testsuites>
+                    <testsuite name="Unit">
+                        <directory/>
+                        <file/>
+                        <exclude/>
+                    </testsuite>
+                </testsuites>
+                <source>
+                    <include>
+                        <directory/>
+                        <file/>
+                    </include>
+                </source>
+                <php>
+                    <includePath/>
+                </php>
+            </phpunit>
+            XML;
+
+        // TODO Leave empty path elements empty.
+        yield 'empty path elements' => [
+            $emptyPaths,
+            <<<'XML'
+                <phpunit>
+                    <testsuites>
+                        <testsuite name="Unit">
+                            <directory>/</directory>
+                            <file>/</file>
+                            <exclude>/</exclude>
+                        </testsuite>
+                    </testsuites>
+                    <source>
+                        <include>
+                            <directory>/</directory>
+                            <file>/</file>
+                        </include>
+                    </source>
+                    <php>
+                        <includePath/>
+                    </php>
                 </phpunit>
                 XML,
         ];

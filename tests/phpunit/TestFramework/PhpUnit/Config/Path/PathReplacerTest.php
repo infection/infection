@@ -35,14 +35,13 @@ declare(strict_types=1);
 
 namespace Infection\Tests\TestFramework\PhpUnit\Config\Path;
 
-use DOMDocument;
+use DOMText;
 use Infection\TestFramework\PhpUnit\Config\Path\PathReplacer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
-use Symfony\Component\Filesystem\Path;
 
 #[Group('integration')]
 #[CoversClass(PathReplacer::class)]
@@ -53,36 +52,57 @@ final class PathReplacerTest extends TestCase
         string $originalPath,
         string $expectedPath,
     ): void {
-        $pathReplacer = new PathReplacer(new Filesystem());
-
-        $dom = new DOMDocument();
-        $node = $dom->createElement('phpunit', $originalPath);
-        $dom->appendChild($node);
+        $pathReplacer = new PathReplacer(new Filesystem(), '/project/config');
+        $node = new DOMText($originalPath);
 
         $pathReplacer->replaceInNode($node);
 
-        $this->assertSame(
-            $expectedPath,
-            Path::normalize($node->nodeValue),
-        );
+        $this->assertSame($expectedPath, $node->data);
     }
 
     public static function pathProvider(): iterable
     {
-        // TODO: extract this fix: we use a value evaluated only in the setUp(); since it has no type,
-        //  it is silently cased to empty string here...
-        //  and fixing it breaks it :)
-        // $projectPath = Path::canonicalize(__DIR__ . '/../../../../Fixtures/Files/phpunit/project-path');
-        $projectPath = '';
+        yield 'relative file' => ['autoload.php', '/project/config/autoload.php'];
 
-        yield ['autoload.php', $projectPath . '/autoload.php'];
+        yield 'current directory' => ['.', '/project/config/.'];
 
-        yield ['./autoload.php', $projectPath . '/autoload.php'];
+        yield 'baseline in a hidden directory' => ['.phpunit/baseline.xml', '/project/config/.phpunit/baseline.xml'];
 
-        yield ['../autoload.php', $projectPath . '/../autoload.php'];
+        // TODO Preserve the dot segments.
+        yield 'leading dot' => ['./autoload.php', '/project/config/autoload.php'];
 
-        yield ['/autoload.php', '/autoload.php'];
+        // TODO Preserve the dot segments.
+        yield 'consecutive dot segments' => ['././tests', '/project/config/./tests'];
 
-        yield ['./*Bundle', $projectPath . '/*Bundle'];
+        // TODO Preserve the dot segments.
+        yield 'embedded dot' => ['src/./Foo', '/project/config/src/Foo'];
+
+        yield 'trailing dot' => ['src/.', '/project/config/src/.'];
+
+        yield 'repeated separator' => ['src//Foo', '/project/config/src//Foo'];
+
+        yield 'parent directory' => ['../autoload.php', '/project/config/../autoload.php'];
+
+        yield 'potential symlink before parent segment' => ['link/../tests', '/project/config/link/../tests'];
+
+        // TODO Preserve the dot segments.
+        yield 'glob' => ['./*Bundle', '/project/config/*Bundle'];
+
+        yield 'glob in sibling directory' => ['../packages/*/tests', '/project/config/../packages/*/tests'];
+
+        // TODO Preserve the dot segments.
+        yield 'surrounding whitespace' => ["\t./tests\n", '/project/config/tests'];
+
+        yield 'absolute file' => ['/autoload.php', '/autoload.php'];
+
+        yield 'absolute stream URI' => ['phar://app.phar/autoload.php', 'phar://app.phar/autoload.php'];
+
+        // TODO Trim absolute paths.
+        yield 'absolute path with whitespace' => ["\t/tests\n", "\t/tests\n"];
+
+        if (!(new Filesystem())->isAbsolutePath('\\autoload.php')) {
+            // TODO Preserve the leading backslash on Unix.
+            yield 'relative path starting with a backslash' => ['\\autoload.php', '/project/config/autoload.php'];
+        }
     }
 }
