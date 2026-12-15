@@ -2086,20 +2086,22 @@ final class XmlConfigurationManipulatorTest extends TestCase
         $srcDirs = ['src/', 'examples/'];
         $filteredFiles = ['src/File1.php', 'examples/File2.php'];
 
+        $withSourceDirectories = <<<XML
+            <phpunit>
+                <{$parent}>
+                    <include>
+                        <directory>src/</directory>
+                        <directory>examples/</directory>
+                    </include>
+                </{$parent}>
+            </phpunit>
+            XML;
+
         yield 'creates an include from source directories' => [
             $withoutParent,
             $srcDirs,
             [],
-            <<<XML
-                <phpunit>
-                    <{$parent}>
-                        <include>
-                            <directory>src/</directory>
-                            <directory>examples/</directory>
-                        </include>
-                    </{$parent}>
-                </phpunit>
-                XML,
+            $withSourceDirectories,
         ];
 
         yield 'creates an include from filtered files' => [
@@ -2121,13 +2123,13 @@ final class XmlConfigurationManipulatorTest extends TestCase
         $existingInclude = <<<XML
             <phpunit>
                 <{$parent}>
-                    <exclude>
-                        <directory>custom-src/generated/</directory>
-                    </exclude>
                     <include>
                         <directory suffix=".php">custom-src/</directory>
                         <file>bootstrap.php</file>
                     </include>
+                    <exclude>
+                        <directory>custom-src/generated/</directory>
+                    </exclude>
                 </{$parent}>
             </phpunit>
             XML;
@@ -2146,30 +2148,31 @@ final class XmlConfigurationManipulatorTest extends TestCase
             <<<XML
                 <phpunit>
                     <{$parent}>
-                        <exclude>
-                            <directory>custom-src/generated/</directory>
-                        </exclude>
                         <include>
                             <file>src/File1.php</file>
                             <file>examples/File2.php</file>
                         </include>
+                        <exclude>
+                            <directory>custom-src/generated/</directory>
+                        </exclude>
                     </{$parent}>
                 </phpunit>
                 XML,
         ];
 
-        $emptyInclude = <<<XML
-            <phpunit>
-                <{$parent}>
-                    <include/>
-                </{$parent}>
-            </phpunit>
-            XML;
+        yield 'populates an empty include with source directories' => [
+            <<<XML
+                <phpunit>
+                    <{$parent}>
+                        <include/>
+                    </{$parent}>
+                </phpunit>
+                XML,
+            $srcDirs,
+            [],
+            $withSourceDirectories,
+        ];
 
-        // TODO: Populate an empty include with the source directories.
-        yield 'empty include' => [$emptyInclude, $srcDirs, [], $emptyInclude];
-
-        // TODO: Preserve the literal &amp; in the directory name.
         yield 'XML entity in a source directory name' => [
             $withoutParent,
             ['src/A&amp;B'],
@@ -2178,14 +2181,13 @@ final class XmlConfigurationManipulatorTest extends TestCase
                 <phpunit>
                     <{$parent}>
                         <include>
-                            <directory>src/A&amp;B</directory>
+                            <directory>src/A&amp;amp;B</directory>
                         </include>
                     </{$parent}>
                 </phpunit>
                 XML,
         ];
 
-        // TODO: Preserve the literal &amp; in the file name.
         yield 'XML entity in a filtered file name' => [
             $withoutParent,
             $srcDirs,
@@ -2194,7 +2196,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
                 <phpunit>
                     <{$parent}>
                         <include>
-                            <file>src/A&amp;B.php</file>
+                            <file>src/A&amp;amp;B.php</file>
                         </include>
                     </{$parent}>
                 </phpunit>

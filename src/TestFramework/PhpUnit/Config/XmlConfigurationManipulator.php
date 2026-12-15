@@ -395,8 +395,7 @@ final readonly class XmlConfigurationManipulator
         SafeDOMXPath $xPath,
         array $srcDirs,
         array $filteredSourceFilesToMutate,
-    ): void
-    {
+    ): void {
         $parent = $this->getOrCreateNode($xPath, $parentName, $xPath->getElement('/phpunit'));
         $list = $this->getOrCreateNode($xPath, $listName, $parent);
         $entries = $xPath->queryList('directory|file', $list);
