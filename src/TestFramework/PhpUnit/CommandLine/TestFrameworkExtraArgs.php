@@ -123,7 +123,7 @@ final readonly class TestFrameworkExtraArgs
             } elseif (preg_match('/([^="\'\s]+?)(=?)(' . self::REGEX_QUOTED_STRING . '+)/A', $input, $match, 0, $cursor) === 1) {
                 $token .= $match[1] . $match[2] . stripcslashes(
                     str_replace(
-                        ['"\'', '\'"', "''", '""'],
+                        ['"\'', '\'"', '\'\'', '""'],
                         '',
                         substr($match[3], 1, -1),
                     ),
