@@ -109,6 +109,7 @@ class MutantProcess
 
     public function getResult(): DetectionStatus
     {
+        // @infection-ignore OneZeroFloat
         Assert::greaterThan(
             $this->finishedAt,
             0.0,

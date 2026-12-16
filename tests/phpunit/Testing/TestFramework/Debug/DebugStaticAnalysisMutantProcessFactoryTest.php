@@ -37,6 +37,7 @@ namespace Infection\Tests\Testing\TestFramework\Debug;
 
 use Infection\Process\DryRunProcess;
 use Infection\TestFramework\Common\Process\DryRunAwareProcessFactory;
+use Infection\TestFramework\Common\Process\ProcessFactory;
 use Infection\Testing\TestFramework\Debug\DebugCommandLine;
 use Infection\Testing\TestFramework\Debug\DebugStaticAnalysisMutantProcessFactory;
 use Infection\Tests\Mutant\MutantBuilder;
@@ -81,5 +82,38 @@ final class DebugStaticAnalysisMutantProcessFactoryTest extends TestCase
         yield 'ordinary process' => [false, Process::class];
 
         yield 'dry-run process' => [true, DryRunProcess::class];
+    }
+
+    public function test_it_includes_standard_error_in_the_result_output(): void
+    {
+        $expected = "analysis output\n\ndiagnostic";
+
+        $process = $this->createConfiguredStub(
+            Process::class,
+            [
+                'getOutput' => 'analysis output',
+                'getErrorOutput' => 'diagnostic',
+            ],
+        );
+
+        $processFactory = $this->createStub(ProcessFactory::class);
+        $processFactory
+            ->method('create')
+            ->willReturn($process)
+        ;
+
+        $factory = new DebugStaticAnalysisMutantProcessFactory(
+            $processFactory,
+            '/debug.php',
+            '/debug.jsonl',
+            10.0,
+            new DebugCommandLine(new PhpExecutableFinder()),
+        );
+
+        $mutantProcess = $factory->create(MutantBuilder::withMinimalTestData()->build());
+
+        $actual = $mutantProcess->getResultOutput();
+
+        $this->assertSame($expected, $actual);
     }
 }
