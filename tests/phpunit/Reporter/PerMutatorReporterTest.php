@@ -72,8 +72,8 @@ final class PerMutatorReporterTest extends TestCase
             <<<'TXT'
                 # Effects per Mutator
 
-                | Mutator | Mutations | Killed by Test Framework | Killed by Static Analysis | Escaped | Errors | Syntax Errors | Timed Out (Limit: 20 secs) | Skipped | Ignored | MSI (%s) | Covered MSI (%s) | Evaluation Time Excluding Queue Time min/avg/max | Evaluation Time Including Queue Time min/avg/max |
-                | ------- | --------- | ------------------------ | ------------------------- | ------- | ------ | ------------- | -------------------------- | ------- | ------- | -------- | ---------------- | ------------------------------------------------ | ------------------------------------------------ |
+                | Mutator | Mutations | Killed by Test Framework | Killed by Static Analysis | Escaped | Errors | Syntax Errors | Timed Out (Limit: 20 secs) | Skipped | Ignored | MSI (%s) | Covered MSI (%s) | Elapsed evaluation time excluding queue time min/avg/max | Elapsed evaluation time including queue time min/avg/max |
+                | ------- | --------- | ------------------------ | ------------------------- | ------- | ------ | ------------- | -------------------------- | ------- | ------- | -------- | ---------------- | -------------------------------------------------------- | -------------------------------------------------------- |
 
                 TXT,
         ];
@@ -84,10 +84,10 @@ final class PerMutatorReporterTest extends TestCase
             <<<'TXT'
                 # Effects per Mutator
 
-                | Mutator   | Mutations | Killed by Test Framework | Killed by Static Analysis | Escaped | Errors | Syntax Errors | Timed Out (Limit: 20 secs) | Skipped | Ignored | MSI (%s) | Covered MSI (%s) | Evaluation Time Excluding Queue Time min/avg/max | Evaluation Time Including Queue Time min/avg/max |
-                | --------- | --------- | ------------------------ | ------------------------- | ------- | ------ | ------------- | -------------------------- | ------- | ------- | -------- | ---------------- | ------------------------------------------------ | ------------------------------------------------ |
-                | For_      |         8 |                        1 |                         0 |       1 |      1 |             1 |                          1 |       1 |       1 |    66.67 |            80.00 |                                              n/a |                                              n/a |
-                | PregQuote |         9 |                        1 |                         1 |       1 |      1 |             1 |                          1 |       1 |       1 |    71.43 |            83.33 |                                              n/a |                                              n/a |
+                | Mutator   | Mutations | Killed by Test Framework | Killed by Static Analysis | Escaped | Errors | Syntax Errors | Timed Out (Limit: 20 secs) | Skipped | Ignored | MSI (%s) | Covered MSI (%s) | Elapsed evaluation time excluding queue time min/avg/max | Elapsed evaluation time including queue time min/avg/max |
+                | --------- | --------- | ------------------------ | ------------------------- | ------- | ------ | ------------- | -------------------------- | ------- | ------- | -------- | ---------------- | -------------------------------------------------------- | -------------------------------------------------------- |
+                | For_      |         8 |                        1 |                         0 |       1 |      1 |             1 |                          1 |       1 |       1 |    66.67 |            80.00 |                                                      n/a |                                                      n/a |
+                | PregQuote |         9 |                        1 |                         1 |       1 |      1 |             1 |                          1 |       1 |       1 |    71.43 |            83.33 |                                                      n/a |                                                      n/a |
 
                 TXT,
         ];
@@ -98,10 +98,10 @@ final class PerMutatorReporterTest extends TestCase
             <<<'TXT'
                 # Effects per Mutator
 
-                | Mutator   | Mutations | Killed by Test Framework | Killed by Static Analysis | Escaped | Errors | Syntax Errors | Timed Out (Limit: 20 secs) | Skipped | Ignored | MSI (%s) | Covered MSI (%s) | Evaluation Time Excluding Queue Time min/avg/max | Evaluation Time Including Queue Time min/avg/max | PHPStan Timings min/avg/max | PHPUnit Timings min/avg/max |
-                | --------- | --------- | ------------------------ | ------------------------- | ------- | ------ | ------------- | -------------------------- | ------- | ------- | -------- | ---------------- | ------------------------------------------------ | ------------------------------------------------ | --------------------------- | --------------------------- |
-                | For_      |         3 |                        1 |                         1 |       0 |      0 |             0 |                          0 |       0 |       0 |    66.67 |           100.00 |                          0.00 / 1.25 / 2.50 secs |                          0.00 / 3.00 / 6.00 secs |     0.50 / 0.50 / 0.50 secs |     0.00 / 1.00 / 2.00 secs |
-                | PregQuote |         1 |                        1 |                         0 |       0 |      0 |             0 |                          0 |       0 |       0 |   100.00 |           100.00 |                          3.00 / 3.00 / 3.00 secs |                          4.00 / 4.00 / 4.00 secs |                         n/a |     3.00 / 3.00 / 3.00 secs |
+                | Mutator   | Mutations | Killed by Test Framework | Killed by Static Analysis | Escaped | Errors | Syntax Errors | Timed Out (Limit: 20 secs) | Skipped | Ignored | MSI (%s) | Covered MSI (%s) | Elapsed evaluation time excluding queue time min/avg/max | Elapsed evaluation time including queue time min/avg/max | PHPStan Timings min/avg/max | PHPUnit Timings min/avg/max |
+                | --------- | --------- | ------------------------ | ------------------------- | ------- | ------ | ------------- | -------------------------- | ------- | ------- | -------- | ---------------- | -------------------------------------------------------- | -------------------------------------------------------- | --------------------------- | --------------------------- |
+                | For_      |         3 |                        1 |                         1 |       0 |      0 |             0 |                          0 |       0 |       0 |    66.67 |           100.00 |                                  0.00 / 1.25 / 2.50 secs |                                  0.00 / 3.00 / 6.00 secs |     0.50 / 0.50 / 0.50 secs |     0.00 / 1.00 / 2.00 secs |
+                | PregQuote |         1 |                        1 |                         0 |       0 |      0 |             0 |                          0 |       0 |       0 |   100.00 |           100.00 |                                  3.00 / 3.00 / 3.00 secs |                                  4.00 / 4.00 / 4.00 secs |                         n/a |     3.00 / 3.00 / 3.00 secs |
 
                 TXT,
         ];

@@ -87,8 +87,8 @@ final readonly class PerMutatorReporter implements LineMutationTestingResultsRep
             'Ignored',
             'MSI (%s)',
             'Covered MSI (%s)',
-            'Evaluation Time Excluding Queue Time min/avg/max',
-            'Evaluation Time Including Queue Time min/avg/max',
+            'Elapsed evaluation time excluding queue time min/avg/max',
+            'Elapsed evaluation time including queue time min/avg/max',
         ];
         $rows = [];
         $timingsByEvaluator = [];
