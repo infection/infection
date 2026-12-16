@@ -317,7 +317,7 @@ final class MutantExecutionResultBuilder
             $this->tests,
             $this->processRuntime,
             $this->evaluationHistory,
-            evaluationElapsedTime: null,
+            evaluationTimeIncludingQueueTime: null,
         );
     }
 }

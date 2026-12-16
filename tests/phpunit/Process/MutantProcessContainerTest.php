@@ -191,15 +191,21 @@ final class MutantProcessContainerTest extends TestCase
 
         $actual = $container->getMutantExecutionResult();
 
-        $expectedElapsedTime = $secondStatus === null
+        $expectedTimeIncludingQueueTime = $secondStatus === null
             ? 1.25
             : 5.0;
         $this->assertSame($expectedHistory, $actual->getEvaluationHistory());
-        $this->assertSame($expectedElapsedTime, $actual->getEvaluationElapsedTimeInSeconds());
-        $expectedActiveTime = $secondStatus === null
+        $this->assertSame(
+            $expectedTimeIncludingQueueTime,
+            $actual->getEvaluationTimeIncludingQueueTimeInSeconds(),
+        );
+        $expectedTimeExcludingQueueTime = $secondStatus === null
             ? 1.25
             : 1.5;
-        $this->assertSame($expectedActiveTime, $actual->getEvaluationActiveTimeInSeconds());
+        $this->assertSame(
+            $expectedTimeExcludingQueueTime,
+            $actual->getEvaluationTimeExcludingQueueTimeInSeconds(),
+        );
         $this->assertSame($expectedStatus, $actual->getDetectionStatus());
         $this->assertSame($expectedCommand, $actual->getProcessCommandLine());
         $this->assertSame($expectedOutput, $actual->getProcessOutput());
@@ -222,7 +228,7 @@ final class MutantProcessContainerTest extends TestCase
         $container->getMutantExecutionResult();
     }
 
-    public function test_it_cannot_report_elapsed_time_before_final_completion(): void
+    public function test_it_cannot_report_evaluation_time_before_final_completion(): void
     {
         $process = MutantProcessBuilder::withMinimalTestData()->build();
         $container = MutantProcessContainer::from(

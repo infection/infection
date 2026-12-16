@@ -101,8 +101,8 @@ final class ParallelProcessRunnerTest extends TestCase
 
         $result = $container->getMutantExecutionResult();
 
-        $this->assertSame(0.0, $result->getEvaluationActiveTimeInSeconds());
-        $this->assertSame(1.0, $result->getEvaluationElapsedTimeInSeconds());
+        $this->assertSame(0.0, $result->getEvaluationTimeExcludingQueueTimeInSeconds());
+        $this->assertSame(1.0, $result->getEvaluationTimeIncludingQueueTimeInSeconds());
         $this->assertSame([$first, $second], $result->getEvaluationHistory());
     }
 
@@ -127,7 +127,7 @@ final class ParallelProcessRunnerTest extends TestCase
 
         if ($followUpStatus !== null) {
             $container->append(function () use ($clock, $followUpStatus): MutantProcess {
-                // Follow-up preparation is part of elapsed time, outside process execution.
+                // Follow-up preparation counts only when queue time is included.
                 $clock->sleep(1);
 
                 return $this->createTimedProcess($clock, 'PHPStan', $followUpStatus, 0.5);
@@ -157,18 +157,24 @@ final class ParallelProcessRunnerTest extends TestCase
         $expectedRuntime = $followUpStatus === null
             ? 2.0
             : 0.5;
-        $expectedActiveTime = $followUpStatus === null
+        $expectedTimeExcludingQueueTime = $followUpStatus === null
             ? 2.0
             : 2.5;
-        $expectedElapsedTime = $followUpStatus === null
+        $expectedTimeIncludingQueueTime = $followUpStatus === null
             ? 6.0
             : 7.5;
 
         $this->assertSame([$container], $finished);
         $this->assertSame($expectedStatus, $result->getDetectionStatus());
         $this->assertSame($expectedRuntime, $result->getProcessRuntime());
-        $this->assertSame($expectedActiveTime, $result->getEvaluationActiveTimeInSeconds());
-        $this->assertSame($expectedElapsedTime, $result->getEvaluationElapsedTimeInSeconds());
+        $this->assertSame(
+            $expectedTimeExcludingQueueTime,
+            $result->getEvaluationTimeExcludingQueueTimeInSeconds(),
+        );
+        $this->assertSame(
+            $expectedTimeIncludingQueueTime,
+            $result->getEvaluationTimeIncludingQueueTimeInSeconds(),
+        );
     }
 
     public static function timedEvaluationProvider(): iterable
@@ -775,8 +781,8 @@ final class ParallelProcessRunnerTest extends TestCase
         $this->assertCount(2, $history);
         $this->assertNotSame($history[0], $history[1]);
         $this->assertSame(DetectionStatus::ERROR, $result->getDetectionStatus());
-        $this->assertSame(2.5, $result->getEvaluationActiveTimeInSeconds());
-        $this->assertSame(3.0, $result->getEvaluationElapsedTimeInSeconds());
+        $this->assertSame(2.5, $result->getEvaluationTimeExcludingQueueTimeInSeconds());
+        $this->assertSame(3.0, $result->getEvaluationTimeIncludingQueueTimeInSeconds());
         $this->assertSame($result, $evaluation->getMutantExecutionResult());
     }
 
@@ -856,8 +862,8 @@ final class ParallelProcessRunnerTest extends TestCase
         $this->assertSame($thirdProcess, $history[2]);
         $this->assertSame('Last process', $history[3]->getTestFrameworkName());
         $this->assertSame(DetectionStatus::KILLED_BY_STATIC_ANALYSIS, $result->getDetectionStatus());
-        $this->assertSame(3.0, $result->getEvaluationActiveTimeInSeconds());
-        $this->assertSame(4.75, $result->getEvaluationElapsedTimeInSeconds());
+        $this->assertSame(3.0, $result->getEvaluationTimeExcludingQueueTimeInSeconds());
+        $this->assertSame(4.75, $result->getEvaluationTimeIncludingQueueTimeInSeconds());
         $this->assertSame($result, $combined->getMutantExecutionResult());
     }
 
@@ -889,8 +895,8 @@ final class ParallelProcessRunnerTest extends TestCase
         $result = $evaluation->getMutantExecutionResult();
 
         $this->assertSame([$competitor, $evaluation], $finished);
-        $this->assertSame(2.5, $result->getEvaluationActiveTimeInSeconds());
-        $this->assertSame(7.5, $result->getEvaluationElapsedTimeInSeconds());
+        $this->assertSame(2.5, $result->getEvaluationTimeExcludingQueueTimeInSeconds());
+        $this->assertSame(7.5, $result->getEvaluationTimeIncludingQueueTimeInSeconds());
         $this->assertSame(0.5, $result->getProcessRuntime());
         $this->assertSame(DetectionStatus::ERROR, $result->getDetectionStatus());
     }

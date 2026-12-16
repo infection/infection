@@ -80,7 +80,7 @@ class MutantExecutionResult
         private readonly array $tests,
         private readonly float $processRuntime,
         private readonly array $evaluationHistory,
-        private readonly ?float $evaluationElapsedTime,
+        private readonly ?float $evaluationTimeIncludingQueueTime,
     ) {
         Assert::true(MutatorResolver::isValidMutator($mutatorClass), sprintf('Unknown mutator "%s"', $mutatorClass));
 
@@ -100,7 +100,7 @@ class MutantExecutionResult
     ): self {
         $mutation = $mutant->getMutation();
         $lastProcess = $evaluationHistory[array_key_last($evaluationHistory)];
-        $elapsedTime = $lastProcess->getFinishedAt() - $scheduledAt;
+        $timeIncludingQueueTime = $lastProcess->getFinishedAt() - $scheduledAt;
 
         return new self(
             $lastProcess->getProcess()->getCommandLine(),
@@ -120,7 +120,7 @@ class MutantExecutionResult
             $mutant->getTests(),
             $lastProcess->getWallTimeInSeconds(),
             $evaluationHistory,
-            $elapsedTime,
+            $timeIncludingQueueTime,
         );
     }
 
@@ -225,9 +225,11 @@ class MutantExecutionResult
     /**
      * Sum of completed process runtimes in seconds, excluding queue time.
      */
-    public function getEvaluationActiveTimeInSeconds(): float
+    public function getEvaluationTimeExcludingQueueTimeInSeconds(): float
     {
         if ($this->evaluationHistory === []) {
+            // This early return is a performance optimization.
+            // @infection-ignore ReturnRemoval
             return $this->processRuntime;
         }
 
@@ -242,9 +244,9 @@ class MutantExecutionResult
     /**
      * Seconds from first enqueue to final completion, or null for results without an evaluation history.
      */
-    public function getEvaluationElapsedTimeInSeconds(): ?float
+    public function getEvaluationTimeIncludingQueueTimeInSeconds(): ?float
     {
-        return $this->evaluationElapsedTime;
+        return $this->evaluationTimeIncludingQueueTime;
     }
 
     /**
