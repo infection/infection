@@ -1078,7 +1078,7 @@ final class MutationTestingRunnerTest extends TestCase
             }
 
             $currents = array_map(
-                static fn (MutantProcessContainer $pipe) => $pipe->getCurrent(),
+                static fn (MutantProcessContainer $pipe): MutantProcess => $pipe->getCurrent(),
                 $expected,
             );
 

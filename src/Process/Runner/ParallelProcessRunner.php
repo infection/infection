@@ -119,12 +119,12 @@ class ParallelProcessRunner implements ProcessRunner
 
             if (!$this->queue->isEmpty()) {
                 $mutantProcessContainer = $this->queue->dequeue();
-                $attempt = $mutantProcessContainer->getCurrent();
+                $mutantProcessAttempt = $mutantProcessContainer->getCurrent();
 
                 $threadIndex = array_shift($this->availableThreadIndexes);
                 Assert::integer($threadIndex, 'Thread index cannot be null. This indicates a bug - verify the isEmpty() check is present before dequeue().');
 
-                $this->startProcess($mutantProcessContainer, $attempt, $threadIndex);
+                $this->startProcess($mutantProcessContainer, $mutantProcessAttempt, $threadIndex);
             }
 
             while ($this->hasProcessesThatCouldBeFreed($threadCount)) {
@@ -220,10 +220,10 @@ class ParallelProcessRunner implements ProcessRunner
 
     private function startProcess(
         MutantProcessContainer $mutantProcessContainer,
-        MutantProcess $attempt,
+        MutantProcess $mutantProcessAttempt,
         int $threadIndex,
     ): void {
-        $attempt->getProcess()->start(null, [
+        $mutantProcessAttempt->getProcess()->start(null, [
             'INFECTION' => '1',
             'TEST_TOKEN' => $threadIndex,
         ]);

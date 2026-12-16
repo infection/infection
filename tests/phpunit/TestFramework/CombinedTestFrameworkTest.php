@@ -215,7 +215,7 @@ final class CombinedTestFrameworkTest extends TestCase
         $followUpTestFramework
             ->expects($this->once())
             ->method('test')
-            ->willReturnCallback(function () use ($firstEvaluation, $first, $second, $followUpEvaluation) {
+            ->willReturnCallback(function () use ($firstEvaluation, $first, $second, $followUpEvaluation): MutantProcessContainer {
                 $this->assertSame([$first, $second], $firstEvaluation->getMutantExecutionResult()->getEvaluationHistory());
 
                 return $followUpEvaluation;
