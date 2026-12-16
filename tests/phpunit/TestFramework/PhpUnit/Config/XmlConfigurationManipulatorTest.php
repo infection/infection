@@ -2004,33 +2004,15 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
     public static function invalidSchemaProvider(): iterable
     {
-        $directory = __DIR__;
-        $directoryErrors = [
-            <<<EOF
-                The file "/path/to/phpunit.xml" does not pass the XSD schema validation.
-                [Fatal] Document is empty
-                 in $directory (line 1, col 1)
-                [Error] Failed to parse the XML resource '$directory'.
-
-
-                EOF,
-            <<<EOF
-                The file "/path/to/phpunit.xml" does not pass the XSD schema validation.
-                [Warning] Unknown IO error
-                 in $directory (line 1, col 1)
-                [Fatal] Document is empty
-                 in $directory (line 1, col 1)
-                [Error] Failed to parse the XML resource '$directory'.
-
-
-                EOF,
+        yield 'empty' => [
+            '',
+            ['Invalid schema path found ""'],
         ];
 
-        // TODO: Reject an empty location before it resolves to the configuration directory.
-        yield 'empty' => ['', $directoryErrors];
-
-        // TODO: Reject directories before passing them to libxml.
-        yield 'directory' => [$directory, $directoryErrors];
+        yield 'directory' => [
+            __DIR__,
+            [sprintf('Invalid schema path found "%s"', __DIR__)],
+        ];
 
         yield 'invalid path' => [
             '/unknown/path/to/phpunit.xsd',

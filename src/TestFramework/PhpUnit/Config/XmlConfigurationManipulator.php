@@ -448,6 +448,8 @@ final readonly class XmlConfigurationManipulator
 
     private function buildSchemaPath(string $nodeValue): string
     {
+        Assert::stringNotEmpty($nodeValue, 'Invalid schema path found %s');
+
         if (filter_var($nodeValue, FILTER_VALIDATE_URL) !== false) {
             return $nodeValue;
         }
@@ -458,7 +460,7 @@ final readonly class XmlConfigurationManipulator
             $schemaPath = sprintf('%s/%s', $this->phpUnitConfigDir, $nodeValue);
         }
 
-        Assert::fileExists($schemaPath, 'Invalid schema path found %s');
+        Assert::file($schemaPath, 'Invalid schema path found %s');
 
         return $schemaPath;
     }
