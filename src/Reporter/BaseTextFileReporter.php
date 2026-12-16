@@ -262,7 +262,7 @@ abstract readonly class BaseTextFileReporter implements LineMutationTestingResul
         return $mutantProcess->getEvaluationHistory() === []
             ? $line
             : sprintf(
-                '%s [Evaluation runtime] %s',
+                '%s [Evaluation wall time] %s',
                 $line,
                 TimeFormatter::formatWithSubsecondPrecision($mutantProcess->getEvaluationTimeExcludingQueueTimeInSeconds()),
             );
