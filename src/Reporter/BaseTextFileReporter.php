@@ -199,17 +199,17 @@ abstract readonly class BaseTextFileReporter implements LineMutationTestingResul
             );
         }
 
-        $linesByAttempt = [];
+        $linesByMutantProcessAttempt = [];
 
         foreach ($history as $process) {
-            $linesByAttempt[] = $this->getProcessLines(
+            $linesByMutantProcessAttempt[] = $this->getProcessLines(
                 $process->getProcess()->getCommandLine(),
                 $process->getResultOutput(),
                 $process->getTestFrameworkName(),
             );
         }
 
-        return array_merge(...$linesByAttempt);
+        return array_merge(...$linesByMutantProcessAttempt);
     }
 
     /**
