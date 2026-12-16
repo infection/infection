@@ -264,7 +264,7 @@ abstract readonly class BaseTextFileReporter implements LineMutationTestingResul
             : sprintf(
                 '%s [Evaluation runtime] %s',
                 $line,
-                TimeFormatter::formatWithSubsecondPrecision($mutantProcess->getEvaluationActiveTimeInSeconds()),
+                TimeFormatter::formatWithSubsecondPrecision($mutantProcess->getEvaluationTimeExcludingQueueTimeInSeconds()),
             );
     }
 
