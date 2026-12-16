@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\TestFramework\PhpUnit\Config;
 
+use DOMElement;
 use Infection\TestFramework\XML\SafeDOMXPath;
 use function Safe\preg_match;
 use Webmozart\Assert\Assert;
@@ -79,7 +80,7 @@ final class XmlConfigurationVersionProvider
             }
         }
 
-        $schemaUri = $this->getSchemaURI($xPath);
+        $schemaUri = self::getSchemaURI($xPath->getElement('/phpunit'));
 
         if ($schemaUri === null) {
             // Best guess it is a legacy version: config upgrader will add a path to XSD
@@ -105,14 +106,11 @@ final class XmlConfigurationVersionProvider
         return self::LAST_LEGACY_VERSION;
     }
 
-    private function getSchemaURI(SafeDOMXPath $xPath): ?string
+    public static function getSchemaURI(DOMElement $root): ?string
     {
-        if ($xPath->queryCount('namespace::xsi') === 0) {
-            return null;
-        }
-
-        $schema = $xPath->queryAttribute('/phpunit/@xsi:noNamespaceSchemaLocation');
-
-        return $schema?->nodeValue;
+        return $root->getAttributeNodeNS(
+            'http://www.w3.org/2001/XMLSchema-instance',
+            'noNamespaceSchemaLocation',
+        )?->nodeValue;
     }
 }

@@ -278,19 +278,24 @@ final readonly class XmlConfigurationManipulator
         string $configPath,
         SafeDOMXPath $xPath,
     ): void {
-        if ($xPath->queryCount('/phpunit') === 0) {
+        $root = $xPath->queryElement('/phpunit');
+
+        if ($root === null) {
             throw InvalidPhpUnitConfiguration::byRootNode($configPath);
         }
 
-        if ($xPath->queryCount('namespace::xsi') === 0) {
+        // PHPUnit 9 and older only print schema errors and can exit successfully even with
+        // failOnWarning enabled. PHPUnit 10+ reports them as test runner warnings, which
+        // fail Infection's initial run, so avoid resolving external schemas for those versions.
+        if ($version->reportsSchemaErrorsAsWarnings()) {
             return;
         }
 
-        $this->validateAgainstSchemaIfNecessary(
-            $version,
-            $configPath,
-            $xPath,
-        );
+        $schema = XmlConfigurationVersionProvider::getSchemaURI($root);
+
+        if ($schema !== null) {
+            $this->validateAgainstSchema($configPath, $xPath->document, $schema);
+        }
     }
 
     public function removeDefaultTestSuite(SafeDOMXPath $xPath): void
@@ -339,42 +344,17 @@ final readonly class XmlConfigurationManipulator
     /**
      * @throws InvalidPhpUnitConfiguration
      */
-    private function validateAgainstSchemaIfNecessary(
-        Version $version,
-        string $configPath,
-        SafeDOMXPath $xPath,
-    ): void {
-        // PHPUnit 9 and older only print schema errors and can exit successfully even with
-        // failOnWarning enabled. PHPUnit 10+ reports them as test runner warnings, which
-        // fail Infection's initial run, so avoid resolving external schemas for those versions.
-        if ($version->reportsSchemaErrorsAsWarnings()) {
-            return;
-        }
-
-        $this->validateAgainstSchema(
-            $configPath,
-            $xPath->document,
-            $xPath->queryAttribute('/phpunit/@xsi:noNamespaceSchemaLocation')?->nodeValue,
-        );
-    }
-
-    /**
-     * @throws InvalidPhpUnitConfiguration
-     */
     private function validateAgainstSchema(
         string $configPath,
         DOMDocument $document,
-        ?string $schema,
+        string $schema,
     ): void {
         $original = libxml_use_internal_errors(true);
 
         try {
             libxml_clear_errors();
 
-            if (
-                $schema !== null
-                && !$document->schemaValidate($this->buildSchemaPath($schema))
-            ) {
+            if (!$document->schemaValidate($this->buildSchemaPath($schema))) {
                 throw InvalidPhpUnitConfiguration::byXsdSchema(
                     $configPath,
                     $this->getXmlErrorsString(),
