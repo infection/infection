@@ -44,6 +44,7 @@ use Infection\Process\DryRunProcess;
 use Infection\Process\Factory\MutantProcessContainerFactory;
 use Infection\Process\MutantProcess;
 use Infection\TestFramework\Common\Process\DryRunAwareProcessFactory;
+use Infection\TestFramework\Common\Process\ProcessFactory;
 use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
 use Infection\Testing\MutatorName;
 use Infection\Tests\Fixtures\Event\EventDispatcherCollector;
@@ -172,5 +173,36 @@ final class MutantProcessContainerFactoryTest extends TestCase
         yield 'slow tests do not get more time than factory-timeout' => [40.0, 10.0, 40];
 
         yield 'dry runs preserve the calculated timeout' => [30.0, 5.0, 90, true];
+    }
+
+    public function test_it_reports_only_standard_output_for_test_suite_evaluations(): void
+    {
+        $expected = 'test output';
+
+        $process = $this->createConfiguredStub(
+            Process::class,
+            [
+                'getOutput' => $expected,
+                'getErrorOutput' => 'diagnostic',
+            ],
+        );
+
+        $processFactory = $this->createStub(ProcessFactory::class);
+        $processFactory
+            ->method('create')
+            ->willReturn($process)
+        ;
+
+        $factory = new MutantProcessContainerFactory(30.0, $processFactory);
+
+        $container = $factory->create(
+            $this->createStub(TestFrameworkAdapter::class),
+            MutantBuilder::withMinimalTestData()->build(),
+            $this->createStub(MutantProcessDetectionStatusResolver::class),
+        );
+
+        $actual = $container->getCurrent()->getResultOutput();
+
+        $this->assertSame($expected, $actual);
     }
 }
