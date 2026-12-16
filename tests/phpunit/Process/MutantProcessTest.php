@@ -78,7 +78,7 @@ final class MutantProcessTest extends TestCase
             ->withProcess($process)
             ->build()
         ;
-        // TODO: eventually we should we a clock here or pass the time to ::markAsFinished().
+        // TODO: eventually we should use a clock here or pass the time to ::markAsFinished().
         $mutantProcess->markAsFinished();
 
         $expected = $mutantProcess->getFinishedAt() - $startedAt;
