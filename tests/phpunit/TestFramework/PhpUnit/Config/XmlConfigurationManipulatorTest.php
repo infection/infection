@@ -1697,6 +1697,10 @@ final class XmlConfigurationManipulatorTest extends TestCase
         string $xsdSchema,
         array $errorMessages,
     ): void {
+        $configManipulator = new XmlConfigurationManipulator(
+            new PathReplacer(__DIR__),
+            __DIR__,
+        );
         $xPath = $this->createInvalidConfiguration($xsdSchema);
 
         $version = new Version('9.6');
@@ -1708,7 +1712,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
         );
 
         try {
-            $this->configManipulator->validate($version, '/path/to/phpunit.xml', $xPath);
+            $configManipulator->validate($version, '/path/to/phpunit.xml', $xPath);
 
             $this->fail('Expected exception to be thrown');
         } catch (InvalidArgumentException|InvalidPhpUnitConfiguration $exception) {
@@ -2000,10 +2004,33 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
     public static function invalidSchemaProvider(): iterable
     {
-        yield 'empty' => [
-            '',
-            ['Invalid schema path found ""'],
+        $directory = __DIR__;
+        $directoryErrors = [
+            <<<EOF
+                The file "/path/to/phpunit.xml" does not pass the XSD schema validation.
+                [Fatal] Document is empty
+                 in $directory (line 1, col 1)
+                [Error] Failed to parse the XML resource '$directory'.
+
+
+                EOF,
+            <<<EOF
+                The file "/path/to/phpunit.xml" does not pass the XSD schema validation.
+                [Warning] Unknown IO error
+                 in $directory (line 1, col 1)
+                [Fatal] Document is empty
+                 in $directory (line 1, col 1)
+                [Error] Failed to parse the XML resource '$directory'.
+
+
+                EOF,
         ];
+
+        // TODO: Reject an empty location before it resolves to the configuration directory.
+        yield 'empty' => ['', $directoryErrors];
+
+        // TODO: Reject directories before passing them to libxml.
+        yield 'directory' => [$directory, $directoryErrors];
 
         yield 'invalid path' => [
             '/unknown/path/to/phpunit.xsd',
