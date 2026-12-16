@@ -105,8 +105,15 @@ final class MatchArmRemoval implements Mutator
 
     public function canMutate(Node $node): bool
     {
-        return $node instanceof Node\Expr\Match_
-            && count($node->arms) > 1;
+        if (!$node instanceof Node\Expr\Match_) {
+            return false;
+        }
+
+        if (count($node->arms) > 1) {
+            return true;
+        }
+
+        return count($node->arms[0]->conds ?? []) > 1;
     }
 
     /**
