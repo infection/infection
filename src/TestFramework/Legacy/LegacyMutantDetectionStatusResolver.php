@@ -59,15 +59,11 @@ final readonly class LegacyMutantDetectionStatusResolver implements MutantProces
             return DetectionStatus::TIMED_OUT;
         }
 
-        if ($exitCode !== null
-            && $exitCode > self::PROCESS_MIN_ERROR_CODE
-        ) {
+        if ($exitCode !== null && $exitCode > self::PROCESS_MIN_ERROR_CODE) {
             return DetectionStatus::ERROR;
         }
 
-        if ($exitCode === 0
-            && $this->adapter->testsPass($stdout)
-        ) {
+        if ($exitCode === 0 && $this->adapter->testsPass($stdout)) {
             return DetectionStatus::ESCAPED;
         }
 
