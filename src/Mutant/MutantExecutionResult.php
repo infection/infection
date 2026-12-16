@@ -216,7 +216,7 @@ class MutantExecutionResult
     }
 
     /**
-     * Sum of completed process runtimes in seconds, excluding queue time.
+     * Sum of wall times for completed processes in seconds, excluding queue time.
      */
     public function getEvaluationTimeExcludingQueueTimeInSeconds(): float
     {

@@ -753,11 +753,11 @@ final class ParallelProcessRunnerTest extends TestCase
             $status = $calls === 1
                 ? DetectionStatus::ESCAPED
                 : DetectionStatus::ERROR;
-            $runtime = $calls === 1
+            $wallTimeInSeconds = $calls === 1
                 ? 2.0
                 : 0.5;
 
-            return $this->createTimedProcess($clock, 'Evaluator', $status, $runtime);
+            return $this->createTimedProcess($clock, 'Evaluator', $status, $wallTimeInSeconds);
         };
 
         $evaluation = MutantProcessContainer::from($mutant, $evaluate)
@@ -911,7 +911,7 @@ final class ParallelProcessRunnerTest extends TestCase
         TimeSpy $clock,
         string $evaluator,
         DetectionStatus $status,
-        float $runtime,
+        float $wallTimeInSeconds,
     ): MutantProcess {
         $process = $this->createMock(Process::class);
         $startedAt = 0.0;
@@ -936,8 +936,8 @@ final class ParallelProcessRunnerTest extends TestCase
         $process
             ->expects($this->once())
             ->method('isRunning')
-            ->willReturnCallback(static function () use ($clock, $runtime): bool {
-                $clock->setTime($clock->microtime() + $runtime);
+            ->willReturnCallback(static function () use ($clock, $wallTimeInSeconds): bool {
+                $clock->setTime($clock->microtime() + $wallTimeInSeconds);
 
                 return false;
             })
