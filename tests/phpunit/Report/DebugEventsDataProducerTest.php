@@ -249,8 +249,8 @@ final class DebugEventsDataProducerTest extends TestCase
             new MutantProcessWasFinished(self::createMultiAttemptExecutionResult()),
             self::expectedExecutionResultData(
                 processOutput: '',
-                activeTime: 2.5,
-                elapsedTime: 6,
+                timeExcludingQueueTime: 2.5,
+                timeIncludingQueueTime: 6,
             ),
         ];
     }
@@ -312,8 +312,8 @@ final class DebugEventsDataProducerTest extends TestCase
      */
     private static function expectedExecutionResultData(
         string $processOutput,
-        float $activeTime = 0.123,
-        ?int $elapsedTime = null,
+        float $timeExcludingQueueTime = 0.123,
+        ?int $timeIncludingQueueTime = null,
     ): array {
         return [
             'executionResult' => [
@@ -326,8 +326,8 @@ final class DebugEventsDataProducerTest extends TestCase
                 'detectionStatus' => 'killed by tests',
                 'processCommandLine' => 'vendor/bin/phpunit --configuration phpunit.xml',
                 'processOutput' => $processOutput,
-                'evaluationActiveTimeInSeconds' => $activeTime,
-                'evaluationElapsedTimeInSeconds' => $elapsedTime,
+                'evaluationTimeExcludingQueueTimeInSeconds' => $timeExcludingQueueTime,
+                'evaluationTimeIncludingQueueTimeInSeconds' => $timeIncludingQueueTime,
             ],
         ];
     }

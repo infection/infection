@@ -65,13 +65,17 @@ if ($executionResult['detectionStatus'] !== 'killed by tests') {
     throw new RuntimeException('The trace must record that PHPUnit killed the mutant.');
 }
 
-$activeTime = $executionResult['evaluationActiveTimeInSeconds'];
-$elapsedTime = $executionResult['evaluationElapsedTimeInSeconds'];
+$timeExcludingQueueTime = $executionResult['evaluationTimeExcludingQueueTimeInSeconds'];
+$timeIncludingQueueTime = $executionResult['evaluationTimeIncludingQueueTimeInSeconds'];
 
-if (!is_numeric($activeTime) || $activeTime < 0) {
-    throw new RuntimeException('The trace must record a non-negative active evaluation time.');
+if (!is_numeric($timeExcludingQueueTime)
+    || $timeExcludingQueueTime < 0
+) {
+    throw new RuntimeException('The trace must record a non-negative evaluation time excluding queue time.');
 }
 
-if (!is_numeric($elapsedTime) || $elapsedTime < $activeTime) {
-    throw new RuntimeException('Elapsed evaluation time must include the active time.');
+if (!is_numeric($timeIncludingQueueTime)
+    || $timeIncludingQueueTime < $timeExcludingQueueTime
+) {
+    throw new RuntimeException('Including queue time must not reduce the evaluation time.');
 }
