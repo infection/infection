@@ -143,7 +143,7 @@ class MutantProcessContainer
 
     public function markAsScheduled(float $scheduledAt): void
     {
-        // A follow-up reuses the container, so its queue wait belongs to the same evaluation.
+        // A follow-up test-framework reuses the container, so its queue wait belongs to the same evaluation.
         $this->scheduledAt ??= $scheduledAt;
     }
 
