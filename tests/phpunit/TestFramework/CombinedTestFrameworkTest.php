@@ -41,6 +41,7 @@ use Infection\Mutant\DetectionStatus;
 use Infection\Process\MutantProcess;
 use Infection\Process\MutantProcessContainer;
 use Infection\TestFramework\CombinedTestFramework;
+use Infection\TestFramework\Contracts\InitialRunResults;
 use Infection\TestFramework\Contracts\TestFramework;
 use Infection\Tests\Mutant\MutantBuilder;
 use Infection\Tests\Mutant\MutantExecutionResultBuilder;
@@ -169,17 +170,25 @@ final class CombinedTestFrameworkTest extends TestCase
 
     public static function unsupportedOperationProvider(): iterable
     {
-        yield 'name' => [static fn (CombinedTestFramework $framework) => $framework->getName()];
+        yield 'name' => [
+            static fn (CombinedTestFramework $framework): string => $framework->getName(),
+        ];
 
-        yield 'version' => [static fn (CombinedTestFramework $framework) => $framework->getVersion()];
+        yield 'version' => [
+            static fn (CombinedTestFramework $framework): string => $framework->getVersion(),
+        ];
 
-        yield 'requirements' => [static fn (CombinedTestFramework $framework) => $framework->checkRequirements()];
+        yield 'requirements' => [
+            static fn (CombinedTestFramework $framework) => $framework->checkRequirements(),
+        ];
 
-        yield 'initial run' => [static fn (CombinedTestFramework $framework) => $framework->executeInitialRun()];
+        yield 'initial run' => [
+            static fn (CombinedTestFramework $framework): InitialRunResults => $framework->executeInitialRun(),
+        ];
 
         yield 'JUnit availability' => [
             // @phpstan-ignore method.deprecated (The combined framework must reject this legacy API too.)
-            static fn (CombinedTestFramework $framework) => $framework->hasJUnitReport(),
+            static fn (CombinedTestFramework $framework): bool => $framework->hasJUnitReport(),
         ];
     }
 }
