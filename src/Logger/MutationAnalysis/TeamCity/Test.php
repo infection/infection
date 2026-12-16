@@ -97,7 +97,7 @@ final readonly class Test
 
     private static function getExecutionDurationInMs(MutantExecutionResult $executionResult): string
     {
-        $durationInMs = $executionResult->getEvaluationActiveTimeInSeconds() * self::MILLISECONDS_PER_SECOND;
+        $durationInMs = $executionResult->getEvaluationTimeExcludingQueueTimeInSeconds() * self::MILLISECONDS_PER_SECOND;
 
         return (string) round($durationInMs);
     }
