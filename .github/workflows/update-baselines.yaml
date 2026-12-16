@@ -2,12 +2,14 @@
 
 name: Update baselines
 
-# Regenerates the PHPStan and Mago baselines on a PR branch and commits them as github-actions[bot].
-# Run it with `gh workflow run update-baselines.yaml -f pr=<number>`. Agents must not commit
-# baselines themselves: their commits add attributions that Autoreview rejects.
+# Regenerates the PHPStan and Mago baselines on a PR branch and commits them as the person who started the run.
+# Run it with a "/update-baselines" PR comment or `gh workflow run update-baselines.yaml -f pr=<number>`.
+# Agents must not commit baselines themselves: their commits add attributions that Autoreview rejects.
 # A push with GITHUB_TOKEN does not start the PR checks: close and reopen the PR to run them.
 
 on:
+  issue_comment: # zizmor: ignore[dangerous-triggers] Only collaborators can trigger it, only for same-repo branches, and the PR code runs without write credentials.
+    types: [created]
   workflow_dispatch:
     inputs:
       pr:
@@ -16,12 +18,18 @@ on:
         type: number
 
 concurrency:
-  group: ${{ github.workflow }}-${{ inputs.pr }}
+  group: ${{ github.workflow }}-${{ github.event.issue.number || inputs.pr }}
 
 permissions: {}
 
 jobs:
   regenerate:
+    if: >-
+      github.event_name == 'workflow_dispatch' || (
+        github.event.issue.pull_request &&
+        startsWith(github.event.comment.body, '/update-baselines') &&
+        contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)
+      )
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -36,7 +44,7 @@ jobs:
         id: pr
         env:
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ inputs.pr }}
+          PR: ${{ github.event.issue.number || inputs.pr }}
         run: |
           gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json headRepository,headRepositoryOwner,headRefName,headRefOid \
             --jq '"repo=\(.headRepositoryOwner.login)/\(.headRepository.name)", "branch=\(.headRefName)", "sha=\(.headRefOid)"' >> "$GITHUB_OUTPUT"
@@ -101,12 +109,14 @@ jobs:
         env:
           BRANCH: ${{ needs.regenerate.outputs.branch }}
           TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+          ACTOR_ID: ${{ github.actor_id }}
         run: |
           if git diff --quiet -- devTools/phpstan-baseline.neon devTools/mago-baseline.toml; then
             echo "Baselines are up to date."
             exit 0
           fi
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898283+github-actions[bot]@users.noreply.github.com'
+          git config user.name "$ACTOR"
+          git config user.email "${ACTOR_ID}+${ACTOR}@users.noreply.github.com"
           git commit --message 'Update static analysis baselines' -- devTools/phpstan-baseline.neon devTools/mago-baseline.toml
           git push "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$BRANCH"
