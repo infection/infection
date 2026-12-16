@@ -1,0 +1,112 @@
+# yamllint disable rule:line-length
+
+name: Update baselines
+
+# Regenerates the PHPStan and Mago baselines on a PR branch and commits them as github-actions[bot].
+# Run it with `gh workflow run update-baselines.yaml -f pr=<number>`. Agents must not commit
+# baselines themselves: their commits add attributions that Autoreview rejects.
+# A push with GITHUB_TOKEN does not start the PR checks: close and reopen the PR to run them.
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: 'Pull request number'
+        required: true
+        type: number
+
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.pr }}
+
+permissions: {}
+
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      branch: ${{ steps.pr.outputs.branch }}
+      sha: ${{ steps.pr.outputs.sha }}
+
+    steps:
+      - name: Resolve the pull request
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ inputs.pr }}
+        run: |
+          gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json headRepository,headRepositoryOwner,headRefName,headRefOid \
+            --jq '"repo=\(.headRepositoryOwner.login)/\(.headRepository.name)", "branch=\(.headRefName)", "sha=\(.headRefOid)"' >> "$GITHUB_OUTPUT"
+          if ! grep -qxF "repo=$GITHUB_REPOSITORY" "$GITHUB_OUTPUT"; then
+            echo "::error::Only pull requests from branches of $GITHUB_REPOSITORY are supported."
+            exit 1
+          fi
+
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.pr.outputs.sha }}
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.3'
+          tools: composer
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Download Mago
+        run: vendor/bin/mago --version
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Regenerate baselines
+        run: make phpstan-baseline mago-baseline
+
+      - name: Upload baselines
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: baselines
+          path: |
+            devTools/phpstan-baseline.neon
+            devTools/mago-baseline.toml
+
+  commit:
+    needs: regenerate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.regenerate.outputs.sha }}
+          persist-credentials: false
+
+      - name: Download baselines
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: baselines
+          path: devTools
+
+      - name: Commit and push
+        env:
+          BRANCH: ${{ needs.regenerate.outputs.branch }}
+          TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- devTools/phpstan-baseline.neon devTools/mago-baseline.toml; then
+            echo "Baselines are up to date."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898283+github-actions[bot]@users.noreply.github.com'
+          git commit --message 'Update static analysis baselines' -- devTools/phpstan-baseline.neon devTools/mago-baseline.toml
+          git push "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$BRANCH"
