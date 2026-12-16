@@ -84,7 +84,7 @@ final class SourceCodeShouldUseAClockRuleTest extends PHPStanTestCase
         );
 
         $actual = array_map(
-            static fn (IdentifierRuleError $error) => $error->getMessage(),
+            static fn (IdentifierRuleError $error): string => $error->getMessage(),
             $errors,
         );
 
