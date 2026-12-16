@@ -209,12 +209,8 @@ final class MutantBuilder
 
     public function build(): Mutant
     {
-        $mutatedCode = is_string($this->mutatedCode)
-            ? now($this->mutatedCode)
-            : $this->mutatedCode;
-        $diff = is_string($this->diff)
-            ? now($this->diff)
-            : $this->diff;
+        $mutatedCode = is_string($this->mutatedCode) ? now($this->mutatedCode) : $this->mutatedCode;
+        $diff = is_string($this->diff) ? now($this->diff) : $this->diff;
 
         return new Mutant(
             $this->mutantFilePath,
