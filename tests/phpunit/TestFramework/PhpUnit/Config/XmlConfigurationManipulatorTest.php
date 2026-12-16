@@ -1621,6 +1621,48 @@ final class XmlConfigurationManipulatorTest extends TestCase
         );
     }
 
+    #[DataProvider('schemaNamespaceProvider')]
+    public function test_it_checks_the_schema_location_namespace(string $xml, bool $validatesSchema): void
+    {
+        if ($validatesSchema) {
+            $this->expectException(InvalidPhpUnitConfiguration::class);
+            $this->expectExceptionMessage("attribute 'foo'");
+        } else {
+            $this->expectNotToPerformAssertions();
+        }
+
+        $this->configManipulator->validate(
+            new Version('9.6'),
+            '/path/to/phpunit.xml',
+            $this->createXPath($xml),
+        );
+    }
+
+    public static function schemaNamespaceProvider(): iterable
+    {
+        $schema = __DIR__ . '/../../../../../vendor/phpunit/phpunit/schema/9.6.xsd';
+
+        // TODO: Validate the schema regardless of its prefix.
+        yield 'alternate prefix for the XML Schema instance namespace' => [
+            <<<XML
+                <phpunit xmlns:schema="http://www.w3.org/2001/XMLSchema-instance"
+                         schema:noNamespaceSchemaLocation="$schema"
+                         foo="bar"/>
+                XML,
+            false,
+        ];
+
+        // TODO: Ignore xsi bound to a different namespace.
+        yield 'xsi prefix for an unrelated namespace' => [
+            <<<XML
+                <phpunit xmlns:xsi="urn:example"
+                         xsi:noNamespaceSchemaLocation="$schema"
+                         foo="bar"/>
+                XML,
+            true,
+        ];
+    }
+
     #[DataProvider('acceptedConfigurationProvider')]
     public function test_it_accepts_the_configuration(string $version, string $xml): void
     {
