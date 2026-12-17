@@ -38,8 +38,6 @@ namespace Infection\Tests\Process\Runner;
 use function array_search;
 use function count;
 use DuoClock\TimeSpy;
-use Infection\Mutant\DetectionStatus;
-use Infection\Mutant\Mutant;
 use Infection\Mutant\MutantExecutionResultFactory;
 use Infection\Process\Factory\LazyMutantProcessFactory;
 use Infection\Process\MutantProcess;
@@ -48,8 +46,9 @@ use Infection\Process\Runner\IndexedMutantProcessContainer;
 use Infection\Process\Runner\ParallelProcessRunner;
 use Infection\Process\Runner\ProcessQueue;
 use Infection\Tests\Fixtures\Process\DummyMutantProcess;
+use Infection\Tests\Mutant\FixedMutantExecutionResultFactory;
 use Infection\Tests\Mutant\MutantBuilder;
-use Infection\Tests\Mutant\MutantExecutionResultBuilder;
+use Infection\Tests\Process\MutantProcessBuilder;
 use function iterator_count;
 use function iterator_to_array;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
@@ -684,44 +683,37 @@ final class ParallelProcessRunnerTest extends TestCase
             ->willReturn(false)
         ;
 
-        $mutantExecutionResult = MutantExecutionResultBuilder::withMinimalTestData()
-            ->withDetectionStatus(DetectionStatus::ESCAPED)
-            ->build()
-        ;
-
+        $escapedResultFactory = new FixedMutantExecutionResultFactory();
         $mutantExecutionResultFactoryMock = $this->createMock(MutantExecutionResultFactory::class);
 
         $mutantExecutionResultFactoryMock
             ->expects($this->once())
             ->method('createFromProcess')
-            ->willReturn($mutantExecutionResult)
+            ->willReturnCallback($escapedResultFactory->createFromProcess(...))
+        ;
+
+        $mutant = MutantBuilder::withMinimalTestData()->build();
+        $nextMutantProcess = MutantProcessBuilder::withMinimalTestData()
+            ->withProcess($nextProcessMock)
+            ->withMutant($mutant)
+            ->build()
+        ;
+        $nextProcessFactory = $this->createMock(LazyMutantProcessFactory::class);
+        $nextProcessFactory
+            ->expects($this->once())
+            ->method('create')
+            ->with($this->identicalTo($mutant))
+            ->willReturn($nextMutantProcess)
         ;
 
         return new MutantProcessContainer(
             new DummyMutantProcess(
                 $phpUnitProcessMock,
-                MutantBuilder::withMinimalTestData()->build(),
+                $mutant,
                 $mutantExecutionResultFactoryMock,
                 false,
             ),
-            [
-                new readonly class($this->createStub(MutantExecutionResultFactory::class), $nextProcessMock) implements LazyMutantProcessFactory {
-                    public function __construct(
-                        private MutantExecutionResultFactory $mutantExecutionResultFactory,
-                        private Process $nextProcessMock,
-                    ) {
-                    }
-
-                    public function create(Mutant $mutant): MutantProcess
-                    {
-                        return new MutantProcess(
-                            $this->nextProcessMock,
-                            $mutant,
-                            $this->mutantExecutionResultFactory,
-                        );
-                    }
-                },
-            ],
+            [$nextProcessFactory],
         );
     }
 
