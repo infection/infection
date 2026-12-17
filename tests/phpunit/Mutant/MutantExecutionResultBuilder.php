@@ -138,8 +138,8 @@ final class MutantExecutionResultBuilder
             ->withProcess(DryRunProcessBuilder::withCompleteTestData()->build())
             ->build()
         ;
-        $firstProcess->markAsFinished();
-        $lastProcess->markAsFinished();
+        $firstProcess->markAsFinished(1.0);
+        $lastProcess->markAsFinished(2.0);
 
         $mutant = $lastProcess->getMutant();
         $mutation = $mutant->getMutation();

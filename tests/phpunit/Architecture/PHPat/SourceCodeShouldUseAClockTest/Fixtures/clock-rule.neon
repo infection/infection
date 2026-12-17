@@ -1,0 +1,8 @@
+includes:
+    - ../../../../../../vendor/phpat/phpat/extension.neon
+
+services:
+    -
+        class: Infection\Tests\Architecture\PHPat\SourceCodeShouldUseAClockTest
+        tags:
+            - phpat.test

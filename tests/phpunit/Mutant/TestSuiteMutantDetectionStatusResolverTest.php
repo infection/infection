@@ -142,7 +142,7 @@ final class TestSuiteMutantDetectionStatusResolverTest extends TestCase
         );
 
         $dryRunProcess->start();
-        $process->markAsFinished();
+        $process->markAsFinished(1.0);
 
         $this->assertSame(DetectionStatus::ESCAPED, $process->getResult());
         $this->assertSame(DryRunProcess::PASSING_TEST_OUTPUT, $process->getResultOutput());

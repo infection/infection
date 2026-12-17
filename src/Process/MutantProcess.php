@@ -38,7 +38,6 @@ namespace Infection\Process;
 use Infection\Mutant\DetectionStatus;
 use Infection\Mutant\Mutant;
 use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
-use function microtime;
 use function sprintf;
 use Symfony\Component\Process\Process;
 use function trim;
@@ -90,9 +89,9 @@ class MutantProcess
         return $this->timedOut;
     }
 
-    public function markAsFinished(): void
+    public function markAsFinished(float $finishedAt): void
     {
-        $this->finishedAt = microtime(true);
+        $this->finishedAt = $finishedAt;
     }
 
     public function getFinishedAt(): float

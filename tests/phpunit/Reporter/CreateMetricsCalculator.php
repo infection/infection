@@ -139,7 +139,7 @@ trait CreateMetricsCalculator
             ->withDetectionStatusResolver(new FixedMutantProcessDetectionStatusResolver($status))
             ->build()
         ;
-        $attempt->markAsFinished();
+        $attempt->markAsFinished(1.0);
 
         return $attempt;
     }
