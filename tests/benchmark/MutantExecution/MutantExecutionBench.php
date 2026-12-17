@@ -39,6 +39,7 @@ use Closure;
 use function count;
 use Infection\Metrics\ResultsCollector;
 use Infection\Mutant\DetectionStatus;
+use Infection\Mutant\MutantExecutionResult;
 use PhpBench\Attributes\AfterMethods;
 use PhpBench\Attributes\BeforeMethods;
 use PhpBench\Attributes\Iterations;
@@ -49,7 +50,7 @@ use Webmozart\Assert\Assert;
 
 /**
  * @phpstan-type Output array{stdout: non-negative-int, stderr: non-negative-int}
- * @phpstan-type Scenario array{test: Output, analysis?: Output}
+ * @phpstan-type Scenario array{firstAttempt: Output, followUp?: Output}
  */
 #[BeforeMethods('setUp')]
 #[AfterMethods('tearDown')]
@@ -77,7 +78,11 @@ final class MutantExecutionBench
     {
         /** @var Closure(Output, ?Output): (Closure(positive-int): ResultsCollector) $createMain */
         $createMain = require __DIR__ . '/create-main.php';
-        $this->main = $createMain($params['test'], $params['analysis'] ?? null);
+
+        $this->main = $createMain(
+            $params['firstAttempt'],
+            $params['followUp'] ?? null,
+        );
     }
 
     /**
@@ -88,28 +93,10 @@ final class MutantExecutionBench
         $results = $this->collector->getAllExecutionResults();
         Assert::count($results, $this->count, 'The runner did not complete every mutant.');
 
-        $expectedOutputs = [str_repeat('0', $params['test']['stdout'])];
-
-        if (isset($params['analysis'])) {
-            $stdout = str_repeat('0', $params['analysis']['stdout']);
-            $stderr = str_repeat('0', $params['analysis']['stderr']);
-            $expectedOutputs[] = $stdout !== '' && $stderr !== ''
-                ? $stdout . "\n\n" . $stderr
-                : $stdout . $stderr;
-        }
+        $expectedOutputs = self::getExpectedOutputs($params);
 
         foreach ($results as $result) {
-            $history = $result->getEvaluationHistory();
-            Assert::count($history, count($expectedOutputs), 'Unexpected number of completed attempts.');
-
-            foreach ($history as $index => $attempt) {
-                Assert::same($attempt->getResult(), DetectionStatus::ESCAPED, 'The output command failed.');
-                Assert::same(
-                    $attempt->getResultOutput(),
-                    $expectedOutputs[$index],
-                    'The reported output does not match the expected streams.',
-                );
-            }
+            self::assertEvaluationHistory($result, $expectedOutputs);
         }
     }
 
@@ -133,39 +120,67 @@ final class MutantExecutionBench
     public static function provideScenarios(): iterable
     {
         yield 'Empty output' => [
-            'test' => ['stdout' => 0, 'stderr' => 0],
+            'firstAttempt' => ['stdout' => 0, 'stderr' => 0],
         ];
 
         yield '1 KiB stdout' => [
-            'test' => ['stdout' => 1024, 'stderr' => 0],
+            'firstAttempt' => ['stdout' => 1024, 'stderr' => 0],
         ];
 
         yield '8 KiB stdout' => [
-            'test' => ['stdout' => 8192, 'stderr' => 0],
+            'firstAttempt' => ['stdout' => 8192, 'stderr' => 0],
         ];
 
-        yield '1 KiB stdout + 8 KiB stderr' => [
-            'test' => ['stdout' => 1024, 'stderr' => 8192],
+        yield '8 KiB stdout + 8 KiB stderr' => [
+            'firstAttempt' => ['stdout' => 8192, 'stderr' => 8192],
         ];
 
         yield '8 KiB then 8 KiB stdout' => [
-            'test' => ['stdout' => 8192, 'stderr' => 0],
-            'analysis' => ['stdout' => 8192, 'stderr' => 0],
+            'firstAttempt' => ['stdout' => 8192, 'stderr' => 0],
+            'followUp' => ['stdout' => 8192, 'stderr' => 0],
         ];
 
-        yield '1 KiB then 1 KiB stdout' => [
-            'test' => ['stdout' => 1024, 'stderr' => 0],
-            'analysis' => ['stdout' => 1024, 'stderr' => 0],
+        yield '8 KiB then 8 KiB stdout + 8 KiB stderr' => [
+            'firstAttempt' => ['stdout' => 8192, 'stderr' => 0],
+            'followUp' => ['stdout' => 8192, 'stderr' => 8192],
         ];
+    }
 
-        yield '1 KiB then 1 KiB stdout + 8 KiB stderr' => [
-            'test' => ['stdout' => 1024, 'stderr' => 0],
-            'analysis' => ['stdout' => 1024, 'stderr' => 8192],
-        ];
+    /**
+     * @param Scenario $params
+     *
+     * @return non-empty-list<string>
+     */
+    private static function getExpectedOutputs(array $params): array
+    {
+        $expectedOutputs = [str_repeat('0', $params['firstAttempt']['stdout'])];
 
-        yield '1 KiB then 32 KiB stderr only' => [
-            'test' => ['stdout' => 1024, 'stderr' => 0],
-            'analysis' => ['stdout' => 0, 'stderr' => 32768],
-        ];
+        if (isset($params['followUp'])) {
+            $stdout = str_repeat('0', $params['followUp']['stdout']);
+            $stderr = str_repeat('0', $params['followUp']['stderr']);
+            $expectedOutputs[] = $stdout !== '' && $stderr !== ''
+                ? $stdout . "\n\n" . $stderr
+                : $stdout . $stderr;
+        }
+
+        return $expectedOutputs;
+    }
+
+    /**
+     * @param non-empty-list<string> $expectedOutputs
+     */
+    private static function assertEvaluationHistory(MutantExecutionResult $result, array $expectedOutputs): void
+    {
+        $history = $result->getEvaluationHistory();
+        Assert::count($history, count($expectedOutputs), 'Unexpected number of completed attempts.');
+
+        foreach ($history as $index => $attempt) {
+            Assert::same($attempt->getResult(), DetectionStatus::ESCAPED, 'The output command failed.');
+            Assert::same(
+                $attempt->getResultOutput(),
+                $expectedOutputs[$index],
+                'The reported output does not match the expected streams.',
+            );
+        }
     }
 }

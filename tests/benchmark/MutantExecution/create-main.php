@@ -41,48 +41,47 @@ use Infection\Mutant\Mutant;
 use Infection\Process\MutantProcess;
 use Infection\Process\MutantProcessContainer;
 use Infection\Process\Runner\ParallelProcessRunner;
-use Infection\TestFramework\PHPStan\Mutant\PHPStanMutantDetectionStatusResolver;
 use Infection\Tests\Mutant\MutantBuilder;
 use Symfony\Component\Process\Process;
 
 /**
- * @param array{stdout: non-negative-int, stderr: non-negative-int} $test
- * @param array{stdout: non-negative-int, stderr: non-negative-int}|null $analysis
+ * @param array{stdout: non-negative-int, stderr: non-negative-int} $firstAttempt
+ * @param array{stdout: non-negative-int, stderr: non-negative-int}|null $followUp
  *
  * @return Closure(positive-int): ResultsCollector
  */
-$createMain = static function (array $test, ?array $analysis): Closure {
-    $createAttempt = static fn (Mutant $mutant, int $stdout, int $stderr, bool $includeErrorOutput): MutantProcess => new MutantProcess(
-        new Process([
-            'sh',
-            '-c',
-            'printf "%.*d" "$1" 0 && printf "%.*d" "$2" 0 >&2',
-            'printf',
-            (string) $stdout,
-            (string) $stderr,
-        ]),
+$createMain = static function (array $firstAttempt, ?array $followUp): Closure {
+    $createProcessWithOutput = static fn (int $stdoutBytes, int $stderrBytes): Process => new Process([
+        'sh',
+        '-c',
+        'printf "%.*d" "$1" 0 && printf "%.*d" "$2" 0 >&2',
+        'printf',
+        (string) $stdoutBytes,
+        (string) $stderrBytes,
+    ]);
+
+    $createMutantProcessAttempt = static fn (Mutant $mutant, int $stdout, int $stderr, bool $includeErrorOutput): MutantProcess => new MutantProcess(
+        $createProcessWithOutput($stdout, $stderr),
         $mutant,
-        $includeErrorOutput
-            ? 'Static analysis'
-            : 'Tests',
-        new PHPStanMutantDetectionStatusResolver(),
+        'Benchmark',
+        new BenchmarkDetectionStatusResolver(),
         $includeErrorOutput,
     );
 
     /**
      * @return iterable<MutantProcessContainer>
      */
-    $evaluations = static function (int $count) use ($createAttempt, $test, $analysis): iterable {
+    $evaluations = static function (int $count) use ($createMutantProcessAttempt, $firstAttempt, $followUp): iterable {
         for ($i = 0; $i < $count; ++$i) {
             $mutant = MutantBuilder::withCompleteTestData()->build();
             $evaluation = MutantProcessContainer::from(
                 $mutant,
-                static fn (): MutantProcess => $createAttempt($mutant, $test['stdout'], $test['stderr'], false),
+                static fn (): MutantProcess => $createMutantProcessAttempt($mutant, $firstAttempt['stdout'], $firstAttempt['stderr'], false),
             );
 
-            if ($analysis !== null) {
+            if ($followUp !== null) {
                 $evaluation->append(
-                    static fn (): MutantProcess => $createAttempt($mutant, $analysis['stdout'], $analysis['stderr'], true),
+                    static fn (): MutantProcess => $createMutantProcessAttempt($mutant, $followUp['stdout'], $followUp['stderr'], true),
                 );
             }
 

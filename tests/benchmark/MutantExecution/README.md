@@ -1,36 +1,42 @@
-# Memory retained after mutant execution
+# Mutant Execution Benchmark
 
-Run `make benchmark_mutant_execution` with the same PHP version and extensions on
-both revisions. Disable Xdebug and PCOV. The benchmark requires a Unix
-shell with `printf` support.
+Measures how much memory Infection retains for each completed mutant.
 
-The benchmark streams synthetic mutants from `MutantBuilder::withCompleteTestData()`
-through one worker in `ParallelProcessRunner`. Each subprocess uses `printf` to
-write fixed numbers of bytes to stdout and stderr. Exit code zero classifies the
-attempt as escaped, so it triggers a follow-up when one is configured.
+The benchmark measures memory in the parent PHP process after all subprocesses
+have exited, while Infection still holds each mutant’s result and evaluation
+history.
 
-The first attempt models a test run and reports only stdout. In rows with
-“then”, the second attempt models static analysis and reports both streams.
-When both contain output, two newline characters separate them. The benchmark
-checks each attempt's reported output, detection status and the number of
-attempts and results.
+## Commands
 
-PHPBench runs each scenario three times at each size, with one revolution per
-iteration. The benchmark keeps the `ResultsCollector` alive until PHPBench
-samples the parent PHP process after each iteration.
+```bash
+make benchmark_mutant_execution
+```
 
-- **Final (100)** and **Final (1000)** show mean PHP memory usage with that
-  many completed results in the collector.
-- **Bytes/mutant** is the difference between the two means in bytes divided
-  by 900. This estimates the cost of retaining one more result, including
-  its evaluation history, while cancelling fixed startup costs.
-- **Peak** is the highest PHP memory usage across both sizes and all iterations.
-  It includes temporary allocations during execution and verification.
+The benchmark requires a Unix shell with `printf` support. When comparing revisions,
+use the same PHP version and extensions with Xdebug and PCOV disabled.
 
-Compare the 1 KiB stdout cases with and without 8 KiB of stderr. For a test
-run, stderr should add no retained output. For a static analysis follow-up,
-the report keeps stderr. The 32 KiB case measures a follow-up that produces
-only diagnostics.
+## Sources
 
-PHP allocation sizes can exceed the output length. These measurements exclude
-child memory and disk space used by temporary files.
+The benchmark generates synthetic mutants with `MutantBuilder::withCompleteTestData()`.
+Each attempt runs `printf` in a subprocess to produce a fixed number of bytes on
+stdout and stderr.
+
+[MutantExecutionBench.php](MutantExecutionBench.php) defines the output sizes for
+each scenario. The first attempt reports only stdout. Scenarios with “then” in
+their name run a second attempt that reports both stdout and stderr.
+
+## Script
+
+[create-main.php](create-main.php) runs the mutants through `ParallelProcessRunner`
+with a single worker. It keeps the results in a `ResultsCollector` so PHPBench can
+measure memory usage while the evaluation histories are still available.
+
+## Report
+
+PHPBench runs each scenario three times with 100 mutants and three times with
+1,000 mutants. It measures memory in the parent PHP process.
+
+- **Final (100)** and **Final (1000)** show mean memory usage after each run.
+- **Bytes/mutant** estimates the memory retained per additional mutant by dividing
+  the difference between the two means by 900.
+- **Peak** shows the highest memory usage across all six runs for the scenario.
