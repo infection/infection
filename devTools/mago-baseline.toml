@@ -3949,12 +3949,6 @@ message = 'Argument type mismatch for argument #1 of `PhpParser\NodeTraverser::t
 count = 2
 
 [[issues]]
-file = "tests/phpunit/Process/Runner/DryProcessRunnerTest.php"
-code = "less-specific-nested-argument-type"
-message = 'Argument type mismatch for argument #1 of `Infection\Process\Runner\DryProcessRunner::run`: expected `iterable<mixed, Infection\Process\MutantProcessContainer>`, but provided type `iterable<mixed, mixed>` is less specific.'
-count = 1
-
-[[issues]]
 file = "tests/phpunit/Process/Runner/InitialTestsRunnerTest.php"
 code = "mixed-property-access"
 message = "Attempting to access property `$commandLine` on a non-object type (`mixed`)."

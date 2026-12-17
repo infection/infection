@@ -398,6 +398,7 @@ final class TestFrameworkMutantExecutionResultFactoryTest extends TestCase
         $expectedCommandLine = $process->getCommandLine();
 
         $dryRunProcess = DryRunProcess::fromProcess($process);
+        $dryRunProcess->start();
 
         $this->testFrameworkAdapterMock
             ->expects($this->once())
