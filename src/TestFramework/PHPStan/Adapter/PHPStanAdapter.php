@@ -71,6 +71,8 @@ final class PHPStanAdapter implements StaticAnalysisToolAdapter
 
     private const int VERSION_2 = 2;
 
+    private ?PHPStanMutantProcessFactory $mutantProcessFactory = null;
+
     /**
      * @param list<string> $staticAnalysisToolOptions
      */
@@ -116,7 +118,7 @@ final class PHPStanAdapter implements StaticAnalysisToolAdapter
 
     public function createMutantProcessFactory(): LazyMutantProcessFactory
     {
-        return new PHPStanMutantProcessFactory(
+        return $this->mutantProcessFactory ??= new PHPStanMutantProcessFactory(
             $this->fileSystem,
             $this->mutantExecutionResultFactory,
             $this->staticAnalysisConfigPath,

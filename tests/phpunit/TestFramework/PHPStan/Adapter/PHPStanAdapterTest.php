@@ -256,6 +256,14 @@ final class PHPStanAdapterTest extends TestCase
         );
     }
 
+    public function test_it_reuses_the_mutant_process_factory(): void
+    {
+        $this->assertSame(
+            $this->adapter->createMutantProcessFactory(),
+            $this->adapter->createMutantProcessFactory(),
+        );
+    }
+
     #[DataProvider('provideValidVersions')]
     public function test_it_accepts_valid_versions(string $version): void
     {
