@@ -49,7 +49,7 @@ use Infection\TestFramework\Contracts\TestFramework;
 use Infection\TestFramework\NullStaticAnalysisTestFramework;
 use Infection\Tests\Configuration\ConfigurationBuilder;
 use Infection\Tests\Mutant\MutantBuilder;
-use Infection\Tests\Process\InspectsMutantProcess;
+use Infection\Tests\TestingUtility\Mutant\InspectsMutantProcess;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;

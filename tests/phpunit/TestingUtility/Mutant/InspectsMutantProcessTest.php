@@ -33,20 +33,26 @@
 
 declare(strict_types=1);
 
-namespace Infection\Tests\Process;
+namespace Infection\Tests\TestingUtility\Mutant;
 
-use Infection\Process\MutantProcess;
-use ReflectionProperty;
+use Infection\Tests\Process\MutantProcessBuilder;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\TestCase;
 use Symfony\Component\Process\Process;
 
-trait InspectsMutantProcess
+#[CoversTrait(InspectsMutantProcess::class)]
+final class InspectsMutantProcessTest extends TestCase
 {
-    private static function getConfiguredProcess(MutantProcess $attempt): Process
-    {
-        $property = new ReflectionProperty(MutantProcess::class, 'process');
-        /** @var Process $process */
-        $process = $property->getValue($attempt);
+    use InspectsMutantProcess;
 
-        return $process;
+    public function test_it_returns_the_configured_process(): void
+    {
+        $process = new Process(['phpunit']);
+        $mutantProcess = MutantProcessBuilder::withMinimalTestData()
+            ->withProcess($process)
+            ->build()
+        ;
+
+        $this->assertSame($process, self::getConfiguredProcess($mutantProcess));
     }
 }

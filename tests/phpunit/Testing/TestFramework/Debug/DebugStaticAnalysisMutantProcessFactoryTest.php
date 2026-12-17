@@ -41,7 +41,7 @@ use Infection\TestFramework\Common\Process\ProcessFactory;
 use Infection\Testing\TestFramework\Debug\DebugCommandLine;
 use Infection\Testing\TestFramework\Debug\DebugStaticAnalysisMutantProcessFactory;
 use Infection\Tests\Mutant\MutantBuilder;
-use Infection\Tests\Process\InspectsMutantProcess;
+use Infection\Tests\TestingUtility\Mutant\InspectsMutantProcess;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

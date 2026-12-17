@@ -50,19 +50,33 @@ final class MutantProcessTest extends TestCase
     public function test_it_delegates_execution_to_the_process(): void
     {
         $env = ['INFECTION' => '1', 'TEST_TOKEN' => 3];
+
         $process = $this->createMock(Process::class);
-        $process->expects($this->once())->method('start')->with(null, $env);
-        $process->expects($this->exactly(2))->method('isRunning')->willReturn(true, false);
-        $process->expects($this->once())->method('checkTimeout');
-        $attempt = MutantProcessBuilder::withMinimalTestData()
+        $process
+            ->expects($this->once())
+            ->method('start')
+            ->with(null, $env)
+        ;
+        $process
+            ->expects($this->exactly(2))
+            ->method('isRunning')
+            ->willReturn(true, false)
+        ;
+        $process
+            ->expects($this->once())
+            ->method('checkTimeout')
+        ;
+
+        $mutantProcess = MutantProcessBuilder::withMinimalTestData()
             ->withProcess($process)
             ->build()
         ;
 
-        $attempt->start($env);
-        $this->assertTrue($attempt->isRunning());
-        $attempt->checkTimeout();
-        $this->assertFalse($attempt->isRunning());
+        $mutantProcess->start($env);
+        $this->assertTrue($mutantProcess->isRunning());
+
+        $mutantProcess->checkTimeout();
+        $this->assertFalse($mutantProcess->isRunning());
     }
 
     public function test_it_exposes_its_state(): void
