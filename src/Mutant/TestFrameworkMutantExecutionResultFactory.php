@@ -78,7 +78,7 @@ final readonly class TestFrameworkMutantExecutionResultFactory implements Mutant
             $mutant->getPrettyPrintedOriginalCode(),
             $mutant->getMutatedCode(),
             $mutant->getTests(),
-            $mutantProcess->getFinishedAt() - $process->getStartTime(),
+            $mutantProcess->getWallTimeInSeconds(),
         );
     }
 
