@@ -37,7 +37,6 @@ namespace Infection\Benchmark\MutantExecution;
 
 use Closure;
 use Infection\Metrics\ResultsCollector;
-use Infection\Mutant\Mutant;
 use Infection\Process\MutantProcess;
 use Infection\Process\MutantProcessContainer;
 use Infection\Process\Runner\ParallelProcessRunner;
@@ -60,9 +59,8 @@ $createMain = static function (array $firstAttempt, ?array $followUp): Closure {
         (string) $stderrBytes,
     ]);
 
-    $createMutantProcessAttempt = static fn (Mutant $mutant, int $stdout, int $stderr, bool $includeErrorOutput): MutantProcess => new MutantProcess(
+    $createMutantProcessAttempt = static fn (int $stdout, int $stderr, bool $includeErrorOutput): MutantProcess => new MutantProcess(
         $createProcessWithOutput($stdout, $stderr),
-        $mutant,
         'Benchmark',
         new BenchmarkDetectionStatusResolver(),
         $includeErrorOutput,
@@ -74,12 +72,12 @@ $createMain = static function (array $firstAttempt, ?array $followUp): Closure {
             $mutant = MutantBuilder::withCompleteTestData()->build();
             $evaluation = MutantProcessContainer::from(
                 $mutant,
-                static fn (): MutantProcess => $createMutantProcessAttempt($mutant, $firstAttempt['stdout'], $firstAttempt['stderr'], false),
+                static fn (): MutantProcess => $createMutantProcessAttempt($firstAttempt['stdout'], $firstAttempt['stderr'], false),
             );
 
             if ($followUp !== null) {
                 $evaluation->append(
-                    static fn (): MutantProcess => $createMutantProcessAttempt($mutant, $followUp['stdout'], $followUp['stderr'], true),
+                    static fn (): MutantProcess => $createMutantProcessAttempt($followUp['stdout'], $followUp['stderr'], true),
                 );
             }
 

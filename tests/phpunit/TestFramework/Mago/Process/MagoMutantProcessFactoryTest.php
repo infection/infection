@@ -142,7 +142,6 @@ final class MagoMutantProcessFactoryTest extends TestCase
         $this->assertSame($expectedProcessClass, $process::class);
         $this->assertSame($expectedCommandLine, $process->getCommandLine());
 
-        $this->assertSame($mutant, $mutantProcess->getMutant());
         $this->assertFalse($mutantProcess->isTimedOut());
     }
 
@@ -239,7 +238,6 @@ final class MagoMutantProcessFactoryTest extends TestCase
         $this->assertSame(100.0, $process->getTimeout());
         $this->assertFalse($process->isStarted());
 
-        $this->assertSame($mutant, $mutantProcess->getMutant());
         $this->assertFalse($mutantProcess->isTimedOut());
     }
 
@@ -324,7 +322,6 @@ final class MagoMutantProcessFactoryTest extends TestCase
         $this->assertSame(100.0, $process->getTimeout());
         $this->assertFalse($process->isStarted());
 
-        $this->assertSame($mutant, $mutantProcess->getMutant());
         $this->assertFalse($mutantProcess->isTimedOut());
     }
 

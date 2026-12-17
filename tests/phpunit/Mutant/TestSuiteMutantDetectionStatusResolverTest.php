@@ -135,7 +135,6 @@ final class TestSuiteMutantDetectionStatusResolverTest extends TestCase
 
         $process = new MutantProcess(
             $dryRunProcess,
-            $mutant,
             'PHPUnit',
             $resolver,
             includeErrorOutput: false,

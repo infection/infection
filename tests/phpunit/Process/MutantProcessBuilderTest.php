@@ -39,7 +39,6 @@ use Infection\Mutant\DetectionStatus;
 use Infection\Process\DryRunProcess;
 use Infection\Process\MutantProcess;
 use Infection\Testing\TestFramework\Debug\FixedMutantProcessDetectionStatusResolver;
-use Infection\Tests\Mutant\MutantBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -59,7 +58,6 @@ final class MutantProcessBuilderTest extends TestCase
             MutantProcessBuilder::withMinimalTestData(),
             new MutantProcess(
                 process: new DryRunProcess(['phpunit']),
-                mutant: MutantBuilder::withMinimalTestData()->build(),
                 testFrameworkName: 'DummyTestFramework',
                 detectionStatusResolver: new FixedMutantProcessDetectionStatusResolver(DetectionStatus::ESCAPED),
                 includeErrorOutput: false,
@@ -70,7 +68,6 @@ final class MutantProcessBuilderTest extends TestCase
             MutantProcessBuilder::withCompleteTestData(),
             new MutantProcess(
                 process: DryRunProcessBuilder::withCompleteTestData()->build(),
-                mutant: MutantBuilder::withCompleteTestData()->build(),
                 testFrameworkName: 'PHPUnit',
                 detectionStatusResolver: new FixedMutantProcessDetectionStatusResolver(DetectionStatus::ESCAPED),
                 includeErrorOutput: true,

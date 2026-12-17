@@ -131,14 +131,14 @@ final class MutantProcessContainerFactoryTest extends TestCase
             new DryRunAwareProcessFactory($dryRun),
         );
 
-        $mutantProcess = $factory->create(
+        $container = $factory->create(
             $testFrameworkAdapterMock,
             $mutant,
             $this->createStub(MutantProcessDetectionStatusResolver::class),
             $testFrameworkExtraOptions,
         );
 
-        $attempt = $mutantProcess->getCurrent();
+        $attempt = $container->getCurrent();
         $this->assertInstanceOf(MutantProcess::class, $attempt);
         $process = $attempt->getProcess();
 
@@ -158,7 +158,7 @@ final class MutantProcessContainerFactoryTest extends TestCase
         $this->assertSame(['SHELL_VERBOSITY' => '0'], $process->getEnv());
         $this->assertSame($expectedProcessClass, $processClass);
 
-        $this->assertSame($mutant, $attempt->getMutant());
+        $this->assertSame($mutant, $container->getMutant());
         $this->assertFalse($attempt->isTimedOut());
 
         $this->assertSame([], $eventDispatcher->getEvents());

@@ -75,7 +75,6 @@ final readonly class MagoMutantProcessFactory implements LazyMutantProcessFactor
 
         return new MutantProcess(
             $process,
-            $mutant,
             'Mago',
             $this->detectionStatusResolver,
             includeErrorOutput: true,
