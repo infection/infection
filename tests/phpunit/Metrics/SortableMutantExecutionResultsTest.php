@@ -223,6 +223,7 @@ final class SortableMutantExecutionResultsTest extends TestCase
             [],
             0.0,
             [],
+            evaluationTimeIncludingQueueTime: null,
         );
     }
 }

@@ -36,6 +36,8 @@ declare(strict_types=1);
 namespace Infection\Mutant;
 
 use function array_key_last;
+use function array_map;
+use function array_sum;
 use Infection\AbstractTestFramework\Coverage\TestLocation;
 use Infection\Mutator\MutatorResolver;
 use Infection\Process\MutantProcess;
@@ -78,6 +80,7 @@ class MutantExecutionResult
         private readonly array $tests,
         private readonly float $processRuntime,
         private readonly array $evaluationHistory,
+        private readonly ?float $evaluationTimeIncludingQueueTime,
     ) {
         Assert::true(MutatorResolver::isValidMutator($mutatorClass), sprintf('Unknown mutator "%s"', $mutatorClass));
 
@@ -93,9 +96,11 @@ class MutantExecutionResult
         Mutant $mutant,
         DetectionStatus $detectionStatus,
         array $evaluationHistory,
+        float $scheduledAt,
     ): self {
         $mutation = $mutant->getMutation();
         $lastProcess = $evaluationHistory[array_key_last($evaluationHistory)];
+        $timeIncludingQueueTime = $lastProcess->getFinishedAt() - $scheduledAt;
 
         return new self(
             $lastProcess->getProcess()->getCommandLine(),
@@ -115,6 +120,7 @@ class MutantExecutionResult
             $mutant->getTests(),
             $lastProcess->getWallTimeInSeconds(),
             $evaluationHistory,
+            $timeIncludingQueueTime,
         );
     }
 
@@ -217,6 +223,33 @@ class MutantExecutionResult
     }
 
     /**
+     * Sum of completed process runtimes in seconds, excluding queue time.
+     */
+    public function getEvaluationTimeExcludingQueueTimeInSeconds(): float
+    {
+        if ($this->evaluationHistory === []) {
+            // This early return is a performance optimization.
+            // @infection-ignore ReturnRemoval
+            return $this->processRuntime;
+        }
+
+        return array_sum(
+            array_map(
+                static fn (MutantProcess $attempt): float => $attempt->getWallTimeInSeconds(),
+                $this->evaluationHistory,
+            ),
+        );
+    }
+
+    /**
+     * Seconds from first enqueue to final completion, or null for results without an evaluation history.
+     */
+    public function getEvaluationTimeIncludingQueueTimeInSeconds(): ?float
+    {
+        return $this->evaluationTimeIncludingQueueTime;
+    }
+
+    /**
      * @return list<MutantProcess>
      */
     public function getEvaluationHistory(): array
@@ -264,6 +297,7 @@ class MutantExecutionResult
             $mutant->getTests(),
             0.0,
             [],
+            null,
         );
     }
 }
