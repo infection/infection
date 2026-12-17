@@ -184,16 +184,18 @@ final class MutantProcessContainerFactoryTest extends TestCase
     public function test_the_container_releases_the_subprocess_when_the_attempt_finishes(): void
     {
         $factory = new MutantProcessContainerFactory(30.0, new DryRunAwareProcessFactory(true));
+
         $container = $factory->create(
             $this->createStub(TestFrameworkAdapter::class),
             MutantBuilder::withMinimalTestData()->build(),
             new FixedMutantProcessDetectionStatusResolver(DetectionStatus::ESCAPED),
         );
-        $attempt = $container->getCurrent();
-        $reference = WeakReference::create(self::getConfiguredProcess($attempt));
 
-        $attempt->start([]);
-        $attempt->markAsFinished(1.0);
+        $mutantProcess = $container->getCurrent();
+        $reference = WeakReference::create(self::getConfiguredProcess($mutantProcess));
+
+        $mutantProcess->start([]);
+        $mutantProcess->markAsFinished(1.0);
 
         $this->assertNull($reference->get());
         $this->assertSame(DryRunProcess::PASSING_TEST_OUTPUT, $container->getCurrent()->getResultOutput());
@@ -225,9 +227,10 @@ final class MutantProcessContainerFactoryTest extends TestCase
             new FixedMutantProcessDetectionStatusResolver(DetectionStatus::ESCAPED),
         );
 
-        $attempt = $container->getCurrent();
-        $attempt->markAsFinished(1.0);
-        $actual = $attempt->getResultOutput();
+        $mutantProcess = $container->getCurrent();
+        $mutantProcess->markAsFinished(1.0);
+
+        $actual = $mutantProcess->getResultOutput();
 
         $this->assertSame($expected, $actual);
     }
