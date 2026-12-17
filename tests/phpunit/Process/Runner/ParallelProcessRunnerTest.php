@@ -689,10 +689,9 @@ final class ParallelProcessRunnerTest extends TestCase
         }
 
         // Setup queue mock to return the processes
-        $container = $processes[0];
-        $queueMock->expects($this->atLeastOnce())
+        $queueMock->expects($this->exactly(2))
             ->method('dequeue')
-            ->willReturn($container)
+            ->willReturn(...$processes)
         ;
 
         // Run the processes - sleepRemaining should be called with the enqueueFrom return value
