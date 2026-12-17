@@ -42,12 +42,16 @@ use Infection\Logger\MutationAnalysis\TeamCity\TestSuite;
 use Infection\Mutant\DetectionStatus;
 use Infection\Mutant\MutantExecutionResult;
 use Infection\Mutator\Boolean\LogicalAnd as LogicalAndMutator;
+use Infection\Process\MutantProcess;
 use Infection\Testing\MutatorName;
 use Infection\Testing\SingletonContainer;
+use Infection\Tests\Mutant\MutantBuilder;
 use Infection\Tests\Mutant\MutantExecutionResultBuilder;
+use Infection\Tests\Mutation\MutationBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Process\Process;
 
 #[CoversClass(TeamCity::class)]
 #[CoversClass(TestSuite::class)]
@@ -374,6 +378,78 @@ final class TeamCityTest extends TestCase
                 ->build(),
             [
                 "##teamcity[testIgnored name='Infection\\Mutator\\Boolean\\LogicalAnd (mutantHash)' nodeId='1A' message='Mutator: LogicalAnd|nMutation ID: mutantHash|nMutation result: ignored' duration='3000']\n",
+            ],
+        ];
+    }
+
+    /**
+     * @param list<string> $expected
+     */
+    #[DataProvider('combinedEvaluationResultProvider')]
+    public function test_it_reports_the_combined_runtime_of_all_evaluation_processes(
+        DetectionStatus $status,
+        array $expected,
+    ): void {
+        $test = new Test(
+            id: 'mutantHash',
+            name: 'For_ mutant',
+            locationHint: 'infection:///path/to/source.php::2-4',
+            nodeId: '1A',
+            parentNodeId: 'A',
+        );
+
+        $mutation = MutationBuilder::withMinimalTestData()
+            ->withHash($test->id)
+            ->build()
+        ;
+        $mutant = MutantBuilder::withMinimalTestData()
+            ->withMutation($mutation)
+            ->build()
+        ;
+
+        $phpUnit = $this->createConfiguredStub(
+            MutantProcess::class,
+            [
+                'getWallTimeInSeconds' => 0.8,
+                'getFinishedAt' => 10.8,
+            ],
+        );
+        $phpStan = $this->createConfiguredStub(
+            MutantProcess::class,
+            [
+                'getProcess' => new Process(['phpstan']),
+                'getResultOutput' => '',
+                'getWallTimeInSeconds' => 0.2,
+                'getFinishedAt' => 11.3,
+            ],
+        );
+
+        $result = MutantExecutionResult::createFromEvaluation(
+            $mutant,
+            $status,
+            [$phpUnit, $phpStan],
+            scheduledAt: 10.0,
+        );
+
+        $actual = $this->teamcity->testFinished($test, $result);
+
+        $this->assertSame($expected, $actual);
+    }
+
+    public static function combinedEvaluationResultProvider(): iterable
+    {
+        yield 'killed by static analysis' => [
+            DetectionStatus::KILLED_BY_STATIC_ANALYSIS,
+            [
+                "##teamcity[testStdOut name='For_ mutant' out='Mutator: For_|nMutation ID: mutantHash|nMutation result: killed by SA']\n",
+                "##teamcity[testFinished name='For_ mutant' nodeId='1A' duration='1000']\n",
+            ],
+        ];
+
+        yield 'escaped both evaluators' => [
+            DetectionStatus::ESCAPED,
+            [
+                "##teamcity[testFailed name='For_ mutant' nodeId='1A' message='Mutator: For_|nMutation ID: mutantHash|nMutation result: escaped' duration='1000' type='comparisonFailure' actual='<?php \$a = 1;' expected='<?php \$a = 2;']\n",
             ],
         ];
     }
