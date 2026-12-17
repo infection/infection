@@ -37,7 +37,6 @@ namespace Infection\Tests\Process;
 
 use ArrayObject;
 use Infection\Mutant\DetectionStatus;
-use Infection\Mutant\Mutant;
 use Infection\Process\MutantProcess;
 use Infection\Process\MutantProcessContainer;
 use Infection\Testing\TestFramework\Debug\FixedMutantProcessDetectionStatusResolver;
@@ -54,7 +53,7 @@ final class MutantProcessContainerTest extends TestCase
     public function test_it_exposes_the_mutant_without_starting_evaluation(): void
     {
         $process = MutantProcessBuilder::withMinimalTestData()->build();
-        $mutant = $process->getMutant();
+        $mutant = MutantBuilder::withMinimalTestData()->build();
 
         $container = MutantProcessContainer::from($mutant, static fn (): MutantProcess => $process);
 
@@ -67,7 +66,7 @@ final class MutantProcessContainerTest extends TestCase
     public function test_it_finishes_a_completed_attempt_without_a_follow_up_factory(): void
     {
         $mutant = MutantBuilder::withCompleteTestData()->build();
-        $process = self::createCompletedProcess(DetectionStatus::ESCAPED, $mutant);
+        $process = self::createCompletedProcess(DetectionStatus::ESCAPED);
         $container = MutantProcessContainer::from($mutant, static fn (): MutantProcess => $process);
 
         $this->assertSame($process, $container->getCurrent());
@@ -78,7 +77,7 @@ final class MutantProcessContainerTest extends TestCase
     public function test_only_escaped_mutants_have_a_follow_up_process(DetectionStatus $status, bool $hasNext): void
     {
         $mutant = MutantBuilder::withCompleteTestData()->build();
-        $process = self::createCompletedProcess($status, $mutant);
+        $process = self::createCompletedProcess($status);
 
         $container = MutantProcessContainer::from($mutant, static fn (): MutantProcess => $process)
             ->append(function (): MutantProcess {
@@ -92,9 +91,9 @@ final class MutantProcessContainerTest extends TestCase
     public function test_it_creates_each_process_lazily_once_and_advances_in_order(): void
     {
         $mutant = MutantBuilder::withCompleteTestData()->build();
-        $first = self::createCompletedProcess(DetectionStatus::ESCAPED, $mutant);
-        $second = self::createCompletedProcess(DetectionStatus::ESCAPED, $mutant);
-        $third = self::createCompletedProcess(DetectionStatus::KILLED_BY_STATIC_ANALYSIS, $mutant);
+        $first = self::createCompletedProcess(DetectionStatus::ESCAPED);
+        $second = self::createCompletedProcess(DetectionStatus::ESCAPED);
+        $third = self::createCompletedProcess(DetectionStatus::KILLED_BY_STATIC_ANALYSIS);
 
         /** @var ArrayObject<int, string> $calls */
         $calls = new ArrayObject();
@@ -261,7 +260,6 @@ final class MutantProcessContainerTest extends TestCase
         $mutant = MutantBuilder::withMinimalTestData()->build();
         $process = new MutantProcess(
             new Process(['phpunit']),
-            $mutant,
             'PHPUnit',
             new FixedMutantProcessDetectionStatusResolver(DetectionStatus::ESCAPED),
             includeErrorOutput: false,
@@ -294,7 +292,7 @@ final class MutantProcessContainerTest extends TestCase
     public function test_it_cannot_append_an_evaluation_after_returning_the_result(): void
     {
         $mutant = MutantBuilder::withCompleteTestData()->build();
-        $process = self::createCompletedProcess(DetectionStatus::ESCAPED, $mutant);
+        $process = self::createCompletedProcess(DetectionStatus::ESCAPED);
 
         $container = MutantProcessContainer::from($mutant, static fn (): MutantProcess => $process);
         $container->markAsScheduled(0.0);
@@ -310,7 +308,7 @@ final class MutantProcessContainerTest extends TestCase
     public function test_it_cannot_advance_after_returning_the_result(): void
     {
         $mutant = MutantBuilder::withCompleteTestData()->build();
-        $process = self::createCompletedProcess(DetectionStatus::ESCAPED, $mutant);
+        $process = self::createCompletedProcess(DetectionStatus::ESCAPED);
 
         $container = MutantProcessContainer::from($mutant, static fn (): MutantProcess => $process);
         $container->markAsScheduled(0.0);
@@ -431,11 +429,10 @@ final class MutantProcessContainerTest extends TestCase
         return $attempt;
     }
 
-    private static function createCompletedProcess(DetectionStatus $status, Mutant $mutant): MutantProcess
+    private static function createCompletedProcess(DetectionStatus $status): MutantProcess
     {
         $resolver = new FixedMutantProcessDetectionStatusResolver($status);
         $process = MutantProcessBuilder::withMinimalTestData()
-            ->withMutant($mutant)
             ->withDetectionStatusResolver($resolver)
             ->build()
         ;
