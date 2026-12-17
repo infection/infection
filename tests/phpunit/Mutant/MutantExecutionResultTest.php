@@ -58,7 +58,6 @@ final class MutantExecutionResultTest extends TestCase
             [
                 'getProcess' => Process::fromShellCommandline('phpstan'),
                 'getResultOutput' => 'analysis failed',
-                'getWallTimeInSeconds' => 0.5,
                 'getFinishedAt' => 16.5,
             ],
         );
@@ -81,7 +80,6 @@ final class MutantExecutionResultTest extends TestCase
         $this->assertSame($history, $result->getEvaluationHistory());
         $this->assertSame('phpstan', $result->getProcessCommandLine());
         $this->assertSame('analysis failed', $result->getProcessOutput());
-        $this->assertSame(0.5, $result->getProcessRuntime());
         $this->assertSame(6.5, $result->getEvaluationTimeIncludingQueueTimeInSeconds());
     }
 
@@ -89,11 +87,10 @@ final class MutantExecutionResultTest extends TestCase
      * @param non-empty-list<float> $attempts
      */
     #[DataProvider('evaluationTimingProvider')]
-    public function test_it_reports_evaluation_time_with_and_without_queue_time_and_the_final_process_runtime(
+    public function test_it_reports_evaluation_time_with_and_without_queue_time(
         array $attempts,
         float $expectedTimeExcludingQueueTime,
         float $expectedTimeIncludingQueueTime,
-        float $expectedFinalRuntime,
     ): void {
         $result = MutantExecutionResult::createFromEvaluation(
             MutantBuilder::withMinimalTestData()->build(),
@@ -113,7 +110,6 @@ final class MutantExecutionResultTest extends TestCase
             $expectedTimeIncludingQueueTime,
             $result->getEvaluationTimeIncludingQueueTimeInSeconds(),
         );
-        $this->assertSame($expectedFinalRuntime, $result->getProcessRuntime());
     }
 
     public static function evaluationTimingProvider(): iterable
@@ -122,28 +118,24 @@ final class MutantExecutionResultTest extends TestCase
             'attempts' => [2.0],
             'expectedTimeExcludingQueueTime' => 2.0,
             'expectedTimeIncludingQueueTime' => 5.0,
-            'expectedFinalRuntime' => 2.0,
         ];
 
         yield 'two processes' => [
             'attempts' => [2.0, 0.5],
             'expectedTimeExcludingQueueTime' => 2.5,
             'expectedTimeIncludingQueueTime' => 5.0,
-            'expectedFinalRuntime' => 0.5,
         ];
 
         yield 'a process followed by a zero-runtime process' => [
             'attempts' => [2.0, 0.0],
             'expectedTimeExcludingQueueTime' => 2.0,
             'expectedTimeIncludingQueueTime' => 5.0,
-            'expectedFinalRuntime' => 0.0,
         ];
 
         yield 'zero process runtime' => [
             'attempts' => [0.0],
             'expectedTimeExcludingQueueTime' => 0.0,
             'expectedTimeIncludingQueueTime' => 5.0,
-            'expectedFinalRuntime' => 0.0,
         ];
     }
 

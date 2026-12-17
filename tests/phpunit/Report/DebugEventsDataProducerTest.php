@@ -312,7 +312,7 @@ final class DebugEventsDataProducerTest extends TestCase
      */
     private static function expectedExecutionResultData(
         string $processOutput,
-        float $timeExcludingQueueTime = 0.123,
+        int|float $timeExcludingQueueTime = 0,
         ?int $timeIncludingQueueTime = null,
     ): array {
         return [
