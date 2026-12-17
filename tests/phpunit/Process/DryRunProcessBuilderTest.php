@@ -55,17 +55,18 @@ final class DryRunProcessBuilderTest extends TestCase
     {
         yield 'minimal test data' => [
             DryRunProcessBuilder::withMinimalTestData(),
-            new DryRunProcess(['ptest']),
+            new DryRunProcess(['phpunit']),
         ];
 
         $completeProcess = new DryRunProcess(
-            command: ['vendor/bin/ptest', '--configuration', 'ptest.xml', '--filter', 'FooTest'],
+            command: ['vendor/bin/phpunit', '--configuration', 'phpunit.xml', '--filter', 'FooTest'],
             cwd: __DIR__,
             env: ['APP_ENV' => 'test'],
             input: 'input',
             timeout: 5.0,
         );
         $completeProcess->setIdleTimeout(2.0);
+        $completeProcess->start();
 
         yield 'complete test data' => [
             DryRunProcessBuilder::withCompleteTestData(),

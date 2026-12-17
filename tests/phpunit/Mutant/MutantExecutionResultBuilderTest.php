@@ -51,6 +51,7 @@ final class MutantExecutionResultBuilderTest extends TestCase
         $actual = MutantExecutionResultBuilder::from($result)->build();
 
         $this->assertResultEquals($result, $actual);
+        $this->assertSame($result->getEvaluationHistory(), $actual->getEvaluationHistory());
     }
 
     public static function executionResultProvider(): iterable

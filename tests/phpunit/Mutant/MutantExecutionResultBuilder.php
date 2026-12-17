@@ -39,7 +39,10 @@ use Infection\AbstractTestFramework\Coverage\TestLocation;
 use Infection\Mutant\DetectionStatus;
 use Infection\Mutant\MutantExecutionResult;
 use Infection\Mutator\Loop\For_;
+use Infection\Process\MutantProcess;
 use Infection\Testing\MutatorName;
+use Infection\Tests\Process\DryRunProcessBuilder;
+use Infection\Tests\Process\MutantProcessBuilder;
 use function is_string;
 use Later\Interfaces\Deferred;
 use function Later\now;
@@ -50,6 +53,7 @@ final class MutantExecutionResultBuilder
      * @param Deferred<string> $mutantDiff
      * @param Deferred<string> $mutatedCode
      * @param TestLocation[] $tests
+     * @param list<MutantProcess> $evaluationHistory
      */
     private function __construct(
         private string $processCommandLine,
@@ -66,6 +70,7 @@ final class MutantExecutionResultBuilder
         private Deferred $mutatedCode,
         private array $tests,
         private float $processRuntime,
+        private array $evaluationHistory,
     ) {
     }
 
@@ -86,6 +91,7 @@ final class MutantExecutionResultBuilder
             now($result->getMutatedCode()),
             $result->getTests(),
             $result->getProcessRuntime(),
+            $result->getEvaluationHistory(),
         );
     }
 
@@ -120,27 +126,30 @@ final class MutantExecutionResultBuilder
             ),
             tests: [],
             processRuntime: 0.123,
+            evaluationHistory: [],
         );
     }
 
     public static function withCompleteTestData(): self
     {
-        $mutant = MutantBuilder::withCompleteTestData()->build();
+        $processBuilder = MutantProcessBuilder::withCompleteTestData();
+        $firstProcess = $processBuilder->build();
+        $lastProcess = $processBuilder
+            ->withProcess(DryRunProcessBuilder::withCompleteTestData()->build())
+            ->build()
+        ;
+        $firstProcess->markAsFinished();
+        $lastProcess->markAsFinished();
+
+        $mutant = $lastProcess->getMutant();
         $mutation = $mutant->getMutation();
 
         return new self(
-            processCommandLine: 'vendor/bin/phpunit --configuration phpunit.xml --filter FooTest',
-            processOutput: <<<'STDOUT'
-                PHPUnit 11.0.0 by Sebastian Bergmann
-
-                Time: 00:00.123, Memory: 16.00 MB
-
-                FAILURES!
-                Tests: 2, Assertions: 5, Failures: 1.
-                STDOUT,
-            detectionStatus: DetectionStatus::KILLED_BY_TESTS,
+            processCommandLine: $lastProcess->getProcess()->getCommandLine(),
+            processOutput: $lastProcess->getResultOutput(),
+            detectionStatus: $lastProcess->getResult(),
             mutantDiff: $mutant->getDiff(),
-            mutantHash: 'abc123def456789',
+            mutantHash: $mutation->getHash(),
             mutatorClass: $mutation->getMutatorClass(),
             mutatorName: $mutation->getMutatorName(),
             originalFilePath: $mutation->getOriginalFilePath(),
@@ -149,7 +158,8 @@ final class MutantExecutionResultBuilder
             originalCode: $mutant->getPrettyPrintedOriginalCode(),
             mutatedCode: $mutant->getMutatedCode(),
             tests: $mutant->getTests(),
-            processRuntime: 0.789,
+            processRuntime: $lastProcess->getWallTimeInSeconds(),
+            evaluationHistory: [$firstProcess, $lastProcess],
         );
     }
 
@@ -276,6 +286,17 @@ final class MutantExecutionResultBuilder
         return $clone;
     }
 
+    /**
+     * @param list<MutantProcess> $evaluationHistory
+     */
+    public function withEvaluationHistory(array $evaluationHistory): self
+    {
+        $clone = clone $this;
+        $clone->evaluationHistory = $evaluationHistory;
+
+        return $clone;
+    }
+
     public function build(): MutantExecutionResult
     {
         return new MutantExecutionResult(
@@ -295,6 +316,7 @@ final class MutantExecutionResultBuilder
             $this->mutatedCode,
             $this->tests,
             $this->processRuntime,
+            $this->evaluationHistory,
         );
     }
 }

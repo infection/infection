@@ -36,13 +36,14 @@ declare(strict_types=1);
 namespace Infection\Tests\TestFramework\PHPStan\Process;
 
 use Infection\AbstractTestFramework\Coverage\TestLocation;
-use Infection\Mutant\MutantExecutionResultFactory;
 use Infection\Mutation\Mutation;
 use Infection\Mutator\Loop\For_;
 use Infection\PhpParser\MutatedNode;
 use Infection\Process\DryRunProcess;
 use Infection\TestFramework\Common\CommandLineBuilder;
 use Infection\TestFramework\Common\Process\DryRunAwareProcessFactory;
+use Infection\TestFramework\Common\Process\ProcessFactory;
+use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
 use Infection\TestFramework\PHPStan\Process\PHPStanMutantProcessFactory;
 use Infection\Testing\MutatorName;
 use Infection\Tests\Mutant\MutantBuilder;
@@ -101,7 +102,7 @@ final class PHPStanMutantProcessFactoryTest extends TestCase
             ->build()
         ;
 
-        $phpStanMutantExecutionResultFactory = $this->createStub(MutantExecutionResultFactory::class);
+        $detectionStatusResolver = $this->createStub(MutantProcessDetectionStatusResolver::class);
         $commandLineBuilder = $this->createMock(CommandLineBuilder::class);
         $commandLineBuilder
             ->expects($this->once())
@@ -137,7 +138,7 @@ final class PHPStanMutantProcessFactoryTest extends TestCase
         $factory = new PHPStanMutantProcessFactory(
             new DryRunAwareProcessFactory($dryRun),
             $filesystem,
-            $phpStanMutantExecutionResultFactory,
+            $detectionStatusResolver,
             '/path/to/phpstan-config-folder',
             '/path/to/phpstan',
             $commandLineBuilder,
@@ -211,7 +212,7 @@ final class PHPStanMutantProcessFactoryTest extends TestCase
             ->build()
         ;
 
-        $phpStanMutantExecutionResultFactory = $this->createStub(MutantExecutionResultFactory::class);
+        $detectionStatusResolver = $this->createStub(MutantProcessDetectionStatusResolver::class);
         $commandLineBuilder = $this->createMock(CommandLineBuilder::class);
         $commandLineBuilder
             ->expects($this->once())
@@ -248,7 +249,7 @@ final class PHPStanMutantProcessFactoryTest extends TestCase
         $factory = new PHPStanMutantProcessFactory(
             new DryRunAwareProcessFactory(false),
             $filesystem,
-            $phpStanMutantExecutionResultFactory,
+            $detectionStatusResolver,
             '/path/to/phpstan-config-folder',
             '/path/to/phpstan',
             $commandLineBuilder,
@@ -312,7 +313,7 @@ final class PHPStanMutantProcessFactoryTest extends TestCase
             ->build()
         ;
 
-        $phpStanMutantExecutionResultFactory = $this->createStub(MutantExecutionResultFactory::class);
+        $detectionStatusResolver = $this->createStub(MutantProcessDetectionStatusResolver::class);
         $commandLineBuilder = $this->createMock(CommandLineBuilder::class);
         $commandLineBuilder
             ->expects($this->once())
@@ -336,7 +337,7 @@ final class PHPStanMutantProcessFactoryTest extends TestCase
         $factory = new PHPStanMutantProcessFactory(
             new DryRunAwareProcessFactory(false),
             $filesystem,
-            $phpStanMutantExecutionResultFactory,
+            $detectionStatusResolver,
             '/path/to/phpstan-config-folder',
             '/path/to/phpstan',
             $commandLineBuilder,
@@ -354,5 +355,42 @@ final class PHPStanMutantProcessFactoryTest extends TestCase
 
         $this->assertSame($mutant, $mutantProcess->getMutant());
         $this->assertFalse($mutantProcess->isTimedOut());
+    }
+
+    public function test_it_includes_standard_error_in_the_result_output(): void
+    {
+        $expected = "analysis output\n\ndiagnostic";
+
+        $process = $this->createConfiguredStub(
+            Process::class,
+            [
+                'getOutput' => 'analysis output',
+                'getErrorOutput' => 'diagnostic',
+            ],
+        );
+
+        $processFactory = $this->createStub(ProcessFactory::class);
+        $processFactory
+            ->method('create')
+            ->willReturn($process)
+        ;
+
+        $factory = new PHPStanMutantProcessFactory(
+            $processFactory,
+            $this->createStub(Filesystem::class),
+            $this->createStub(MutantProcessDetectionStatusResolver::class),
+            '/path/to/phpstan-config-folder',
+            '/path/to/phpstan',
+            $this->createStub(CommandLineBuilder::class),
+            100.0,
+            '/tmp',
+            [],
+        );
+
+        $mutantProcess = $factory->create(MutantBuilder::withMinimalTestData()->build());
+
+        $actual = $mutantProcess->getResultOutput();
+
+        $this->assertSame($expected, $actual);
     }
 }

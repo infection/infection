@@ -36,9 +36,13 @@ declare(strict_types=1);
 namespace Infection\Tests\Mutant;
 
 use Infection\AbstractTestFramework\Coverage\TestLocation;
+use Infection\AbstractTestFramework\TestFrameworkAdapter;
 use Infection\Mutant\DetectionStatus;
 use Infection\Mutant\TestSuiteMutantDetectionStatusResolver;
+use Infection\Process\DryRunProcess;
+use Infection\Process\MutantProcess;
 use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
+use Infection\TestFramework\Legacy\LegacyMutantDetectionStatusResolver;
 use Infection\Tests\Mutation\MutationBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -52,12 +56,12 @@ final class TestSuiteMutantDetectionStatusResolverTest extends TestCase
         $mutant = MutantBuilder::withMinimalTestData()->build();
         $frameworkResolver = $this->createMock(MutantProcessDetectionStatusResolver::class);
         $frameworkResolver->expects($this->never())->method('resolve');
+
         $resolver = new TestSuiteMutantDetectionStatusResolver($frameworkResolver, $mutant, 10.0);
 
-        $this->assertSame(
-            DetectionStatus::NOT_COVERED,
-            $resolver->resolve('test output', 17, timedOut: true),
-        );
+        $detectionStatus = $resolver->resolve('test output', 17, timedOut: true);
+
+        $this->assertSame(DetectionStatus::NOT_COVERED, $detectionStatus);
     }
 
     #[DataProvider('timeoutProvider')]
@@ -77,9 +81,13 @@ final class TestSuiteMutantDetectionStatusResolverTest extends TestCase
         $frameworkResolver = $this->createMock(MutantProcessDetectionStatusResolver::class);
 
         if ($expected === DetectionStatus::SKIPPED) {
-            $frameworkResolver->expects($this->never())->method('resolve');
+            $frameworkResolver
+                ->expects($this->never())
+                ->method('resolve')
+            ;
         } else {
-            $frameworkResolver->expects($this->once())
+            $frameworkResolver
+                ->expects($this->once())
                 ->method('resolve')
                 ->with('test output', 17, $timedOut)
                 ->willReturn($expected)
@@ -88,7 +96,9 @@ final class TestSuiteMutantDetectionStatusResolverTest extends TestCase
 
         $resolver = new TestSuiteMutantDetectionStatusResolver($frameworkResolver, $mutant, $timeout);
 
-        $this->assertSame($expected, $resolver->resolve('test output', 17, $timedOut));
+        $detectionStatus = $resolver->resolve('test output', 17, $timedOut);
+
+        $this->assertSame($expected, $detectionStatus);
     }
 
     public static function timeoutProvider(): iterable
@@ -102,5 +112,40 @@ final class TestSuiteMutantDetectionStatusResolverTest extends TestCase
         yield 'tests are expected to exceed the timeout' => [9.0, true, DetectionStatus::SKIPPED];
 
         yield 'tests completed despite being expected to exceed the timeout' => [9.0, false, DetectionStatus::KILLED_BY_TESTS];
+    }
+
+    public function test_it_reports_a_dry_run_attempt_as_escaped(): void
+    {
+        $adapter = $this->createMock(TestFrameworkAdapter::class);
+        $adapter
+            ->expects($this->once())
+            ->method('testsPass')
+            ->with(DryRunProcess::PASSING_TEST_OUTPUT)
+            ->willReturn(true)
+        ;
+
+        $mutant = MutantBuilder::withCompleteTestData()->build();
+        $dryRunProcess = new DryRunProcess(['phpunit']);
+
+        $resolver = new TestSuiteMutantDetectionStatusResolver(
+            new LegacyMutantDetectionStatusResolver($adapter),
+            $mutant,
+            $dryRunProcess->getTimeout(),
+        );
+
+        $process = new MutantProcess(
+            $dryRunProcess,
+            $mutant,
+            'PHPUnit',
+            $resolver,
+            includeErrorOutput: false,
+        );
+
+        $dryRunProcess->start();
+        $process->markAsFinished();
+
+        $this->assertSame(DetectionStatus::ESCAPED, $process->getResult());
+        $this->assertSame(DryRunProcess::PASSING_TEST_OUTPUT, $process->getResultOutput());
+        $this->assertSame(0.0, $process->getWallTimeInSeconds());
     }
 }
