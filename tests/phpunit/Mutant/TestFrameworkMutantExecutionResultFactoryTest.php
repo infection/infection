@@ -38,21 +38,20 @@ namespace Infection\Tests\Mutant;
 use Infection\AbstractTestFramework\Coverage\TestLocation;
 use Infection\AbstractTestFramework\TestFrameworkAdapter;
 use Infection\Mutant\DetectionStatus;
+use Infection\Mutant\Mutant;
 use Infection\Mutant\TestFrameworkMutantExecutionResultFactory;
+use Infection\Mutant\TestSuiteMutantDetectionStatusResolver;
 use Infection\Mutation\Mutation;
 use Infection\Mutator\Loop\For_;
 use Infection\PhpParser\MutatedNode;
-use Infection\Process\DryRunProcess;
 use Infection\Process\MutantProcess;
+use Infection\TestFramework\Legacy\LegacyMutantDetectionStatusResolver;
 use Infection\Testing\MutatorName;
-use Infection\Tests\Mutation\MutationBuilder;
 use PhpParser\Node\Stmt\Nop;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use function sprintf;
 use Symfony\Component\Process\Process;
 
 #[AllowMockObjectsWithoutExpectations]
@@ -63,13 +62,9 @@ final class TestFrameworkMutantExecutionResultFactoryTest extends TestCase
 
     private MockObject&TestFrameworkAdapter $testFrameworkAdapterMock;
 
-    private TestFrameworkMutantExecutionResultFactory $resultFactory;
-
     protected function setUp(): void
     {
         $this->testFrameworkAdapterMock = $this->createMock(TestFrameworkAdapter::class);
-
-        $this->resultFactory = new TestFrameworkMutantExecutionResultFactory($this->testFrameworkAdapterMock);
     }
 
     public function test_it_can_create_a_result_from_a_non_covered_mutant_process(): void
@@ -95,7 +90,7 @@ final class TestFrameworkMutantExecutionResultFactoryTest extends TestCase
             ->method($this->anything())
         ;
 
-        $mutantProcess = new MutantProcess(
+        $mutantProcess = $this->createMutantProcess(
             $processMock,
             MutantBuilder::withMinimalTestData()
                 ->withMutantFilePath('/path/to/mutant')
@@ -131,11 +126,11 @@ final class TestFrameworkMutantExecutionResultFactoryTest extends TestCase
                     DIFF)
                 ->withPrettyPrintedOriginalCode('<?php $a = 1;')
                 ->build(),
-            $this->resultFactory,
         );
+        $mutantProcess->markAsTimedOut();
 
         $this->assertResultStateIs(
-            $this->resultFactory->createFromProcess($mutantProcess),
+            $mutantProcess->getMutantExecutionResult(),
             $processCommandLine,
             $processOutput,
             DetectionStatus::NOT_COVERED,
@@ -169,7 +164,7 @@ final class TestFrameworkMutantExecutionResultFactoryTest extends TestCase
             ->method($this->anything())
         ;
 
-        $mutantProcess = new MutantProcess(
+        $mutantProcess = $this->createMutantProcess(
             $processMock,
             MutantBuilder::withMinimalTestData()
                 ->withMutantFilePath('/path/to/mutant')
@@ -211,12 +206,11 @@ final class TestFrameworkMutantExecutionResultFactoryTest extends TestCase
                     DIFF)
                 ->withPrettyPrintedOriginalCode('<?php $a = 1;')
                 ->build(),
-            $this->resultFactory,
         );
         $mutantProcess->markAsTimedOut();
 
         $this->assertResultStateIs(
-            $this->resultFactory->createFromProcess($mutantProcess),
+            $mutantProcess->getMutantExecutionResult(),
             $processCommandLine,
             $processOutput,
             DetectionStatus::TIMED_OUT,
@@ -225,85 +219,6 @@ final class TestFrameworkMutantExecutionResultFactoryTest extends TestCase
             $originalFilePath,
             $originalStartingLine,
         );
-    }
-
-    /**
-     * @param list<float> $testTimes
-     */
-    #[DataProvider('timedOutProcessProvider')]
-    public function test_it_distinguishes_expected_timeouts_from_unexpected_ones(
-        ?float $processTimeout,
-        array $testTimes,
-        DetectionStatus $expected,
-    ): void {
-        $processMock = $this->createMock(Process::class);
-        $processMock
-            ->method('isTerminated')
-            ->willReturn(true)
-        ;
-        $processMock
-            ->method('getOutput')
-            ->willReturn('')
-        ;
-        $processMock
-            ->method('getTimeout')
-            ->willReturn($processTimeout)
-        ;
-
-        $tests = [];
-
-        foreach ($testTimes as $index => $testTime) {
-            $tests[] = new TestLocation(
-                sprintf('Foo%dTest::test_it_can_instantiate', $index),
-                sprintf('/path/to/acme/Foo%dTest.php', $index),
-                $testTime,
-            );
-        }
-
-        $mutantProcess = new MutantProcess(
-            $processMock,
-            MutantBuilder::withMinimalTestData()
-                ->withMutation(
-                    MutationBuilder::withMinimalTestData()
-                        ->withTests($tests)
-                        ->build(),
-                )
-                ->build(),
-            $this->resultFactory,
-        );
-        $mutantProcess->markAsTimedOut();
-
-        $this->assertSame(
-            $expected,
-            $this->resultFactory->createFromProcess($mutantProcess)->getDetectionStatus(),
-        );
-    }
-
-    public static function timedOutProcessProvider(): iterable
-    {
-        yield 'no process timeout' => [
-            null,
-            [6.0, 6.0],
-            DetectionStatus::TIMED_OUT,
-        ];
-
-        yield 'tests are expected to fit in the timeout' => [
-            10.0,
-            [4.0, 5.0],
-            DetectionStatus::TIMED_OUT,
-        ];
-
-        yield 'tests are expected to take exactly the timeout' => [
-            10.0,
-            [4.0, 6.0],
-            DetectionStatus::SKIPPED,
-        ];
-
-        yield 'tests are expected to exceed the timeout' => [
-            10.0,
-            [6.0, 6.0],
-            DetectionStatus::SKIPPED,
-        ];
     }
 
     public function test_it_can_create_a_result_from_an_errored_mutant_process(): void
@@ -334,7 +249,7 @@ final class TestFrameworkMutantExecutionResultFactoryTest extends TestCase
             ->method($this->anything())
         ;
 
-        $mutantProcess = new MutantProcess(
+        $mutantProcess = $this->createMutantProcess(
             $processMock,
             MutantBuilder::withMinimalTestData()
                 ->withMutantFilePath('/path/to/mutant')
@@ -376,11 +291,10 @@ final class TestFrameworkMutantExecutionResultFactoryTest extends TestCase
                     DIFF)
                 ->withPrettyPrintedOriginalCode('<?php $a = 1;')
                 ->build(),
-            $this->resultFactory,
         );
 
         $this->assertResultStateIs(
-            $this->resultFactory->createFromProcess($mutantProcess),
+            $mutantProcess->getMutantExecutionResult(),
             $processCommandLine,
             $processOutput,
             DetectionStatus::ERROR,
@@ -391,14 +305,14 @@ final class TestFrameworkMutantExecutionResultFactoryTest extends TestCase
         );
     }
 
-    public function test_it_can_crate_a_result_from_an_escaped_mutant_process(): void
+    public function test_it_can_create_a_result_from_an_escaped_mutant_process(): void
     {
+        $processCommandLine = 'bin/phpunit --configuration infection-tmp-phpunit.xml --filter "tests/Acme/FooTest.php"';
+        $processOutput = 'OK (3 tests, 6 assertions)';
         $processMock = $this->createMock(Process::class);
         $processMock
             ->method('getCommandLine')
-            ->willReturn(
-                $processCommandLine = 'bin/phpunit --configuration infection-tmp-phpunit.xml --filter "tests/Acme/FooTest.php"',
-            )
+            ->willReturn($processCommandLine)
         ;
         $processMock
             ->method('isTerminated')
@@ -406,10 +320,10 @@ final class TestFrameworkMutantExecutionResultFactoryTest extends TestCase
         ;
         $processMock
             ->method('getOutput')
-            ->willReturn(DryRunProcess::PASSING_TEST_OUTPUT)
+            ->willReturn($processOutput)
         ;
         $processMock
-            ->expects($this->exactly(2))
+            ->expects($this->once())
             ->method('getExitCode')
             ->willReturn(0)
         ;
@@ -417,11 +331,11 @@ final class TestFrameworkMutantExecutionResultFactoryTest extends TestCase
         $this->testFrameworkAdapterMock
             ->expects($this->once())
             ->method('testsPass')
-            ->with(DryRunProcess::PASSING_TEST_OUTPUT)
+            ->with($processOutput)
             ->willReturn(true)
         ;
 
-        $mutantProcess = new MutantProcess(
+        $mutantProcess = $this->createMutantProcess(
             $processMock,
             MutantBuilder::withMinimalTestData()
                 ->withMutantFilePath('/path/to/mutant')
@@ -463,13 +377,12 @@ final class TestFrameworkMutantExecutionResultFactoryTest extends TestCase
                     DIFF)
                 ->withPrettyPrintedOriginalCode('<?php $a = 1;')
                 ->build(),
-            $this->resultFactory,
         );
 
         $this->assertResultStateIs(
-            $this->resultFactory->createFromProcess($mutantProcess),
+            $mutantProcess->getMutantExecutionResult(),
             $processCommandLine,
-            DryRunProcess::PASSING_TEST_OUTPUT,
+            $processOutput,
             DetectionStatus::ESCAPED,
             $mutantDiff,
             $mutatorName,
@@ -496,7 +409,7 @@ final class TestFrameworkMutantExecutionResultFactoryTest extends TestCase
             ->willReturn('Tests failed!')
         ;
         $processMock
-            ->expects($this->exactly(2))
+            ->expects($this->once())
             ->method('getExitCode')
             ->willReturn(0)
         ;
@@ -508,7 +421,7 @@ final class TestFrameworkMutantExecutionResultFactoryTest extends TestCase
             ->willReturn(false)
         ;
 
-        $mutantProcess = new MutantProcess(
+        $mutantProcess = $this->createMutantProcess(
             $processMock,
             MutantBuilder::withMinimalTestData()
                 ->withMutantFilePath('/path/to/mutant')
@@ -550,11 +463,10 @@ final class TestFrameworkMutantExecutionResultFactoryTest extends TestCase
                     DIFF)
                 ->withPrettyPrintedOriginalCode('<?php $a = 1;')
                 ->build(),
-            $this->resultFactory,
         );
 
         $this->assertResultStateIs(
-            $this->resultFactory->createFromProcess($mutantProcess),
+            $mutantProcess->getMutantExecutionResult(),
             $processCommandLine,
             'Tests failed!',
             DetectionStatus::KILLED_BY_TESTS,
@@ -592,7 +504,7 @@ final class TestFrameworkMutantExecutionResultFactoryTest extends TestCase
             ->willReturn('Tests passed! OK (10 tests, 32 assertions)')
         ;
         $processMock
-            ->expects($this->exactly(2))
+            ->expects($this->once())
             ->method('getExitCode')
             ->willReturn(1) // PHPUnit says tests passed, but return code is non-zero
         ;
@@ -604,7 +516,7 @@ final class TestFrameworkMutantExecutionResultFactoryTest extends TestCase
             ->willReturn(true)
         ;
 
-        $mutantProcess = new MutantProcess(
+        $mutantProcess = $this->createMutantProcess(
             $processMock,
             MutantBuilder::withMinimalTestData()
                 ->withMutantFilePath('/path/to/mutant')
@@ -646,11 +558,10 @@ final class TestFrameworkMutantExecutionResultFactoryTest extends TestCase
                     DIFF)
                 ->withPrettyPrintedOriginalCode('<?php $a = 1;')
                 ->build(),
-            $this->resultFactory,
         );
 
         $this->assertResultStateIs(
-            $this->resultFactory->createFromProcess($mutantProcess),
+            $mutantProcess->getMutantExecutionResult(),
             $processCommandLine,
             'Tests passed! OK (10 tests, 32 assertions)',
             DetectionStatus::KILLED_BY_TESTS,
@@ -658,6 +569,21 @@ final class TestFrameworkMutantExecutionResultFactoryTest extends TestCase
             $mutatorName,
             $originalFilePath,
             $originalStartingLine,
+        );
+    }
+
+    private function createMutantProcess(Process $process, Mutant $mutant): MutantProcess
+    {
+        $resolver = new TestSuiteMutantDetectionStatusResolver(
+            new LegacyMutantDetectionStatusResolver($this->testFrameworkAdapterMock),
+            $mutant,
+            $process->getTimeout(),
+        );
+
+        return new MutantProcess(
+            $process,
+            $mutant,
+            new TestFrameworkMutantExecutionResultFactory($resolver),
         );
     }
 }
