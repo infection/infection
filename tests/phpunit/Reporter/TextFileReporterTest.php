@@ -114,23 +114,28 @@ final class TextFileReporterTest extends TestCase
             ================
 
             1) src/Foo.php:10    [M] For_ [ID] abc123def456
+            TXT;
+
+        $diff = <<<'TXT'
+
 
             mutant diff
             TXT;
+        $combinedPrefix = $prefix . ' [Evaluation runtime] 1.25s' . $diff;
 
-        yield 'commands and outputs from both attempts' => [
+        yield 'commands, outputs, and timings from both attempts' => [
             true,
             true,
             true,
-            $prefix . <<<'TXT'
+            $combinedPrefix . <<<'TXT'
 
 
-                PHPUnit:
+                PHPUnit (751ms):
                 $ vendor/bin/phpunit
                   PHPUnit output
                   next line
 
-                PHPStan:
+                PHPStan (500ms):
                 $ vendor/bin/phpstan
                   PHPStan output
                 TXT,
@@ -140,14 +145,14 @@ final class TextFileReporterTest extends TestCase
             true,
             false,
             true,
-            $prefix . <<<'TXT'
+            $combinedPrefix . <<<'TXT'
 
 
-                PHPUnit:
+                PHPUnit (751ms):
                   PHPUnit output
                   next line
 
-                PHPStan:
+                PHPStan (500ms):
                   PHPStan output
                 TXT,
         ];
@@ -156,24 +161,24 @@ final class TextFileReporterTest extends TestCase
             false,
             true,
             true,
-            $prefix . <<<'TXT'
+            $combinedPrefix . <<<'TXT'
 
 
-                PHPUnit:
+                PHPUnit (751ms):
                 $ vendor/bin/phpunit
 
-                PHPStan:
+                PHPStan (500ms):
                 $ vendor/bin/phpstan
                 TXT,
         ];
 
-        yield 'no attempt details when neither flag is enabled' => [false, false, true, $prefix];
+        yield 'only the total active time is shown when neither flag is enabled' => [false, false, true, $combinedPrefix];
 
-        yield 'single attempt preserves the existing format' => [
+        yield 'a single attempt shows its timing on the mutant line' => [
             true,
             true,
             false,
-            $prefix . <<<'TXT'
+            $prefix . ' [Evaluation runtime] 500ms' . $diff . <<<'TXT'
 
 
                 $ vendor/bin/phpstan
