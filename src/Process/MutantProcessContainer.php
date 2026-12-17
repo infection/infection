@@ -35,22 +35,19 @@ declare(strict_types=1);
 
 namespace Infection\Process;
 
-use function array_key_exists;
 use Closure;
 use Infection\Mutant\DetectionStatus;
+use Infection\Mutant\MutantExecutionResult;
 
 /**
- * @phpstan-type MutantProcessFactory = Closure(): MutantProcess
+ * @phpstan-type MutantProcessFactory = Closure(): (MutantProcess|self)
  *
  * @internal
  * @final
  */
 class MutantProcessContainer
 {
-    /**
-     * @var array<non-negative-int, MutantProcess>
-     */
-    private array $processes = [];
+    private MutantProcess|self|null $current = null;
 
     /**
      * @var non-negative-int
@@ -83,29 +80,54 @@ class MutantProcessContainer
         return $this;
     }
 
+    public function getCurrent(): MutantProcess
+    {
+        $current = $this->getCurrentEvaluation();
+
+        return $current instanceof self
+            ? $current->getCurrent()
+            : $current;
+    }
+
     /**
-     * Container has a next process only if Mutant is Escaped
+     * The next evaluator in this container is eligible only after an ESCAPED result.
      */
     public function hasNext(): bool
     {
-        return array_key_exists($this->currentProcessIndex + 1, $this->factories)
-            && $this->getCurrentMutantProcessDetectionStatus() === DetectionStatus::ESCAPED;
+        $current = $this->getCurrentEvaluation();
+
+        if ($current instanceof self && $current->hasNext()) {
+            return true;
+        }
+
+        if (!isset($this->factories[$this->currentProcessIndex + 1])) {
+            return false;
+        }
+
+        return $this->getMutantExecutionResult()->getDetectionStatus() === DetectionStatus::ESCAPED;
     }
 
     public function createNext(): MutantProcess
     {
+        $current = $this->getCurrentEvaluation();
+
+        if ($current instanceof self && $current->hasNext()) {
+            return $current->createNext();
+        }
+
         ++$this->currentProcessIndex;
+        $this->current = null;
 
         return $this->getCurrent();
     }
 
-    public function getCurrent(): MutantProcess
+    public function getMutantExecutionResult(): MutantExecutionResult
     {
-        return $this->processes[$this->currentProcessIndex] ??= ($this->factories[$this->currentProcessIndex])();
+        return $this->getCurrent()->getMutantExecutionResult();
     }
 
-    private function getCurrentMutantProcessDetectionStatus(): DetectionStatus
+    private function getCurrentEvaluation(): MutantProcess|self
     {
-        return $this->getCurrent()->getMutantExecutionResult()->getDetectionStatus();
+        return $this->current ??= ($this->factories[$this->currentProcessIndex])();
     }
 }
