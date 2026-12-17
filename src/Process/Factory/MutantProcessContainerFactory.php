@@ -91,6 +91,9 @@ class MutantProcessContainerFactory
             includeErrorOutput: false,
         );
 
-        return MutantProcessContainer::from($mutant, static fn (): MutantProcess => $attempt);
+        return MutantProcessContainer::from(
+            $mutant,
+            static fn (): MutantProcess => $attempt,
+        );
     }
 }
