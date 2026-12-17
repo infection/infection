@@ -12,7 +12,7 @@ use Symfony\Component\Process\Process;
 final class DummyMutantProcess extends MutantProcess
 {
     public function __construct(
-        private readonly Process $process,
+        Process $process,
         MutantProcessDetectionStatusResolver $resolver,
         private readonly bool $expectTimeOut
     ) {
@@ -22,12 +22,6 @@ final class DummyMutantProcess extends MutantProcess
             $resolver,
             includeErrorOutput: false,
         );
-    }
-
-    #[\Override]
-    public function getProcess(): Process
-    {
-        return $this->process;
     }
 
     #[\Override]

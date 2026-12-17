@@ -44,7 +44,6 @@ use function Later\later;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Process\Process;
 
 #[CoversClass(MutantExecutionResult::class)]
 final class MutantExecutionResultTest extends TestCase
@@ -56,7 +55,7 @@ final class MutantExecutionResultTest extends TestCase
         $analysis = $this->createConfiguredStub(
             MutantProcess::class,
             [
-                'getProcess' => Process::fromShellCommandline('phpstan'),
+                'getCommandLine' => 'phpstan',
                 'getResultOutput' => 'analysis failed',
                 'getFinishedAt' => 16.5,
             ],
