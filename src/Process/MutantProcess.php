@@ -38,6 +38,9 @@ namespace Infection\Process;
 use Infection\Mutant\DetectionStatus;
 use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
 use function sprintf;
+use Symfony\Component\Process\Exception\ProcessStartFailedException;
+use Symfony\Component\Process\Exception\ProcessTimedOutException;
+use Symfony\Component\Process\Exception\RuntimeException;
 use Symfony\Component\Process\Process;
 use function trim;
 use Webmozart\Assert\Assert;
@@ -62,9 +65,33 @@ class MutantProcess
     ) {
     }
 
-    public function getProcess(): Process
+    /**
+     * @param array<string, string|int> $env
+     *
+     * @throws ProcessStartFailedException
+     * @throws RuntimeException
+     */
+    public function start(array $env): void
     {
-        return $this->process;
+        $this->process->start(null, $env);
+    }
+
+    public function isRunning(): bool
+    {
+        return $this->process->isRunning();
+    }
+
+    /**
+     * @throws ProcessTimedOutException
+     */
+    public function checkTimeout(): void
+    {
+        $this->process->checkTimeout();
+    }
+
+    public function getCommandLine(): string
+    {
+        return $this->process->getCommandLine();
     }
 
     public function getTestFrameworkName(): string

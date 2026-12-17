@@ -47,6 +47,24 @@ use Webmozart\Assert\InvalidArgumentException;
 #[CoversClass(MutantProcess::class)]
 final class MutantProcessTest extends TestCase
 {
+    public function test_it_delegates_execution_to_the_process(): void
+    {
+        $env = ['INFECTION' => '1', 'TEST_TOKEN' => 3];
+        $process = $this->createMock(Process::class);
+        $process->expects($this->once())->method('start')->with(null, $env);
+        $process->expects($this->exactly(2))->method('isRunning')->willReturn(true, false);
+        $process->expects($this->once())->method('checkTimeout');
+        $attempt = MutantProcessBuilder::withMinimalTestData()
+            ->withProcess($process)
+            ->build()
+        ;
+
+        $attempt->start($env);
+        $this->assertTrue($attempt->isRunning());
+        $attempt->checkTimeout();
+        $this->assertFalse($attempt->isRunning());
+    }
+
     public function test_it_exposes_its_state(): void
     {
         $process = DryRunProcessBuilder::withMinimalTestData()->build();
@@ -57,7 +75,7 @@ final class MutantProcessTest extends TestCase
         ;
 
         $this->assertSame('Evaluator', $mutantProcess->getTestFrameworkName());
-        $this->assertSame($process, $mutantProcess->getProcess());
+        $this->assertSame($process->getCommandLine(), $mutantProcess->getCommandLine());
         $this->assertFalse($mutantProcess->isTimedOut());
     }
 
@@ -94,7 +112,7 @@ final class MutantProcessTest extends TestCase
         ;
         $mutantProcess->markAsFinished(1.0);
 
-        $this->assertSame($process, $mutantProcess->getProcess());
+        $this->assertSame($process->getCommandLine(), $mutantProcess->getCommandLine());
         $this->assertSame(0.0, $mutantProcess->getWallTimeInSeconds());
     }
 

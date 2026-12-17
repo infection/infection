@@ -53,7 +53,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use function sprintf;
-use Symfony\Component\Process\Process;
 
 #[CoversClass(TeamCity::class)]
 #[CoversClass(TestSuite::class)]
@@ -416,7 +415,7 @@ final class TeamCityTest extends TestCase
         $phpStan = $this->createConfiguredStub(
             MutantProcess::class,
             [
-                'getProcess' => new Process(['phpstan']),
+                'getCommandLine' => 'phpstan',
                 'getResultOutput' => '',
                 'getWallTimeInSeconds' => 0.2,
                 'getFinishedAt' => 11.3,

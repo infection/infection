@@ -142,7 +142,7 @@ final class MutantExecutionResultBuilder
         $mutation = $mutant->getMutation();
 
         return new self(
-            processCommandLine: $lastProcess->getProcess()->getCommandLine(),
+            processCommandLine: $lastProcess->getCommandLine(),
             processOutput: $lastProcess->getResultOutput(),
             detectionStatus: $lastProcess->getResult(),
             mutantDiff: $mutant->getDiff(),

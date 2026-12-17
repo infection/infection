@@ -47,6 +47,7 @@ use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolve
 use Infection\TestFramework\PHPStan\Process\PHPStanMutantProcessFactory;
 use Infection\Testing\MutatorName;
 use Infection\Tests\Mutant\MutantBuilder;
+use Infection\Tests\Process\InspectsMutantProcess;
 use PhpParser\Node;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -57,6 +58,8 @@ use Symfony\Component\Process\Process;
 #[CoversClass(PHPStanMutantProcessFactory::class)]
 final class PHPStanMutantProcessFactoryTest extends TestCase
 {
+    use InspectsMutantProcess;
+
     #[DataProvider('processModeProvider')]
     public function test_it_creates_a_process_with_timeout(bool $dryRun, string $expectedProcessClass): void
     {
@@ -149,7 +152,7 @@ final class PHPStanMutantProcessFactoryTest extends TestCase
 
         $mutantProcess = $factory->create($mutant);
 
-        $process = $mutantProcess->getProcess();
+        $process = self::getConfiguredProcess($mutantProcess);
 
         $this->assertSame(100.0, $process->getTimeout());
         $this->assertSame(['SHELL_VERBOSITY' => '0'], $process->getEnv());
@@ -259,7 +262,7 @@ final class PHPStanMutantProcessFactoryTest extends TestCase
 
         $mutantProcess = $factory->create($mutant);
 
-        $process = $mutantProcess->getProcess();
+        $process = self::getConfiguredProcess($mutantProcess);
 
         $this->assertSame(100.0, $process->getTimeout());
         $this->assertFalse($process->isStarted());
@@ -346,7 +349,7 @@ final class PHPStanMutantProcessFactoryTest extends TestCase
 
         $mutantProcess = $factory->create($mutant);
 
-        $process = $mutantProcess->getProcess();
+        $process = self::getConfiguredProcess($mutantProcess);
 
         $this->assertSame(100.0, $process->getTimeout());
         $this->assertFalse($process->isStarted());
