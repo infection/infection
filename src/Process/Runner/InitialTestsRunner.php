@@ -94,7 +94,7 @@ class InitialTestsRunner
         return $process;
     }
 
-    public function getVersion(TestFrameworkAdapter $testFrameworkAdapter): string
+    private function getVersion(TestFrameworkAdapter $testFrameworkAdapter): string
     {
         try {
             return $testFrameworkAdapter->getVersion();
