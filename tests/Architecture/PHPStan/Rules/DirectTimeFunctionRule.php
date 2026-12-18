@@ -38,8 +38,6 @@ namespace Infection\Tests\Architecture\PHPStan\Rules;
 use function in_array;
 use Override;
 use PhpParser\Node;
-use PhpParser\Node\Expr\FuncCall;
-use PhpParser\Node\Name;
 use PHPStan\Analyser\Scope;
 use PHPStan\Reflection\ReflectionProvider;
 use PHPStan\Rules\IdentifierRuleError;
@@ -50,7 +48,7 @@ use function strtolower;
 use Symfony\Component\Filesystem\Path;
 
 /**
- * @implements Rule<FuncCall>
+ * @implements Rule<Node\Expr\FuncCall>
  */
 final readonly class DirectTimeFunctionRule implements Rule
 {
@@ -80,7 +78,7 @@ final readonly class DirectTimeFunctionRule implements Rule
     #[Override]
     public function getNodeType(): string
     {
-        return FuncCall::class;
+        return Node\Expr\FuncCall::class;
     }
 
     #[Override]
@@ -102,11 +100,11 @@ final readonly class DirectTimeFunctionRule implements Rule
     }
 
     /**
-     * @phpstan-assert-if-true =Name $name
+     * @phpstan-assert-if-true =Node\Name $name
      */
-    private function isNamedFunctionInSource(Node\Expr|Name $name, Scope $scope): bool
+    private function isNamedFunctionInSource(Node\Expr|Node\Name $name, Scope $scope): bool
     {
-        return $name instanceof Name
+        return $name instanceof Node\Name
             && Path::isBasePath($this->sourceDirectory, $scope->getFile());
     }
 

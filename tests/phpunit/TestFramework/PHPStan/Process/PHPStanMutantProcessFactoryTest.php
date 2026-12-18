@@ -47,7 +47,7 @@ use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolve
 use Infection\TestFramework\PHPStan\Process\PHPStanMutantProcessFactory;
 use Infection\Testing\MutatorName;
 use Infection\Tests\Mutant\MutantBuilder;
-use PhpParser\Node\Stmt\Nop;
+use PhpParser\Node;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -76,7 +76,7 @@ final class PHPStanMutantProcessFactoryTest extends TestCase
                     'endFilePos' => 4,
                 ],
                 'Unknown',
-                MutatedNode::wrap(new Nop()),
+                MutatedNode::wrap(new Node\Stmt\Nop()),
                 0,
                 [
                     new TestLocation(
@@ -186,7 +186,7 @@ final class PHPStanMutantProcessFactoryTest extends TestCase
                     'endFilePos' => 4,
                 ],
                 'Unknown',
-                MutatedNode::wrap(new Nop()),
+                MutatedNode::wrap(new Node\Stmt\Nop()),
                 0,
                 [
                     new TestLocation(
@@ -287,7 +287,7 @@ final class PHPStanMutantProcessFactoryTest extends TestCase
                     'endFilePos' => 4,
                 ],
                 'Unknown',
-                MutatedNode::wrap(new Nop()),
+                MutatedNode::wrap(new Node\Stmt\Nop()),
                 0,
                 [
                     new TestLocation(

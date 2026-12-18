@@ -68,7 +68,7 @@ use Infection\Tests\Fixtures\Event\EventDispatcherCollector;
 use Infection\Tests\Mutant\MutantBuilder;
 use Infection\Tests\Mutant\MutantExecutionResultBuilder;
 use Infection\Tests\WithConsecutive;
-use PhpParser\Node\Stmt\Nop;
+use PhpParser\Node;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Constraint\Callback;
@@ -1122,7 +1122,7 @@ final class MutationTestingRunnerTest extends TestCase
                 'endFilePos' => 4,
             ],
             'Unknown',
-            MutatedNode::wrap(new Nop()),
+            MutatedNode::wrap(new Node\Stmt\Nop()),
             0,
             $tests,
             [],

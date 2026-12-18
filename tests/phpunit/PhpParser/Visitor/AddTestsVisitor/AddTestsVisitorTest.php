@@ -42,7 +42,6 @@ use Infection\PhpParser\Visitor\ReflectionVisitor;
 use Infection\TestFramework\Tracing\Trace\LineRangeCalculator;
 use Infection\TestFramework\Tracing\Trace\Trace;
 use PhpParser\Node;
-use PhpParser\Node\Expr\Variable;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -181,7 +180,7 @@ final class AddTestsVisitorTest extends TestCase
         ?bool $isEligible,
         ?bool $isOnFunctionSignature,
     ): Node {
-        $node = new Variable('dummy');
+        $node = new Node\Expr\Variable('dummy');
         $node->setAttributes([
             'startLine' => 10,
             'endLine' => 12,

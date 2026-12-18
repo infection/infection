@@ -49,7 +49,7 @@ use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolve
 use Infection\Testing\MutatorName;
 use Infection\Tests\Fixtures\Event\EventDispatcherCollector;
 use Infection\Tests\Mutant\MutantBuilder;
-use PhpParser\Node\Stmt\Nop;
+use PhpParser\Node;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -83,7 +83,7 @@ final class MutantProcessContainerFactoryTest extends TestCase
                     'endFilePos' => 4,
                 ],
                 'Unknown',
-                MutatedNode::wrap(new Nop()),
+                MutatedNode::wrap(new Node\Stmt\Nop()),
                 0,
                 $tests = [
                     new TestLocation(

@@ -37,9 +37,7 @@ namespace Infection\Tests\Mutator\Boolean;
 
 use Infection\Mutator\Boolean\LogicalNot;
 use Infection\Testing\BaseMutatorTestCase;
-use PhpParser\Node\Expr\BooleanNot;
-use PhpParser\Node\Expr\ConstFetch;
-use PhpParser\Node\Name;
+use PhpParser\Node;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -92,15 +90,15 @@ final class LogicalNotTest extends BaseMutatorTestCase
 
     public function test_it_mutates_logical_not(): void
     {
-        $expr = new BooleanNot(new ConstFetch(new Name('false')));
+        $expr = new Node\Expr\BooleanNot(new Node\Expr\ConstFetch(new Node\Name('false')));
 
         $this->assertTrue($this->mutator->canMutate($expr));
     }
 
     public function test_it_does_not_mutates_doubled_logical_not(): void
     {
-        $expr = new BooleanNot(
-            new BooleanNot(new ConstFetch(new Name('false'))),
+        $expr = new Node\Expr\BooleanNot(
+            new Node\Expr\BooleanNot(new Node\Expr\ConstFetch(new Node\Name('false'))),
         );
 
         $this->assertFalse($this->mutator->canMutate($expr));

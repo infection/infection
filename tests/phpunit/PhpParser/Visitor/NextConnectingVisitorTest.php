@@ -40,7 +40,7 @@ use function explode;
 use function implode;
 use Infection\PhpParser\Visitor\NextConnectingVisitor;
 use Infection\Tests\PhpParser\Visitor\VisitorTestCase\VisitorTestCase;
-use PhpParser\Node\Stmt\Expression;
+use PhpParser\Node;
 use PhpParser\NodeTraverser;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -720,10 +720,10 @@ final class NextConnectingVisitorTest extends VisitorTestCase
         ))->traverse($nodes);
 
         $expressionA = $nodes[0];
-        $this->assertInstanceOf(Expression::class, $expressionA);
+        $this->assertInstanceOf(Node\Stmt\Expression::class, $expressionA);
 
         $expressionB = $nodes[1];
-        $this->assertInstanceOf(Expression::class, $expressionB);
+        $this->assertInstanceOf(Node\Stmt\Expression::class, $expressionB);
 
         $this->assertTrue(NextConnectingVisitor::hasNextNode($expressionA));
         $this->assertFalse(NextConnectingVisitor::hasNextNode($expressionB));

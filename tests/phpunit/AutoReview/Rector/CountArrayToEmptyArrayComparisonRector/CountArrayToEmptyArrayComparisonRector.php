@@ -38,17 +38,6 @@ namespace Infection\Tests\AutoReview\Rector\CountArrayToEmptyArrayComparisonRect
 use function count;
 use Override;
 use PhpParser\Node;
-use PhpParser\Node\Expr;
-use PhpParser\Node\Expr\Array_;
-use PhpParser\Node\Expr\BinaryOp\Greater;
-use PhpParser\Node\Expr\BinaryOp\Identical;
-use PhpParser\Node\Expr\BinaryOp\NotIdentical;
-use PhpParser\Node\Expr\BinaryOp\Smaller;
-use PhpParser\Node\Expr\BooleanNot;
-use PhpParser\Node\Expr\FuncCall;
-use PhpParser\Node\Scalar\Int_;
-use PhpParser\Node\Stmt\ElseIf_;
-use PhpParser\Node\Stmt\If_;
 use Rector\Rector\AbstractRector;
 
 /**
@@ -68,13 +57,13 @@ final class CountArrayToEmptyArrayComparisonRector extends AbstractRector
     public function getNodeTypes(): array
     {
         return [
-            Identical::class,
-            NotIdentical::class,
-            Greater::class,
-            Smaller::class,
-            BooleanNot::class,
-            If_::class,
-            ElseIf_::class,
+            Node\Expr\BinaryOp\Identical::class,
+            Node\Expr\BinaryOp\NotIdentical::class,
+            Node\Expr\BinaryOp\Greater::class,
+            Node\Expr\BinaryOp\Smaller::class,
+            Node\Expr\BooleanNot::class,
+            Node\Stmt\If_::class,
+            Node\Stmt\ElseIf_::class,
         ];
     }
 
@@ -82,18 +71,18 @@ final class CountArrayToEmptyArrayComparisonRector extends AbstractRector
     public function refactor(Node $node): ?Node
     {
         return match (true) {
-            $node instanceof If_,
-            $node instanceof ElseIf_ => $this->refactorCondition($node),
-            $node instanceof BooleanNot => $this->refactorNegatedCount($node),
-            $node instanceof Identical,
-            $node instanceof NotIdentical => $this->refactorEqualityComparison($node),
-            $node instanceof Greater,
-            $node instanceof Smaller => $this->refactorPositiveCountComparison($node),
+            $node instanceof Node\Stmt\If_,
+            $node instanceof Node\Stmt\ElseIf_ => $this->refactorCondition($node),
+            $node instanceof Node\Expr\BooleanNot => $this->refactorNegatedCount($node),
+            $node instanceof Node\Expr\BinaryOp\Identical,
+            $node instanceof Node\Expr\BinaryOp\NotIdentical => $this->refactorEqualityComparison($node),
+            $node instanceof Node\Expr\BinaryOp\Greater,
+            $node instanceof Node\Expr\BinaryOp\Smaller => $this->refactorPositiveCountComparison($node),
             default => null,
         };
     }
 
-    private function refactorCondition(If_|ElseIf_ $node): If_|ElseIf_|null
+    private function refactorCondition(Node\Stmt\If_|Node\Stmt\ElseIf_ $node): Node\Stmt\If_|Node\Stmt\ElseIf_|null
     {
         $array = $this->matchCountedArray($node->cond);
 
@@ -101,15 +90,15 @@ final class CountArrayToEmptyArrayComparisonRector extends AbstractRector
             return null;
         }
 
-        $node->cond = new NotIdentical(
+        $node->cond = new Node\Expr\BinaryOp\NotIdentical(
             $array,
-            new Array_(),
+            new Node\Expr\Array_(),
         );
 
         return $node;
     }
 
-    private function refactorNegatedCount(BooleanNot $node): ?Identical
+    private function refactorNegatedCount(Node\Expr\BooleanNot $node): ?Node\Expr\BinaryOp\Identical
     {
         $array = $this->matchCountedArray($node->expr);
 
@@ -117,13 +106,13 @@ final class CountArrayToEmptyArrayComparisonRector extends AbstractRector
             return null;
         }
 
-        return new Identical(
+        return new Node\Expr\BinaryOp\Identical(
             $array,
-            new Array_(),
+            new Node\Expr\Array_(),
         );
     }
 
-    private function refactorEqualityComparison(Identical|NotIdentical $node): Identical|NotIdentical|null
+    private function refactorEqualityComparison(Node\Expr\BinaryOp\Identical|Node\Expr\BinaryOp\NotIdentical $node): Node\Expr\BinaryOp\Identical|Node\Expr\BinaryOp\NotIdentical|null
     {
         $array = match (true) {
             self::isZero($node->right) => $this->matchCountedArray($node->left),
@@ -136,24 +125,24 @@ final class CountArrayToEmptyArrayComparisonRector extends AbstractRector
         }
 
         return match (true) {
-            $node instanceof Identical => new Identical(
+            $node instanceof Node\Expr\BinaryOp\Identical => new Node\Expr\BinaryOp\Identical(
                 $array,
-                new Array_(),
+                new Node\Expr\Array_(),
             ),
-            default => new NotIdentical(
+            default => new Node\Expr\BinaryOp\NotIdentical(
                 $array,
-                new Array_(),
+                new Node\Expr\Array_(),
             ),
         };
     }
 
-    private function refactorPositiveCountComparison(Greater|Smaller $node): ?NotIdentical
+    private function refactorPositiveCountComparison(Node\Expr\BinaryOp\Greater|Node\Expr\BinaryOp\Smaller $node): ?Node\Expr\BinaryOp\NotIdentical
     {
         [
             $countExpression,
             $lowerBound,
         ] = match (true) {
-            $node instanceof Greater => [
+            $node instanceof Node\Expr\BinaryOp\Greater => [
                 $node->left,
                 $node->right,
             ],
@@ -173,15 +162,15 @@ final class CountArrayToEmptyArrayComparisonRector extends AbstractRector
             return null;
         }
 
-        return new NotIdentical(
+        return new Node\Expr\BinaryOp\NotIdentical(
             $array,
-            new Array_(),
+            new Node\Expr\Array_(),
         );
     }
 
-    private function matchCountedArray(Expr $expr): ?Expr
+    private function matchCountedArray(Node\Expr $expr): ?Node\Expr
     {
-        if (!$expr instanceof FuncCall) {
+        if (!$expr instanceof Node\Expr\FuncCall) {
             return null;
         }
 
@@ -208,7 +197,7 @@ final class CountArrayToEmptyArrayComparisonRector extends AbstractRector
         return $array;
     }
 
-    private static function matchCountArgument(FuncCall $countCall): ?Expr
+    private static function matchCountArgument(Node\Expr\FuncCall $countCall): ?Node\Expr
     {
         $args = $countCall->getArgs();
 
@@ -230,8 +219,8 @@ final class CountArrayToEmptyArrayComparisonRector extends AbstractRector
         return $arg->value;
     }
 
-    private static function isZero(Expr $expr): bool
+    private static function isZero(Node\Expr $expr): bool
     {
-        return $expr instanceof Int_ && $expr->value === 0;
+        return $expr instanceof Node\Scalar\Int_ && $expr->value === 0;
     }
 }

@@ -43,8 +43,7 @@ use Infection\Engine;
 use Infection\Tests\Architecture\PHPat\SourceCodeShouldUseAClockTest;
 use Override;
 use PHPat\Rule\Assertion\Relation\Construct\NewRule;
-use PhpParser\Node\Expr\New_;
-use PhpParser\Node\Name\FullyQualified;
+use PhpParser\Node;
 use PHPStan\Analyser\ScopeContext;
 use PHPStan\Analyser\ScopeFactory;
 use PHPStan\Rules\IdentifierRuleError;
@@ -79,7 +78,7 @@ final class SourceCodeShouldUseAClockRuleTest extends PHPStanTestCase
         ;
 
         $errors = $rule->processNode(
-            new New_(new FullyQualified($constructedClass)),
+            new Node\Expr\New_(new Node\Name\FullyQualified($constructedClass)),
             $scope,
         );
 

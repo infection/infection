@@ -38,9 +38,7 @@ namespace Infection\Tests\PhpParser\Visitor;
 use Infection\PhpParser\NodeTraverserFactory;
 use Infection\PhpParser\Visitor\CollectSourceSymbolsVisitor;
 use Infection\Tests\PhpParser\Visitor\VisitorTestCase\VisitorTestCase;
-use PhpParser\Node\Name;
-use PhpParser\Node\Stmt\Class_;
-use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -199,8 +197,8 @@ final class CollectSourceSymbolsVisitorTest extends VisitorTestCase
 
     public function test_it_defers_resolving_symbol_names_until_they_are_requested(): void
     {
-        $class = $this->createStub(Class_::class);
-        $method = new ClassMethod('run');
+        $class = $this->createStub(Node\Stmt\Class_::class);
+        $method = new Node\Stmt\ClassMethod('run');
 
         $expected = ['App\Example', 'App\Example::run'];
 
@@ -213,7 +211,7 @@ final class CollectSourceSymbolsVisitorTest extends VisitorTestCase
 
         // We supply the name after traversal. Returning it below confirms that
         // symbol names are resolved when requested, rather than during traversal.
-        $class->namespacedName = new Name('App\Example');
+        $class->namespacedName = new Node\Name('App\Example');
 
         $actual = $visitor->getSymbols();
 
@@ -238,12 +236,12 @@ final class CollectSourceSymbolsVisitorTest extends VisitorTestCase
         // }
         // ```
         //
-        $class = new Class_('Outer');
-        $class->namespacedName = new Name('App\Outer');
+        $class = new Node\Stmt\Class_('Outer');
+        $class->namespacedName = new Node\Name('App\Outer');
 
-        $method = new ClassMethod('run');
-        $anonymousClass = new Class_(null);
-        $anonymousMethod = new ClassMethod('hidden');
+        $method = new Node\Stmt\ClassMethod('run');
+        $anonymousClass = new Node\Stmt\Class_(null);
+        $anonymousMethod = new Node\Stmt\ClassMethod('hidden');
 
         $visitor->beforeTraverse([]);
         $visitor->enterNode($class);
@@ -295,7 +293,7 @@ final class CollectSourceSymbolsVisitorTest extends VisitorTestCase
     {
         $visitor = new CollectSourceSymbolsVisitor();
 
-        $nameMock = $this->createMock(Name::class);
+        $nameMock = $this->createMock(Node\Name::class);
         $nameMock
             ->expects($this->exactly(3))
             ->method('toString')
@@ -303,7 +301,7 @@ final class CollectSourceSymbolsVisitorTest extends VisitorTestCase
             ->willReturn('App\Example')
         ;
 
-        $class = new Class_('Example');
+        $class = new Node\Stmt\Class_('Example');
         $class->namespacedName = $nameMock;
 
         $this->assertSame(
@@ -323,7 +321,7 @@ final class CollectSourceSymbolsVisitorTest extends VisitorTestCase
         );
 
         // Adding the method here invalidates the whole symbol list.
-        $visitor->enterNode(new ClassMethod('run'));
+        $visitor->enterNode(new Node\Stmt\ClassMethod('run'));
 
         $this->assertSame(
             ['App\Example', 'App\Example::run'],

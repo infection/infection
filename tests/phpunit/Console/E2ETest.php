@@ -45,7 +45,6 @@ use function getenv;
 use function implode;
 use Infection\Command\ConfigureCommand;
 use Infection\Console\Application;
-use Infection\Console\E2E;
 use Infection\FileSystem\Finder\ConcreteComposerExecutableFinder;
 use Infection\FileSystem\Finder\Exception\FinderException;
 use Infection\Framework\OperatingSystem;

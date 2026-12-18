@@ -37,9 +37,6 @@ namespace Infection\Tests\PhpParser;
 
 use Infection\PhpParser\InfectionPrettyPrinter;
 use PhpParser\Node;
-use PhpParser\Node\Expr;
-use PhpParser\Node\Expr\BinaryOp;
-use PhpParser\Node\Scalar\String_;
 use PhpParser\NodeFinder;
 use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\CloningVisitor;
@@ -114,7 +111,7 @@ final class InfectionPrettyPrinterTest extends TestCase
         $this->assertNotNull($originalStatements);
 
         $statements = (new NodeTraverser(new CloningVisitor()))->traverse($originalStatements);
-        $string = (new NodeFinder())->findFirstInstanceOf($statements, String_::class);
+        $string = (new NodeFinder())->findFirstInstanceOf($statements, Node\Scalar\String_::class);
         $this->assertNotNull($string);
         $string->value = $mutatedValue;
 
@@ -128,7 +125,7 @@ final class InfectionPrettyPrinterTest extends TestCase
     }
 
     /**
-     * @param callable(Expr): Expr $mutate
+     * @param callable(Node\Expr): Node\Expr $mutate
      */
     #[DataProvider('mutatedExpressionProvider')]
     public function test_it_keeps_the_parentheses_of_operands(
@@ -155,14 +152,14 @@ final class InfectionPrettyPrinterTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{string, callable(Expr): Expr, string}>
+     * @return iterable<string, array{string, callable(Node\Expr): Node\Expr, string}>
      */
     public static function mutatedExpressionProvider(): iterable
     {
-        $toNotIdentical = static function (Expr $node): Expr {
-            Assert::isInstanceOf($node, BinaryOp::class);
+        $toNotIdentical = static function (Node\Expr $node): Node\Expr {
+            Assert::isInstanceOf($node, Node\Expr\BinaryOp::class);
 
-            return new BinaryOp\NotIdentical($node->left, $node->right);
+            return new Node\Expr\BinaryOp\NotIdentical($node->left, $node->right);
         };
 
         yield 'operands with the same precedence' => [
@@ -215,22 +212,22 @@ final class InfectionPrettyPrinterTest extends TestCase
 
         yield 'instanceof on the right-hand side' => [
             '$a * ($b instanceof  Foo)',
-            static function (Expr $node): Expr {
-                Assert::isInstanceOf($node, BinaryOp::class);
+            static function (Node\Expr $node): Node\Expr {
+                Assert::isInstanceOf($node, Node\Expr\BinaryOp::class);
 
-                return new BinaryOp\Pow($node->left, $node->right);
+                return new Node\Expr\BinaryOp\Pow($node->left, $node->right);
             },
             '$a ** ($b instanceof  Foo)',
         ];
 
         yield 'new operand' => [
             '($a && $b) === $c',
-            static function (Expr $node): Expr {
-                Assert::isInstanceOf($node, BinaryOp::class);
-                Assert::isInstanceOf($node->left, BinaryOp::class);
+            static function (Node\Expr $node): Node\Expr {
+                Assert::isInstanceOf($node, Node\Expr\BinaryOp::class);
+                Assert::isInstanceOf($node->left, Node\Expr\BinaryOp::class);
 
-                return new BinaryOp\Identical(
-                    new BinaryOp\BooleanOr($node->left->left, $node->left->right),
+                return new Node\Expr\BinaryOp\Identical(
+                    new Node\Expr\BinaryOp\BooleanOr($node->left->left, $node->left->right),
                     $node->right,
                 );
             },
@@ -239,43 +236,43 @@ final class InfectionPrettyPrinterTest extends TestCase
 
         yield 'operand without parentheses in the original source' => [
             '$a || $b  ||  $c',
-            static function (Expr $node): Expr {
-                Assert::isInstanceOf($node, BinaryOp::class);
+            static function (Node\Expr $node): Node\Expr {
+                Assert::isInstanceOf($node, Node\Expr\BinaryOp::class);
 
-                return new BinaryOp\BooleanAnd($node->left, $node->right);
+                return new Node\Expr\BinaryOp\BooleanAnd($node->left, $node->right);
             },
             '$a || $b && $c',
         ];
 
         yield 'left associative operator' => [
             '$a - ($b  -  $c)',
-            static function (Expr $node): Expr {
-                Assert::isInstanceOf($node, BinaryOp::class);
+            static function (Node\Expr $node): Node\Expr {
+                Assert::isInstanceOf($node, Node\Expr\BinaryOp::class);
 
-                return new BinaryOp\Plus($node->left, $node->right);
+                return new Node\Expr\BinaryOp\Plus($node->left, $node->right);
             },
             '$a + ($b  -  $c)',
         ];
 
         yield 'operand which was a call argument' => [
             'foo($a  ||  $b) && $c',
-            static function (Expr $node): Expr {
-                Assert::isInstanceOf($node, BinaryOp::class);
-                Assert::isInstanceOf($node->left, Expr\FuncCall::class);
+            static function (Node\Expr $node): Node\Expr {
+                Assert::isInstanceOf($node, Node\Expr\BinaryOp::class);
+                Assert::isInstanceOf($node->left, Node\Expr\FuncCall::class);
 
-                return new BinaryOp\BooleanAnd($node->left->getArgs()[0]->value, $node->right);
+                return new Node\Expr\BinaryOp\BooleanAnd($node->left->getArgs()[0]->value, $node->right);
             },
             '($a  ||  $b) && $c',
         ];
 
         yield 'operand which cannot be copied from the original source' => [
             '(include  "a.php") === false',
-            static function (Expr $node): Expr {
-                Assert::isInstanceOf($node, BinaryOp::class);
-                Assert::isInstanceOf($node->left, Expr\Include_::class);
-                $node->left->type = Expr\Include_::TYPE_REQUIRE;
+            static function (Node\Expr $node): Node\Expr {
+                Assert::isInstanceOf($node, Node\Expr\BinaryOp::class);
+                Assert::isInstanceOf($node->left, Node\Expr\Include_::class);
+                $node->left->type = Node\Expr\Include_::TYPE_REQUIRE;
 
-                return new BinaryOp\NotIdentical($node->left, $node->right);
+                return new Node\Expr\BinaryOp\NotIdentical($node->left, $node->right);
             },
             '(require "a.php") !== false',
         ];

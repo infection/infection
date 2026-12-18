@@ -110,6 +110,10 @@ $config = RectorConfig::configure()
         phpunitCodeQuality: true,
         typeDeclarations: true,
     )
+    ->withImportNames(
+        importShortClasses: false,
+        partialImports: ['PhpParser\Node'],
+    )
     ->withRules([
         AddParamArrayDocblockFromAssignsParamToParamReferenceRector::class,
         AddReturnDocblockForArrayDimAssignedObjectRector::class,
