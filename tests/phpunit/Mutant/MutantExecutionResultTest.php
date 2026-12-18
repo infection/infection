@@ -96,7 +96,7 @@ final class MutantExecutionResultTest extends TestCase
             MutantBuilder::withMinimalTestData()->build(),
             DetectionStatus::ESCAPED,
             evaluationHistory: array_map(
-                $this->createProcessWithRuntime(...),
+                $this->createProcessWithWallTime(...),
                 $attempts,
             ),
             scheduledAt: 10.0,
@@ -126,13 +126,13 @@ final class MutantExecutionResultTest extends TestCase
             'expectedTimeIncludingQueueTime' => 5.0,
         ];
 
-        yield 'a process followed by a zero-runtime process' => [
+        yield 'a process followed by a process with zero wall time' => [
             'attempts' => [2.0, 0.0],
             'expectedTimeExcludingQueueTime' => 2.0,
             'expectedTimeIncludingQueueTime' => 5.0,
         ];
 
-        yield 'zero process runtime' => [
+        yield 'zero process wall time' => [
             'attempts' => [0.0],
             'expectedTimeExcludingQueueTime' => 0.0,
             'expectedTimeIncludingQueueTime' => 5.0,
@@ -148,12 +148,12 @@ final class MutantExecutionResultTest extends TestCase
         $this->assertNull($result->getEvaluationTimeIncludingQueueTimeInSeconds());
     }
 
-    private function createProcessWithRuntime(float $runtime): MutantProcess
+    private function createProcessWithWallTime(float $wallTimeInSeconds): MutantProcess
     {
         return $this->createConfiguredStub(
             MutantProcess::class,
             [
-                'getWallTimeInSeconds' => $runtime,
+                'getWallTimeInSeconds' => $wallTimeInSeconds,
                 'getFinishedAt' => 15.0,
             ],
         );

@@ -121,7 +121,7 @@ final class TextFileReporterTest extends TestCase
 
             mutant diff
             TXT;
-        $combinedPrefix = $prefix . ' [Evaluation runtime] 1.25s' . $diff;
+        $combinedPrefix = $prefix . ' [Evaluation wall time] 1.25s' . $diff;
 
         yield 'commands, outputs, and timings from both attempts' => [
             true,
@@ -178,7 +178,7 @@ final class TextFileReporterTest extends TestCase
             true,
             true,
             false,
-            $prefix . ' [Evaluation runtime] 500ms' . $diff . <<<'TXT'
+            $prefix . ' [Evaluation wall time] 500ms' . $diff . <<<'TXT'
 
 
                 $ vendor/bin/phpstan

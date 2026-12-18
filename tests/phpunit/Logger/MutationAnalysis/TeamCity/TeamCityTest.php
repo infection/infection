@@ -223,7 +223,7 @@ final class TeamCityTest extends TestCase
             ->withMutantHash('mutantHash')
             ->withDetectionStatus(DetectionStatus::KILLED_BY_TESTS)
             ->withMutantDiff($mutationDiff)
-            ->withEvaluationHistory([self::createAttemptWithRuntime(3.0)])
+            ->withEvaluationHistory([self::createAttemptWithWallTime(3.0)])
         ;
 
         $expectedMessage = 'Mutator: LogicalAnd|nMutation ID: mutantHash|nMutation result: killed by tests';
@@ -262,7 +262,7 @@ final class TeamCityTest extends TestCase
             false,
             $nominalTest,
             $nominalExecutionResultBuilder
-                ->withEvaluationHistory([self::createAttemptWithRuntime(5.772644996643066)])
+                ->withEvaluationHistory([self::createAttemptWithWallTime(5.772644996643066)])
                 ->build(),
             self::createFinishedTestLogs($expectedMessage, '5773'),
         ];
@@ -271,16 +271,16 @@ final class TeamCityTest extends TestCase
             false,
             $nominalTest,
             $nominalExecutionResultBuilder
-                ->withEvaluationHistory([self::createAttemptWithRuntime(5.7725)])
+                ->withEvaluationHistory([self::createAttemptWithWallTime(5.7725)])
                 ->build(),
             self::createFinishedTestLogs($expectedMessage, '5773'),
         ];
 
-        yield 'with a zero-runtime attempt' => [
+        yield 'with an attempt taking zero wall time' => [
             false,
             $nominalTest,
             $nominalExecutionResultBuilder
-                ->withEvaluationHistory([self::createAttemptWithRuntime(0.0)])
+                ->withEvaluationHistory([self::createAttemptWithWallTime(0.0)])
                 ->build(),
             self::createFinishedTestLogs($expectedMessage, '0'),
         ];
@@ -289,7 +289,7 @@ final class TeamCityTest extends TestCase
             false,
             $nominalTest,
             $nominalExecutionResultBuilder
-                ->withEvaluationHistory([self::createAttemptWithRuntime(5.7721)])
+                ->withEvaluationHistory([self::createAttemptWithWallTime(5.7721)])
                 ->build(),
             self::createFinishedTestLogs($expectedMessage, '5772'),
         ];
@@ -382,7 +382,7 @@ final class TeamCityTest extends TestCase
      * @param list<string> $expected
      */
     #[DataProvider('combinedEvaluationResultProvider')]
-    public function test_it_reports_the_combined_runtime_of_all_evaluation_processes(
+    public function test_it_reports_the_combined_wall_time_of_all_evaluation_processes(
         DetectionStatus $status,
         array $expected,
     ): void {
@@ -450,9 +450,9 @@ final class TeamCityTest extends TestCase
         ];
     }
 
-    private static function createAttemptWithRuntime(float $runtime): MutantProcess
+    private static function createAttemptWithWallTime(float $wallTimeInSeconds): MutantProcess
     {
-        return self::createConfiguredStub(MutantProcess::class, ['getWallTimeInSeconds' => $runtime]);
+        return self::createConfiguredStub(MutantProcess::class, ['getWallTimeInSeconds' => $wallTimeInSeconds]);
     }
 
     /**
