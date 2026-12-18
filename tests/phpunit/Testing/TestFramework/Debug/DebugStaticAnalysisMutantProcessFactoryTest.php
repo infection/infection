@@ -115,6 +115,7 @@ final class DebugStaticAnalysisMutantProcessFactoryTest extends TestCase
 
         $mutantProcess = $factory->create(MutantBuilder::withMinimalTestData()->build());
 
+        $mutantProcess->markAsFinished(1.0);
         $actual = $mutantProcess->getResultOutput();
 
         $this->assertSame($expected, $actual);

@@ -57,10 +57,16 @@ class MutantProcess
 
     private float $finishedAt = 0.0;
 
+    private string $commandLine;
+
+    private string $resultOutput;
+
+    private float $wallTimeInSeconds;
+
     public function __construct(
-        private readonly Process $process,
+        private Process $process,
         private readonly string $testFrameworkName,
-        private readonly MutantProcessDetectionStatusResolver $detectionStatusResolver,
+        private MutantProcessDetectionStatusResolver $detectionStatusResolver,
         private readonly bool $includeErrorOutput,
     ) {
     }
@@ -73,12 +79,13 @@ class MutantProcess
      */
     public function start(array $env): void
     {
+        $this->assertNotFinished();
         $this->process->start(null, $env);
     }
 
     public function isRunning(): bool
     {
-        return $this->process->isRunning();
+        return $this->result === null && $this->process->isRunning();
     }
 
     /**
@@ -86,12 +93,13 @@ class MutantProcess
      */
     public function checkTimeout(): void
     {
+        $this->assertNotFinished();
         $this->process->checkTimeout();
     }
 
     public function getCommandLine(): string
     {
-        return $this->process->getCommandLine();
+        return $this->commandLine ?? $this->process->getCommandLine();
     }
 
     public function getTestFrameworkName(): string
@@ -101,6 +109,7 @@ class MutantProcess
 
     public function markAsTimedOut(): void
     {
+        $this->assertNotFinished();
         $this->timedOut = true;
     }
 
@@ -111,7 +120,25 @@ class MutantProcess
 
     public function markAsFinished(float $finishedAt): void
     {
+        $this->assertNotFinished();
+
+        $stdout = $this->process->getOutput();
+        $this->commandLine = $this->process->getCommandLine();
+        $this->resultOutput = $this->includeErrorOutput
+            ? trim(sprintf("%s\n\n%s", $stdout, $this->process->getErrorOutput()))
+            : $stdout;
+        $this->wallTimeInSeconds = $this->process instanceof DryRunProcess
+            ? 0.0
+            : $finishedAt - $this->process->getStartTime();
+        $this->result = $this->detectionStatusResolver->resolve(
+            $stdout,
+            $this->process->getExitCode(),
+            $this->timedOut,
+        );
         $this->finishedAt = $finishedAt;
+
+        // Evaluation history outlives the process buffers and the resolver's reference to the mutant.
+        unset($this->process, $this->detectionStatusResolver);
     }
 
     public function getFinishedAt(): float
@@ -121,39 +148,27 @@ class MutantProcess
 
     public function getWallTimeInSeconds(): float
     {
-        return $this->process instanceof DryRunProcess
-            ? 0.0
-            : $this->finishedAt - $this->process->getStartTime();
+        Assert::notNull($this->result, 'Cannot report wall time before the mutant process has finished.');
+
+        return $this->wallTimeInSeconds;
     }
 
     public function getResult(): DetectionStatus
     {
-        // @infection-ignore OneZeroFloat
-        Assert::greaterThan(
-            $this->finishedAt,
-            0.0,
-            'Cannot resolve the detection status before the mutant process has finished.',
-        );
+        Assert::notNull($this->result, 'Cannot resolve the detection status before the mutant process has finished.');
 
-        return $this->result ??= $this->detectionStatusResolver->resolve(
-            $this->process->getOutput(),
-            $this->process->getExitCode(),
-            $this->timedOut,
-        );
+        return $this->result;
     }
 
     public function getResultOutput(): string
     {
-        $output = $this->process->getOutput();
+        Assert::notNull($this->result, 'Cannot report output before the mutant process has finished.');
 
-        return $this->includeErrorOutput
-            ? trim(
-                sprintf(
-                    "%s\n\n%s",
-                    $output,
-                    $this->process->getErrorOutput(),
-                ),
-            )
-            : $output;
+        return $this->resultOutput;
+    }
+
+    private function assertNotFinished(): void
+    {
+        Assert::null($this->result, 'The mutant process has already finished.');
     }
 }

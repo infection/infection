@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Tests\TestFramework\Mago\Process;
 
 use Infection\AbstractTestFramework\Coverage\TestLocation;
+use Infection\Mutant\DetectionStatus;
 use Infection\Mutation\Mutation;
 use Infection\Mutator\Loop\For_;
 use Infection\PhpParser\MutatedNode;
@@ -46,6 +47,7 @@ use Infection\TestFramework\Common\Process\ProcessFactory;
 use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
 use Infection\TestFramework\Mago\Process\MagoMutantProcessFactory;
 use Infection\Testing\MutatorName;
+use Infection\Testing\TestFramework\Debug\FixedMutantProcessDetectionStatusResolver;
 use Infection\Tests\Mutant\MutantBuilder;
 use Infection\Tests\TestingUtility\Mutant\InspectsMutantProcess;
 use PhpParser\Node\Stmt\Nop;
@@ -348,7 +350,7 @@ final class MagoMutantProcessFactoryTest extends TestCase
 
         $factory = new MagoMutantProcessFactory(
             $processFactory,
-            $this->createStub(MutantProcessDetectionStatusResolver::class),
+            new FixedMutantProcessDetectionStatusResolver(DetectionStatus::ESCAPED),
             '/path/to/mago',
             $this->createStub(CommandLineBuilder::class),
             100.0,
@@ -357,6 +359,7 @@ final class MagoMutantProcessFactoryTest extends TestCase
 
         $mutantProcess = $factory->create(MutantBuilder::withMinimalTestData()->build());
 
+        $mutantProcess->markAsFinished(1.0);
         $actual = $mutantProcess->getResultOutput();
 
         $this->assertSame($expected, $actual);
