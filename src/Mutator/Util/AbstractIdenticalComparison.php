@@ -324,10 +324,6 @@ abstract class AbstractIdenticalComparison implements Mutator
                 || $expr instanceof Node\Scalar\Float_
             ) {
                 $exprValue = $expr->value;
-            } elseif ($expr instanceof Node\Expr\ConstFetch && $expr->name->toString() === 'true') {
-                $exprValue = true;
-            } elseif ($expr instanceof Node\Expr\ConstFetch && $expr->name->toString() === 'false') {
-                $exprValue = false;
             } else {
                 return null; // cannot narrow down the type
             }
