@@ -36,7 +36,6 @@ declare(strict_types=1);
 namespace Infection\Process;
 
 use Infection\Mutant\DetectionStatus;
-use Infection\Mutant\Mutant;
 use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
 use function sprintf;
 use Symfony\Component\Process\Process;
@@ -57,7 +56,6 @@ class MutantProcess
 
     public function __construct(
         private readonly Process $process,
-        private readonly Mutant $mutant,
         private readonly string $testFrameworkName,
         private readonly MutantProcessDetectionStatusResolver $detectionStatusResolver,
         private readonly bool $includeErrorOutput,
@@ -67,11 +65,6 @@ class MutantProcess
     public function getProcess(): Process
     {
         return $this->process;
-    }
-
-    public function getMutant(): Mutant
-    {
-        return $this->mutant;
     }
 
     public function getTestFrameworkName(): string

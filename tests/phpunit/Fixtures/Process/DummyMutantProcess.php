@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Fixtures\Process;
 
-use Infection\Mutant\Mutant;
 use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
 use Infection\Process\MutantProcess;
 use PHPUnit\Framework\Assert;
@@ -14,13 +13,11 @@ final class DummyMutantProcess extends MutantProcess
 {
     public function __construct(
         private readonly Process $process,
-        Mutant $mutant,
         MutantProcessDetectionStatusResolver $resolver,
         private readonly bool $expectTimeOut
     ) {
         parent::__construct(
             $process,
-            $mutant,
             'DummyEvaluator',
             $resolver,
             includeErrorOutput: false,
