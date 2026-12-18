@@ -109,20 +109,20 @@ final class ConsoleProgressBarLoggerTest extends TestCase
         $logger = new ConsoleProgressBarLogger($output, false);
         $logger->start('PHPUnit', '6.5.4');
         $logger->advance('PHPUnit');
-        $logger->start('Pest', '3.0.0');
-        $logger->advance('Pest');
+        $logger->start('Behat', '3.0.0');
+        $logger->advance('Behat');
         $logger->advance('PHPUnit');
         $output->fetch();
 
         $logger->finish('PHPUnit', 'PHPUnit output');
         $phpunitOutput = $output->fetch();
-        $logger->finish('Pest', 'Pest output');
-        $pestOutput = $output->fetch();
+        $logger->finish('Behat', 'Behat output');
+        $behatOutput = $output->fetch();
 
         $this->assertMatchesRegularExpression('/2 \[.*\]\s+\S/', $phpunitOutput);
-        $this->assertMatchesRegularExpression('/1 \[.*\]\s+\S/', $pestOutput);
+        $this->assertMatchesRegularExpression('/1 \[.*\]\s+\S/', $behatOutput);
         $this->assertStringNotContainsString('PHPUnit output', $phpunitOutput);
-        $this->assertStringNotContainsString('Pest output', $pestOutput);
+        $this->assertStringNotContainsString('Behat output', $behatOutput);
     }
 
     public function test_it_starts_a_fresh_progress_bar_for_a_repeated_framework(): void
