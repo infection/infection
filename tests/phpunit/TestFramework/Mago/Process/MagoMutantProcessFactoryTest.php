@@ -47,6 +47,7 @@ use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolve
 use Infection\TestFramework\Mago\Process\MagoMutantProcessFactory;
 use Infection\Testing\MutatorName;
 use Infection\Tests\Mutant\MutantBuilder;
+use Infection\Tests\TestingUtility\Mutant\InspectsMutantProcess;
 use PhpParser\Node\Stmt\Nop;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -57,6 +58,8 @@ use Symfony\Component\Process\Process;
 #[CoversClass(MagoMutantProcessFactory::class)]
 final class MagoMutantProcessFactoryTest extends TestCase
 {
+    use InspectsMutantProcess;
+
     #[DataProvider('processModeProvider')]
     public function test_it_creates_a_process_with_timeout(bool $dryRun, string $expectedProcessClass): void
     {
@@ -135,7 +138,7 @@ final class MagoMutantProcessFactoryTest extends TestCase
 
         $mutantProcess = $factory->create($mutant);
 
-        $process = $mutantProcess->getProcess();
+        $process = self::getConfiguredProcess($mutantProcess);
 
         $this->assertSame(100.0, $process->getTimeout());
         $this->assertSame(['SHELL_VERBOSITY' => '0'], $process->getEnv());
@@ -233,7 +236,7 @@ final class MagoMutantProcessFactoryTest extends TestCase
 
         $mutantProcess = $factory->create($mutant);
 
-        $process = $mutantProcess->getProcess();
+        $process = self::getConfiguredProcess($mutantProcess);
 
         $this->assertSame(100.0, $process->getTimeout());
         $this->assertFalse($process->isStarted());
@@ -317,7 +320,7 @@ final class MagoMutantProcessFactoryTest extends TestCase
 
         $mutantProcess = $factory->create($mutant);
 
-        $process = $mutantProcess->getProcess();
+        $process = self::getConfiguredProcess($mutantProcess);
 
         $this->assertSame(100.0, $process->getTimeout());
         $this->assertFalse($process->isStarted());

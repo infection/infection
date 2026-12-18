@@ -49,6 +49,7 @@ use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolve
 use Infection\Testing\MutatorName;
 use Infection\Tests\Fixtures\Event\EventDispatcherCollector;
 use Infection\Tests\Mutant\MutantBuilder;
+use Infection\Tests\TestingUtility\Mutant\InspectsMutantProcess;
 use PhpParser\Node\Stmt\Nop;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -60,6 +61,8 @@ use Symfony\Component\Process\Process;
 #[CoversClass(MutantProcessContainerFactory::class)]
 final class MutantProcessContainerFactoryTest extends TestCase
 {
+    use InspectsMutantProcess;
+
     #[DataProvider('timeoutDataProvider')]
     public function test_it_creates_a_process_with_timeout(
         float $expectedProcessTimeout,
@@ -140,7 +143,7 @@ final class MutantProcessContainerFactoryTest extends TestCase
 
         $attempt = $container->getCurrent();
         $this->assertInstanceOf(MutantProcess::class, $attempt);
-        $process = $attempt->getProcess();
+        $process = self::getConfiguredProcess($attempt);
 
         $this->assertContains($process->getCommandLine(), [
             "'/usr/bin/php' 'bin/phpunit' '--filter' '/path/to/acme/FooTest.php'",

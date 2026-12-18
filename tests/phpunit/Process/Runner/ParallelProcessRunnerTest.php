@@ -458,20 +458,14 @@ final class ParallelProcessRunnerTest extends TestCase
         $reflection = new ReflectionClass($runner);
 
         // Create a timeout process that will throw ProcessTimedOutException
-        $processMock = $this->createMock(Process::class);
-        $processMock->expects($this->once())
-            ->method('checkTimeout')
-            ->willThrowException(new ProcessTimedOutException($processMock, 1))
-        ;
-        $processMock->expects($this->once())
-            ->method('isRunning')
-            ->willReturn(true)
-        ;
-
         $mutantProcessMock = $this->createMock(MutantProcess::class);
         $mutantProcessMock->expects($this->once())
-            ->method('getProcess')
-            ->willReturn($processMock)
+            ->method('checkTimeout')
+            ->willThrowException(new ProcessTimedOutException($this->createStub(Process::class), 1))
+        ;
+        $mutantProcessMock->expects($this->once())
+            ->method('isRunning')
+            ->willReturn(true)
         ;
         $mutantProcessMock->expects($this->once())
             ->method('markAsTimedOut') // This call must happen
@@ -549,19 +543,13 @@ final class ParallelProcessRunnerTest extends TestCase
         $reflection = new ReflectionClass($runner);
 
         // Create a finished process
-        $processMock = $this->createMock(Process::class);
-        $processMock->expects($this->never())
+        $mutantProcessMock = $this->createMock(MutantProcess::class);
+        $mutantProcessMock->expects($this->never())
             ->method('checkTimeout') // Finished processes are never checked for timeouts
         ;
-        $processMock->expects($this->once())
+        $mutantProcessMock->expects($this->once())
             ->method('isRunning')
             ->willReturn(false) // Process is not running
-        ;
-
-        $mutantProcessMock = $this->createMock(MutantProcess::class);
-        $mutantProcessMock->expects($this->once())
-            ->method('getProcess')
-            ->willReturn($processMock)
         ;
         $mutantProcessMock->expects($this->once())
             ->method('markAsFinished') // This call must happen
