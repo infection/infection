@@ -2131,6 +2131,7 @@ final class PhpUnitAdapterTest extends TestCase
             new TestFrameworkExtraOptionsFilter(),
             $memoryLimiter ?? new MemoryLimiter($this->createStub(MemoryLimiterEnvironment::class)),
             $versionFactory,
+            $this->fileSystemMock,
         );
     }
 }

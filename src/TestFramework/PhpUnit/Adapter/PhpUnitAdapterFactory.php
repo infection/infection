@@ -175,6 +175,7 @@ final class PhpUnitAdapterFactory implements TestFrameworkFactory
                 $shellCommandRunner,
                 new VersionParser(),
             ),
+            $fileSystem,
         );
     }
 

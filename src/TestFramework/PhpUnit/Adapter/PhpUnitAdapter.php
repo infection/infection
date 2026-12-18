@@ -36,8 +36,10 @@ declare(strict_types=1);
 namespace Infection\TestFramework\PhpUnit\Adapter;
 
 use function array_map;
+use function array_unshift;
 use function explode;
 use function implode;
+use function in_array;
 use Infection\AbstractTestFramework\InvalidVersion;
 use Infection\AbstractTestFramework\SyntaxErrorAware;
 use Infection\AbstractTestFramework\TestFrameworkAdapter;
@@ -68,7 +70,11 @@ use Infection\TestFramework\TestFrameworkExtraOptionsFilter;
 use Override;
 use function Safe\preg_match;
 use function sprintf;
+use function str_starts_with;
+use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Process\Exception\RuntimeException as SymfonyProcessRuntimeException;
+use function trim;
+use UnexpectedValueException;
 use Webmozart\Assert\Assert;
 
 /**
@@ -83,6 +89,8 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
     private readonly CoverageChecker $coverageChecker;
 
     private ?Version $version = null;
+
+    private string $initialJsonReport;
 
     /**
      * @param VersionFactory<Version> $versionFactory
@@ -107,6 +115,7 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
         private readonly TestFrameworkExtraOptionsFilter $testFrameworkExtraOptionsFilter,
         private readonly MemoryLimiter $memoryLimiter,
         private readonly VersionFactory $versionFactory,
+        private readonly Filesystem $fileSystem,
     ) {
         $this->coverageChecker = $coverageCheckerFactory->create($this);
     }
@@ -127,10 +136,12 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
     /**
      * @throws InitialTestsFailed
      * @throws InvalidVersion
+     * @throws UnexpectedValueException
      */
     #[Override]
     public function executeInitialRun(): InitialRunResults
     {
+        $useJson = $this->getPhpUnitVersion()->supportsJsonOutput();
         $initialTestSuiteProcess = $this->initialTestsRunner->run(
             $this,
             $this->getExtraOptions(),
@@ -139,6 +150,7 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
                 (string) $this->config->initialTestsPhpOptions,
             ),
             $this->config->skipCoverage,
+            outputOnStderr: $useJson,
         );
 
         if (!$initialTestSuiteProcess->isSuccessful()) {
@@ -153,6 +165,24 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
         }
 
         $output = $initialTestSuiteProcess->getOutput();
+
+        if ($useJson) {
+            if (trim($output, " \t\r\n") !== '') {
+                throw new UnexpectedValueException(
+                    'Unexpected output on stdout during the initial PHPUnit run. '
+                    . 'Infection needs stdout for PHPUnit JSON reports when testing mutants. '
+                    . 'Remove direct writes to stdout from your bootstrap, extensions or tests, or redirect them to stderr.',
+                );
+            }
+
+            $report = $this->fileSystem->readFile($this->initialJsonReport);
+
+            if (!PHPUnitMutantDetectionStatusResolver::jsonTestsPass($report)) {
+                throw new UnexpectedValueException('PHPUnit exited successfully but reported an unsuccessful test run.');
+            }
+
+            $output = $initialTestSuiteProcess->getErrorOutput();
+        }
 
         $this->coverageChecker->checkCoverageHasBeenGenerated(
             $initialTestSuiteProcess->getCommandLine(),
@@ -171,17 +201,22 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
         return $results;
     }
 
+    /**
+     * @throws InvalidVersion
+     */
     #[Override]
     public function test(Mutant $mutant): MutantProcessContainer
     {
         return $this->processFactory->create(
             $this,
             $mutant,
-            new PHPUnitMutantDetectionStatusResolver(),
+            $this->createDetectionStatusResolver(),
             $this->testFrameworkExtraOptionsFilter->filterForMutantProcess(
                 $this->getExtraOptions(),
                 $this->getInitialRunOnlyOptions(),
-                ['--warn-when-php-is-not-configured-for-development'],
+                $this->getPhpUnitVersion()->supportsJsonOutput()
+                    ? ['--warn-when-php-is-not-configured-for-development', '--stderr']
+                    : ['--warn-when-php-is-not-configured-for-development'],
             ),
         );
     }
@@ -199,6 +234,7 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
      *
      * @throws InvalidPhpUnitConfiguration
      * @throws InvalidVersion
+     * @throws UnexpectedValueException
      *
      * @return string[]
      */
@@ -241,14 +277,28 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
             }
         }
 
-        return $this->getCommandLine(
-            $phpExtraArgs,
-            $this->argumentsAndOptionsBuilder->buildForInitialTestsRun(
-                $this->initialConfigBuilder->build($this->getPhpUnitVersion()),
-                $extraOptions,
-                $generatedOptions,
-            ),
+        $arguments = $this->argumentsAndOptionsBuilder->buildForInitialTestsRun(
+            $this->initialConfigBuilder->build($this->getPhpUnitVersion()),
+            $extraOptions,
+            $generatedOptions,
         );
+
+        if ($this->getPhpUnitVersion()->supportsJsonOutput()) {
+            foreach ($arguments as $argument) {
+                if ($argument === '--json' || $argument === '--log-json' || str_starts_with($argument, '--log-json=')) {
+                    throw new UnexpectedValueException('Remove --json and --log-json from the PHPUnit extra options. Infection manages JSON reporting.');
+                }
+            }
+
+            $this->initialJsonReport = $this->fileSystem->tempnam($this->tmpDir, 'phpunit-', '.json');
+            array_unshift($arguments, '--log-json=' . $this->initialJsonReport);
+
+            if (!in_array('--stderr', $arguments, true)) {
+                array_unshift($arguments, '--stderr');
+            }
+        }
+
+        return $this->getCommandLine($phpExtraArgs, $arguments);
     }
 
     /**
@@ -262,21 +312,24 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
         string $mutationOriginalFilePath,
         string $extraOptions,
     ): array {
-        return $this->getCommandLine(
-            $this->memoryLimiter->getPhpExtraArguments(),
-            $this->argumentsAndOptionsBuilder->buildForMutant(
-                $this->mutationConfigBuilder->build(
-                    $coverageTests,
-                    $mutatedFilePath,
-                    $mutationHash,
-                    $mutationOriginalFilePath,
-                    $this->getPhpUnitVersion(),
-                ),
-                $extraOptions,
+        $arguments = $this->argumentsAndOptionsBuilder->buildForMutant(
+            $this->mutationConfigBuilder->build(
                 $coverageTests,
+                $mutatedFilePath,
+                $mutationHash,
+                $mutationOriginalFilePath,
                 $this->getPhpUnitVersion(),
             ),
+            $extraOptions,
+            $coverageTests,
+            $this->getPhpUnitVersion(),
         );
+
+        if ($this->getPhpUnitVersion()->supportsJsonOutput() && !in_array('--json', $arguments, true)) {
+            array_unshift($arguments, '--json');
+        }
+
+        return $this->getCommandLine($this->memoryLimiter->getPhpExtraArguments(), $arguments);
     }
 
     /**
@@ -288,16 +341,24 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
         return $this->getPhpUnitVersion()->value;
     }
 
+    /**
+     * @throws InvalidVersion
+     * @throws UnexpectedValueException
+     */
     #[Override]
     public function testsPass(string $output): bool
     {
-        return PHPUnitMutantDetectionStatusResolver::testsPass($output);
+        return $this->createDetectionStatusResolver()->testsPass($output);
     }
 
+    /**
+     * @throws InvalidVersion
+     * @throws UnexpectedValueException
+     */
     #[Override]
     public function isSyntaxError(string $output): bool
     {
-        return PHPUnitMutantDetectionStatusResolver::isSyntaxError($output);
+        return $this->createDetectionStatusResolver()->isSyntaxError($output);
     }
 
     #[Override]
@@ -333,6 +394,17 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
         }
 
         return $recommendations;
+    }
+
+    /**
+     * @throws InvalidVersion
+     */
+    private function createDetectionStatusResolver(): PHPUnitMutantDetectionStatusResolver
+    {
+        // DryRunProcess always emits a synthetic text result.
+        return new PHPUnitMutantDetectionStatusResolver(
+            !$this->config->isDryRun && $this->getPhpUnitVersion()->supportsJsonOutput(),
+        );
     }
 
     /**
