@@ -38,10 +38,6 @@ namespace Infection\PhpParser;
 use function array_key_exists;
 use Override;
 use PhpParser\Node;
-use PhpParser\Node\Expr\BinaryOp;
-use PhpParser\Node\Expr\Instanceof_;
-use PhpParser\Node\Expr\Ternary;
-use PhpParser\Node\Scalar\String_;
 use PhpParser\PrettyPrinter\Standard;
 use PhpParser\PrettyPrinterAbstract;
 use function Safe\preg_replace;
@@ -88,12 +84,12 @@ final class InfectionPrettyPrinter extends Standard
      * mutated string the same way, so the diff only shows what the mutator changed.
      */
     #[Override]
-    protected function pScalar_String(String_ $node): string
+    protected function pScalar_String(Node\Scalar\String_ $node): string
     {
         /** @var string $rawValue */
         $rawValue = $node->getAttribute('rawValue', '');
 
-        if ($node->getAttribute('kind') === String_::KIND_SINGLE_QUOTED) {
+        if ($node->getAttribute('kind') === Node\Scalar\String_::KIND_SINGLE_QUOTED) {
             $originalValue = strtr(substr($rawValue, 1, -1), ['\\\\' => '\\', '\\\'' => "'"]);
 
             if (parent::pSingleQuotedString($originalValue) === $rawValue) {
@@ -133,7 +129,7 @@ final class InfectionPrettyPrinter extends Standard
             return false;
         }
 
-        $parentPrecedence = $node instanceof BinaryOp || $node instanceof Ternary || $node instanceof Instanceof_
+        $parentPrecedence = $node instanceof Node\Expr\BinaryOp || $node instanceof Node\Expr\Ternary || $node instanceof Node\Expr\Instanceof_
             ? $precedence
             : $lhsPrecedence;
 

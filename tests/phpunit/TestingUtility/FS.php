@@ -44,7 +44,6 @@ use function str_replace;
 use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\Filesystem\Filesystem;
 use function sys_get_temp_dir;
-use function tempnam;
 
 final class FS
 {

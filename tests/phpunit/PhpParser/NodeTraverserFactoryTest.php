@@ -57,8 +57,7 @@ use Infection\TestFramework\Tracing\Trace\LineRangeCalculator;
 use Infection\Testing\FileSystem\MockSplFileInfo;
 use Infection\Testing\SingletonContainer;
 use Infection\Tests\Fixtures\PhpParser\FakeVisitor;
-use PhpParser\Node\Stmt\Class_;
-use PhpParser\Node\Stmt\Interface_;
+use PhpParser\Node;
 use PhpParser\NodeTraverser;
 use PhpParser\NodeTraverserInterface;
 use PhpParser\NodeVisitor;
@@ -207,8 +206,8 @@ final class NodeTraverserFactoryTest extends TestCase
         );
 
         $nodes = [
-            new Interface_('Contract'),
-            new Class_('Example'),
+            new Node\Stmt\Interface_('Contract'),
+            new Node\Stmt\Class_('Example'),
         ];
         $expectedSymbols = ['Example'];
 

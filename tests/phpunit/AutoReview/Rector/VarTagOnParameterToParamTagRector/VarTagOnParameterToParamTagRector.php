@@ -37,7 +37,6 @@ namespace Infection\Tests\AutoReview\Rector\VarTagOnParameterToParamTagRector;
 
 use Override;
 use PhpParser\Node;
-use PhpParser\Node\Stmt\ClassMethod;
 use PHPStan\PhpDocParser\Ast\PhpDoc\ParamTagValueNode;
 use PHPStan\PhpDocParser\Ast\PhpDoc\VarTagValueNode;
 use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfoFactory;
@@ -58,13 +57,13 @@ final class VarTagOnParameterToParamTagRector extends AbstractRector
     #[Override]
     public function getNodeTypes(): array
     {
-        return [ClassMethod::class];
+        return [Node\Stmt\ClassMethod::class];
     }
 
     #[Override]
     public function refactor(Node $node): ?Node
     {
-        if (!$node instanceof ClassMethod) {
+        if (!$node instanceof Node\Stmt\ClassMethod) {
             return null;
         }
 

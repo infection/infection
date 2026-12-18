@@ -36,7 +36,7 @@ declare(strict_types=1);
 namespace Infection\PhpParser;
 
 use Infection\FileSystem\FileStore;
-use PhpParser\Node\Stmt;
+use PhpParser\Node;
 use PhpParser\Parser;
 use PhpParser\Token;
 use SplFileInfo;
@@ -56,7 +56,7 @@ final readonly class FileParser
     /**
      * @throws UnparsableFile
      *
-     * @return array{Stmt[], Token[]}
+     * @return array{Node\Stmt[], Token[]}
      */
     public function parse(SplFileInfo $fileInfo): array
     {

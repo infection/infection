@@ -41,6 +41,7 @@ use Infection\Tests\Architecture\PHPat\Selector\HasDocBlock\ClassWithDocBlock;
 use Infection\Tests\Architecture\PHPat\Selector\Support\Analyser\Analyser;
 use Infection\Tests\Architecture\PHPat\Selector\Support\Analyser\AnalysisResult;
 use Infection\Tests\Architecture\PHPat\Selector\Support\Analyser\DetectConcreteClassMeaningfulImplementationVisitor;
+use Infection\Tests\Architecture\PHPat\Selector\Support\ClassReflectionPredicates;
 use Infection\Tests\Configuration\ConfigurationBuilder;
 use Infection\Tests\Configuration\ConfigurationFactory\ConfigurationFactoryScenario;
 use Infection\Tests\Configuration\ProjectDirectoryProvider\FixedProjectDirectoryProvider;
@@ -60,7 +61,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(PHPUnitTestSupportConcreteClassWithoutCanonicalTest::class)]
 #[CoversClass(HasTrivialImplementation::class)]
 #[CoversClass(AnalysisResult::class)]
-#[CoversClass(Support\ClassReflectionPredicates::class)]
+#[CoversClass(ClassReflectionPredicates::class)]
 #[CoversClass(Analyser::class)]
 #[CoversClass(DetectConcreteClassMeaningfulImplementationVisitor::class)]
 final class PHPUnitTestSupportConcreteClassWithoutCanonicalTestTest extends SelectorTestCase

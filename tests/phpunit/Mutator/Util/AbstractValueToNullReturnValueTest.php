@@ -37,9 +37,6 @@ namespace Infection\Tests\Mutator\Util;
 
 use Infection\Mutator\Util\AbstractValueToNullReturnValue;
 use PhpParser\Node;
-use PhpParser\Node\Identifier;
-use PhpParser\Node\Name;
-use PhpParser\Node\Stmt\Function_;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
@@ -64,7 +61,7 @@ final class AbstractValueToNullReturnValueTest extends TestCase
 
     public function test_return_type_is_node_identifier(): void
     {
-        $node = new Identifier('int');
+        $node = new Node\Identifier('int');
 
         $this->assertFalse(
             $this->invokeMethod(
@@ -118,7 +115,7 @@ final class AbstractValueToNullReturnValueTest extends TestCase
             $this->invokeMethod(
                 $this->createNodeStub(
                     $this->createFunctionStub(
-                        $this->createStub(Name::class),
+                        $this->createStub(Node\Name::class),
                     ),
                 ),
             ),
@@ -136,9 +133,9 @@ final class AbstractValueToNullReturnValueTest extends TestCase
         return $mockNode;
     }
 
-    private function createFunctionStub(mixed $returnValue): Function_&Stub
+    private function createFunctionStub(mixed $returnValue): Node\Stmt\Function_&Stub
     {
-        $mockFunction = $this->createStub(Function_::class);
+        $mockFunction = $this->createStub(Node\Stmt\Function_::class);
 
         $mockFunction->method('getReturnType')
             ->willReturn($returnValue)

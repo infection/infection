@@ -415,6 +415,14 @@ final class EqualIdenticalTest extends BaseMutatorTestCase
             ),
         ];
 
+        yield 'It does not mutate equal operator into identical operator for static method call (inverse)' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    PhpToken::tokenize() == [];
+                    PHP,
+            ),
+        ];
+
         yield 'It mutates equal operator into identical operator for dynamic class static method call' => [
             self::wrapCodeInMethod(
                 <<<'PHP'

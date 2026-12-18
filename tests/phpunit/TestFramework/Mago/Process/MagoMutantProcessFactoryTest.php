@@ -47,7 +47,7 @@ use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolve
 use Infection\TestFramework\Mago\Process\MagoMutantProcessFactory;
 use Infection\Testing\MutatorName;
 use Infection\Tests\Mutant\MutantBuilder;
-use PhpParser\Node\Stmt\Nop;
+use PhpParser\Node;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -76,7 +76,7 @@ final class MagoMutantProcessFactoryTest extends TestCase
                     'endFilePos' => 4,
                 ],
                 'Unknown',
-                MutatedNode::wrap(new Nop()),
+                MutatedNode::wrap(new Node\Stmt\Nop()),
                 0,
                 [
                     new TestLocation(
@@ -171,7 +171,7 @@ final class MagoMutantProcessFactoryTest extends TestCase
                     'endFilePos' => 4,
                 ],
                 'Unknown',
-                MutatedNode::wrap(new Nop()),
+                MutatedNode::wrap(new Node\Stmt\Nop()),
                 0,
                 [
                     new TestLocation(
@@ -261,7 +261,7 @@ final class MagoMutantProcessFactoryTest extends TestCase
                     'endFilePos' => 4,
                 ],
                 'Unknown',
-                MutatedNode::wrap(new Nop()),
+                MutatedNode::wrap(new Node\Stmt\Nop()),
                 0,
                 [
                     new TestLocation(

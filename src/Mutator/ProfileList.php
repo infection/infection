@@ -37,6 +37,171 @@ namespace Infection\Mutator;
 
 use function array_values;
 use Infection\CannotBeInstantiated;
+use Infection\Mutator\Arithmetic\Assignment;
+use Infection\Mutator\Arithmetic\AssignmentEqual;
+use Infection\Mutator\Arithmetic\BitwiseAnd;
+use Infection\Mutator\Arithmetic\BitwiseNot;
+use Infection\Mutator\Arithmetic\BitwiseOr;
+use Infection\Mutator\Arithmetic\BitwiseXor;
+use Infection\Mutator\Arithmetic\Decrement;
+use Infection\Mutator\Arithmetic\DivEqual;
+use Infection\Mutator\Arithmetic\Division;
+use Infection\Mutator\Arithmetic\Exponentiation;
+use Infection\Mutator\Arithmetic\Increment;
+use Infection\Mutator\Arithmetic\Minus;
+use Infection\Mutator\Arithmetic\MinusEqual;
+use Infection\Mutator\Arithmetic\ModEqual;
+use Infection\Mutator\Arithmetic\Modulus;
+use Infection\Mutator\Arithmetic\MulEqual;
+use Infection\Mutator\Arithmetic\Multiplication;
+use Infection\Mutator\Arithmetic\Plus;
+use Infection\Mutator\Arithmetic\PlusEqual;
+use Infection\Mutator\Arithmetic\PowEqual;
+use Infection\Mutator\Arithmetic\RoundingFamily;
+use Infection\Mutator\Arithmetic\ShiftLeft;
+use Infection\Mutator\Arithmetic\ShiftRight;
+use Infection\Mutator\Boolean\ArrayAll;
+use Infection\Mutator\Boolean\ArrayAny;
+use Infection\Mutator\Boolean\ArrayItem;
+use Infection\Mutator\Boolean\EqualIdentical;
+use Infection\Mutator\Boolean\FalseValue;
+use Infection\Mutator\Boolean\InstanceOf_;
+use Infection\Mutator\Boolean\LogicalAnd;
+use Infection\Mutator\Boolean\LogicalAndAllSubExprNegation;
+use Infection\Mutator\Boolean\LogicalAndNegation;
+use Infection\Mutator\Boolean\LogicalAndSingleSubExprNegation;
+use Infection\Mutator\Boolean\LogicalLowerAnd;
+use Infection\Mutator\Boolean\LogicalLowerOr;
+use Infection\Mutator\Boolean\LogicalNot;
+use Infection\Mutator\Boolean\LogicalOr;
+use Infection\Mutator\Boolean\LogicalOrAllSubExprNegation;
+use Infection\Mutator\Boolean\LogicalOrNegation;
+use Infection\Mutator\Boolean\LogicalOrSingleSubExprNegation;
+use Infection\Mutator\Boolean\NotEqualNotIdentical;
+use Infection\Mutator\Boolean\NotIdenticalNotEqual;
+use Infection\Mutator\Boolean\TrueValue;
+use Infection\Mutator\Boolean\Yield_;
+use Infection\Mutator\Cast\CastArray;
+use Infection\Mutator\Cast\CastBool;
+use Infection\Mutator\Cast\CastFloat;
+use Infection\Mutator\Cast\CastInt;
+use Infection\Mutator\Cast\CastObject;
+use Infection\Mutator\Cast\CastString;
+use Infection\Mutator\ConditionalBoundary\GreaterThan;
+use Infection\Mutator\ConditionalBoundary\GreaterThanOrEqualTo;
+use Infection\Mutator\ConditionalBoundary\LessThan;
+use Infection\Mutator\ConditionalBoundary\LessThanOrEqualTo;
+use Infection\Mutator\ConditionalNegotiation\Equal;
+use Infection\Mutator\ConditionalNegotiation\GreaterThanNegotiation;
+use Infection\Mutator\ConditionalNegotiation\GreaterThanOrEqualToNegotiation;
+use Infection\Mutator\ConditionalNegotiation\Identical;
+use Infection\Mutator\ConditionalNegotiation\LessThanNegotiation;
+use Infection\Mutator\ConditionalNegotiation\LessThanOrEqualToNegotiation;
+use Infection\Mutator\ConditionalNegotiation\NotEqual;
+use Infection\Mutator\ConditionalNegotiation\NotIdentical;
+use Infection\Mutator\Extensions\BCMath;
+use Infection\Mutator\Extensions\MBString;
+use Infection\Mutator\FunctionSignature\ProtectedVisibility;
+use Infection\Mutator\FunctionSignature\PublicVisibility;
+use Infection\Mutator\Loop\DoWhile;
+use Infection\Mutator\Loop\For_;
+use Infection\Mutator\Loop\Foreach_;
+use Infection\Mutator\Loop\While_;
+use Infection\Mutator\Nullify\ArrayFind;
+use Infection\Mutator\Nullify\ArrayFindKey;
+use Infection\Mutator\Nullify\ArrayFirst;
+use Infection\Mutator\Nullify\ArrayLast;
+use Infection\Mutator\Number\DecrementInteger;
+use Infection\Mutator\Number\IncrementInteger;
+use Infection\Mutator\Number\OneZeroFloat;
+use Infection\Mutator\Operator\AssignCoalesce;
+use Infection\Mutator\Operator\Break_;
+use Infection\Mutator\Operator\Catch_;
+use Infection\Mutator\Operator\Coalesce;
+use Infection\Mutator\Operator\Concat;
+use Infection\Mutator\Operator\Continue_;
+use Infection\Mutator\Operator\ElseIfNegation;
+use Infection\Mutator\Operator\Finally_;
+use Infection\Mutator\Operator\IfNegation;
+use Infection\Mutator\Operator\NullSafeMethodCall;
+use Infection\Mutator\Operator\NullSafePropertyCall;
+use Infection\Mutator\Operator\SpreadAssignment;
+use Infection\Mutator\Operator\SpreadOneItem;
+use Infection\Mutator\Operator\SpreadRemoval;
+use Infection\Mutator\Operator\Ternary;
+use Infection\Mutator\Operator\Throw_;
+use Infection\Mutator\Regex\PregMatchMatches;
+use Infection\Mutator\Regex\PregMatchRemoveCaret;
+use Infection\Mutator\Regex\PregMatchRemoveDollar;
+use Infection\Mutator\Regex\PregMatchRemoveFlags;
+use Infection\Mutator\Regex\PregQuote;
+use Infection\Mutator\Removal\ArrayItemRemoval;
+use Infection\Mutator\Removal\CatchBlockRemoval;
+use Infection\Mutator\Removal\CloneRemoval;
+use Infection\Mutator\Removal\ConcatOperandRemoval;
+use Infection\Mutator\Removal\FunctionCallRemoval;
+use Infection\Mutator\Removal\MatchArmRemoval;
+use Infection\Mutator\Removal\MethodCallRemoval;
+use Infection\Mutator\Removal\ReturnRemoval;
+use Infection\Mutator\Removal\SharedCaseRemoval;
+use Infection\Mutator\ReturnValue\ArrayOneItem;
+use Infection\Mutator\ReturnValue\FloatNegation;
+use Infection\Mutator\ReturnValue\FunctionCall;
+use Infection\Mutator\ReturnValue\IntegerNegation;
+use Infection\Mutator\ReturnValue\NewObject;
+use Infection\Mutator\ReturnValue\This;
+use Infection\Mutator\ReturnValue\YieldValue;
+use Infection\Mutator\Sort\Spaceship;
+use Infection\Mutator\Unwrap\UnwrapArrayChangeKeyCase;
+use Infection\Mutator\Unwrap\UnwrapArrayChunk;
+use Infection\Mutator\Unwrap\UnwrapArrayColumn;
+use Infection\Mutator\Unwrap\UnwrapArrayCombine;
+use Infection\Mutator\Unwrap\UnwrapArrayDiff;
+use Infection\Mutator\Unwrap\UnwrapArrayDiffAssoc;
+use Infection\Mutator\Unwrap\UnwrapArrayDiffKey;
+use Infection\Mutator\Unwrap\UnwrapArrayDiffUassoc;
+use Infection\Mutator\Unwrap\UnwrapArrayDiffUkey;
+use Infection\Mutator\Unwrap\UnwrapArrayFilter;
+use Infection\Mutator\Unwrap\UnwrapArrayFlip;
+use Infection\Mutator\Unwrap\UnwrapArrayIntersect;
+use Infection\Mutator\Unwrap\UnwrapArrayIntersectAssoc;
+use Infection\Mutator\Unwrap\UnwrapArrayIntersectKey;
+use Infection\Mutator\Unwrap\UnwrapArrayIntersectUassoc;
+use Infection\Mutator\Unwrap\UnwrapArrayIntersectUkey;
+use Infection\Mutator\Unwrap\UnwrapArrayKeys;
+use Infection\Mutator\Unwrap\UnwrapArrayMap;
+use Infection\Mutator\Unwrap\UnwrapArrayMerge;
+use Infection\Mutator\Unwrap\UnwrapArrayMergeRecursive;
+use Infection\Mutator\Unwrap\UnwrapArrayPad;
+use Infection\Mutator\Unwrap\UnwrapArrayReduce;
+use Infection\Mutator\Unwrap\UnwrapArrayReplace;
+use Infection\Mutator\Unwrap\UnwrapArrayReplaceRecursive;
+use Infection\Mutator\Unwrap\UnwrapArrayReverse;
+use Infection\Mutator\Unwrap\UnwrapArraySlice;
+use Infection\Mutator\Unwrap\UnwrapArraySplice;
+use Infection\Mutator\Unwrap\UnwrapArrayUdiff;
+use Infection\Mutator\Unwrap\UnwrapArrayUdiffAssoc;
+use Infection\Mutator\Unwrap\UnwrapArrayUdiffUassoc;
+use Infection\Mutator\Unwrap\UnwrapArrayUintersect;
+use Infection\Mutator\Unwrap\UnwrapArrayUintersectAssoc;
+use Infection\Mutator\Unwrap\UnwrapArrayUintersectUassoc;
+use Infection\Mutator\Unwrap\UnwrapArrayUnique;
+use Infection\Mutator\Unwrap\UnwrapArrayValues;
+use Infection\Mutator\Unwrap\UnwrapFinally;
+use Infection\Mutator\Unwrap\UnwrapLcFirst;
+use Infection\Mutator\Unwrap\UnwrapLtrim;
+use Infection\Mutator\Unwrap\UnwrapRtrim;
+use Infection\Mutator\Unwrap\UnwrapStrIreplace;
+use Infection\Mutator\Unwrap\UnwrapStrRepeat;
+use Infection\Mutator\Unwrap\UnwrapStrReplace;
+use Infection\Mutator\Unwrap\UnwrapStrRev;
+use Infection\Mutator\Unwrap\UnwrapStrShuffle;
+use Infection\Mutator\Unwrap\UnwrapStrToLower;
+use Infection\Mutator\Unwrap\UnwrapStrToUpper;
+use Infection\Mutator\Unwrap\UnwrapSubstr;
+use Infection\Mutator\Unwrap\UnwrapTrim;
+use Infection\Mutator\Unwrap\UnwrapUcFirst;
+use Infection\Mutator\Unwrap\UnwrapUcWords;
 
 /**
  * @internal
@@ -71,225 +236,225 @@ final class ProfileList
     ];
 
     public const array ARITHMETIC_PROFILE = [
-        Arithmetic\Assignment::class,
-        Arithmetic\AssignmentEqual::class,
-        Arithmetic\BitwiseAnd::class,
-        Arithmetic\BitwiseNot::class,
-        Arithmetic\BitwiseOr::class,
-        Arithmetic\BitwiseXor::class,
-        Arithmetic\Decrement::class,
-        Arithmetic\DivEqual::class,
-        Arithmetic\Division::class,
-        Arithmetic\Exponentiation::class,
-        Arithmetic\Increment::class,
-        Arithmetic\Minus::class,
-        Arithmetic\MinusEqual::class,
-        Arithmetic\ModEqual::class,
-        Arithmetic\Modulus::class,
-        Arithmetic\MulEqual::class,
-        Arithmetic\Multiplication::class,
-        Arithmetic\Plus::class,
-        Arithmetic\PlusEqual::class,
-        Arithmetic\PowEqual::class,
-        Arithmetic\RoundingFamily::class,
-        Arithmetic\ShiftLeft::class,
-        Arithmetic\ShiftRight::class,
+        Assignment::class,
+        AssignmentEqual::class,
+        BitwiseAnd::class,
+        BitwiseNot::class,
+        BitwiseOr::class,
+        BitwiseXor::class,
+        Decrement::class,
+        DivEqual::class,
+        Division::class,
+        Exponentiation::class,
+        Increment::class,
+        Minus::class,
+        MinusEqual::class,
+        ModEqual::class,
+        Modulus::class,
+        MulEqual::class,
+        Multiplication::class,
+        Plus::class,
+        PlusEqual::class,
+        PowEqual::class,
+        RoundingFamily::class,
+        ShiftLeft::class,
+        ShiftRight::class,
     ];
 
     public const array BOOLEAN_PROFILE = [
-        Boolean\ArrayAll::class,
-        Boolean\ArrayAny::class,
-        Boolean\ArrayItem::class,
+        ArrayAll::class,
+        ArrayAny::class,
+        ArrayItem::class,
         // EqualIdentical has been removed from the default boolean profile
-        Boolean\FalseValue::class,
-        Boolean\InstanceOf_::class,
-        Boolean\LogicalAnd::class,
-        Boolean\LogicalAndAllSubExprNegation::class,
-        Boolean\LogicalAndNegation::class,
-        Boolean\LogicalAndSingleSubExprNegation::class,
-        Boolean\LogicalLowerAnd::class,
-        Boolean\LogicalLowerOr::class,
-        Boolean\LogicalNot::class,
-        Boolean\LogicalOr::class,
-        Boolean\LogicalOrAllSubExprNegation::class,
-        Boolean\LogicalOrNegation::class,
-        Boolean\LogicalOrSingleSubExprNegation::class,
+        FalseValue::class,
+        InstanceOf_::class,
+        LogicalAnd::class,
+        LogicalAndAllSubExprNegation::class,
+        LogicalAndNegation::class,
+        LogicalAndSingleSubExprNegation::class,
+        LogicalLowerAnd::class,
+        LogicalLowerOr::class,
+        LogicalNot::class,
+        LogicalOr::class,
+        LogicalOrAllSubExprNegation::class,
+        LogicalOrNegation::class,
+        LogicalOrSingleSubExprNegation::class,
         // NotEqualNotIdentical disabled from the default boolean profile
         // NotIdenticalNotEqual disabled from the default boolean profile
-        Boolean\TrueValue::class,
-        Boolean\Yield_::class,
+        TrueValue::class,
+        Yield_::class,
     ];
 
     public const array CONDITIONAL_BOUNDARY_PROFILE = [
-        ConditionalBoundary\GreaterThan::class,
-        ConditionalBoundary\GreaterThanOrEqualTo::class,
-        ConditionalBoundary\LessThan::class,
-        ConditionalBoundary\LessThanOrEqualTo::class,
+        GreaterThan::class,
+        GreaterThanOrEqualTo::class,
+        LessThan::class,
+        LessThanOrEqualTo::class,
     ];
 
     public const array CONDITIONAL_NEGOTIATION_PROFILE = [
-        ConditionalNegotiation\Equal::class,
-        ConditionalNegotiation\GreaterThanNegotiation::class,
-        ConditionalNegotiation\GreaterThanOrEqualToNegotiation::class,
-        ConditionalNegotiation\Identical::class,
-        ConditionalNegotiation\LessThanNegotiation::class,
-        ConditionalNegotiation\LessThanOrEqualToNegotiation::class,
-        ConditionalNegotiation\NotEqual::class,
-        ConditionalNegotiation\NotIdentical::class,
+        Equal::class,
+        GreaterThanNegotiation::class,
+        GreaterThanOrEqualToNegotiation::class,
+        Identical::class,
+        LessThanNegotiation::class,
+        LessThanOrEqualToNegotiation::class,
+        NotEqual::class,
+        NotIdentical::class,
     ];
 
     public const array EQUAL_PROFILE = [
-        Boolean\NotIdenticalNotEqual::class,
+        NotIdenticalNotEqual::class,
     ];
 
     public const array FUNCTION_SIGNATURE_PROFILE = [
-        FunctionSignature\ProtectedVisibility::class,
-        FunctionSignature\PublicVisibility::class,
+        ProtectedVisibility::class,
+        PublicVisibility::class,
     ];
 
     public const array IDENTICAL_PROFILE = [
-        Boolean\EqualIdentical::class,
-        Boolean\NotEqualNotIdentical::class,
+        EqualIdentical::class,
+        NotEqualNotIdentical::class,
     ];
 
     public const array NULLIFY_PROFILE = [
-        Nullify\ArrayFind::class,
-        Nullify\ArrayFindKey::class,
-        Nullify\ArrayFirst::class,
-        Nullify\ArrayLast::class,
+        ArrayFind::class,
+        ArrayFindKey::class,
+        ArrayFirst::class,
+        ArrayLast::class,
     ];
 
     public const array NUMBER_PROFILE = [
-        Number\DecrementInteger::class,
-        Number\IncrementInteger::class,
-        Number\OneZeroFloat::class,
+        DecrementInteger::class,
+        IncrementInteger::class,
+        OneZeroFloat::class,
     ];
 
     public const array OPERATOR_PROFILE = [
-        Operator\AssignCoalesce::class,
-        Operator\Break_::class,
-        Operator\Catch_::class,
-        Operator\Coalesce::class,
-        Operator\Concat::class,
-        Operator\Continue_::class,
-        Operator\ElseIfNegation::class,
-        Operator\Finally_::class,
-        Operator\IfNegation::class,
-        Operator\NullSafeMethodCall::class,
-        Operator\NullSafePropertyCall::class,
-        Operator\SpreadAssignment::class,
-        Operator\SpreadOneItem::class,
-        Operator\SpreadRemoval::class,
-        Operator\Ternary::class,
-        Operator\Throw_::class,
+        AssignCoalesce::class,
+        Break_::class,
+        Catch_::class,
+        Coalesce::class,
+        Concat::class,
+        Continue_::class,
+        ElseIfNegation::class,
+        Finally_::class,
+        IfNegation::class,
+        NullSafeMethodCall::class,
+        NullSafePropertyCall::class,
+        SpreadAssignment::class,
+        SpreadOneItem::class,
+        SpreadRemoval::class,
+        Ternary::class,
+        Throw_::class,
     ];
 
     public const array REGEX_PROFILE = [
-        Regex\PregMatchMatches::class,
-        Regex\PregMatchRemoveCaret::class,
-        Regex\PregMatchRemoveDollar::class,
-        Regex\PregMatchRemoveFlags::class,
-        Regex\PregQuote::class,
+        PregMatchMatches::class,
+        PregMatchRemoveCaret::class,
+        PregMatchRemoveDollar::class,
+        PregMatchRemoveFlags::class,
+        PregQuote::class,
     ];
 
     public const array REMOVAL_PROFILE = [
-        Removal\ArrayItemRemoval::class,
-        Removal\CatchBlockRemoval::class,
-        Removal\CloneRemoval::class,
-        Removal\ConcatOperandRemoval::class,
-        Removal\FunctionCallRemoval::class,
-        Removal\MatchArmRemoval::class,
-        Removal\MethodCallRemoval::class,
-        Removal\ReturnRemoval::class,
-        Removal\SharedCaseRemoval::class,
+        ArrayItemRemoval::class,
+        CatchBlockRemoval::class,
+        CloneRemoval::class,
+        ConcatOperandRemoval::class,
+        FunctionCallRemoval::class,
+        MatchArmRemoval::class,
+        MethodCallRemoval::class,
+        ReturnRemoval::class,
+        SharedCaseRemoval::class,
     ];
 
     public const array RETURN_VALUE_PROFILE = [
-        ReturnValue\ArrayOneItem::class,
-        ReturnValue\FloatNegation::class,
-        ReturnValue\FunctionCall::class,
-        ReturnValue\IntegerNegation::class,
-        ReturnValue\NewObject::class,
-        ReturnValue\This::class,
-        ReturnValue\YieldValue::class,
+        ArrayOneItem::class,
+        FloatNegation::class,
+        FunctionCall::class,
+        IntegerNegation::class,
+        NewObject::class,
+        This::class,
+        YieldValue::class,
     ];
 
     public const array SORT_PROFILE = [
-        Sort\Spaceship::class,
+        Spaceship::class,
     ];
 
     public const array LOOP_PROFILE = [
-        Loop\DoWhile::class,
-        Loop\For_::class,
-        Loop\Foreach_::class,
-        Loop\While_::class,
+        DoWhile::class,
+        For_::class,
+        Foreach_::class,
+        While_::class,
     ];
 
     public const array CAST_PROFILE = [
-        Cast\CastArray::class,
-        Cast\CastBool::class,
-        Cast\CastFloat::class,
-        Cast\CastInt::class,
-        Cast\CastObject::class,
-        Cast\CastString::class,
+        CastArray::class,
+        CastBool::class,
+        CastFloat::class,
+        CastInt::class,
+        CastObject::class,
+        CastString::class,
     ];
 
     public const array UNWRAP_PROFILE = [
-        Unwrap\UnwrapArrayChangeKeyCase::class,
-        Unwrap\UnwrapArrayChunk::class,
-        Unwrap\UnwrapArrayColumn::class,
-        Unwrap\UnwrapArrayCombine::class,
-        Unwrap\UnwrapArrayDiff::class,
-        Unwrap\UnwrapArrayDiffAssoc::class,
-        Unwrap\UnwrapArrayDiffKey::class,
-        Unwrap\UnwrapArrayDiffUassoc::class,
-        Unwrap\UnwrapArrayDiffUkey::class,
-        Unwrap\UnwrapArrayFilter::class,
-        Unwrap\UnwrapArrayFlip::class,
-        Unwrap\UnwrapArrayIntersect::class,
-        Unwrap\UnwrapArrayIntersectAssoc::class,
-        Unwrap\UnwrapArrayIntersectKey::class,
-        Unwrap\UnwrapArrayIntersectUassoc::class,
-        Unwrap\UnwrapArrayIntersectUkey::class,
-        Unwrap\UnwrapArrayKeys::class,
-        Unwrap\UnwrapArrayMap::class,
-        Unwrap\UnwrapArrayMerge::class,
-        Unwrap\UnwrapArrayMergeRecursive::class,
-        Unwrap\UnwrapArrayPad::class,
-        Unwrap\UnwrapArrayReduce::class,
-        Unwrap\UnwrapArrayReplace::class,
-        Unwrap\UnwrapArrayReplaceRecursive::class,
-        Unwrap\UnwrapArrayReverse::class,
-        Unwrap\UnwrapArraySlice::class,
-        Unwrap\UnwrapArraySplice::class,
-        Unwrap\UnwrapArrayUdiff::class,
-        Unwrap\UnwrapArrayUdiffAssoc::class,
-        Unwrap\UnwrapArrayUdiffUassoc::class,
-        Unwrap\UnwrapArrayUintersect::class,
-        Unwrap\UnwrapArrayUintersectAssoc::class,
-        Unwrap\UnwrapArrayUintersectUassoc::class,
-        Unwrap\UnwrapArrayUnique::class,
-        Unwrap\UnwrapArrayValues::class,
-        Unwrap\UnwrapFinally::class,
-        Unwrap\UnwrapLcFirst::class,
-        Unwrap\UnwrapLtrim::class,
-        Unwrap\UnwrapRtrim::class,
-        Unwrap\UnwrapStrIreplace::class,
-        Unwrap\UnwrapStrRepeat::class,
-        Unwrap\UnwrapStrReplace::class,
-        Unwrap\UnwrapStrRev::class,
-        Unwrap\UnwrapStrShuffle::class,
-        Unwrap\UnwrapStrToLower::class,
-        Unwrap\UnwrapStrToUpper::class,
-        Unwrap\UnwrapSubstr::class,
-        Unwrap\UnwrapTrim::class,
-        Unwrap\UnwrapUcFirst::class,
-        Unwrap\UnwrapUcWords::class,
+        UnwrapArrayChangeKeyCase::class,
+        UnwrapArrayChunk::class,
+        UnwrapArrayColumn::class,
+        UnwrapArrayCombine::class,
+        UnwrapArrayDiff::class,
+        UnwrapArrayDiffAssoc::class,
+        UnwrapArrayDiffKey::class,
+        UnwrapArrayDiffUassoc::class,
+        UnwrapArrayDiffUkey::class,
+        UnwrapArrayFilter::class,
+        UnwrapArrayFlip::class,
+        UnwrapArrayIntersect::class,
+        UnwrapArrayIntersectAssoc::class,
+        UnwrapArrayIntersectKey::class,
+        UnwrapArrayIntersectUassoc::class,
+        UnwrapArrayIntersectUkey::class,
+        UnwrapArrayKeys::class,
+        UnwrapArrayMap::class,
+        UnwrapArrayMerge::class,
+        UnwrapArrayMergeRecursive::class,
+        UnwrapArrayPad::class,
+        UnwrapArrayReduce::class,
+        UnwrapArrayReplace::class,
+        UnwrapArrayReplaceRecursive::class,
+        UnwrapArrayReverse::class,
+        UnwrapArraySlice::class,
+        UnwrapArraySplice::class,
+        UnwrapArrayUdiff::class,
+        UnwrapArrayUdiffAssoc::class,
+        UnwrapArrayUdiffUassoc::class,
+        UnwrapArrayUintersect::class,
+        UnwrapArrayUintersectAssoc::class,
+        UnwrapArrayUintersectUassoc::class,
+        UnwrapArrayUnique::class,
+        UnwrapArrayValues::class,
+        UnwrapFinally::class,
+        UnwrapLcFirst::class,
+        UnwrapLtrim::class,
+        UnwrapRtrim::class,
+        UnwrapStrIreplace::class,
+        UnwrapStrRepeat::class,
+        UnwrapStrReplace::class,
+        UnwrapStrRev::class,
+        UnwrapStrShuffle::class,
+        UnwrapStrToLower::class,
+        UnwrapStrToUpper::class,
+        UnwrapSubstr::class,
+        UnwrapTrim::class,
+        UnwrapUcFirst::class,
+        UnwrapUcWords::class,
     ];
 
     public const array EXTENSIONS_PROFILE = [
-        Extensions\BCMath::class,
-        Extensions\MBString::class,
+        BCMath::class,
+        MBString::class,
     ];
 
     /**
@@ -318,201 +483,201 @@ final class ProfileList
      */
     public const array ALL_MUTATORS = [
         // Arithmetic
-        'Assignment' => Arithmetic\Assignment::class,
-        'AssignmentEqual' => Arithmetic\AssignmentEqual::class,
-        'BitwiseAnd' => Arithmetic\BitwiseAnd::class,
-        'BitwiseNot' => Arithmetic\BitwiseNot::class,
-        'BitwiseOr' => Arithmetic\BitwiseOr::class,
-        'BitwiseXor' => Arithmetic\BitwiseXor::class,
-        'Decrement' => Arithmetic\Decrement::class,
-        'DivEqual' => Arithmetic\DivEqual::class,
-        'Division' => Arithmetic\Division::class,
-        'Exponentiation' => Arithmetic\Exponentiation::class,
-        'Increment' => Arithmetic\Increment::class,
-        'Minus' => Arithmetic\Minus::class,
-        'MinusEqual' => Arithmetic\MinusEqual::class,
-        'ModEqual' => Arithmetic\ModEqual::class,
-        'Modulus' => Arithmetic\Modulus::class,
-        'MulEqual' => Arithmetic\MulEqual::class,
-        'Multiplication' => Arithmetic\Multiplication::class,
-        'Plus' => Arithmetic\Plus::class,
-        'PlusEqual' => Arithmetic\PlusEqual::class,
-        'PowEqual' => Arithmetic\PowEqual::class,
-        'RoundingFamily' => Arithmetic\RoundingFamily::class,
-        'ShiftLeft' => Arithmetic\ShiftLeft::class,
-        'ShiftRight' => Arithmetic\ShiftRight::class,
+        'Assignment' => Assignment::class,
+        'AssignmentEqual' => AssignmentEqual::class,
+        'BitwiseAnd' => BitwiseAnd::class,
+        'BitwiseNot' => BitwiseNot::class,
+        'BitwiseOr' => BitwiseOr::class,
+        'BitwiseXor' => BitwiseXor::class,
+        'Decrement' => Decrement::class,
+        'DivEqual' => DivEqual::class,
+        'Division' => Division::class,
+        'Exponentiation' => Exponentiation::class,
+        'Increment' => Increment::class,
+        'Minus' => Minus::class,
+        'MinusEqual' => MinusEqual::class,
+        'ModEqual' => ModEqual::class,
+        'Modulus' => Modulus::class,
+        'MulEqual' => MulEqual::class,
+        'Multiplication' => Multiplication::class,
+        'Plus' => Plus::class,
+        'PlusEqual' => PlusEqual::class,
+        'PowEqual' => PowEqual::class,
+        'RoundingFamily' => RoundingFamily::class,
+        'ShiftLeft' => ShiftLeft::class,
+        'ShiftRight' => ShiftRight::class,
 
         // Boolean
-        'ArrayAll' => Boolean\ArrayAll::class,
-        'ArrayAny' => Boolean\ArrayAny::class,
-        'ArrayItem' => Boolean\ArrayItem::class,
-        'EqualIdentical' => Boolean\EqualIdentical::class,
-        'FalseValue' => Boolean\FalseValue::class,
-        'InstanceOf_' => Boolean\InstanceOf_::class,
-        'LogicalAnd' => Boolean\LogicalAnd::class,
-        'LogicalAndAllSubExprNegation' => Boolean\LogicalAndAllSubExprNegation::class,
-        'LogicalAndNegation' => Boolean\LogicalAndNegation::class,
-        'LogicalAndSingleSubExprNegation' => Boolean\LogicalAndSingleSubExprNegation::class,
-        'LogicalLowerAnd' => Boolean\LogicalLowerAnd::class,
-        'LogicalLowerOr' => Boolean\LogicalLowerOr::class,
-        'LogicalNot' => Boolean\LogicalNot::class,
-        'LogicalOr' => Boolean\LogicalOr::class,
-        'LogicalOrAllSubExprNegation' => Boolean\LogicalOrAllSubExprNegation::class,
-        'LogicalOrNegation' => Boolean\LogicalOrNegation::class,
-        'LogicalOrSingleSubExprNegation' => Boolean\LogicalOrSingleSubExprNegation::class,
-        'NotEqualNotIdentical' => Boolean\NotEqualNotIdentical::class,
-        'NotIdenticalNotEqual' => Boolean\NotIdenticalNotEqual::class,
-        'TrueValue' => Boolean\TrueValue::class,
-        'Yield_' => Boolean\Yield_::class,
+        'ArrayAll' => ArrayAll::class,
+        'ArrayAny' => ArrayAny::class,
+        'ArrayItem' => ArrayItem::class,
+        'EqualIdentical' => EqualIdentical::class,
+        'FalseValue' => FalseValue::class,
+        'InstanceOf_' => InstanceOf_::class,
+        'LogicalAnd' => LogicalAnd::class,
+        'LogicalAndAllSubExprNegation' => LogicalAndAllSubExprNegation::class,
+        'LogicalAndNegation' => LogicalAndNegation::class,
+        'LogicalAndSingleSubExprNegation' => LogicalAndSingleSubExprNegation::class,
+        'LogicalLowerAnd' => LogicalLowerAnd::class,
+        'LogicalLowerOr' => LogicalLowerOr::class,
+        'LogicalNot' => LogicalNot::class,
+        'LogicalOr' => LogicalOr::class,
+        'LogicalOrAllSubExprNegation' => LogicalOrAllSubExprNegation::class,
+        'LogicalOrNegation' => LogicalOrNegation::class,
+        'LogicalOrSingleSubExprNegation' => LogicalOrSingleSubExprNegation::class,
+        'NotEqualNotIdentical' => NotEqualNotIdentical::class,
+        'NotIdenticalNotEqual' => NotIdenticalNotEqual::class,
+        'TrueValue' => TrueValue::class,
+        'Yield_' => Yield_::class,
 
         // Conditional Boundary
-        'GreaterThan' => ConditionalBoundary\GreaterThan::class,
-        'GreaterThanOrEqualTo' => ConditionalBoundary\GreaterThanOrEqualTo::class,
-        'LessThan' => ConditionalBoundary\LessThan::class,
-        'LessThanOrEqualTo' => ConditionalBoundary\LessThanOrEqualTo::class,
+        'GreaterThan' => GreaterThan::class,
+        'GreaterThanOrEqualTo' => GreaterThanOrEqualTo::class,
+        'LessThan' => LessThan::class,
+        'LessThanOrEqualTo' => LessThanOrEqualTo::class,
 
         // Conditional Negotiation
-        'Equal' => ConditionalNegotiation\Equal::class,
-        'GreaterThanNegotiation' => ConditionalNegotiation\GreaterThanNegotiation::class,
-        'GreaterThanOrEqualToNegotiation' => ConditionalNegotiation\GreaterThanOrEqualToNegotiation::class,
-        'Identical' => ConditionalNegotiation\Identical::class,
-        'LessThanNegotiation' => ConditionalNegotiation\LessThanNegotiation::class,
-        'LessThanOrEqualToNegotiation' => ConditionalNegotiation\LessThanOrEqualToNegotiation::class,
-        'NotEqual' => ConditionalNegotiation\NotEqual::class,
-        'NotIdentical' => ConditionalNegotiation\NotIdentical::class,
+        'Equal' => Equal::class,
+        'GreaterThanNegotiation' => GreaterThanNegotiation::class,
+        'GreaterThanOrEqualToNegotiation' => GreaterThanOrEqualToNegotiation::class,
+        'Identical' => Identical::class,
+        'LessThanNegotiation' => LessThanNegotiation::class,
+        'LessThanOrEqualToNegotiation' => LessThanOrEqualToNegotiation::class,
+        'NotEqual' => NotEqual::class,
+        'NotIdentical' => NotIdentical::class,
 
         // Function Signature
-        'ProtectedVisibility' => FunctionSignature\ProtectedVisibility::class,
-        'PublicVisibility' => FunctionSignature\PublicVisibility::class,
+        'ProtectedVisibility' => ProtectedVisibility::class,
+        'PublicVisibility' => PublicVisibility::class,
 
         // Nullify
-        'ArrayFind' => Nullify\ArrayFind::class,
-        'ArrayFindKey' => Nullify\ArrayFindKey::class,
-        'ArrayFirst' => Nullify\ArrayFirst::class,
-        'ArrayLast' => Nullify\ArrayLast::class,
+        'ArrayFind' => ArrayFind::class,
+        'ArrayFindKey' => ArrayFindKey::class,
+        'ArrayFirst' => ArrayFirst::class,
+        'ArrayLast' => ArrayLast::class,
 
         // Number
-        'DecrementInteger' => Number\DecrementInteger::class,
-        'IncrementInteger' => Number\IncrementInteger::class,
-        'OneZeroFloat' => Number\OneZeroFloat::class,
+        'DecrementInteger' => DecrementInteger::class,
+        'IncrementInteger' => IncrementInteger::class,
+        'OneZeroFloat' => OneZeroFloat::class,
 
         // Operator
-        'AssignCoalesce' => Operator\AssignCoalesce::class,
-        'Break_' => Operator\Break_::class,
-        'Coalesce' => Operator\Coalesce::class,
-        'Concat' => Operator\Concat::class,
-        'Continue_' => Operator\Continue_::class,
-        'ElseIfNegation' => Operator\ElseIfNegation::class,
-        'Finally_' => Operator\Finally_::class,
-        'IfNegation' => Operator\IfNegation::class,
-        'NullSafeMethodCall' => Operator\NullSafeMethodCall::class,
-        'NullSafePropertyCall' => Operator\NullSafePropertyCall::class,
-        'SpreadAssignment' => Operator\SpreadAssignment::class,
-        'SpreadOneItem' => Operator\SpreadOneItem::class,
-        'SpreadRemoval' => Operator\SpreadRemoval::class,
-        'Ternary' => Operator\Ternary::class,
-        'Throw_' => Operator\Throw_::class,
-        'Catch_' => Operator\Catch_::class,
+        'AssignCoalesce' => AssignCoalesce::class,
+        'Break_' => Break_::class,
+        'Coalesce' => Coalesce::class,
+        'Concat' => Concat::class,
+        'Continue_' => Continue_::class,
+        'ElseIfNegation' => ElseIfNegation::class,
+        'Finally_' => Finally_::class,
+        'IfNegation' => IfNegation::class,
+        'NullSafeMethodCall' => NullSafeMethodCall::class,
+        'NullSafePropertyCall' => NullSafePropertyCall::class,
+        'SpreadAssignment' => SpreadAssignment::class,
+        'SpreadOneItem' => SpreadOneItem::class,
+        'SpreadRemoval' => SpreadRemoval::class,
+        'Ternary' => Ternary::class,
+        'Throw_' => Throw_::class,
+        'Catch_' => Catch_::class,
 
         // Regex
-        'PregMatchMatches' => Regex\PregMatchMatches::class,
-        'PregMatchRemoveCaret' => Regex\PregMatchRemoveCaret::class,
-        'PregMatchRemoveDollar' => Regex\PregMatchRemoveDollar::class,
-        'PregMatchRemoveFlags' => Regex\PregMatchRemoveFlags::class,
-        'PregQuote' => Regex\PregQuote::class,
+        'PregMatchMatches' => PregMatchMatches::class,
+        'PregMatchRemoveCaret' => PregMatchRemoveCaret::class,
+        'PregMatchRemoveDollar' => PregMatchRemoveDollar::class,
+        'PregMatchRemoveFlags' => PregMatchRemoveFlags::class,
+        'PregQuote' => PregQuote::class,
 
         // Removal
-        'ArrayItemRemoval' => Removal\ArrayItemRemoval::class,
-        'CatchBlockRemoval' => Removal\CatchBlockRemoval::class,
-        'CloneRemoval' => Removal\CloneRemoval::class,
-        'ConcatOperandRemoval' => Removal\ConcatOperandRemoval::class,
-        'FunctionCallRemoval' => Removal\FunctionCallRemoval::class,
-        'MatchArmRemoval' => Removal\MatchArmRemoval::class,
-        'MethodCallRemoval' => Removal\MethodCallRemoval::class,
-        'ReturnRemoval' => Removal\ReturnRemoval::class,
-        'SharedCaseRemoval' => Removal\SharedCaseRemoval::class,
+        'ArrayItemRemoval' => ArrayItemRemoval::class,
+        'CatchBlockRemoval' => CatchBlockRemoval::class,
+        'CloneRemoval' => CloneRemoval::class,
+        'ConcatOperandRemoval' => ConcatOperandRemoval::class,
+        'FunctionCallRemoval' => FunctionCallRemoval::class,
+        'MatchArmRemoval' => MatchArmRemoval::class,
+        'MethodCallRemoval' => MethodCallRemoval::class,
+        'ReturnRemoval' => ReturnRemoval::class,
+        'SharedCaseRemoval' => SharedCaseRemoval::class,
 
         // Return Value
-        'ArrayOneItem' => ReturnValue\ArrayOneItem::class,
-        'FloatNegation' => ReturnValue\FloatNegation::class,
-        'FunctionCall' => ReturnValue\FunctionCall::class,
-        'IntegerNegation' => ReturnValue\IntegerNegation::class,
-        'NewObject' => ReturnValue\NewObject::class,
-        'This' => ReturnValue\This::class,
-        'YieldValue' => ReturnValue\YieldValue::class,
+        'ArrayOneItem' => ArrayOneItem::class,
+        'FloatNegation' => FloatNegation::class,
+        'FunctionCall' => FunctionCall::class,
+        'IntegerNegation' => IntegerNegation::class,
+        'NewObject' => NewObject::class,
+        'This' => This::class,
+        'YieldValue' => YieldValue::class,
 
         // Sort
-        'Spaceship' => Sort\Spaceship::class,
+        'Spaceship' => Spaceship::class,
 
         // Loop
-        'DoWhile' => Loop\DoWhile::class,
-        'Foreach_' => Loop\Foreach_::class,
-        'For_' => Loop\For_::class,
-        'While_' => Loop\While_::class,
+        'DoWhile' => DoWhile::class,
+        'Foreach_' => Foreach_::class,
+        'For_' => For_::class,
+        'While_' => While_::class,
 
         // Cast
-        'CastArray' => Cast\CastArray::class,
-        'CastBool' => Cast\CastBool::class,
-        'CastFloat' => Cast\CastFloat::class,
-        'CastInt' => Cast\CastInt::class,
-        'CastObject' => Cast\CastObject::class,
-        'CastString' => Cast\CastString::class,
+        'CastArray' => CastArray::class,
+        'CastBool' => CastBool::class,
+        'CastFloat' => CastFloat::class,
+        'CastInt' => CastInt::class,
+        'CastObject' => CastObject::class,
+        'CastString' => CastString::class,
 
         // Unwrap
-        'UnwrapArrayChangeKeyCase' => Unwrap\UnwrapArrayChangeKeyCase::class,
-        'UnwrapArrayChunk' => Unwrap\UnwrapArrayChunk::class,
-        'UnwrapArrayColumn' => Unwrap\UnwrapArrayColumn::class,
-        'UnwrapArrayCombine' => Unwrap\UnwrapArrayCombine::class,
-        'UnwrapArrayDiff' => Unwrap\UnwrapArrayDiff::class,
-        'UnwrapArrayDiffAssoc' => Unwrap\UnwrapArrayDiffAssoc::class,
-        'UnwrapArrayDiffKey' => Unwrap\UnwrapArrayDiffKey::class,
-        'UnwrapArrayDiffUassoc' => Unwrap\UnwrapArrayDiffUassoc::class,
-        'UnwrapArrayDiffUkey' => Unwrap\UnwrapArrayDiffUkey::class,
-        'UnwrapArrayFilter' => Unwrap\UnwrapArrayFilter::class,
-        'UnwrapArrayFlip' => Unwrap\UnwrapArrayFlip::class,
-        'UnwrapArrayIntersect' => Unwrap\UnwrapArrayIntersect::class,
-        'UnwrapArrayIntersectAssoc' => Unwrap\UnwrapArrayIntersectAssoc::class,
-        'UnwrapArrayIntersectKey' => Unwrap\UnwrapArrayIntersectKey::class,
-        'UnwrapArrayIntersectUassoc' => Unwrap\UnwrapArrayIntersectUassoc::class,
-        'UnwrapArrayIntersectUkey' => Unwrap\UnwrapArrayIntersectUkey::class,
-        'UnwrapArrayKeys' => Unwrap\UnwrapArrayKeys::class,
-        'UnwrapArrayMap' => Unwrap\UnwrapArrayMap::class,
-        'UnwrapArrayMerge' => Unwrap\UnwrapArrayMerge::class,
-        'UnwrapArrayMergeRecursive' => Unwrap\UnwrapArrayMergeRecursive::class,
-        'UnwrapArrayPad' => Unwrap\UnwrapArrayPad::class,
-        'UnwrapArrayReduce' => Unwrap\UnwrapArrayReduce::class,
-        'UnwrapArrayReplace' => Unwrap\UnwrapArrayReplace::class,
-        'UnwrapArrayReplaceRecursive' => Unwrap\UnwrapArrayReplaceRecursive::class,
-        'UnwrapArrayReverse' => Unwrap\UnwrapArrayReverse::class,
-        'UnwrapArraySlice' => Unwrap\UnwrapArraySlice::class,
-        'UnwrapArraySplice' => Unwrap\UnwrapArraySplice::class,
-        'UnwrapArrayUdiff' => Unwrap\UnwrapArrayUdiff::class,
-        'UnwrapArrayUdiffAssoc' => Unwrap\UnwrapArrayUdiffAssoc::class,
-        'UnwrapArrayUdiffUassoc' => Unwrap\UnwrapArrayUdiffUassoc::class,
-        'UnwrapArrayUintersect' => Unwrap\UnwrapArrayUintersect::class,
-        'UnwrapArrayUintersectAssoc' => Unwrap\UnwrapArrayUintersectAssoc::class,
-        'UnwrapArrayUintersectUassoc' => Unwrap\UnwrapArrayUintersectUassoc::class,
-        'UnwrapArrayUnique' => Unwrap\UnwrapArrayUnique::class,
-        'UnwrapArrayValues' => Unwrap\UnwrapArrayValues::class,
-        'UnwrapLcFirst' => Unwrap\UnwrapLcFirst::class,
-        'UnwrapLtrim' => Unwrap\UnwrapLtrim::class,
-        'UnwrapRtrim' => Unwrap\UnwrapRtrim::class,
-        'UnwrapStrIreplace' => Unwrap\UnwrapStrIreplace::class,
-        'UnwrapStrRepeat' => Unwrap\UnwrapStrRepeat::class,
-        'UnwrapStrReplace' => Unwrap\UnwrapStrReplace::class,
-        'UnwrapStrRev' => Unwrap\UnwrapStrRev::class,
-        'UnwrapStrShuffle' => Unwrap\UnwrapStrShuffle::class,
-        'UnwrapStrToLower' => Unwrap\UnwrapStrToLower::class,
-        'UnwrapStrToUpper' => Unwrap\UnwrapStrToUpper::class,
-        'UnwrapSubstr' => Unwrap\UnwrapSubstr::class,
-        'UnwrapTrim' => Unwrap\UnwrapTrim::class,
-        'UnwrapUcFirst' => Unwrap\UnwrapUcFirst::class,
-        'UnwrapUcWords' => Unwrap\UnwrapUcWords::class,
-        'UnwrapFinally' => Unwrap\UnwrapFinally::class,
+        'UnwrapArrayChangeKeyCase' => UnwrapArrayChangeKeyCase::class,
+        'UnwrapArrayChunk' => UnwrapArrayChunk::class,
+        'UnwrapArrayColumn' => UnwrapArrayColumn::class,
+        'UnwrapArrayCombine' => UnwrapArrayCombine::class,
+        'UnwrapArrayDiff' => UnwrapArrayDiff::class,
+        'UnwrapArrayDiffAssoc' => UnwrapArrayDiffAssoc::class,
+        'UnwrapArrayDiffKey' => UnwrapArrayDiffKey::class,
+        'UnwrapArrayDiffUassoc' => UnwrapArrayDiffUassoc::class,
+        'UnwrapArrayDiffUkey' => UnwrapArrayDiffUkey::class,
+        'UnwrapArrayFilter' => UnwrapArrayFilter::class,
+        'UnwrapArrayFlip' => UnwrapArrayFlip::class,
+        'UnwrapArrayIntersect' => UnwrapArrayIntersect::class,
+        'UnwrapArrayIntersectAssoc' => UnwrapArrayIntersectAssoc::class,
+        'UnwrapArrayIntersectKey' => UnwrapArrayIntersectKey::class,
+        'UnwrapArrayIntersectUassoc' => UnwrapArrayIntersectUassoc::class,
+        'UnwrapArrayIntersectUkey' => UnwrapArrayIntersectUkey::class,
+        'UnwrapArrayKeys' => UnwrapArrayKeys::class,
+        'UnwrapArrayMap' => UnwrapArrayMap::class,
+        'UnwrapArrayMerge' => UnwrapArrayMerge::class,
+        'UnwrapArrayMergeRecursive' => UnwrapArrayMergeRecursive::class,
+        'UnwrapArrayPad' => UnwrapArrayPad::class,
+        'UnwrapArrayReduce' => UnwrapArrayReduce::class,
+        'UnwrapArrayReplace' => UnwrapArrayReplace::class,
+        'UnwrapArrayReplaceRecursive' => UnwrapArrayReplaceRecursive::class,
+        'UnwrapArrayReverse' => UnwrapArrayReverse::class,
+        'UnwrapArraySlice' => UnwrapArraySlice::class,
+        'UnwrapArraySplice' => UnwrapArraySplice::class,
+        'UnwrapArrayUdiff' => UnwrapArrayUdiff::class,
+        'UnwrapArrayUdiffAssoc' => UnwrapArrayUdiffAssoc::class,
+        'UnwrapArrayUdiffUassoc' => UnwrapArrayUdiffUassoc::class,
+        'UnwrapArrayUintersect' => UnwrapArrayUintersect::class,
+        'UnwrapArrayUintersectAssoc' => UnwrapArrayUintersectAssoc::class,
+        'UnwrapArrayUintersectUassoc' => UnwrapArrayUintersectUassoc::class,
+        'UnwrapArrayUnique' => UnwrapArrayUnique::class,
+        'UnwrapArrayValues' => UnwrapArrayValues::class,
+        'UnwrapLcFirst' => UnwrapLcFirst::class,
+        'UnwrapLtrim' => UnwrapLtrim::class,
+        'UnwrapRtrim' => UnwrapRtrim::class,
+        'UnwrapStrIreplace' => UnwrapStrIreplace::class,
+        'UnwrapStrRepeat' => UnwrapStrRepeat::class,
+        'UnwrapStrReplace' => UnwrapStrReplace::class,
+        'UnwrapStrRev' => UnwrapStrRev::class,
+        'UnwrapStrShuffle' => UnwrapStrShuffle::class,
+        'UnwrapStrToLower' => UnwrapStrToLower::class,
+        'UnwrapStrToUpper' => UnwrapStrToUpper::class,
+        'UnwrapSubstr' => UnwrapSubstr::class,
+        'UnwrapTrim' => UnwrapTrim::class,
+        'UnwrapUcFirst' => UnwrapUcFirst::class,
+        'UnwrapUcWords' => UnwrapUcWords::class,
+        'UnwrapFinally' => UnwrapFinally::class,
 
         // Extensions
-        'BCMath' => Extensions\BCMath::class,
-        'MBString' => Extensions\MBString::class,
+        'BCMath' => BCMath::class,
+        'MBString' => MBString::class,
 
         // Internal usage only
         'SyntaxError' => SyntaxError::class,
