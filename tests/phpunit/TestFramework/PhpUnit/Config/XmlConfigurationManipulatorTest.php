@@ -1135,101 +1135,103 @@ final class XmlConfigurationManipulatorTest extends TestCase
         );
     }
 
-    public function test_it_activates_result_cache_and_execution_order_defects_for_phpunit_13_3(): void
+    #[DataProvider('resultCacheAndExecutionOrderProvider')]
+    public function test_it_handles_result_cache_and_execution_order(string $version, string $inputXml, string $expectedXml): void
     {
-        $this->assertItChangesXML(<<<'XML'
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit
-                syntaxCheck="false"
-            >
-            </phpunit>
-            XML,
-            function (SafeDOMXPath $xPath): void {
-                $this->configManipulator->handleResultCacheAndExecutionOrder(new Version('13.3'), $xPath, 'a1b2c3', '/tmp');
+        $this->assertItChangesXML(
+            $inputXml,
+            function (SafeDOMXPath $xPath) use ($version): void {
+                $this->configManipulator->handleResultCacheAndExecutionOrder(
+                    version: new Version($version),
+                    xPath: $xPath,
+                    mutationHash: 'a1b2c3',
+                    tmpDir: '/tmp',
+                );
             },
-            <<<'XML'
-                <?xml version="1.0" encoding="UTF-8"?>
-                <phpunit
-                    executionOrder="defects"
-                    recordTestRunHistory="true"
-                    cacheDirectory="/tmp/.phpunit.result.cache.a1b2c3"
-                    syntaxCheck="false"
-                >
-                </phpunit>
-                XML,
+            $expectedXml,
         );
     }
 
-    public function test_it_activates_result_cache_and_execution_order_defects_for_phpunit_11_0(): void
+    public static function resultCacheAndExecutionOrderProvider(): iterable
     {
-        $this->assertItChangesXML(<<<'XML'
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit
-                syntaxCheck="false"
-            >
-            </phpunit>
-            XML,
-            function (SafeDOMXPath $xPath): void {
-                $this->configManipulator->handleResultCacheAndExecutionOrder(new Version('11.0'), $xPath, 'a1b2c3', '/tmp');
-            },
-            <<<'XML'
-                <?xml version="1.0" encoding="UTF-8"?>
-                <phpunit
-                    executionOrder="defects"
-                    cacheResult="true"
-                    cacheDirectory="/tmp/.phpunit.result.cache.a1b2c3"
-                    syntaxCheck="false"
-                >
-                </phpunit>
-                XML,
-        );
-    }
+        $inputXml = <<<'XML'
+            <phpunit bootstrap="autoload.php"/>
+            XML;
 
-    public function test_it_activates_result_cache_and_execution_order_defects_for_phpunit_7_3(): void
-    {
-        $this->assertItChangesXML(<<<'XML'
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit
-                syntaxCheck="false"
-            >
-            </phpunit>
-            XML,
-            function (SafeDOMXPath $xPath): void {
-                $this->configManipulator->handleResultCacheAndExecutionOrder(new Version('7.3'), $xPath, 'a1b2c3', '/tmp');
-            },
+        yield 'PHPUnit 7.1 leaves the configuration untouched' => ['7.1', $inputXml, $inputXml];
+
+        yield 'PHPUnit 7.2 sets only the default execution order' => [
+            '7.2',
+            $inputXml,
             <<<'XML'
-                <?xml version="1.0" encoding="UTF-8"?>
+                <phpunit bootstrap="autoload.php" executionOrder="default"/>
+                XML,
+        ];
+
+        yield 'PHPUnit 7.3 enables the result cache and runs defects first' => [
+            '7.3',
+            $inputXml,
+            <<<'XML'
                 <phpunit
-                    executionOrder="defects"
+                    bootstrap="autoload.php"
                     cacheResult="true"
                     cacheResultFile=".phpunit.result.cache.a1b2c3"
-                    syntaxCheck="false"
-                >
-                </phpunit>
+                    executionOrder="defects"
+                />
                 XML,
-        );
-    }
+        ];
 
-    public function test_it_does_not_set_result_cache_for_phpunit_7_1(): void
-    {
-        $this->assertItChangesXML(<<<'XML'
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit
-                syntaxCheck="false"
-            >
-            </phpunit>
-            XML,
-            function (SafeDOMXPath $xPath): void {
-                $this->configManipulator->handleResultCacheAndExecutionOrder(new Version('7.1'), $xPath, 'a1b2c3', '/tmp');
-            },
+        yield 'PHPUnit 9 replaces the configured result file and execution order' => [
+            '9.6',
             <<<'XML'
-                <?xml version="1.0" encoding="UTF-8"?>
-                <phpunit
-                    syntaxCheck="false"
-                >
-                </phpunit>
+                <phpunit cacheResult="false" cacheResultFile="project.cache" executionOrder="random"/>
                 XML,
-        );
+            <<<'XML'
+                <phpunit cacheResult="true" cacheResultFile=".phpunit.result.cache.a1b2c3" executionOrder="defects"/>
+                XML,
+        ];
+
+        // TODO: PHPUnit 10 prioritizes the shared cacheDirectory over the mutant's cacheResultFile.
+        yield 'PHPUnit 10 with a configured cache directory' => [
+            '10.0',
+            <<<'XML'
+                <phpunit cacheDirectory="/project/cache"/>
+                XML,
+            <<<'XML'
+                <phpunit
+                    cacheDirectory="/project/cache"
+                    cacheResult="true"
+                    cacheResultFile=".phpunit.result.cache.a1b2c3"
+                    executionOrder="defects"
+                />
+                XML,
+        ];
+
+        yield 'PHPUnit 11 uses a cache directory per mutant' => [
+            '11.0',
+            $inputXml,
+            <<<'XML'
+                <phpunit
+                    bootstrap="autoload.php"
+                    cacheResult="true"
+                    cacheDirectory="/tmp/.phpunit.result.cache.a1b2c3"
+                    executionOrder="defects"
+                />
+                XML,
+        ];
+
+        yield 'PHPUnit 13.3 records test run history per mutant' => [
+            '13.3',
+            $inputXml,
+            <<<'XML'
+                <phpunit
+                    bootstrap="autoload.php"
+                    recordTestRunHistory="true"
+                    cacheDirectory="/tmp/.phpunit.result.cache.a1b2c3"
+                    executionOrder="defects"
+                />
+                XML,
+        ];
     }
 
     public function test_it_removes_existing_printers(): void
