@@ -115,6 +115,7 @@ return (new Config())
         'compact_nullable_type_declaration' => true,
         'concat_space' => ['spacing' => 'one'],
         'class_attributes_separation' => true,
+        'explicit_string_variable' => true,
         'fully_qualified_strict_types' => [
             'import_symbols' => true,
         ],

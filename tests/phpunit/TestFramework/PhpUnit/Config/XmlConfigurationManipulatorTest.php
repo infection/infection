@@ -995,7 +995,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
         $xPath = $this->createXPath(<<<XML
             <?xml version="1.0" encoding="UTF-8"?>
             <phpunit
-                xsi:noNamespaceSchemaLocation="$xsdSchema"
+                xsi:noNamespaceSchemaLocation="{$xsdSchema}"
                 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                 foo="bar"
             >
@@ -1057,7 +1057,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
         $xPath = $this->createXPath(<<<XML
             <?xml version="1.0" encoding="UTF-8"?>
             <phpunit
-                xsi:noNamespaceSchemaLocation="$xsdSchema"
+                xsi:noNamespaceSchemaLocation="{$xsdSchema}"
                 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                 foo="bar"
             >
@@ -1111,7 +1111,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
         $xPath = $this->createXPath(<<<XML
             <?xml version="1.0" encoding="UTF-8"?>
             <phpunit
-                xsi:noNamespaceSchemaLocation="$xsdSchema"
+                xsi:noNamespaceSchemaLocation="{$xsdSchema}"
                 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
             >
             </phpunit>
@@ -1174,7 +1174,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
         $schema = __DIR__ . '/../../../../../vendor/phpunit/phpunit/phpunit.xsd';
         $xPath = $this->createXPath(<<<XML
             <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                     xsi:noNamespaceSchemaLocation="$schema"
+                     xsi:noNamespaceSchemaLocation="{$schema}"
                      foo="bar"/>
             XML
         );
@@ -1217,7 +1217,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             false,
             <<<XML
                 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                         xsi:noNamespaceSchemaLocation="$schema"/>
+                         xsi:noNamespaceSchemaLocation="{$schema}"/>
                 XML,
             'expectedException' => null,
         ];
@@ -1226,7 +1226,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             true,
             <<<XML
                 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                         xsi:noNamespaceSchemaLocation="$schema"/>
+                         xsi:noNamespaceSchemaLocation="{$schema}"/>
                 XML,
             'expectedException' => null,
         ];
@@ -1235,7 +1235,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             false,
             <<<XML
                 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                         xsi:noNamespaceSchemaLocation="$schema"
+                         xsi:noNamespaceSchemaLocation="{$schema}"
                          foo="bar"/>
                 XML,
             'expectedException' => InvalidPhpUnitConfiguration::class,
@@ -1245,7 +1245,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             true,
             <<<XML
                 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                         xsi:noNamespaceSchemaLocation="$schema"
+                         xsi:noNamespaceSchemaLocation="{$schema}"
                          foo="bar"/>
                 XML,
             'expectedException' => InvalidPhpUnitConfiguration::class,

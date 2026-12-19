@@ -282,7 +282,7 @@ trait CreateMetricsCalculator
                         @@ @@
 
                         - echo 'original';
-                        + echo '$echoMutatedMessage';
+                        + echo '{$echoMutatedMessage}';
 
                         DIFF,
                 ),

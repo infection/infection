@@ -97,11 +97,11 @@ final class MockTeamCityCommand extends BaseCommand
                 Examples:
 
                 ```shell
-                infection $name teamcity.log
+                infection {$name} teamcity.log
                 # or
-                cat teamcity.log | infection $name
+                cat teamcity.log | infection {$name}
                 # or
-                infection $name < teamcity.log
+                infection {$name} < teamcity.log
                 ```
                 HELP,
         );
