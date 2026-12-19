@@ -115,7 +115,7 @@ final class ThreadsOption implements CommandOption
             $threads,
             ['auto', 'max'],
             sprintf(
-                'The value of option `--threads` must be of type integer or string "auto" or "max". String "%s" provided.',
+                'The value of option `--threads` must be a positive integer, "auto" or "max". String "%s" provided.',
                 str_replace('%', '%%', $threads),
             ),
         );

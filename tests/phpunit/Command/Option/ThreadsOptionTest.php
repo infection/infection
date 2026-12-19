@@ -116,49 +116,49 @@ final class ThreadsOptionTest extends CommandOptionTestCase
         yield 'invalid value' => [
             new StringInput('--threads=abc'),
             new InvalidArgumentException(
-                'The value of option `--threads` must be of type integer or string "auto" or "max". String "abc" provided.',
+                'The value of option `--threads` must be a positive integer, "auto" or "max". String "abc" provided.',
             ),
         ];
 
         yield 'invalid value with a percent sign (sprintf message corruption)' => [
             new StringInput('--threads=80%'),
             new InvalidArgumentException(
-                'The value of option `--threads` must be of type integer or string "auto" or "max". String "80%" provided.',
+                'The value of option `--threads` must be a positive integer, "auto" or "max". String "80%" provided.',
             ),
         ];
 
         yield 'invalid value with a conversion specification (sprintf message corruption)' => [
             new StringInput('--threads=80%s'),
             new InvalidArgumentException(
-                'The value of option `--threads` must be of type integer or string "auto" or "max". String "80%s" provided.',
+                'The value of option `--threads` must be a positive integer, "auto" or "max". String "80%s" provided.',
             ),
         ];
 
         yield 'invalid value with an escaped percent sign (sprintf message corruption)' => [
             new StringInput('--threads=80%%'),
             new InvalidArgumentException(
-                'The value of option `--threads` must be of type integer or string "auto" or "max". String "80%%" provided.',
+                'The value of option `--threads` must be a positive integer, "auto" or "max". String "80%%" provided.',
             ),
         ];
 
         yield 'empty value' => [
             new StringInput('--threads='),
             new InvalidArgumentException(
-                'The value of option `--threads` must be of type integer or string "auto" or "max". String "" provided.',
+                'The value of option `--threads` must be a positive integer, "auto" or "max". String "" provided.',
             ),
         ];
 
         yield 'max is case-sensitive' => [
             new StringInput('--threads=MAX'),
             new InvalidArgumentException(
-                'The value of option `--threads` must be of type integer or string "auto" or "max". String "MAX" provided.',
+                'The value of option `--threads` must be a positive integer, "auto" or "max". String "MAX" provided.',
             ),
         ];
 
         yield 'max with surrounding whitespace is rejected' => [
             new StringInput('--threads=" max "'),
             new InvalidArgumentException(
-                'The value of option `--threads` must be of type integer or string "auto" or "max". String " max " provided.',
+                'The value of option `--threads` must be a positive integer, "auto" or "max". String " max " provided.',
             ),
         ];
 
