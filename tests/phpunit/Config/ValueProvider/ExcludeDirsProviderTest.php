@@ -153,7 +153,7 @@ final class ExcludeDirsProviderTest extends BaseProviderTestCase
 
         $excludeDirs = $this->provider->get(
             new IO(
-                $this->createStreamableInput($this->getInputStream("$dirA\n$dirA\n$dirC\n")),
+                $this->createStreamableInput($this->getInputStream("{$dirA}\n{$dirA}\n{$dirC}\n")),
                 $this->createStreamOutput(),
             ),
             [$dirA, $dirB, $dirC],

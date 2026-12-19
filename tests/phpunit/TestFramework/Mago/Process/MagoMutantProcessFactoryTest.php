@@ -113,7 +113,7 @@ final class MagoMutantProcessFactoryTest extends TestCase
                 'analyze',
                 '--reporting-format=short',
                 '--substitute',
-                "$originalFilePath=$mutantFilePath",
+                "{$originalFilePath}={$mutantFilePath}",
             ])
             ->willReturn(['/path/to/mago'])
         ;
@@ -208,7 +208,7 @@ final class MagoMutantProcessFactoryTest extends TestCase
                 'analyze',
                 '--reporting-format=short',
                 '--substitute',
-                "$originalFilePath=$mutantFilePath",
+                "{$originalFilePath}={$mutantFilePath}",
                 '--no-stubs',
                 '--baseline /path/to/baseline.toml',
             ])
@@ -298,7 +298,7 @@ final class MagoMutantProcessFactoryTest extends TestCase
                 'analyze',
                 '--reporting-format=short',
                 '--substitute',
-                "$originalFilePath=$mutantFilePath",
+                "{$originalFilePath}={$mutantFilePath}",
             ])
             ->willReturn(['/path/to/mago'])
         ;

@@ -63,6 +63,16 @@ final class MockTeamCityCommandTest extends FileSystemTestCase
         ##teamcity[testSuiteFinished name='MySuite']
         TEAMCITY;
 
+    public function test_it_shows_usage_examples_in_help(): void
+    {
+        $command = new MockTeamCityCommand(new FileSystem());
+
+        $this->assertStringContainsString(
+            'cat teamcity.log | infection debug:mock-teamcity',
+            $command->getHelp(),
+        );
+    }
+
     public function test_it_outputs_log_lines_from_file(): void
     {
         $teamCityLog = $this->createTeamCityLog();
