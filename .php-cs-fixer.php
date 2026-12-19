@@ -116,6 +116,8 @@ return (new Config())
         'concat_space' => ['spacing' => 'one'],
         'class_attributes_separation' => true,
         'explicit_string_variable' => true,
+        // @Symfony:risky removes the declaration
+        'declare_strict_types' => true,
         'fully_qualified_strict_types' => [
             'import_symbols' => true,
         ],
@@ -148,6 +150,20 @@ return (new Config())
         'no_alternative_syntax' => true,
         'no_superfluous_phpdoc_tags' => true,
         'no_trailing_whitespace_in_string' => false,
+        // Same as @Symfony, without "negative_instanceof" to keep the parentheses in !($a instanceof B)
+        'no_unneeded_control_parentheses' => [
+            'statements' => [
+                'break',
+                'clone',
+                'continue',
+                'echo_print',
+                'others',
+                'return',
+                'switch_case',
+                'yield',
+                'yield_from',
+            ],
+        ],
         'no_unset_cast' => true,
         'no_useless_else' => true,
         'no_useless_return' => true,
