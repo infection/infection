@@ -46,7 +46,8 @@ final readonly class PositionalArgumentsFilter implements SourceFileFilter
     /**
      * @param list<non-empty-string> $arguments
      */
-    public function __construct(public array $arguments)
-    {
+    public function __construct(
+        public array $arguments,
+    ) {
     }
 }
