@@ -1444,7 +1444,7 @@ final class ConfigurationFactoryTest extends TestCase
             ),
         ];
 
-        yield 'debugging for PHPUnit enabled via CLI only' => [
+        yield 'test framework key set to "phpunit" in the config' => [
             $defaultScenario->forValueForTestFrameworkKey(
                 configTestFramework: 'phpunit',
                 inputTestFrameworkExtraOptions: '--debug',
@@ -1452,7 +1452,7 @@ final class ConfigurationFactoryTest extends TestCase
             ),
         ];
 
-        yield 'debugging for phpspec enabled via CLI only' => [
+        yield 'test framework key set to "phpspec" in the config' => [
             $defaultScenario->forValueForTestFrameworkKey(
                 configTestFramework: 'phpspec',
                 inputTestFrameworkExtraOptions: '--debug',
@@ -1460,7 +1460,7 @@ final class ConfigurationFactoryTest extends TestCase
             ),
         ];
 
-        yield 'debugging for Codeception enabled via CLI only' => [
+        yield 'test framework key set to "codeception" in the config' => [
             $defaultScenario->forValueForTestFrameworkKey(
                 configTestFramework: 'codeception',
                 inputTestFrameworkExtraOptions: '--debug',
