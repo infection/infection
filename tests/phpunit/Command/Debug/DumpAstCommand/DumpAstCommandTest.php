@@ -776,6 +776,21 @@ final class DumpAstCommandTest extends FileSystemTestCase
             'expectedMessage' => 'Expected "non-existent-file" to be a readable file path.',
         ];
 
+        yield 'non-existent file with a percent sign (sprintf message corruption)' => [
+            'file' => '80%.php',
+            'expectedMessage' => 'Expected "80%.php" to be a readable file path.',
+        ];
+
+        yield 'non-existent file with a conversion specification (sprintf message corruption)' => [
+            'file' => '80%s.php',
+            'expectedMessage' => 'Expected "80%s.php" to be a readable file path.',
+        ];
+
+        yield 'non-existent file with an escaped percent sign (sprintf message corruption)' => [
+            'file' => '80%%.php',
+            'expectedMessage' => 'Expected "80%%.php" to be a readable file path.',
+        ];
+
         yield 'non-existent positional path' => [
             'file' => __DIR__ . '/EchoGreeter.php',
             'expectedMessage' => 'Invalid positional argument "./Missing.php": expected a readable file or directory, a source path filter or a source symbol selector.',
@@ -803,6 +818,60 @@ final class DumpAstCommandTest extends FileSystemTestCase
             'options' => [
                 '--configuration' => __DIR__ . '/infection.json5',
                 '--changed-lines-ranges' => '12:3.2',
+            ],
+        ];
+
+        yield 'invalid changed-lines-ranges format (invalid count) with a percent sign (sprintf message corruption)' => [
+            'file' => __DIR__ . '/EchoGreeter.php',
+            'expectedMessage' => 'Expected a range to follow the pattern "<startLineNumber>:<endLineNumber>". Got "80%".',
+            'options' => [
+                '--configuration' => __DIR__ . '/infection.json5',
+                '--changed-lines-ranges' => '80%',
+            ],
+        ];
+
+        yield 'invalid changed-lines-ranges format (invalid count) with a conversion specification (sprintf message corruption)' => [
+            'file' => __DIR__ . '/EchoGreeter.php',
+            'expectedMessage' => 'Expected a range to follow the pattern "<startLineNumber>:<endLineNumber>". Got "80%s".',
+            'options' => [
+                '--configuration' => __DIR__ . '/infection.json5',
+                '--changed-lines-ranges' => '80%s',
+            ],
+        ];
+
+        yield 'invalid changed-lines-ranges format (invalid count) with an escaped percent sign (sprintf message corruption)' => [
+            'file' => __DIR__ . '/EchoGreeter.php',
+            'expectedMessage' => 'Expected a range to follow the pattern "<startLineNumber>:<endLineNumber>". Got "80%%".',
+            'options' => [
+                '--configuration' => __DIR__ . '/infection.json5',
+                '--changed-lines-ranges' => '80%%',
+            ],
+        ];
+
+        yield 'invalid changed-lines-ranges format (not integerish) with a percent sign (sprintf message corruption)' => [
+            'file' => __DIR__ . '/EchoGreeter.php',
+            'expectedMessage' => 'Invalid line numbers. Failed for the range "12:80%".',
+            'options' => [
+                '--configuration' => __DIR__ . '/infection.json5',
+                '--changed-lines-ranges' => '12:80%',
+            ],
+        ];
+
+        yield 'invalid changed-lines-ranges format (not integerish) with a conversion specification (sprintf message corruption)' => [
+            'file' => __DIR__ . '/EchoGreeter.php',
+            'expectedMessage' => 'Invalid line numbers. Failed for the range "12:80%s".',
+            'options' => [
+                '--configuration' => __DIR__ . '/infection.json5',
+                '--changed-lines-ranges' => '12:80%s',
+            ],
+        ];
+
+        yield 'invalid changed-lines-ranges format (not integerish) with an escaped percent sign (sprintf message corruption)' => [
+            'file' => __DIR__ . '/EchoGreeter.php',
+            'expectedMessage' => 'Invalid line numbers. Failed for the range "12:80%%".',
+            'options' => [
+                '--configuration' => __DIR__ . '/infection.json5',
+                '--changed-lines-ranges' => '12:80%%',
             ],
         ];
     }

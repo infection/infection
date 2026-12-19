@@ -597,6 +597,36 @@ final class PositionalArgumentsClassifierTest extends TestCase
                 ),
         ];
 
+        yield 'bare file filter with a percent sign (sprintf message corruption)' => [
+            $baseScenario
+                ->withPaths(['80%.php'])
+                ->withExpected(
+                    new InvalidArgumentException(
+                        'Invalid positional argument "80%.php": expected a readable file or directory, a source path filter or a source symbol selector.',
+                    ),
+                ),
+        ];
+
+        yield 'bare file filter with a conversion specification (sprintf message corruption)' => [
+            $baseScenario
+                ->withPaths(['80%s.php'])
+                ->withExpected(
+                    new InvalidArgumentException(
+                        'Invalid positional argument "80%s.php": expected a readable file or directory, a source path filter or a source symbol selector.',
+                    ),
+                ),
+        ];
+
+        yield 'bare file filter with an escaped percent sign (sprintf message corruption)' => [
+            $baseScenario
+                ->withPaths(['80%%.php'])
+                ->withExpected(
+                    new InvalidArgumentException(
+                        'Invalid positional argument "80%%.php": expected a readable file or directory, a source path filter or a source symbol selector.',
+                    ),
+                ),
+        ];
+
         yield 'selector with an ambiguous single-colon line' => [
             $baseScenario
                 ->withPaths(['App\Foo::method:32'])

@@ -173,6 +173,57 @@ final class RunCommandTest extends TestCase
         ]);
     }
 
+    #[DataProvider('invalidProjectRootDirectoryProvider')]
+    public function test_it_fails_when_the_logger_project_root_directory_is_invalid(
+        string $directory,
+        string $expectedMessage,
+    ): void {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        $app = new Application(SingletonContainer::getContainer());
+
+        $tester = new CommandTester($app->find('run'));
+
+        $tester->execute([
+            '--configuration' => '/path/to/non-existent/infection.json5',
+            '--logger-project-root-directory' => $directory,
+        ]);
+    }
+
+    public static function invalidProjectRootDirectoryProvider(): iterable
+    {
+        yield 'relative path with a percent sign (sprintf message corruption)' => [
+            'directory' => '80%',
+            'expectedMessage' => 'Expected the path "80%" to be an absolute path.',
+        ];
+
+        yield 'relative path with a conversion specification (sprintf message corruption)' => [
+            'directory' => '80%s',
+            'expectedMessage' => 'Expected the path "80%s" to be an absolute path.',
+        ];
+
+        yield 'relative path with an escaped percent sign (sprintf message corruption)' => [
+            'directory' => '80%%',
+            'expectedMessage' => 'Expected the path "80%%" to be an absolute path.',
+        ];
+
+        yield 'non-existent directory with a percent sign (sprintf message corruption)' => [
+            'directory' => '/path/to/80%',
+            'expectedMessage' => 'Expected the path "/path/to/80%" to point to a readable directory.',
+        ];
+
+        yield 'non-existent directory with a conversion specification (sprintf message corruption)' => [
+            'directory' => '/path/to/80%s',
+            'expectedMessage' => 'Expected the path "/path/to/80%s" to point to a readable directory.',
+        ];
+
+        yield 'non-existent directory with an escaped percent sign (sprintf message corruption)' => [
+            'directory' => '/path/to/80%%',
+            'expectedMessage' => 'Expected the path "/path/to/80%%" to point to a readable directory.',
+        ];
+    }
+
     public function test_it_rethrows_when_no_source_to_mutate_was_found_without_a_filter(): void
     {
         $expected = NoSourceFound::noExecutableSourceCode();

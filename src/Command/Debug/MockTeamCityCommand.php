@@ -45,6 +45,7 @@ use const PHP_EOL;
 use function Safe\stream_get_contents;
 use function sprintf;
 use const STDIN;
+use function str_replace;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -196,7 +197,7 @@ final class MockTeamCityCommand extends BaseCommand
             sprintf(
                 'Expected a natural value for the option "--%s". Got "%s".',
                 self::TIME_IN_MICRO_SECONDS_OPTION,
-                $value,
+                str_replace('%', '%%', (string) $value),
             ),
         );
 
