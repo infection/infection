@@ -15,6 +15,9 @@ permissions: {}
 
 jobs:
     tests:
+        # The merge queue only accepts PRs for which these checks already passed, and the changed
+        # lines are the same there. A skipped job reports as a passing required check.
+        if: ${{ github.event_name != 'merge_group' }}
         runs-on: ubuntu-latest
         timeout-minutes: 30
         permissions:
@@ -80,7 +83,7 @@ jobs:
         runs-on: ubuntu-latest
         timeout-minutes: 30
         needs: tests
-        if: always()
+        if: ${{ always() && github.event_name != 'merge_group' }}
         steps:
             - name: Successful run
               if: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && !contains(needs.*.result, 'skipped') }}
