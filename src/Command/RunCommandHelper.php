@@ -197,6 +197,12 @@ final readonly class RunCommandHelper
         /** @var string|null $maxTimeoutsInput */
         $maxTimeoutsInput = $this->input->getOption(RunCommand::OPTION_MAX_TIMEOUTS);
 
-        return $maxTimeoutsInput !== null ? (int) $maxTimeoutsInput : null;
+        if ($maxTimeoutsInput === null) {
+            return null;
+        }
+
+        Assert::digits($maxTimeoutsInput, 'The value of option `--max-timeouts` must be a non-negative integer. %s provided.');
+
+        return (int) $maxTimeoutsInput;
     }
 }
