@@ -52,7 +52,9 @@ final class FunctionCallRemoval implements Mutator
 {
     use GetMutatorName;
 
-    /** @var string[] */
+    /**
+     * @var string[]
+     */
     private array $doNotRemoveFunctions = [
         'assert',
         'closedir',
