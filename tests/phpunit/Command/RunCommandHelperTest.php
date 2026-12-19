@@ -197,7 +197,7 @@ final class RunCommandHelperTest extends TestCase
     }
 
     #[DataProvider('providesMaxTimeouts')]
-    public function test_it_returns_max_timeouts(?int $expected, mixed $optionValue): void
+    public function test_it_returns_max_timeouts(int|InvalidArgumentException|null $expected, mixed $optionValue): void
     {
         $this->inputMock->expects($this->once())
             ->method('getOption')
@@ -206,7 +206,16 @@ final class RunCommandHelperTest extends TestCase
         ;
 
         $commandHelper = new RunCommandHelper($this->inputMock);
-        $this->assertSame($expected, $commandHelper->getMaxTimeouts());
+
+        if ($expected instanceof InvalidArgumentException) {
+            $this->expectExceptionObject($expected);
+        }
+
+        $actual = $commandHelper->getMaxTimeouts();
+
+        if (!$expected instanceof InvalidArgumentException) {
+            $this->assertSame($expected, $actual);
+        }
     }
 
     public static function providesMaxTimeouts(): iterable
@@ -218,6 +227,36 @@ final class RunCommandHelperTest extends TestCase
         yield 'provided as string 0' => [0, '0'];
 
         yield 'provided as string 100' => [100, '100'];
+
+        yield 'provided as negative integer string' => [
+            new InvalidArgumentException('The value of option `--max-timeouts` must be a non-negative integer. "-5" provided.'),
+            '-5',
+        ];
+
+        yield 'provided as float string' => [
+            new InvalidArgumentException('The value of option `--max-timeouts` must be a non-negative integer. "1.9" provided.'),
+            '1.9',
+        ];
+
+        yield 'provided as random string' => [
+            new InvalidArgumentException('The value of option `--max-timeouts` must be a non-negative integer. "foo" provided.'),
+            'foo',
+        ];
+
+        yield 'provided as empty string' => [
+            new InvalidArgumentException('The value of option `--max-timeouts` must be a non-negative integer. "" provided.'),
+            '',
+        ];
+
+        yield 'provided as string with a percent sign' => [
+            new InvalidArgumentException('The value of option `--max-timeouts` must be a non-negative integer. "5%" provided.'),
+            '5%',
+        ];
+
+        yield 'provided as number with a unit' => [
+            new InvalidArgumentException('The value of option `--max-timeouts` must be a non-negative integer. "10s" provided.'),
+            '10s',
+        ];
     }
 
     #[DataProvider('providesGetStringOption')]
