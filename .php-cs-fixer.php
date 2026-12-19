@@ -137,6 +137,7 @@ return (new Config())
         ],
         'logical_operators' => true,
         'modernize_strpos' => true,
+        'multiline_promoted_properties' => true,
         'multiline_whitespace_before_semicolons' => [
             'strategy' => 'new_line_for_chained_calls',
         ],
