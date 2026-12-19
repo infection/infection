@@ -51,6 +51,8 @@ use Infection\Configuration\PositionalArgumentsClassifier;
 use Infection\Configuration\ProjectDirectoryProvider\ProjectDirectoryProvider;
 use Infection\Configuration\ResolvedSource;
 use Infection\Configuration\Schema\SchemaConfiguration;
+use Infection\Configuration\SourceFilter\ChangedLinesByFileFilter;
+use Infection\Configuration\SourceFilter\GitDiffFileFilter;
 use Infection\Configuration\SourceFilter\GitDiffFilter;
 use Infection\Configuration\SourceFilter\IncompleteGitDiffFilter;
 use Infection\Configuration\SourceFilter\PlainFilter;
@@ -59,6 +61,7 @@ use Infection\Configuration\SourceFilter\SourceFilter;
 use Infection\Configuration\SourceSymbol\SourceSymbolSelector;
 use Infection\Configuration\SourceSymbol\SourceSymbolSelectorParser;
 use Infection\Console\LogVerbosity;
+use Infection\Differ\ChangedLinesRange;
 use Infection\Differ\Differ;
 use Infection\FileSystem\FileSystem;
 use Infection\FileSystem\TmpDirProvider;
@@ -74,6 +77,7 @@ use Infection\Mutator\MutatorParser;
 use Infection\Mutator\NoopMutator;
 use Infection\Mutator\Removal\MethodCallRemoval;
 use Infection\Resource\Processor\CpuCoresCountProvider;
+use Infection\Source\Exception\NoSourceFound;
 use Infection\StaticAnalysis\StaticAnalysisToolTypes;
 use Infection\TestFramework\MapSourceClassToTestStrategy;
 use Infection\TestFramework\TestFrameworkTypes;
@@ -1620,6 +1624,31 @@ final class ConfigurationFactoryTest extends TestCase
                 ->forSourceFilter(
                     sourceFilter: new IncompleteGitDiffFilter('AD', null),
                     expectedSourceFilter: new GitDiffFilter('AD', 'reference(test/default)'),
+                ),
+        ];
+
+        yield 'Git diff file with modified lines' => [
+            $defaultScenario
+                ->forSourceFilter(
+                    sourceFilter: new GitDiffFileFilter(
+                        __DIR__ . '/../../Fixtures/Files/git-diff-file/changes.diff',
+                    ),
+                    expectedSourceFilter: new ChangedLinesByFileFilter([
+                        '/path/to/src/Foo.php' => [ChangedLinesRange::forRange(10, 3)],
+                    ]),
+                ),
+        ];
+
+        yield 'relative Git diff file with only deleted lines' => [
+            $defaultScenario
+                ->withSchema(
+                    $defaultSchemaBuilder->withPathname(__DIR__ . '/../../Fixtures/Files/git-diff-file/infection.json'),
+                )
+                ->withInput(
+                    $defaultInputBuilder->withSourceFilter(new GitDiffFileFilter('removed-lines-only.diff')),
+                )
+                ->withExpected(
+                    NoSourceFound::noChangedLinesForGitDiffFile('removed-lines-only.diff'),
                 ),
         ];
 

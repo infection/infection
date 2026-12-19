@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Tests\Command\Option;
 
 use Infection\Command\Option\SourceFilterOptions;
+use Infection\Configuration\SourceFilter\GitDiffFileFilter;
 use Infection\Configuration\SourceFilter\IncompleteGitDiffFilter;
 use Infection\Configuration\SourceFilter\PlainFilter;
 use Infection\Configuration\SourceFilter\PositionalArgumentsFilter;
@@ -65,7 +66,7 @@ final class SourceFilterOptionsTest extends TestCase
     public function test_it_reads_the_source_filter(
         array $options,
         array $paths,
-        IncompleteGitDiffFilter|PlainFilter|PositionalArgumentsFilter|null $expectedFilter,
+        GitDiffFileFilter|IncompleteGitDiffFilter|PlainFilter|PositionalArgumentsFilter|null $expectedFilter,
         string $expectedStdout,
         string $expectedStderr,
     ): void {
@@ -151,6 +152,14 @@ final class SourceFilterOptionsTest extends TestCase
             '',
             '',
         ];
+
+        yield 'Git diff file path with surrounding whitespace' => [
+            ['--git-diff-file' => ' changes.diff '],
+            [],
+            new GitDiffFileFilter('changes.diff'),
+            '',
+            '',
+        ];
     }
 
     /**
@@ -225,6 +234,44 @@ final class SourceFilterOptionsTest extends TestCase
             ['--git-diff-lines' => true],
             ['src/Foo.php'],
             'Cannot pass positional paths together with "--git-diff-filter" / "--git-diff-lines". Use either form, not both.',
+        ];
+
+        yield 'blank Git diff file path' => [
+            ['--git-diff-file' => '   '],
+            [],
+            'Expected a non-blank value for the option "--git-diff-file".',
+        ];
+
+        $incompatibleFilters = 'The option "--git-diff-file" cannot be used together with source paths or the options "--filter", "--git-diff-filter", "--git-diff-lines" and "--git-diff-base".';
+
+        yield 'Git diff file and positional source path' => [
+            ['--git-diff-file' => 'changes.diff'],
+            ['src/Engine.php'],
+            $incompatibleFilters,
+        ];
+
+        yield 'Git diff file and plain filter' => [
+            ['--git-diff-file' => 'changes.diff', '--filter' => 'src/Engine.php'],
+            [],
+            $incompatibleFilters,
+        ];
+
+        yield 'Git diff file and Git diff filter' => [
+            ['--git-diff-file' => 'changes.diff', '--git-diff-filter' => 'AM'],
+            [],
+            $incompatibleFilters,
+        ];
+
+        yield 'Git diff file and Git diff lines' => [
+            ['--git-diff-file' => 'changes.diff', '--git-diff-lines' => true],
+            [],
+            $incompatibleFilters,
+        ];
+
+        yield 'Git diff file and Git diff base' => [
+            ['--git-diff-file' => 'changes.diff', '--git-diff-base' => 'master'],
+            [],
+            $incompatibleFilters,
         ];
     }
 

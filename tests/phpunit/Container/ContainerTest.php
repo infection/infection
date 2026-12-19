@@ -37,11 +37,19 @@ namespace Infection\Tests\Container;
 
 use Error;
 use Infection\Configuration\Configuration;
+use Infection\Configuration\SourceFilter\ChangedLinesByFileFilter;
+use Infection\Configuration\SourceFilter\GitDiffFilter;
 use Infection\Configuration\SourceFilter\PlainFilter;
+use Infection\Configuration\SourceFilter\SourceFileFilter;
 use Infection\Container\Container;
+use Infection\Differ\ChangedLinesRange;
 use Infection\Event\EventDispatcher\EventCollectingEventDispatcher;
 use Infection\Event\EventDispatcher\SyncEventDispatcher;
 use Infection\Logger\MutationGeneration\MutationGenerationLogger;
+use Infection\Source\MatcherLine\ChangedLinesSourceLineMatcher;
+use Infection\Source\MatcherLine\GitDiffSourceLineMatcher;
+use Infection\Source\MatcherLine\NullSourceLineMatcher;
+use Infection\Source\MatcherLine\SourceLineMatcher;
 use Infection\TestFramework\Coverage\Locator\Throwable\ReportLocationThrowable;
 use Infection\Testing\SingletonContainer;
 use Infection\Tests\Configuration\ConfigurationBuilder;
@@ -169,6 +177,41 @@ final class ContainerTest extends TestCase
             noProgress: true,
             forceProgress: true,
         );
+    }
+
+    /**
+     * @param class-string<SourceLineMatcher> $expectedMatcher
+     */
+    #[DataProvider('sourceLineMatcherProvider')]
+    public function test_it_selects_the_source_line_matcher(?SourceFileFilter $filter, string $expectedMatcher): void
+    {
+        $configuration = ConfigurationBuilder::withMinimalTestData()
+            ->withSourceFilter($filter)
+            ->build()
+        ;
+        $container = Container::create()->cloneWithService(Configuration::class, $configuration);
+
+        $this->assertInstanceOf(
+            $expectedMatcher,
+            $container->getSourceLineMatcher(),
+        );
+    }
+
+    public static function sourceLineMatcherProvider(): iterable
+    {
+        yield 'no file filter' => [null, NullSourceLineMatcher::class];
+
+        yield 'Git diff' => [
+            new GitDiffFilter('AM', 'master'),
+            GitDiffSourceLineMatcher::class,
+        ];
+
+        yield 'Git diff file' => [
+            new ChangedLinesByFileFilter([
+                '/path/to/src/Foo.php' => [ChangedLinesRange::forLine(3)],
+            ]),
+            ChangedLinesSourceLineMatcher::class,
+        ];
     }
 
     public function test_it_uses_the_standard_dispatcher_when_event_collection_is_disabled(): void

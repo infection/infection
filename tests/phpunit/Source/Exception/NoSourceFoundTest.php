@@ -146,6 +146,18 @@ final class NoSourceFoundTest extends TestCase
         ];
     }
 
+    public function test_it_identifies_the_git_diff_file_without_changed_lines(): void
+    {
+        $expected = new NoSourceFound(
+            isSourceFiltered: true,
+            message: 'Could not find any added or modified lines in the git diff file "changes.diff".',
+        );
+
+        $actual = NoSourceFound::noChangedLinesForGitDiffFile('changes.diff');
+
+        $this->assertEquals($expected, $actual);
+    }
+
     #[DataProvider('plainFilterProvider')]
     public function test_it_can_be_created_for_when_no_source_file_was_found(
         ?PlainFilter $filter,
