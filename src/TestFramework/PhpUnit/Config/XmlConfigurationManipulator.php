@@ -138,8 +138,8 @@ final readonly class XmlConfigurationManipulator
 
     public function handleResultCacheAndExecutionOrder(Version $version, SafeDOMXPath $xPath, string $mutationHash, string $tmpDir): void
     {
-        // starting from PHPUnit 11.0 the cacheResultFile was removed, we now set cacheDirectory instead https://github.com/sebastianbergmann/phpunit/blob/11.0.0/phpunit.xsd
-        if ($version->requiresCacheDirectory()) {
+        // PHPUnit 10 gives cacheDirectory precedence over cacheResultFile. PHPUnit 11 removed cacheResultFile.
+        if ($version->supportsCacheDirectory()) {
             // PHPUnit 13.3 deprecated cacheResult in favour of recordTestRunHistory
             $attribute = $version->usesTestRunHistory()
                 ? 'recordTestRunHistory'

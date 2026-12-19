@@ -65,9 +65,9 @@ final class Version extends BaseVersion
         return $this->isAtLeast('7.3');
     }
 
-    public function requiresCacheDirectory(): bool
+    public function supportsCacheDirectory(): bool
     {
-        return $this->isAtLeast('11.0');
+        return $this->isAtLeast('10.0');
     }
 
     public function usesTestRunHistory(): bool

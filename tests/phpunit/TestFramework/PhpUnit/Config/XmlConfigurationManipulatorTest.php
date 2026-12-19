@@ -1191,17 +1191,15 @@ final class XmlConfigurationManipulatorTest extends TestCase
                 XML,
         ];
 
-        // TODO: PHPUnit 10 prioritizes the shared cacheDirectory over the mutant's cacheResultFile.
-        yield 'PHPUnit 10 with a configured cache directory' => [
+        yield 'PHPUnit 10 replaces the shared cache directory with a directory per mutant' => [
             '10.0',
             <<<'XML'
                 <phpunit cacheDirectory="/project/cache"/>
                 XML,
             <<<'XML'
                 <phpunit
-                    cacheDirectory="/project/cache"
+                    cacheDirectory="/tmp/.phpunit.result.cache.a1b2c3"
                     cacheResult="true"
-                    cacheResultFile=".phpunit.result.cache.a1b2c3"
                     executionOrder="defects"
                 />
                 XML,
