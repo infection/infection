@@ -76,6 +76,10 @@ The unit tests must use dependency injection and test seams (protected methods w
 
 The code should not replace existing assertions: new assertions must be added instead as much as possible. There's a reason: any removed assertion suggests a BC break and increases the code review effort, delaying the work. Exception: intentional BC breaks that should be noted in the documentation. Ideally, the outgoing assertion should be reverted with a sensible message.
 
-### Can a human review this piece of work in one sitting?
+### Does the change have a single, well-defined purpose? What is it?
 
-If not, suggest splitting, chunking, stacking, or dividing it to make it easier for the reviewer. Every reviewable change must be under 300 LOC. But it has to be sliced cleanly, so that every split can be read on its own. Refactoring and formatting work is best when never mixed with behavior changes (that's the single most common cause of unreviewable diffs). Other common recommendations also apply. For example, every variable should have the smallest sensible scope possible, minimizing the amount of code one must read to reason about it.
+Every change should address a single concern and include only what is necessary to address it. A reviewer should be able to understand the motivation, assess the implementation and verify its correctness without having to reason about unrelated changes.
+
+If parts of the change could be reviewed and merged independently, recommend splitting them into separate PRs, e.g. using stacked PRs when the changes depend on one another. In particular, keep preparatory refactoring, formatting changes and behavioural changes separate whenever possible.
+
+As a rule of thumb, changes exceeding 300 LOC warrant closer scrutiny of their scope. Account for the nature of the changes when assessing the review effort. A large test fixture or a change of a code style rule may be considerably easier to review than a small change to a complex algorithm.
