@@ -332,7 +332,7 @@ final class UnifiedDiffOutputBuilderTest extends TestCase
         $diff = [];
 
         for ($i = 1; $i <= 20; ++$i) {
-            $diff[] = ["$i\n", Differ::OLD];
+            $diff[] = ["{$i}\n", Differ::OLD];
 
             if ($i === 2) {
                 $diff[] = ["A\n", Differ::ADDED];
