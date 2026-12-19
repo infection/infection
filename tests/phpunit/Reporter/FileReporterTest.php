@@ -37,6 +37,7 @@ namespace Infection\Tests\Reporter;
 
 use Infection\FileSystem\DummyFileSystem;
 use Infection\Framework\Str;
+use Infection\Report\Framework\Writer\ReportFilePathCollector;
 use Infection\Reporter\FederatedReporter;
 use Infection\Reporter\FileLocationReporter;
 use Infection\Reporter\FileReporter;
@@ -58,6 +59,7 @@ use Symfony\Component\Filesystem\Filesystem;
 
 #[AllowMockObjectsWithoutExpectations]
 #[Group('integration')]
+#[CoversClass(ReportFilePathCollector::class)]
 #[CoversClass(FileLocationReporter::class)]
 #[CoversClass(FileReporter::class)]
 final class FileReporterTest extends FileSystemTestCase
@@ -68,12 +70,15 @@ final class FileReporterTest extends FileSystemTestCase
 
     private DummyLogger $logger;
 
+    private ReportFilePathCollector $collector;
+
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->fileSystemMock = $this->createMock(Filesystem::class);
         $this->logger = new DummyLogger();
+        $this->collector = new ReportFilePathCollector();
     }
 
     public function test_it_reports_the_correct_lines_with_no_mutations(): void
@@ -96,10 +101,12 @@ final class FileReporterTest extends FileSystemTestCase
             $this->fileSystemMock,
             new DummyLineMutationTestingResultsReporter(['foo', 'bar']),
             $this->logger,
+            $this->collector,
         );
 
         $reporter->report();
 
+        $this->assertSame([self::LOG_FILE_PATH], $this->collector->getFilePaths());
         $this->assertSame([], $this->logger->getLogs());
     }
 
@@ -110,10 +117,13 @@ final class FileReporterTest extends FileSystemTestCase
             $this->fileSystemMock,
             new DummyLineMutationTestingResultsReporter([]),
             $this->logger,
+            $this->collector,
         );
 
         $reporter->report();
 
+        $this->assertSame([], $this->collector->getFilePaths());
+        $this->assertFalse($this->collector->hasAttemptedWrite());
         $this->assertSame([], $this->logger->getLogs());
     }
 
@@ -124,6 +134,7 @@ final class FileReporterTest extends FileSystemTestCase
             $this->fileSystemMock,
             new DummyLineMutationTestingResultsReporter(['foo', 'bar']),
             $this->logger,
+            $this->collector,
         );
 
         ob_start();
@@ -141,6 +152,7 @@ final class FileReporterTest extends FileSystemTestCase
             $this->fileSystemMock,
             new DummyLineMutationTestingResultsReporter(['foo', 'bar']),
             $this->logger,
+            $this->collector,
         );
 
         $reporter->report();
@@ -171,10 +183,12 @@ final class FileReporterTest extends FileSystemTestCase
             $this->fileSystemMock,
             new DummyLineMutationTestingResultsReporter([]),
             $this->logger,
+            $this->collector,
         );
 
         $reporter->report();
 
+        $this->assertSame([], $this->collector->getFilePaths());
         $this->assertSame(
             [
                 [
@@ -204,6 +218,7 @@ final class FileReporterTest extends FileSystemTestCase
             $this->fileSystemMock,
             new DummyLineMutationTestingResultsReporter([]),
             $this->logger,
+            $this->collector,
         );
         $fileReporters = [$failedReporter];
 
@@ -213,11 +228,12 @@ final class FileReporterTest extends FileSystemTestCase
                 new DummyFileSystem(),
                 new DummyLineMutationTestingResultsReporter([]),
                 $this->logger,
+                $this->collector,
             );
         }
 
         $output = new BufferedOutput();
-        $reporter = new FileLocationReporter(new FederatedReporter(...$fileReporters), $output, 0);
+        $reporter = new FileLocationReporter(new FederatedReporter(...$fileReporters), $output, 0, $this->collector);
 
         $reporter->report();
         $output->fetch();

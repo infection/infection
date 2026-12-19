@@ -41,6 +41,7 @@ use Infection\Configuration\Entry\StrykerConfig;
 use Infection\Console\LogVerbosity;
 use Infection\Metrics\MetricsCalculator;
 use Infection\Metrics\ResultsCollector;
+use Infection\Report\Framework\Writer\ReportFilePathCollector;
 use Infection\Reporter\DebugFileReporter;
 use Infection\Reporter\FederatedReporter;
 use Infection\Reporter\FileReporter;
@@ -51,6 +52,7 @@ use Infection\Reporter\GitLabCodeQualityReporter;
 use Infection\Reporter\Html\HtmlFileReporter;
 use Infection\Reporter\Html\StrykerHtmlReportBuilder;
 use Infection\Reporter\JsonReporter;
+use Infection\Reporter\LineMutationTestingResultsReporter;
 use Infection\Reporter\PerMutatorReporter;
 use Infection\Reporter\Reporter;
 use Infection\Reporter\SummaryFileReporter;
@@ -98,6 +100,7 @@ final class FileReporterFactoryTest extends TestCase
                 '/a/file',
                 null,
             ),
+            new ReportFilePathCollector(),
         );
 
         $this->assertRegisteredReportersAre([], $reporter);
@@ -114,7 +117,7 @@ final class FileReporterFactoryTest extends TestCase
             true,
         );
 
-        $reporter = $factory->createFromConfiguration($logs);
+        $reporter = $factory->createFromConfiguration($logs, new ReportFilePathCollector());
 
         $this->assertRegisteredReportersAre($expectedReporterClassNames, $reporter);
     }
@@ -366,20 +369,20 @@ final class FileReporterFactoryTest extends TestCase
     ): void {
         $this->assertInstanceOf(FederatedReporter::class, $reporter);
 
-        $reportersReflection = (new ReflectionClass(FederatedReporter::class))->getProperty('reporters');
-        $reporters = $reportersReflection->getValue($reporter);
-
         $fileReporterDecoratedReporter = (new ReflectionClass(FileReporter::class))->getProperty('lineReporter');
 
         $actualReporterClassNames = array_map(
-            static function ($reporter) use ($fileReporterDecoratedReporter): string {
-                if ($reporter instanceof FileReporter) {
-                    $reporter = $fileReporterDecoratedReporter->getValue($reporter);
+            static function (Reporter $reporter) use ($fileReporterDecoratedReporter): string {
+                if (!$reporter instanceof FileReporter) {
+                    return $reporter::class;
                 }
 
-                return $reporter::class;
+                /** @var LineMutationTestingResultsReporter $lineReporter */
+                $lineReporter = $fileReporterDecoratedReporter->getValue($reporter);
+
+                return $lineReporter::class;
             },
-            $reporters,
+            $reporter->reporters,
         );
 
         $this->assertSame($expectedReporterClassNames, $actualReporterClassNames);
