@@ -1664,6 +1664,16 @@ final class XmlConfigurationManipulatorTest extends TestCase
                 XML,
         ];
 
+        $absoluteSchema = __DIR__ . '/' . $schema;
+
+        yield 'PHPUnit 9 preserves an absolute schema path' => [
+            '9.6',
+            <<<XML
+                <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                         xsi:noNamespaceSchemaLocation="$absoluteSchema"/>
+                XML,
+        ];
+
         $unreachableSchema = <<<'XML'
             <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                      xsi:noNamespaceSchemaLocation="https://unreachable.invalid/phpunit.xsd"
