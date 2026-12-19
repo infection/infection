@@ -135,6 +135,10 @@ final class DecrementInteger extends AbstractNumberMutator
             return false;
         }
 
+        if ($this->isBreakOrContinueLevel($node) && !$this->isValidBreakOrContinueLevel($node, $node->value - 1)) {
+            return false;
+        }
+
         if ($this->isArrayZeroIndexAccess($node)) {
             return false;
         }
