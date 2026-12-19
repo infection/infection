@@ -91,7 +91,7 @@ final class JUnitTestFileDataProvider implements TestFileDataProvider
     private static function testCaseMapGenerator(string $testId): iterable
     {
         // A default format for <testsuite>
-        yield '//testsuite[@name="%s"][1]' => $testId;
+        yield '(//testsuite[@name="%s"])[1]' => $testId;
 
         // A format where the class name is inside `class` attribute of `testcase` tag
         yield '//testcase[@class="%s"][1]' => $testId;
