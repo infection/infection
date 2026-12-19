@@ -87,13 +87,27 @@ final readonly class XmlConfigurationManipulator
     {
         $queries = [
             '/phpunit/@bootstrap',
-            '/phpunit/testsuites/testsuite/exclude',
-            '//directory',
-            '//file',
+            '/phpunit/@cacheDirectory',
+            '/phpunit/@cacheResultFile',
+            '/phpunit/@extensionsDirectory',
+            '/phpunit/@printerFile',
+            '/phpunit/@testSuiteLoaderFile',
+            '/phpunit/coverage/@cacheDirectory',
+            '/phpunit/php/includePath[. != ""]',
+            '/phpunit/source/@baseline',
+            '//testsuite/@bootstrap',
+            '//testsuite/exclude[. != ""]',
+            '//directory[. != ""]',
+            '//file[. != ""]',
         ];
 
         foreach ($xPath->queryList(implode('|', $queries)) as $node) {
             $this->pathReplacer->replaceInNode($node);
+        }
+
+        // PHPUnit 9 also searches PHP's include_path for extension and listener files.
+        foreach ($xPath->queryList('/phpunit/extensions/extension/@file|/phpunit/listeners/listener/@file') as $node) {
+            $this->pathReplacer->replaceInNode($node, useIncludePath: true);
         }
     }
 

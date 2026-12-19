@@ -247,7 +247,7 @@ final class InitialConfigBuilderTest extends TestCase
 
         $executionOrder132 = <<<XML
             <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit bootstrap="$projectPath/app/autoload2.php" colors="false" cacheDirectory=".phpunit.cache" executionOrder="depends,defects,duration-ascending" failOnRisky="true" failOnWarning="true" stopOnDefect="true" cacheResult="false" stderr="false">
+            <phpunit bootstrap="$projectPath/app/autoload2.php" colors="false" cacheDirectory="$projectPath/.phpunit.cache" executionOrder="depends,defects,duration-ascending" failOnRisky="true" failOnWarning="true" stopOnDefect="true" cacheResult="false" stderr="false">
               <testsuites>
                 <testsuite name="Application Test Suite">
                   <directory>$projectPath/*Bundle</directory>
@@ -265,7 +265,7 @@ final class InitialConfigBuilderTest extends TestCase
 
         $executionOrder133 = <<<XML
             <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit bootstrap="$projectPath/app/autoload2.php" colors="false" cacheDirectory=".phpunit.cache" executionOrder="depends" failOnRisky="true" failOnWarning="true" stopOnDefect="true" recordTestRunHistory="false" stderr="false">
+            <phpunit bootstrap="$projectPath/app/autoload2.php" colors="false" cacheDirectory="$projectPath/.phpunit.cache" executionOrder="depends" failOnRisky="true" failOnWarning="true" stopOnDefect="true" recordTestRunHistory="false" stderr="false">
               <testsuites>
                 <testsuite name="Application Test Suite">
                   <directory>$projectPath/*Bundle</directory>

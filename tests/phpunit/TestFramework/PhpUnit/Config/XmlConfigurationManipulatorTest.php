@@ -56,6 +56,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use function restore_error_handler;
+use function Safe\set_include_path;
 use function set_error_handler;
 use function sprintf;
 use function str_replace;
@@ -63,6 +64,7 @@ use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Filesystem\Path;
 
 #[Group('integration')]
+#[CoversClass(PathReplacer::class)]
 #[CoversClass(Version::class)]
 #[CoversClass(XmlConfigurationManipulator::class)]
 final class XmlConfigurationManipulatorTest extends TestCase
@@ -201,7 +203,6 @@ final class XmlConfigurationManipulatorTest extends TestCase
                 XML,
         ];
 
-        // TODO The standalone suite exclusion should be absolute.
         yield 'standalone test suite with an exclusion' => [
             <<<'XML'
                 <phpunit>
@@ -213,13 +214,12 @@ final class XmlConfigurationManipulatorTest extends TestCase
             <<<'XML'
                 <phpunit>
                     <testsuite name="Unit">
-                        <exclude>tests/Fixtures</exclude>
+                        <exclude>/tests/Fixtures</exclude>
                     </testsuite>
                 </phpunit>
                 XML,
         ];
 
-        // TODO The suite bootstrap should be absolute.
         yield 'PHPUnit 12.3 standalone test suite bootstrap' => [
             <<<'XML'
                 <phpunit>
@@ -228,12 +228,11 @@ final class XmlConfigurationManipulatorTest extends TestCase
                 XML,
             <<<'XML'
                 <phpunit>
-                    <testsuite name="Unit" bootstrap="tests/bootstrap.php"/>
+                    <testsuite name="Unit" bootstrap="/tests/bootstrap.php"/>
                 </phpunit>
                 XML,
         ];
 
-        // TODO The suite bootstrap should also be absolute.
         yield 'PHPUnit 12.3 global and nested test suite bootstraps' => [
             <<<'XML'
                 <phpunit bootstrap="vendor/autoload.php">
@@ -245,7 +244,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             <<<'XML'
                 <phpunit bootstrap="/vendor/autoload.php">
                     <testsuites>
-                        <testsuite name="Unit" bootstrap="tests/bootstrap.php"/>
+                        <testsuite name="Unit" bootstrap="/tests/bootstrap.php"/>
                     </testsuites>
                 </phpunit>
                 XML,
@@ -272,32 +271,8 @@ final class XmlConfigurationManipulatorTest extends TestCase
             </phpunit>
             XML;
 
-        // TODO Leave empty path elements empty.
-        yield 'empty path elements' => [
-            $emptyPaths,
-            <<<'XML'
-                <phpunit>
-                    <testsuites>
-                        <testsuite name="Unit">
-                            <directory>/</directory>
-                            <file>/</file>
-                            <exclude>/</exclude>
-                        </testsuite>
-                    </testsuites>
-                    <source>
-                        <include>
-                            <directory>/</directory>
-                            <file>/</file>
-                        </include>
-                    </source>
-                    <php>
-                        <includePath/>
-                    </php>
-                </phpunit>
-                XML,
-        ];
+        yield 'empty path elements remain empty' => [$emptyPaths, $emptyPaths];
 
-        // TODO The PHP include path should be absolute.
         yield 'PHP include path' => [
             <<<'XML'
                 <phpunit>
@@ -309,23 +284,21 @@ final class XmlConfigurationManipulatorTest extends TestCase
             <<<'XML'
                 <phpunit>
                     <php>
-                        <includePath>lib</includePath>
+                        <includePath>/lib</includePath>
                     </php>
                 </phpunit>
                 XML,
         ];
 
-        // TODO The extensions directory should be absolute.
         yield 'extensions directory' => [
             <<<'XML'
                 <phpunit extensionsDirectory="tools/extensions"/>
                 XML,
             <<<'XML'
-                <phpunit extensionsDirectory="tools/extensions"/>
+                <phpunit extensionsDirectory="/tools/extensions"/>
                 XML,
         ];
 
-        // TODO The baseline should also be absolute.
         yield 'PHPUnit 10.4 source baseline with included and excluded paths' => [
             <<<'XML'
                 <phpunit>
@@ -341,7 +314,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
                 XML,
             <<<'XML'
                 <phpunit>
-                    <source baseline="tests/baseline.xml">
+                    <source baseline="/tests/baseline.xml">
                         <include>
                             <directory>/src</directory>
                         </include>
@@ -353,27 +326,24 @@ final class XmlConfigurationManipulatorTest extends TestCase
                 XML,
         ];
 
-        // TODO The test suite loader file should be absolute.
         yield 'PHPUnit 9 test suite loader' => [
             <<<'XML'
                 <phpunit testSuiteLoaderClass="Loader" testSuiteLoaderFile="tests/Loader.php"/>
                 XML,
             <<<'XML'
-                <phpunit testSuiteLoaderClass="Loader" testSuiteLoaderFile="tests/Loader.php"/>
+                <phpunit testSuiteLoaderClass="Loader" testSuiteLoaderFile="/tests/Loader.php"/>
                 XML,
         ];
 
-        // TODO The printer file should be absolute.
         yield 'PHPUnit 9 printer' => [
             <<<'XML'
                 <phpunit printerClass="Printer" printerFile="tests/Printer.php"/>
                 XML,
             <<<'XML'
-                <phpunit printerClass="Printer" printerFile="tests/Printer.php"/>
+                <phpunit printerClass="Printer" printerFile="/tests/Printer.php"/>
                 XML,
         ];
 
-        // TODO Resolve the extension file with include_path fallback.
         yield 'PHPUnit 9 extension file and constructor arguments' => [
             <<<'XML'
                 <phpunit>
@@ -390,7 +360,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             <<<'XML'
                 <phpunit>
                     <extensions>
-                        <extension class="Extension" file="tests/Extension.php">
+                        <extension class="Extension" file="/tests/Extension.php">
                             <arguments>
                                 <file>/config.xml</file>
                                 <directory>/tests/Fixtures</directory>
@@ -401,7 +371,6 @@ final class XmlConfigurationManipulatorTest extends TestCase
                 XML,
         ];
 
-        // TODO Resolve the listener file with include_path fallback.
         yield 'PHPUnit 9 listener file' => [
             <<<'XML'
                 <phpunit>
@@ -413,33 +382,30 @@ final class XmlConfigurationManipulatorTest extends TestCase
             <<<'XML'
                 <phpunit>
                     <listeners>
-                        <listener class="Listener" file="tests/Listener.php"/>
+                        <listener class="Listener" file="/tests/Listener.php"/>
                     </listeners>
                 </phpunit>
                 XML,
         ];
 
-        // TODO The cache directory should be absolute.
         yield 'cache directory' => [
             <<<'XML'
                 <phpunit cacheDirectory="var/cache"/>
                 XML,
             <<<'XML'
-                <phpunit cacheDirectory="var/cache"/>
+                <phpunit cacheDirectory="/var/cache"/>
                 XML,
         ];
 
-        // TODO The result cache file should be absolute.
         yield 'PHPUnit 9 result cache file' => [
             <<<'XML'
                 <phpunit cacheResultFile="var/results.cache"/>
                 XML,
             <<<'XML'
-                <phpunit cacheResultFile="var/results.cache"/>
+                <phpunit cacheResultFile="/var/results.cache"/>
                 XML,
         ];
 
-        // TODO The coverage cache directory should be absolute.
         yield 'PHPUnit 9 coverage cache directory' => [
             <<<'XML'
                 <phpunit>
@@ -448,7 +414,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
                 XML,
             <<<'XML'
                 <phpunit>
-                    <coverage cacheDirectory="var/coverage"/>
+                    <coverage cacheDirectory="/var/coverage"/>
                 </phpunit>
                 XML,
         ];
@@ -467,6 +433,40 @@ final class XmlConfigurationManipulatorTest extends TestCase
             XML;
 
         yield 'report paths are left for removeExistingLoggers' => [$reports, $reports];
+    }
+
+    public function test_only_phpunit_9_extension_and_listener_files_use_the_include_path(): void
+    {
+        $file = __FILE__;
+        $previousIncludePath = set_include_path(__DIR__);
+
+        try {
+            $this->assertItChangesXML(
+                <<<'XML'
+                    <phpunit bootstrap="XmlConfigurationManipulatorTest.php">
+                        <extensions>
+                            <extension class="Extension" file="XmlConfigurationManipulatorTest.php"/>
+                        </extensions>
+                        <listeners>
+                            <listener class="Listener" file="XmlConfigurationManipulatorTest.php"/>
+                        </listeners>
+                    </phpunit>
+                    XML,
+                $this->configManipulator->replaceWithAbsolutePaths(...),
+                <<<XML
+                    <phpunit bootstrap="/XmlConfigurationManipulatorTest.php">
+                        <extensions>
+                            <extension class="Extension" file="$file"/>
+                        </extensions>
+                        <listeners>
+                            <listener class="Listener" file="$file"/>
+                        </listeners>
+                    </phpunit>
+                    XML,
+            );
+        } finally {
+            set_include_path($previousIncludePath);
+        }
     }
 
     public function test_it_removes_existing_loggers_from_pre_93_configuration(): void
