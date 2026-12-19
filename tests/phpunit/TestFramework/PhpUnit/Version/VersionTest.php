@@ -113,6 +113,6 @@ final class VersionTest extends TestCase
         $this->assertTrue($version->usesHashForDataSets());
         $this->assertTrue($version->requiresCoverageElement());
         $this->assertFalse($version->reportsSchemaErrorsAsWarnings());
-        $this->assertFalse($version->supportsStopOnDefect());
+        $this->assertFalse($version->requiresSeparateStopOnError());
     }
 }

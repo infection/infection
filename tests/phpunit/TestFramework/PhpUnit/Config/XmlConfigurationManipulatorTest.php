@@ -835,23 +835,27 @@ final class XmlConfigurationManipulatorTest extends TestCase
                 XML,
         ];
 
-        // TODO: Also stop on warnings and risky tests when both fail the run.
         yield 'PHPUnit 9 fails on warnings and risky tests' => [
             '9.6',
             <<<'XML'
                 <phpunit failOnRisky="true" failOnWarning="true"/>
                 XML,
             <<<'XML'
-                <phpunit failOnRisky="true" failOnWarning="true" stopOnFailure="true"/>
+                <phpunit
+                    failOnRisky="true"
+                    failOnWarning="true"
+                    stopOnFailure="true"
+                    stopOnRisky="true"
+                    stopOnWarning="true"
+                />
                 XML,
         ];
 
-        // TODO: Stop only on failures and errors.
         yield 'PHPUnit 10 defaults' => [
             '10.0',
             $defaults,
             <<<'XML'
-                <phpunit stopOnDefect="true"/>
+                <phpunit stopOnFailure="true" stopOnError="true"/>
                 XML,
         ];
 
@@ -865,80 +869,132 @@ final class XmlConfigurationManipulatorTest extends TestCase
                 XML,
         ];
 
-        // TODO: A warning must not stop the run.
         yield 'warnings are tolerated but risky tests fail the run' => [
             '10.5',
             <<<'XML'
                 <phpunit failOnRisky="true" failOnWarning="false"/>
                 XML,
             <<<'XML'
-                <phpunit failOnRisky="true" failOnWarning="false" stopOnDefect="true"/>
+                <phpunit
+                    failOnRisky="true"
+                    failOnWarning="false"
+                    stopOnFailure="true"
+                    stopOnError="true"
+                    stopOnRisky="true"
+                />
                 XML,
         ];
 
-        // TODO: A risky test must not stop the run.
         yield 'risky tests are tolerated but warnings fail the run' => [
             '11.0',
             <<<'XML'
                 <phpunit failOnRisky="false" failOnWarning="true"/>
                 XML,
             <<<'XML'
-                <phpunit failOnRisky="false" failOnWarning="true" stopOnDefect="true"/>
+                <phpunit
+                    failOnRisky="false"
+                    failOnWarning="true"
+                    stopOnFailure="true"
+                    stopOnError="true"
+                    stopOnWarning="true"
+                />
                 XML,
         ];
 
-        // TODO: Stop only on failures and errors.
         yield 'warnings and risky tests are both tolerated' => [
             '13.5',
             <<<'XML'
                 <phpunit failOnRisky="false" failOnWarning="false"/>
                 XML,
             <<<'XML'
-                <phpunit failOnRisky="false" failOnWarning="false" stopOnDefect="true"/>
+                <phpunit failOnRisky="false" failOnWarning="false" stopOnFailure="true" stopOnError="true"/>
                 XML,
         ];
 
-        // TODO: Continue after warnings.
         yield 'only failOnRisky is enabled' => [
             '12.5',
             <<<'XML'
                 <phpunit failOnRisky="true"/>
                 XML,
             <<<'XML'
-                <phpunit failOnRisky="true" stopOnDefect="true"/>
+                <phpunit failOnRisky="true" stopOnFailure="true" stopOnError="true" stopOnRisky="true"/>
                 XML,
         ];
 
-        // TODO: Continue after risky tests.
         yield 'only failOnWarning is enabled' => [
             '12.5',
             <<<'XML'
                 <phpunit failOnWarning="true"/>
                 XML,
             <<<'XML'
-                <phpunit failOnWarning="true" stopOnDefect="true"/>
+                <phpunit failOnWarning="true" stopOnFailure="true" stopOnError="true" stopOnWarning="true"/>
                 XML,
         ];
 
-        // TODO: Neither stopOnDefect nor stopOnWarning distinguishes PHPUnit warnings.
         yield 'PHPUnit warnings are tolerated but PHP warnings fail the run' => [
             '13.5',
             <<<'XML'
                 <phpunit failOnRisky="true" failOnWarning="true" failOnPhpunitWarning="false"/>
                 XML,
             <<<'XML'
-                <phpunit failOnRisky="true" failOnWarning="true" failOnPhpunitWarning="false" stopOnDefect="true"/>
+                <phpunit
+                    failOnRisky="true"
+                    failOnWarning="true"
+                    failOnPhpunitWarning="false"
+                    stopOnFailure="true"
+                    stopOnError="true"
+                    stopOnRisky="true"
+                />
                 XML,
         ];
 
-        $stopOnDefect = <<<'XML'
-            <phpunit failOnRisky="1" failOnWarning="0" stopOnDefect="true"/>
-            XML;
+        // PHPUnit's loader accepts mixed case even though the schema warns about it.
+        yield 'failure flags are case insensitive' => [
+            '13.5',
+            <<<'XML'
+                <phpunit failOnRisky="True" failOnPhpunitWarning="false"/>
+                XML,
+            <<<'XML'
+                <phpunit
+                    failOnRisky="True"
+                    failOnPhpunitWarning="false"
+                    stopOnFailure="true"
+                    stopOnError="true"
+                    stopOnRisky="true"
+                />
+                XML,
+        ];
 
-        // TODO: stopOnDefect also stops on tolerated warnings.
-        yield 'numeric failure flags with stopOnDefect already enabled' => ['13.5', $stopOnDefect, $stopOnDefect];
+        // PHPUnit's loader treats "1" as false even though its schema accepts it.
+        yield 'numeric failure flags with stopOnDefect already enabled' => [
+            '13.5',
+            <<<'XML'
+                <phpunit failOnRisky="1" failOnWarning="0" stopOnDefect="true"/>
+                XML,
+            <<<'XML'
+                <phpunit failOnRisky="1" failOnWarning="0" stopOnFailure="true" stopOnError="true"/>
+                XML,
+        ];
 
-        // TODO: Stop on incomplete tests too.
+        yield 'existing stop conditions for tolerated issues are removed' => [
+            '13.5',
+            <<<'XML'
+                <phpunit
+                    stopOnFailure="false"
+                    stopOnError="false"
+                    stopOnRisky="true"
+                    stopOnWarning="true"
+                    stopOnSkipped="true"
+                    stopOnIncomplete="true"
+                    stopOnNotice="true"
+                    stopOnDeprecation="true"
+                />
+                XML,
+            <<<'XML'
+                <phpunit stopOnFailure="true" stopOnError="true"/>
+                XML,
+        ];
+
         yield 'incomplete tests fail the run but skipped tests are allowed' => [
             '9.6',
             <<<'XML'
@@ -951,11 +1007,11 @@ final class XmlConfigurationManipulatorTest extends TestCase
                     failOnIncomplete="true"
                     failOnSkipped="false"
                     stopOnFailure="true"
+                    stopOnIncomplete="true"
                 />
                 XML,
         ];
 
-        // TODO: Stop on skipped tests, notices and deprecations too.
         yield 'additional failures outside stopOnDefect' => [
             '10.1',
             <<<'XML'
@@ -975,18 +1031,65 @@ final class XmlConfigurationManipulatorTest extends TestCase
                     failOnNotice="true"
                     failOnDeprecation="true"
                     stopOnDefect="true"
+                    stopOnSkipped="true"
+                    stopOnNotice="true"
+                    stopOnDeprecation="true"
                 />
                 XML,
         ];
 
-        // TODO: Stop on all issues with matching stop conditions.
+        $failOnDeprecation = <<<'XML'
+            <phpunit failOnDeprecation="true"/>
+            XML;
+
+        $stopOnDeprecation = <<<'XML'
+            <phpunit failOnDeprecation="true" stopOnFailure="true" stopOnError="true" stopOnDeprecation="true"/>
+            XML;
+
+        $continueOnDeprecation = <<<'XML'
+            <phpunit failOnDeprecation="true" stopOnFailure="true" stopOnError="true"/>
+            XML;
+
+        yield 'PHPUnit 10.5.31 fails on all deprecations' => ['10.5.31', $failOnDeprecation, $stopOnDeprecation];
+
+        yield 'PHPUnit 10.5.32 tolerates PHPUnit deprecations' => ['10.5.32', $failOnDeprecation, $continueOnDeprecation];
+
+        yield 'PHPUnit 11.0 fails on all deprecations' => ['11.0', $failOnDeprecation, $stopOnDeprecation];
+
+        yield 'PHPUnit 11.3.3 tolerates PHPUnit deprecations' => ['11.3.3', $failOnDeprecation, $continueOnDeprecation];
+
+        yield 'PHPUnit 11.5 stops on PHP deprecations separately' => ['11.5', $failOnDeprecation, $stopOnDeprecation];
+
+        yield 'both PHP and PHPUnit deprecations fail the run' => [
+            '11.4',
+            <<<'XML'
+                <phpunit failOnDeprecation="true" failOnPhpunitDeprecation="true"/>
+                XML,
+            <<<'XML'
+                <phpunit
+                    failOnDeprecation="true"
+                    failOnPhpunitDeprecation="true"
+                    stopOnFailure="true"
+                    stopOnError="true"
+                    stopOnDeprecation="true"
+                />
+                XML,
+        ];
+
         yield 'PHPUnit 13.5 fails on all issues' => [
             '13.5',
             <<<'XML'
                 <phpunit failOnAllIssues="true"/>
                 XML,
             <<<'XML'
-                <phpunit failOnAllIssues="true" stopOnDefect="true"/>
+                <phpunit
+                    failOnAllIssues="true"
+                    stopOnDefect="true"
+                    stopOnSkipped="true"
+                    stopOnIncomplete="true"
+                    stopOnNotice="true"
+                    stopOnDeprecation="true"
+                />
                 XML,
         ];
     }
