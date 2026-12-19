@@ -428,10 +428,7 @@ final class MutationConfigBuilderTest extends TestCase
 
     private function createBuilder(string $xml): MutationConfigBuilder
     {
-        $replacer = new PathReplacer(
-            $this->filesystem,
-            $this->projectPath,
-        );
+        $replacer = new PathReplacer($this->projectPath, '/');
 
         return new MutationConfigBuilder(
             self::TMP_DIR,
