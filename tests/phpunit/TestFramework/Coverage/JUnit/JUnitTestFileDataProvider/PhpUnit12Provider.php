@@ -139,5 +139,28 @@ final class PhpUnit12Provider
                 0.011771,
             ),
         ];
+
+        yield 'test class in multiple test suites' => [
+            <<<'XML'
+                <?xml version="1.0" encoding="UTF-8"?>
+                <testsuites>
+                  <testsuite name="unit" tests="1" assertions="1" errors="0" failures="0" skipped="0" time="0.002265">
+                    <testsuite name="Demo\Tests\Unit\PriceTest" file="/path/to/tests/Unit/PriceTest.php" tests="1" assertions="1" errors="0" failures="0" skipped="0" time="0.002265">
+                      <testcase name="test_it_adds_the_tax" file="/path/to/tests/Unit/PriceTest.php" line="10" class="Demo\Tests\Unit\PriceTest" classname="Demo.Tests.Unit.PriceTest" assertions="1" time="0.002265"/>
+                    </testsuite>
+                  </testsuite>
+                  <testsuite name="all" tests="1" assertions="1" errors="0" failures="0" skipped="0" time="0.001874">
+                    <testsuite name="Demo\Tests\Unit\PriceTest" file="/path/to/tests/Unit/PriceTest.php" tests="1" assertions="1" errors="0" failures="0" skipped="0" time="0.001874">
+                      <testcase name="test_it_adds_the_tax" file="/path/to/tests/Unit/PriceTest.php" line="10" class="Demo\Tests\Unit\PriceTest" classname="Demo.Tests.Unit.PriceTest" assertions="1" time="0.001874"/>
+                    </testsuite>
+                  </testsuite>
+                </testsuites>
+                XML,
+            'Demo\Tests\Unit\PriceTest',
+            new TestFileTimeData(
+                '/path/to/tests/Unit/PriceTest.php',
+                0.002265,
+            ),
+        ];
     }
 }
