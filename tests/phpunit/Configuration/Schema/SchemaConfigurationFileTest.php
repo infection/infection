@@ -93,7 +93,8 @@ final class SchemaConfigurationFileTest extends TestCase
         $config->getDecodedContents();
 
         $decodedContentsReflection = (new ReflectionClass(
-            SchemaConfigurationFile::class))->getProperty('decodedContents');
+            SchemaConfigurationFile::class,
+        ))->getProperty('decodedContents');
         $decodedContentsReflection->setValue($config, $expectedValue);
 
         $this->assertSame($expectedValue, $config->getDecodedContents());

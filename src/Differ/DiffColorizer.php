@@ -86,10 +86,12 @@ class DiffColorizer
 
             Assert::same($prevLine[0], '-');
 
-            $lines[$prevIndex] = sprintf('<diff-del>-%s</diff-del>',
+            $lines[$prevIndex] = sprintf(
+                '<diff-del>-%s</diff-del>',
                 $this->inlineDiff(substr($prevLine, 1), substr($line, 1), '<diff-del-inline>', '</diff-del-inline>'),
             );
-            $lines[$index] = sprintf('<diff-add>+%s</diff-add>',
+            $lines[$index] = sprintf(
+                '<diff-add>+%s</diff-add>',
                 $this->inlineDiff(substr($line, 1), substr($prevLine, 1), '<diff-add-inline>', '</diff-add-inline>'),
             );
         }

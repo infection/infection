@@ -296,19 +296,21 @@ final class PositionalArgumentsClassifierTest extends TestCase
                         ['Differ/'],
                         [],
                         [],
-                    )),
+                    ),
+                ),
         ];
 
         yield 'trailing backslash selects a namespace prefix' => [
             $baseScenario
                 ->withPaths(['Differ\\'])
-                ->withExpected(new ClassifiedPositionalArguments(
-                    [],
-                    [],
-                    [
-                        new SourceSymbolSelector('Differ\\'),
-                    ],
-                ),
+                ->withExpected(
+                    new ClassifiedPositionalArguments(
+                        [],
+                        [],
+                        [
+                            new SourceSymbolSelector('Differ\\'),
+                        ],
+                    ),
                 ),
         ];
 
@@ -393,7 +395,8 @@ final class PositionalArgumentsClassifierTest extends TestCase
                 ->withPaths(['tests/Unit/MailerTest.php', 'tests/Unit/FooTest.php'])
                 ->withExistingFiles(['/project/tests/Unit/MailerTest.php', '/project/tests/Unit/FooTest.php'])
                 ->withExpected(
-                    new ClassifiedPositionalArguments([],
+                    new ClassifiedPositionalArguments(
+                        [],
                         ['tests/Unit/MailerTest.php', 'tests/Unit/FooTest.php'],
                         [],
                     ),
@@ -447,7 +450,8 @@ final class PositionalArgumentsClassifierTest extends TestCase
                 ->withExistingFiles(['/project/tests/Unit/Service/MailerTest.php'])
                 ->withExpected(
                     new ClassifiedPositionalArguments(
-                        ['Mailer'], ['tests/Unit/Service/'],
+                        ['Mailer'],
+                        ['tests/Unit/Service/'],
                         [new SourceSymbolSelector('Mailer')],
                     ),
                 ),
@@ -482,7 +486,8 @@ final class PositionalArgumentsClassifierTest extends TestCase
                 ->withExistingFiles(['/project/tests/Unit/Service/MailerTest.php'])
                 ->withExpected(
                     new ClassifiedPositionalArguments(
-                        ['Mailer'], ['tests/Unit/Service/'],
+                        ['Mailer'],
+                        ['tests/Unit/Service/'],
                         [new SourceSymbolSelector('Mailer')],
                     ),
                 ),

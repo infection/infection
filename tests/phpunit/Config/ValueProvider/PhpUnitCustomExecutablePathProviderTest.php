@@ -87,9 +87,11 @@ final class PhpUnitCustomExecutablePathProviderTest extends BaseProviderTestCase
         ;
 
         $this->assertNull(
-            $this->provider->get(new IO(
-                new StringInput(''),
-                $this->createStreamOutput()),
+            $this->provider->get(
+                new IO(
+                    new StringInput(''),
+                    $this->createStreamOutput(),
+                ),
             ),
         );
     }

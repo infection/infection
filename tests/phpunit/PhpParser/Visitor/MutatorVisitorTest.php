@@ -252,21 +252,22 @@ final class MutatorVisitorTest extends BaseVisitorTestCase
             $badParser = (new ParserFactory())->createForNewestSupportedVersion();
 
             return [
-                $nodes = $badParser->parse(<<<'PHP'
-                    <?php
+                $nodes = $badParser->parse(
+                    <<<'PHP'
+                        <?php
 
-                    class Test
-                    {
-                        public function hello(): string
+                        class Test
                         {
-                            return 'hello';
+                            public function hello(): string
+                            {
+                                return 'hello';
+                            }
+                            public function bye(): string
+                            {
+                                return 'bye';
+                            }
                         }
-                        public function bye(): string
-                        {
-                            return 'bye';
-                        }
-                    }
-                    PHP
+                        PHP,
                 ) ?? throw new LogicException(),
                 <<<'PHP'
                     <?php

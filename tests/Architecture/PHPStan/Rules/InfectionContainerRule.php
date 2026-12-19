@@ -72,7 +72,8 @@ final class InfectionContainerRule implements Rule
                 sprintf(
                     'Did not expect to find a usage of the Infection container. Please use "%s::getContainer() instead.',
                     SingletonContainer::class,
-                ))->identifier('infection.container')->build()];
+                ),
+            )->identifier('infection.container')->build()];
         }
 
         return [];

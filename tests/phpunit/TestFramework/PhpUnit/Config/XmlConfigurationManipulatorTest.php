@@ -262,7 +262,8 @@ final class XmlConfigurationManipulatorTest extends TestCase
                 </phpunit>
                 XML,
             static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
-                $configManipulator->addOrUpdateCoverageIncludeNodes($xPath,
+                $configManipulator->addOrUpdateCoverageIncludeNodes(
+                    $xPath,
                     ['src/', 'examples/'],
                     ['src/File1.php', 'example/File2.php'],
                 );
@@ -427,23 +428,24 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
     public function test_it_sets_set_stop_on_failure_when_it_is_already_present(): void
     {
-        $this->assertItChangesXML(<<<'XML'
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit
-                backupGlobals="false"
-                backupStaticAttributes="false"
-                bootstrap="app/autoload2.php"
-                colors="true"
-                convertErrorsToExceptions="true"
-                convertNoticesToExceptions="true"
-                convertWarningsToExceptions="true"
-                printerClass="Fake\Printer\Class"
-                processIsolation="false"
-                stopOnFailure="false"
-                syntaxCheck="false"
-            >
-            </phpunit>
-            XML,
+        $this->assertItChangesXML(
+            <<<'XML'
+                <?xml version="1.0" encoding="UTF-8"?>
+                <phpunit
+                    backupGlobals="false"
+                    backupStaticAttributes="false"
+                    bootstrap="app/autoload2.php"
+                    colors="true"
+                    convertErrorsToExceptions="true"
+                    convertNoticesToExceptions="true"
+                    convertWarningsToExceptions="true"
+                    printerClass="Fake\Printer\Class"
+                    processIsolation="false"
+                    stopOnFailure="false"
+                    syntaxCheck="false"
+                >
+                </phpunit>
+                XML,
             static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
                 $configManipulator->setStopOnFailureOrDefect('9.3', $xPath);
             },
@@ -469,23 +471,24 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
     public function test_it_sets_set_stop_on_defect_when_it_is_already_present_10_0(): void
     {
-        $this->assertItChangesXML(<<<'XML'
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit
-                backupGlobals="false"
-                backupStaticAttributes="false"
-                bootstrap="app/autoload2.php"
-                colors="true"
-                convertErrorsToExceptions="true"
-                convertNoticesToExceptions="true"
-                convertWarningsToExceptions="true"
-                printerClass="Fake\Printer\Class"
-                processIsolation="false"
-                stopOnDefect="false"
-                syntaxCheck="false"
-            >
-            </phpunit>
-            XML,
+        $this->assertItChangesXML(
+            <<<'XML'
+                <?xml version="1.0" encoding="UTF-8"?>
+                <phpunit
+                    backupGlobals="false"
+                    backupStaticAttributes="false"
+                    bootstrap="app/autoload2.php"
+                    colors="true"
+                    convertErrorsToExceptions="true"
+                    convertNoticesToExceptions="true"
+                    convertWarningsToExceptions="true"
+                    printerClass="Fake\Printer\Class"
+                    processIsolation="false"
+                    stopOnDefect="false"
+                    syntaxCheck="false"
+                >
+                </phpunit>
+                XML,
             static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
                 $configManipulator->setStopOnFailureOrDefect('10.0', $xPath);
             },
@@ -550,22 +553,23 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
     public function test_it_deactivates_colors_when_it_is_not_already_present(): void
     {
-        $this->assertItChangesXML(<<<'XML'
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit
-                backupGlobals="false"
-                backupStaticAttributes="false"
-                bootstrap="app/autoload2.php"
-                convertErrorsToExceptions="true"
-                convertNoticesToExceptions="true"
-                convertWarningsToExceptions="true"
-                printerClass="Fake\Printer\Class"
-                processIsolation="false"
-                stopOnFailure="false"
-                syntaxCheck="false"
-            >
-            </phpunit>
-            XML,
+        $this->assertItChangesXML(
+            <<<'XML'
+                <?xml version="1.0" encoding="UTF-8"?>
+                <phpunit
+                    backupGlobals="false"
+                    backupStaticAttributes="false"
+                    bootstrap="app/autoload2.php"
+                    convertErrorsToExceptions="true"
+                    convertNoticesToExceptions="true"
+                    convertWarningsToExceptions="true"
+                    printerClass="Fake\Printer\Class"
+                    processIsolation="false"
+                    stopOnFailure="false"
+                    syntaxCheck="false"
+                >
+                </phpunit>
+                XML,
             static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
                 $configManipulator->deactivateColours($xPath);
             },
@@ -591,24 +595,25 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
     public function test_it_sets_cache_result_to_false_when_it_exists(): void
     {
-        $this->assertItChangesXML(<<<'XML'
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit
-                backupGlobals="false"
-                backupStaticAttributes="false"
-                bootstrap="app/autoload2.php"
-                cacheResult="true"
-                convertErrorsToExceptions="true"
-                convertNoticesToExceptions="true"
-                convertWarningsToExceptions="true"
-                printerClass="Fake\Printer\Class"
-                processIsolation="false"
-                stopOnFailure="false"
-                syntaxCheck="false"
-            >
-            </phpunit>
+        $this->assertItChangesXML(
+            <<<'XML'
+                <?xml version="1.0" encoding="UTF-8"?>
+                <phpunit
+                    backupGlobals="false"
+                    backupStaticAttributes="false"
+                    bootstrap="app/autoload2.php"
+                    cacheResult="true"
+                    convertErrorsToExceptions="true"
+                    convertNoticesToExceptions="true"
+                    convertWarningsToExceptions="true"
+                    printerClass="Fake\Printer\Class"
+                    processIsolation="false"
+                    stopOnFailure="false"
+                    syntaxCheck="false"
+                >
+                </phpunit>
 
-            XML,
+                XML,
             static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
                 $configManipulator->deactivateResultCaching('11.0', $xPath);
             },
@@ -634,22 +639,23 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
     public function test_it_sets_cache_result_to_false_when_it_does_not_exist(): void
     {
-        $this->assertItChangesXML(<<<'XML'
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit
-                backupGlobals="false"
-                backupStaticAttributes="false"
-                bootstrap="app/autoload2.php"
-                convertErrorsToExceptions="true"
-                convertNoticesToExceptions="true"
-                convertWarningsToExceptions="true"
-                printerClass="Fake\Printer\Class"
-                processIsolation="false"
-                stopOnFailure="false"
-                syntaxCheck="false"
-            >
-            </phpunit>
-            XML,
+        $this->assertItChangesXML(
+            <<<'XML'
+                <?xml version="1.0" encoding="UTF-8"?>
+                <phpunit
+                    backupGlobals="false"
+                    backupStaticAttributes="false"
+                    bootstrap="app/autoload2.php"
+                    convertErrorsToExceptions="true"
+                    convertNoticesToExceptions="true"
+                    convertWarningsToExceptions="true"
+                    printerClass="Fake\Printer\Class"
+                    processIsolation="false"
+                    stopOnFailure="false"
+                    syntaxCheck="false"
+                >
+                </phpunit>
+                XML,
             static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
                 $configManipulator->deactivateResultCaching('11.0', $xPath);
             },
@@ -675,14 +681,15 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
     public function test_it_sets_record_test_run_history_to_false_for_phpunit_13_3(): void
     {
-        $this->assertItChangesXML(<<<'XML'
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit
-                cacheResult="true"
-                syntaxCheck="false"
-            >
-            </phpunit>
-            XML,
+        $this->assertItChangesXML(
+            <<<'XML'
+                <?xml version="1.0" encoding="UTF-8"?>
+                <phpunit
+                    cacheResult="true"
+                    syntaxCheck="false"
+                >
+                </phpunit>
+                XML,
             static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
                 $configManipulator->deactivateResultCaching('13.3', $xPath);
             },
@@ -705,13 +712,14 @@ final class XmlConfigurationManipulatorTest extends TestCase
     #[DataProvider('executionOrderProvider')]
     public function test_it_removes_the_execution_orders_requiring_the_test_run_history_for_phpunit_13_3(string $executionOrder, string $expectedExecutionOrder): void
     {
-        $this->assertItChangesXML(<<<XML
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit
-                executionOrder="{$executionOrder}"
-            >
-            </phpunit>
-            XML,
+        $this->assertItChangesXML(
+            <<<XML
+                <?xml version="1.0" encoding="UTF-8"?>
+                <phpunit
+                    executionOrder="{$executionOrder}"
+                >
+                </phpunit>
+                XML,
             static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
                 $configManipulator->deactivateResultCaching('13.3', $xPath);
             },
@@ -747,13 +755,14 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
     public function test_it_keeps_the_execution_order_untouched_for_phpunit_13_2(): void
     {
-        $this->assertItChangesXML(<<<'XML'
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit
-                executionOrder="depends,defects"
-            >
-            </phpunit>
-            XML,
+        $this->assertItChangesXML(
+            <<<'XML'
+                <?xml version="1.0" encoding="UTF-8"?>
+                <phpunit
+                    executionOrder="depends,defects"
+                >
+                </phpunit>
+                XML,
             static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
                 $configManipulator->deactivateResultCaching('13.2', $xPath);
             },
@@ -770,14 +779,15 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
     public function test_it_sets_stderr_to_false_when_it_exists(): void
     {
-        $this->assertItChangesXML(<<<'XML'
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit
-                stderr="true"
-                syntaxCheck="false"
-            >
-            </phpunit>
-            XML,
+        $this->assertItChangesXML(
+            <<<'XML'
+                <?xml version="1.0" encoding="UTF-8"?>
+                <phpunit
+                    stderr="true"
+                    syntaxCheck="false"
+                >
+                </phpunit>
+                XML,
             static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
                 $configManipulator->deactivateStderrRedirection($xPath);
             },
@@ -794,13 +804,14 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
     public function test_it_sets_stderr_to_false_when_it_does_not_exist(): void
     {
-        $this->assertItChangesXML(<<<'XML'
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit
-                syntaxCheck="false"
-            >
-            </phpunit>
-            XML,
+        $this->assertItChangesXML(
+            <<<'XML'
+                <?xml version="1.0" encoding="UTF-8"?>
+                <phpunit
+                    syntaxCheck="false"
+                >
+                </phpunit>
+                XML,
             static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
                 $configManipulator->deactivateStderrRedirection($xPath);
             },
@@ -817,13 +828,14 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
     public function test_it_activates_result_cache_and_execution_order_defects_for_phpunit_13_3(): void
     {
-        $this->assertItChangesXML(<<<'XML'
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit
-                syntaxCheck="false"
-            >
-            </phpunit>
-            XML,
+        $this->assertItChangesXML(
+            <<<'XML'
+                <?xml version="1.0" encoding="UTF-8"?>
+                <phpunit
+                    syntaxCheck="false"
+                >
+                </phpunit>
+                XML,
             static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
                 $configManipulator->handleResultCacheAndExecutionOrder('13.3', $xPath, 'a1b2c3', '/tmp');
             },
@@ -842,13 +854,14 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
     public function test_it_activates_result_cache_and_execution_order_defects_for_phpunit_11_0(): void
     {
-        $this->assertItChangesXML(<<<'XML'
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit
-                syntaxCheck="false"
-            >
-            </phpunit>
-            XML,
+        $this->assertItChangesXML(
+            <<<'XML'
+                <?xml version="1.0" encoding="UTF-8"?>
+                <phpunit
+                    syntaxCheck="false"
+                >
+                </phpunit>
+                XML,
             static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
                 $configManipulator->handleResultCacheAndExecutionOrder('11.0', $xPath, 'a1b2c3', '/tmp');
             },
@@ -867,13 +880,14 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
     public function test_it_activates_result_cache_and_execution_order_defects_for_phpunit_7_3(): void
     {
-        $this->assertItChangesXML(<<<'XML'
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit
-                syntaxCheck="false"
-            >
-            </phpunit>
-            XML,
+        $this->assertItChangesXML(
+            <<<'XML'
+                <?xml version="1.0" encoding="UTF-8"?>
+                <phpunit
+                    syntaxCheck="false"
+                >
+                </phpunit>
+                XML,
             static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
                 $configManipulator->handleResultCacheAndExecutionOrder('7.3', $xPath, 'a1b2c3', '/tmp');
             },
@@ -892,13 +906,14 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
     public function test_it_does_not_set_result_cache_for_phpunit_7_1(): void
     {
-        $this->assertItChangesXML(<<<'XML'
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit
-                syntaxCheck="false"
-            >
-            </phpunit>
-            XML,
+        $this->assertItChangesXML(
+            <<<'XML'
+                <?xml version="1.0" encoding="UTF-8"?>
+                <phpunit
+                    syntaxCheck="false"
+                >
+                </phpunit>
+                XML,
             static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
                 $configManipulator->handleResultCacheAndExecutionOrder('7.1', $xPath, 'a1b2c3', '/tmp');
             },
@@ -914,22 +929,23 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
     public function test_it_removes_existing_printers(): void
     {
-        $this->assertItChangesXML(<<<'XML'
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit
-                backupGlobals="false"
-                backupStaticAttributes="false"
-                bootstrap="app/autoload2.php"
-                convertErrorsToExceptions="true"
-                convertNoticesToExceptions="true"
-                convertWarningsToExceptions="true"
-                printerClass="Fake\Printer\Class"
-                processIsolation="false"
-                stopOnFailure="false"
-                syntaxCheck="false"
-            >
-            </phpunit>
-            XML,
+        $this->assertItChangesXML(
+            <<<'XML'
+                <?xml version="1.0" encoding="UTF-8"?>
+                <phpunit
+                    backupGlobals="false"
+                    backupStaticAttributes="false"
+                    bootstrap="app/autoload2.php"
+                    convertErrorsToExceptions="true"
+                    convertNoticesToExceptions="true"
+                    convertWarningsToExceptions="true"
+                    printerClass="Fake\Printer\Class"
+                    processIsolation="false"
+                    stopOnFailure="false"
+                    syntaxCheck="false"
+                >
+                </phpunit>
+                XML,
             static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
                 $configManipulator->removeExistingPrinters($xPath);
             },
@@ -968,11 +984,12 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
     public function test_it_consider_as_valid_a_phpunit_xml_configuration_without_xsd(): void
     {
-        $xPath = $this->createXPath(<<<XML
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit>
-            </phpunit>
-            XML
+        $xPath = $this->createXPath(
+            <<<XML
+                <?xml version="1.0" encoding="UTF-8"?>
+                <phpunit>
+                </phpunit>
+                XML,
         );
 
         $this->expectNotToPerformAssertions();
@@ -992,16 +1009,17 @@ final class XmlConfigurationManipulatorTest extends TestCase
         string $xsdSchema,
         array $errorMessages,
     ): void {
-        $xPath = $this->createXPath(<<<XML
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit
-                xsi:noNamespaceSchemaLocation="{$xsdSchema}"
-                xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                foo="bar"
-            >
-                <invalid></invalid>
-            </phpunit>
-            XML
+        $xPath = $this->createXPath(
+            <<<XML
+                <?xml version="1.0" encoding="UTF-8"?>
+                <phpunit
+                    xsi:noNamespaceSchemaLocation="{$xsdSchema}"
+                    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                    foo="bar"
+                >
+                    <invalid></invalid>
+                </phpunit>
+                XML,
         );
 
         set_error_handler(
@@ -1030,12 +1048,13 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
     public function test_it_works_if_schema_location_is_absent_but_xmlns_xsi_is_present(): void
     {
-        $xPath = $this->createXPath(<<<XML_WRAP
-            <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                    bootstrap="vendor/autoload.php"
-                    colors="true">
-            </phpunit>
-            XML_WRAP
+        $xPath = $this->createXPath(
+            <<<XML_WRAP
+                <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                        bootstrap="vendor/autoload.php"
+                        colors="true">
+                </phpunit>
+                XML_WRAP,
         );
 
         $this->expectNotToPerformAssertions();
@@ -1054,16 +1073,17 @@ final class XmlConfigurationManipulatorTest extends TestCase
     #[Group('integration')]
     public function test_it_validates_xml_by_xsd(string $xsdSchema): void
     {
-        $xPath = $this->createXPath(<<<XML
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit
-                xsi:noNamespaceSchemaLocation="{$xsdSchema}"
-                xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                foo="bar"
-            >
-                <invalid></invalid>
-            </phpunit>
-            XML
+        $xPath = $this->createXPath(
+            <<<XML
+                <?xml version="1.0" encoding="UTF-8"?>
+                <phpunit
+                    xsi:noNamespaceSchemaLocation="{$xsdSchema}"
+                    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                    foo="bar"
+                >
+                    <invalid></invalid>
+                </phpunit>
+                XML,
         );
 
         try {
@@ -1108,14 +1128,15 @@ final class XmlConfigurationManipulatorTest extends TestCase
     #[Group('integration')]
     public function test_it_passes_validation_by_xsd(string $xsdSchema): void
     {
-        $xPath = $this->createXPath(<<<XML
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit
-                xsi:noNamespaceSchemaLocation="{$xsdSchema}"
-                xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-            >
-            </phpunit>
-            XML
+        $xPath = $this->createXPath(
+            <<<XML
+                <?xml version="1.0" encoding="UTF-8"?>
+                <phpunit
+                    xsi:noNamespaceSchemaLocation="{$xsdSchema}"
+                    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                >
+                </phpunit>
+                XML,
         );
 
         $this->expectNotToPerformAssertions();
@@ -1172,11 +1193,12 @@ final class XmlConfigurationManipulatorTest extends TestCase
     public function test_it_does_not_include_previous_libxml_errors_in_validation_failures(): void
     {
         $schema = __DIR__ . '/../../../../../vendor/phpunit/phpunit/phpunit.xsd';
-        $xPath = $this->createXPath(<<<XML
-            <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                     xsi:noNamespaceSchemaLocation="{$schema}"
-                     foo="bar"/>
-            XML
+        $xPath = $this->createXPath(
+            <<<XML
+                <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                         xsi:noNamespaceSchemaLocation="{$schema}"
+                         foo="bar"/>
+                XML,
         );
 
         $restoreOriginalLibxmlInternalErrors = self::setLibxmlInternalErrors(true);
@@ -1279,14 +1301,15 @@ final class XmlConfigurationManipulatorTest extends TestCase
             __DIR__ . '/../../../../..',
         );
 
-        $xPath = $this->createXPath(<<<XML_WRAP
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit
-                xsi:noNamespaceSchemaLocation="./vendor/phpunit/phpunit/phpunit.xsd"
-                xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-            >
-            </phpunit>
-            XML_WRAP
+        $xPath = $this->createXPath(
+            <<<XML_WRAP
+                <?xml version="1.0" encoding="UTF-8"?>
+                <phpunit
+                    xsi:noNamespaceSchemaLocation="./vendor/phpunit/phpunit/phpunit.xsd"
+                    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                >
+                </phpunit>
+                XML_WRAP,
         );
 
         $configManipulator->validate(
@@ -1299,13 +1322,14 @@ final class XmlConfigurationManipulatorTest extends TestCase
     #[DataProvider('modernPhpUnitVersionProvider')]
     public function test_it_does_not_resolve_the_declared_schema_for_phpunit_10_or_newer(string $version): void
     {
-        $xPath = $this->createXPath(<<<'XML'
-            <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                     xsi:noNamespaceSchemaLocation="https://unreachable.invalid/phpunit.xsd"
-                     foo="bar">
-                <invalid/>
-            </phpunit>
-            XML
+        $xPath = $this->createXPath(
+            <<<'XML'
+                <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                         xsi:noNamespaceSchemaLocation="https://unreachable.invalid/phpunit.xsd"
+                         foo="bar">
+                    <invalid/>
+                </phpunit>
+                XML,
         );
 
         $this->expectNotToPerformAssertions();
@@ -1333,17 +1357,18 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
     public function test_it_removes_default_test_suite(): void
     {
-        $this->assertItChangesXML(<<<'XML'
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit
-                defaultTestSuite="unit"
-                printerClass="Fake\Printer\Class"
-                stopOnFailure="false"
-                syntaxCheck="false"
-            >
-            </phpunit>
+        $this->assertItChangesXML(
+            <<<'XML'
+                <?xml version="1.0" encoding="UTF-8"?>
+                <phpunit
+                    defaultTestSuite="unit"
+                    printerClass="Fake\Printer\Class"
+                    stopOnFailure="false"
+                    syntaxCheck="false"
+                >
+                </phpunit>
 
-            XML,
+                XML,
             static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
                 $configManipulator->removeDefaultTestSuite($xPath);
             },
@@ -1362,15 +1387,16 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
     public function test_it_removes_the_warning_when_php_is_not_configured_for_development(): void
     {
-        $this->assertItChangesXML(<<<'XML'
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit
-                stopOnFailure="false"
-                warnWhenPhpIsNotConfiguredForDevelopment="true"
-            >
-            </phpunit>
+        $this->assertItChangesXML(
+            <<<'XML'
+                <?xml version="1.0" encoding="UTF-8"?>
+                <phpunit
+                    stopOnFailure="false"
+                    warnWhenPhpIsNotConfiguredForDevelopment="true"
+                >
+                </phpunit>
 
-            XML,
+                XML,
             static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
                 $configManipulator->removeWarningWhenPhpIsNotConfiguredForDevelopment($xPath);
             },
@@ -1443,44 +1469,45 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
     private function assertItChangesPostPHPUnit93Configuration(Closure $changeXml, string $expectedXml): void
     {
-        $this->assertItChangesXML(<<<'XML_WRAP'
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                     xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/9.3/phpunit.xsd">
+        $this->assertItChangesXML(
+            <<<'XML_WRAP'
+                <?xml version="1.0" encoding="UTF-8"?>
+                <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                         xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/9.3/phpunit.xsd">
 
-                <coverage includeUncoveredFiles="true"
-                          processUncoveredFiles="true"
-                          ignoreDeprecatedCodeUnits="true"
-                          disableCodeCoverageIgnore="true">
-                    <include>
-                        <directory suffix=".php">src</directory>
-                    </include>
+                    <coverage includeUncoveredFiles="true"
+                              processUncoveredFiles="true"
+                              ignoreDeprecatedCodeUnits="true"
+                              disableCodeCoverageIgnore="true">
+                        <include>
+                            <directory suffix=".php">src</directory>
+                        </include>
 
-                    <exclude>
-                        <directory suffix=".php">src/generated</directory>
-                        <file>src/autoload.php</file>
-                    </exclude>
+                        <exclude>
+                            <directory suffix=".php">src/generated</directory>
+                            <file>src/autoload.php</file>
+                        </exclude>
 
-                    <report>
-                        <clover outputFile="clover.xml"/>
-                        <crap4j outputFile="crap4j.xml" threshold="50"/>
-                        <html outputDirectory="html-coverage" lowUpperBound="50" highLowerBound="90"/>
-                        <php outputFile="coverage.php"/>
-                        <text outputFile="coverage.txt" showUncoveredFiles="false" showOnlySummary="true"/>
-                        <xml outputDirectory="xml-coverage"/>
-                    </report>
-                </coverage>
+                        <report>
+                            <clover outputFile="clover.xml"/>
+                            <crap4j outputFile="crap4j.xml" threshold="50"/>
+                            <html outputDirectory="html-coverage" lowUpperBound="50" highLowerBound="90"/>
+                            <php outputFile="coverage.php"/>
+                            <text outputFile="coverage.txt" showUncoveredFiles="false" showOnlySummary="true"/>
+                            <xml outputDirectory="xml-coverage"/>
+                        </report>
+                    </coverage>
 
-                <logging>
-                    <junit outputFile="junit.xml"/>
-                    <teamcity outputFile="teamcity.txt"/>
-                    <testdoxHtml outputFile="testdox.html"/>
-                    <testdoxText outputFile="testdox.txt"/>
-                    <testdoxXml outputFile="testdox.xml"/>
-                    <text outputFile="logfile.txt"/>
-                </logging>
-            </phpunit>
-            XML_WRAP,
+                    <logging>
+                        <junit outputFile="junit.xml"/>
+                        <teamcity outputFile="teamcity.txt"/>
+                        <testdoxHtml outputFile="testdox.html"/>
+                        <testdoxText outputFile="testdox.txt"/>
+                        <testdoxXml outputFile="testdox.xml"/>
+                        <text outputFile="logfile.txt"/>
+                    </logging>
+                </phpunit>
+                XML_WRAP,
             $changeXml,
             $expectedXml,
         );
@@ -1488,38 +1515,39 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
     private function assertItChangesPrePHPUnit93Configuration(Closure $changeXml, string $expectedXml): void
     {
-        $this->assertItChangesXML(<<<'XML'
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit
-                backupGlobals="false"
-                backupStaticAttributes="false"
-                bootstrap="app/autoload2.php"
-                colors="true"
-                convertErrorsToExceptions="true"
-                convertNoticesToExceptions="true"
-                convertWarningsToExceptions="true"
-                printerClass="Fake\Printer\Class"
-                processIsolation="false"
-                syntaxCheck="false"
-            >
-                <testsuites>
-                    <testsuite name="Application Test Suite">
-                        <directory>./*Bundle</directory>
-                        <exclude>./*Bundle/Fixtures</exclude>
-                    </testsuite>
-                </testsuites>
+        $this->assertItChangesXML(
+            <<<'XML'
+                <?xml version="1.0" encoding="UTF-8"?>
+                <phpunit
+                    backupGlobals="false"
+                    backupStaticAttributes="false"
+                    bootstrap="app/autoload2.php"
+                    colors="true"
+                    convertErrorsToExceptions="true"
+                    convertNoticesToExceptions="true"
+                    convertWarningsToExceptions="true"
+                    printerClass="Fake\Printer\Class"
+                    processIsolation="false"
+                    syntaxCheck="false"
+                >
+                    <testsuites>
+                        <testsuite name="Application Test Suite">
+                            <directory>./*Bundle</directory>
+                            <exclude>./*Bundle/Fixtures</exclude>
+                        </testsuite>
+                    </testsuites>
 
-                <filter>
-                    <whitelist>
-                        <directory>src/</directory>
-                    </whitelist>
-                </filter>
+                    <filter>
+                        <whitelist>
+                            <directory>src/</directory>
+                        </whitelist>
+                    </filter>
 
-                <logging>
-                    <log type="coverage-html" target="/path/to/tmp"/>
-                </logging>
-            </phpunit>
-            XML,
+                    <logging>
+                        <log type="coverage-html" target="/path/to/tmp"/>
+                    </logging>
+                </phpunit>
+                XML,
             $changeXml,
             $expectedXml,
         );

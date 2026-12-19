@@ -59,7 +59,8 @@ final class LegacyTestFrameworkAdaptersShouldNotBeUsedTest
                 new ClassNamedAny([
                     TestFrameworkAdapter::class,
                     TestFrameworkAdapterFactory::class,
-                ]))
+                ]),
+            )
             ->because('TestFrameworkAdapter and TestFrameworkAdapterFactory are deprecated outside the PHPUnit legacy compatibility layer.')
         ;
     }

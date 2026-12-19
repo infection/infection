@@ -112,7 +112,9 @@ abstract class AbstractPregMatch implements Mutator
     {
         return new Node\Arg(
             new Node\Scalar\String_($regex, NodeAttributes::getAllExceptOriginalNode($argument->value)),
-            $argument->byRef, $argument->unpack, NodeAttributes::getAllExceptOriginalNode($argument),
+            $argument->byRef,
+            $argument->unpack,
+            NodeAttributes::getAllExceptOriginalNode($argument),
         );
     }
 }

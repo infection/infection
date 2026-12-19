@@ -176,8 +176,10 @@ final readonly class ArrayItemRemoval implements ConfigurableMutator
             'last' => [count($items) - 1],
             default => range(
                 0,
-                min(count($items),
-                    $this->config->getLimit()) - 1,
+                min(
+                    count($items),
+                    $this->config->getLimit(),
+                ) - 1,
             ),
         };
     }

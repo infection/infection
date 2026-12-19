@@ -90,10 +90,11 @@ final class InitialTestsRunnerTest extends TestCase
         $phpExtraOptions = ['-d memory_limit=-1'];
         $skipCoverage = false;
 
-        $process = $this->createProcessForCode(<<<STR
-            echo 'ping';
-            echo 'pong';
-            STR
+        $process = $this->createProcessForCode(
+            <<<STR
+                echo 'ping';
+                echo 'pong';
+                STR,
         );
 
         $this->processFactoryMock
@@ -123,12 +124,13 @@ final class InitialTestsRunnerTest extends TestCase
 
         $input = new InputStream();
 
-        $process = $this->createProcessForCode(<<<STR
-            fwrite(STDOUT, 123);
-            fwrite(STDERR, 321);
-            fwrite(STDOUT, 123);
-            fwrite(STDERR, 321);
-            STR
+        $process = $this->createProcessForCode(
+            <<<STR
+                fwrite(STDOUT, 123);
+                fwrite(STDERR, 321);
+                fwrite(STDOUT, 123);
+                fwrite(STDERR, 321);
+                STR,
         );
         $process->setInput($input);
 

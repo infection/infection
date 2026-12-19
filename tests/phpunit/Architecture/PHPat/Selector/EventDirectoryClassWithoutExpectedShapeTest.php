@@ -60,8 +60,8 @@ final class EventDirectoryClassWithoutExpectedShapeTest extends EventSelectorTes
     #[DataProvider('classProvider')]
     public function test_it_matches_expected_classes(
         string $className,
-        bool $expected): void
-    {
+        bool $expected,
+    ): void {
         $this->assertSelectorMatches(
             $this->selector,
             $className,

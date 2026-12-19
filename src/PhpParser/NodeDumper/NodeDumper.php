@@ -521,7 +521,8 @@ final class NodeDumper
                 $result .= "{$newLine}))";
             }
         } else {
-            Assert::object($node,
+            Assert::object(
+                $node,
                 sprintf(
                     'Can only dump nodes and arrays. Got "%s".',
                     get_debug_type($node),
