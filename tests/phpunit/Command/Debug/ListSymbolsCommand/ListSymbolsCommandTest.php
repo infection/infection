@@ -266,6 +266,24 @@ final class ListSymbolsCommandTest extends TestCase
             'expectedExitCode' => Command::FAILURE,
         ];
 
+        yield 'non-existent path with a percent sign (sprintf message corruption)' => [
+            'filePath' => '/path/to/80%.php',
+            'expectedStderr' => '%AExpected "/path/to/80%%.php" to be a readable file path.%A',
+            'expectedExitCode' => Command::FAILURE,
+        ];
+
+        yield 'non-existent path with a conversion specification (sprintf message corruption)' => [
+            'filePath' => '/path/to/80%s.php',
+            'expectedStderr' => '%AExpected "/path/to/80%%s.php" to be a readable file path.%A',
+            'expectedExitCode' => Command::FAILURE,
+        ];
+
+        yield 'non-existent path with an escaped percent sign (sprintf message corruption)' => [
+            'filePath' => '/path/to/80%%.php',
+            'expectedStderr' => '%AExpected "/path/to/80%%%%.php" to be a readable file path.%A',
+            'expectedExitCode' => Command::FAILURE,
+        ];
+
         yield 'directory path' => [
             'filePath' => '/',
             'expectedStderr' => '%AExpected "/" to be a readable file path.%A',

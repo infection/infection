@@ -57,7 +57,7 @@ final class TmpDirProvider
             Path::isAbsolute($baseTmpDir),
             sprintf(
                 'Expected the temporary directory passed to be an absolute path. Got "%s"',
-                $baseTmpDir,
+                str_replace('%', '%%', $baseTmpDir),
             ),
         );
 

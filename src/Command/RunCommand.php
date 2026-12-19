@@ -71,6 +71,7 @@ use Infection\TestFramework\TestFrameworkTypes;
 use const PHP_SAPI;
 use Psr\Log\LoggerInterface;
 use function sprintf;
+use function str_replace;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Input\InputOption;
@@ -682,14 +683,14 @@ final class RunCommand extends BaseCommand
             $fileSystem->isAbsolutePath($canonicalDirectory),
             sprintf(
                 'Expected the path "%s" to be an absolute path.',
-                $canonicalDirectory,
+                str_replace('%', '%%', $canonicalDirectory),
             ),
         );
         Assert::true(
             $fileSystem->isReadableDirectory($canonicalDirectory),
             sprintf(
                 'Expected the path "%s" to point to a readable directory.',
-                $canonicalDirectory,
+                str_replace('%', '%%', $canonicalDirectory),
             ),
         );
         Assert::stringNotEmpty($canonicalDirectory);

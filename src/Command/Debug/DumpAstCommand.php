@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Command\Debug;
 
 use function array_map;
+use function count;
 use function explode;
 use Infection\Command\BaseCommand;
 use Infection\Command\Git\LoggerFactory;
@@ -60,6 +61,7 @@ use PhpParser\NodeTraverser;
 use Psr\Log\LoggerInterface;
 use SplFileObject;
 use function sprintf;
+use function str_replace;
 use Symfony\Component\Console\Formatter\OutputFormatterStyle;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputOption;
@@ -225,7 +227,7 @@ final class DumpAstCommand extends BaseCommand
             $this->fileSystem->isReadableFile($canonicalPath),
             sprintf(
                 'Expected "%s" to be a readable file path.',
-                $canonicalPath,
+                str_replace('%', '%%', $canonicalPath),
             ),
         );
 
@@ -306,19 +308,19 @@ final class DumpAstCommand extends BaseCommand
     {
         $parts = explode(':', $item);
 
-        Assert::count(
-            $parts,
+        Assert::same(
+            count($parts),
             self::CHANGED_LINES_PARTS_COUNT,
             sprintf(
                 'Expected a range to follow the pattern "<startLineNumber>:<endLineNumber>". Got "%s".',
-                $item,
+                str_replace('%', '%%', $item),
             ),
         );
         Assert::allIntegerish(
             $parts,
             sprintf(
                 'Invalid line numbers. Failed for the range "%s".',
-                $item,
+                str_replace('%', '%%', $item),
             ),
         );
 
