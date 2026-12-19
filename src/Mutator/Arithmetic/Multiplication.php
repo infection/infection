@@ -115,7 +115,7 @@ final class Multiplication implements Mutator
             $returnType = $returnType->name;
         }
 
-        return !(is_string($returnType) && $returnType === 'int');
+        return !is_string($returnType) || $returnType !== 'int';
     }
 
     private function isNumericOne(Node $node): bool

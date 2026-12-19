@@ -36,8 +36,6 @@ declare(strict_types=1);
 namespace Infection\Tests\Architecture\PHPat\Selector;
 
 use PhpParser\Node;
-use PhpParser\Node\Expr\New_;
-use PhpParser\Node\Stmt\Class_;
 use PHPStan\Analyser\NodeScopeResolver;
 use PHPStan\Analyser\Scope;
 use PHPStan\Analyser\ScopeContext;
@@ -97,13 +95,13 @@ abstract class SelectorTestCase extends TestCase
             nodes: self::$parser->parseFile($file),
             scope: self::$scopeFactory->create(ScopeContext::create($file)),
             nodeCallback: static function (Node $node, Scope $scope) use (&$anonymousClassReflection): void {
-                if ($node instanceof New_ && $node->class instanceof Class_) {
+                if ($node instanceof Node\Expr\New_ && $node->class instanceof Node\Stmt\Class_) {
                     $anonymousClassReflection = self::$reflectionProvider->getAnonymousClassReflection($node->class, $scope);
 
                     return;
                 }
 
-                if (!$node instanceof Class_ || !$node->isAnonymous()) {
+                if (!$node instanceof Node\Stmt\Class_ || !$node->isAnonymous()) {
                     return;
                 }
 

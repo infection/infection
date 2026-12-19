@@ -36,14 +36,12 @@ declare(strict_types=1);
 use Infection\Tests\AutoReview\Rector\CountArrayToEmptyArrayComparisonRector\CountArrayToEmptyArrayComparisonRector;
 use Infection\Tests\AutoReview\Rector\VarTagOnParameterToParamTagRector\VarTagOnParameterToParamTagRector;
 use Rector\Caching\ValueObject\Storage\FileCacheStorage;
-use Rector\CodeQuality\Rector\BooleanNot\NegatedAndsToPositiveOrsRector;
-use Rector\CodeQuality\Rector\BooleanNot\SimplifyDeMorganBinaryRector;
-use Rector\CodeQuality\Rector\ClassConstFetch\VariableConstFetchToClassConstFetchRector;
-use Rector\CodeQuality\Rector\ClassMethod\LocallyCalledStaticMethodToNonStaticRector;
 use Rector\CodeQuality\Rector\FunctionLike\SimplifyUselessVariableRector;
 use Rector\CodeQuality\Rector\If_\ExplicitNullableObjectInstanceRector;
 use Rector\CodeQuality\Rector\If_\SimplifyIfReturnBoolRector;
 use Rector\CodeQuality\Rector\Include_\AbsolutizeRequireAndIncludePathRector;
+use Rector\CodingStyle\Rector\String_\SimplifyQuoteEscapeRector;
+use Rector\CodingStyle\Rector\String_\UseClassKeywordForClassNameResolutionRector;
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedConstructorParamRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPrivateMethodParameterRector;
@@ -53,17 +51,20 @@ use Rector\DeadCode\Rector\If_\RemoveAlwaysTrueIfConditionRector;
 use Rector\DeadCode\Rector\Stmt\RemoveUnreachableStatementRector;
 use Rector\DeadCode\Rector\Switch_\RemoveDuplicatedCaseInSwitchRector;
 use Rector\Instanceof_\Rector\Ternary\FlipNegatedTernaryInstanceofRector;
-use Rector\Php73\Rector\String_\SensitiveHereNowDocRector;
 use Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector;
 use Rector\Php81\Rector\Property\ReadOnlyPropertyRector;
 use Rector\PHPUnit\CodeQuality\Rector\ClassMethod\AddInstanceofAssertForNullableInstanceRector;
 use Rector\PHPUnit\CodeQuality\Rector\ClassMethod\DataProviderArrayItemsNewLinedRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertCompareOnCountableWithMethodToAssertCountRector;
+use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertComparisonToSpecificMethodRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertEmptyNullableObjectToAssertInstanceofRector;
-use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertEqualsOrAssertSameFloatParameterToSpecificMethodsTypeRector;
+use Rector\PHPUnit\CodeQuality\Rector\MethodCall\FlipAssertRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\MergeWithCallableAndWillReturnRector;
+use Rector\PHPUnit\PHPUnit120\Rector\Class_\AllowMockObjectsForDataProviderRector;
 use Rector\Privatization\Rector\ClassMethod\PrivatizeFinalClassMethodRector;
+use Rector\Privatization\Rector\MethodCall\PrivatizeLocalGetterToPropertyRector;
 use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
+use Rector\Symfony\Symfony61\Rector\Class_\CommandConfigureToAttributeRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddReturnTypeDeclarationBasedOnParentClassMethodRector;
 use Rector\TypeDeclaration\Rector\Property\TypedPropertyFromAssignsRector;
 use Rector\TypeDeclarationDocblocks\Rector\Class_\ClassMethodArrayDocblockParamFromLocalCallsRector;
@@ -76,6 +77,7 @@ use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\AddReturnDocblockForArray
 use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\AddReturnDocblockForCommonObjectDenominatorRector;
 use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\AddReturnDocblockForJsonArrayRector;
 use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\DocblockGetterReturnArrayFromPropertyDocblockVarRector;
+use Rector\TypeDeclarationDocblocks\Rector\Property\MergePhpstanDocTagIntoNativeRector;
 
 $skippedPaths = [
     __DIR__ . '/src/PhpParser/NodeDumper/NodeDumper.php',
@@ -108,21 +110,31 @@ $config = RectorConfig::configure()
         phpunitCodeQuality: true,
         typeDeclarations: true,
     )
+    ->withImportNames(
+        importShortClasses: false,
+        partialImports: ['PhpParser\Node'],
+    )
     ->withRules([
         AddParamArrayDocblockFromAssignsParamToParamReferenceRector::class,
         AddReturnDocblockForArrayDimAssignedObjectRector::class,
         AddReturnDocblockForCommonObjectDenominatorRector::class,
         AddReturnDocblockForJsonArrayRector::class,
         AddParamArrayDocblockFromDimFetchAccessRector::class,
+        AllowMockObjectsForDataProviderRector::class,
         ClassMethodArrayDocblockParamFromLocalCallsRector::class,
+        CommandConfigureToAttributeRector::class,
         CountArrayToEmptyArrayComparisonRector::class,
         DocblockGetterReturnArrayFromPropertyDocblockVarRector::class,
         DocblockVarArrayFromGetterReturnRector::class,
         DocblockVarArrayFromPropertyDefaultsRector::class,
         DocblockVarFromParamDocblockInConstructorRector::class,
+        MergePhpstanDocTagIntoNativeRector::class,
         PrivatizeFinalClassMethodRector::class,
         PrivatizeFinalClassPropertyRector::class,
+        PrivatizeLocalGetterToPropertyRector::class,
+        SimplifyQuoteEscapeRector::class,
         TypedPropertyFromAssignsRector::class,
+        UseClassKeywordForClassNameResolutionRector::class,
         VarTagOnParameterToParamTagRector::class,
     ])
     ->withConfiguredRule(
@@ -142,19 +154,22 @@ $config = RectorConfig::configure()
         ],
         ExplicitNullableObjectInstanceRector::class,
         AssertCompareOnCountableWithMethodToAssertCountRector::class,
+        AssertComparisonToSpecificMethodRector::class => [
+            // The e2e fixtures use various PHPUnit versions and their asserts are written on purpose.
+            __DIR__ . '/tests/e2e/',
+        ],
         AssertEmptyNullableObjectToAssertInstanceofRector::class,
-        AssertEqualsOrAssertSameFloatParameterToSpecificMethodsTypeRector::class,
         CountArrayToEmptyArrayComparisonRector::class => [
             // Keep cosmetic differences from the vendored sebastian/diff implementation to a minimum.
             __DIR__ . '/src/Differ/UnifiedDiffOutputBuilder.php',
         ],
         DataProviderArrayItemsNewLinedRector::class,
+        // The rule's heuristic is generally incorrect because a literal can be the actual value.
+        FlipAssertRector::class,
         FlipNegatedTernaryInstanceofRector::class,
-        LocallyCalledStaticMethodToNonStaticRector::class,
         MergeWithCallableAndWillReturnRector::class => [
             __DIR__ . '/tests/phpunit/Mutation/FileMutationGeneratorTest.php',
         ],
-        NegatedAndsToPositiveOrsRector::class => null,
         ReadOnlyPropertyRector::class => [
             // property can't be readonly as it's returned by reference and may be updated
             __DIR__ . '/src/TestFramework/Tracing/Trace/TestLocations.php',
@@ -181,15 +196,20 @@ $config = RectorConfig::configure()
             __DIR__ . '/src/StaticAnalysis/StaticAnalysisToolTypes.php',
             __DIR__ . '/tests/phpunit/Fixtures/',
         ],
-        SensitiveHereNowDocRector::class,
-        SimplifyDeMorganBinaryRector::class,
         SimplifyIfReturnBoolRector::class => [
             __DIR__ . '/src/Process/OriginalPhpProcess.php',
+        ],
+        SimplifyQuoteEscapeRector::class => [
+            // Keep the quote pairs written in the same style.
+            __DIR__ . '/src/TestFramework/PhpUnit/CommandLine/TestFrameworkExtraArgs.php',
         ],
         SimplifyUselessVariableRector::class => [
             __DIR__ . '/src/StaticAnalysis/StaticAnalysisToolTypes.php',
         ],
-        VariableConstFetchToClassConstFetchRector::class,
+        UseClassKeywordForClassNameResolutionRector::class => [
+            // Keep the generated PHP code readable as a single string.
+            __DIR__ . '/src/TestFramework/PhpUnit/Config/Builder/MutationConfigBuilder.php',
+        ],
     ])
 ;
 

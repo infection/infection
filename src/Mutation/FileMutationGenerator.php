@@ -49,7 +49,6 @@ use Infection\TestFramework\Tracing\Trace\EmptyTrace;
 use Infection\TestFramework\Tracing\Trace\Trace;
 use Infection\TestFramework\Tracing\Tracer;
 use PhpParser\Node;
-use PhpParser\Node\Stmt;
 use PhpParser\Token;
 use SplFileInfo;
 use Webmozart\Assert\Assert;
@@ -104,7 +103,7 @@ class FileMutationGenerator
 
     /**
      * @param array<string, Mutator<Node>> $mutatorsByName
-     * @param Stmt[] $initialStatements
+     * @param Node\Stmt[] $initialStatements
      * @param Token[] $originalFileTokens
      *
      * @return iterable<Mutation>
@@ -138,7 +137,7 @@ class FileMutationGenerator
      *
      * @throws UnparsableFile
      *
-     * @return array{Stmt[], Token[]}
+     * @return array{Node\Stmt[], Token[]}
      */
     private function createAst(
         SplFileInfo $sourceFile,

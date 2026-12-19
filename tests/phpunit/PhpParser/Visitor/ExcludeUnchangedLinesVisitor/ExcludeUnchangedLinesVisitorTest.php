@@ -46,7 +46,6 @@ use Infection\Source\MatcherLine\FakeSourceLineMatcher;
 use Infection\Source\MatcherLine\SimpleSourceLineMatcher;
 use Infection\Tests\PhpParser\Visitor\VisitorTestCase\VisitorTestCase;
 use PhpParser\Node;
-use PhpParser\Node\Name;
 use PhpParser\NodeTraverser;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -870,7 +869,7 @@ final class ExcludeUnchangedLinesVisitorTest extends VisitorTestCase
     {
         $this->expectNotToPerformAssertions();
 
-        $ineligibleNode = new Name('Ine');
+        $ineligibleNode = new Node\Name('Ine');
 
         LabelNodesAsEligibleVisitor::markAsIneligible($ineligibleNode);
 

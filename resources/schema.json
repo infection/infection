@@ -27,7 +27,7 @@
             ]
         },
         "dotsPerRow": {
-            "description": "Number of dots per row in the dot progress formatter. Use \"max\" to fit the terminal width.",
+            "description": "Maximum number of dots per row in the dot progress formatter (default 50). Use \"max\" to fill the available width.",
             "oneOf": [
                 {
                     "type": "integer",
@@ -645,6 +645,9 @@
                                             "type": "boolean"
                                         },
                                         "mb_strtoupper": {
+                                            "type": "boolean"
+                                        },
+                                        "mb_str_split": {
                                             "type": "boolean"
                                         },
                                         "mb_substr_count": {

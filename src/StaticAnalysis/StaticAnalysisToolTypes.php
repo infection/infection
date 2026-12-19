@@ -35,12 +35,8 @@ declare(strict_types=1);
 
 namespace Infection\StaticAnalysis;
 
-use function count;
-use Infection\AbstractTestFramework\TestFrameworkAdapterFactory;
 use Infection\CannotBeInstantiated;
 use Infection\ExtensionInstaller\GeneratedExtensionsConfig;
-use function is_a;
-use Webmozart\Assert\Assert;
 
 /**
  * @internal

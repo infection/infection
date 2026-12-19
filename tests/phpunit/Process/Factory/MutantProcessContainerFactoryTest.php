@@ -40,24 +40,33 @@ use Infection\AbstractTestFramework\TestFrameworkAdapter;
 use Infection\Mutation\Mutation;
 use Infection\Mutator\Loop\For_;
 use Infection\PhpParser\MutatedNode;
+use Infection\Process\DryRunProcess;
 use Infection\Process\Factory\MutantProcessContainerFactory;
+use Infection\Process\MutantProcess;
+use Infection\TestFramework\Common\Process\DryRunAwareProcessFactory;
+use Infection\TestFramework\Common\Process\ProcessFactory;
+use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
 use Infection\Testing\MutatorName;
-use Infection\Tests\Configuration\ConfigurationBuilder;
 use Infection\Tests\Fixtures\Event\EventDispatcherCollector;
 use Infection\Tests\Mutant\MutantBuilder;
-use PhpParser\Node\Stmt\Nop;
+use PhpParser\Node;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Process\Process;
 
 #[AllowMockObjectsWithoutExpectations]
 #[CoversClass(MutantProcessContainerFactory::class)]
 final class MutantProcessContainerFactoryTest extends TestCase
 {
     #[DataProvider('timeoutDataProvider')]
-    public function test_it_creates_a_process_with_timeout(float $expectedProcessTimeout, float $testLocationExecutionTime, int $processFactoryTimeout): void
-    {
+    public function test_it_creates_a_process_with_timeout(
+        float $expectedProcessTimeout,
+        float $testLocationExecutionTime,
+        int $processFactoryTimeout,
+        bool $dryRun = false,
+    ): void {
         $mutant = MutantBuilder::withMinimalTestData()
             ->withMutantFilePath($mutantFilePath = '/path/to/mutant')
             ->withMutation(new Mutation(
@@ -74,7 +83,7 @@ final class MutantProcessContainerFactoryTest extends TestCase
                     'endFilePos' => 4,
                 ],
                 'Unknown',
-                MutatedNode::wrap(new Nop()),
+                MutatedNode::wrap(new Node\Stmt\Nop()),
                 0,
                 $tests = [
                     new TestLocation(
@@ -117,20 +126,21 @@ final class MutantProcessContainerFactoryTest extends TestCase
 
         $eventDispatcher = new EventDispatcherCollector();
 
-        $configuration = ConfigurationBuilder::withMinimalTestData()
-            ->withDryRun(false)
-            ->build()
-        ;
-
         $factory = new MutantProcessContainerFactory(
             $processFactoryTimeout,
-            [],
-            $configuration,
+            new DryRunAwareProcessFactory($dryRun),
         );
 
-        $mutantProcess = $factory->create($testFrameworkAdapterMock, $mutant, $testFrameworkExtraOptions);
+        $mutantProcess = $factory->create(
+            $testFrameworkAdapterMock,
+            $mutant,
+            $this->createStub(MutantProcessDetectionStatusResolver::class),
+            $testFrameworkExtraOptions,
+        );
 
-        $process = $mutantProcess->getCurrent()->getProcess();
+        $attempt = $mutantProcess->getCurrent();
+        $this->assertInstanceOf(MutantProcess::class, $attempt);
+        $process = $attempt->getProcess();
 
         $this->assertContains($process->getCommandLine(), [
             "'/usr/bin/php' 'bin/phpunit' '--filter' '/path/to/acme/FooTest.php'",
@@ -139,12 +149,17 @@ final class MutantProcessContainerFactoryTest extends TestCase
             '/usr/bin/php bin/phpunit --filter /path/to/acme/FooTest.php',
         ]);
 
+        $expectedProcessClass = $dryRun
+            ? DryRunProcess::class
+            : Process::class;
+        $processClass = $process::class;
+
         $this->assertSame($expectedProcessTimeout, $process->getTimeout());
         $this->assertSame(['SHELL_VERBOSITY' => '0'], $process->getEnv());
-        $this->assertFalse($process->isStarted());
+        $this->assertSame($expectedProcessClass, $processClass);
 
-        $this->assertSame($mutant, $mutantProcess->getCurrent()->getMutant());
-        $this->assertFalse($mutantProcess->getCurrent()->isTimedOut());
+        $this->assertSame($mutant, $attempt->getMutant());
+        $this->assertFalse($attempt->isTimedOut());
 
         $this->assertSame([], $eventDispatcher->getEvents());
     }
@@ -156,5 +171,38 @@ final class MutantProcessContainerFactoryTest extends TestCase
         yield 'allows 5x more time than test-execution' => [30.0, 5.0, 90];
 
         yield 'slow tests do not get more time than factory-timeout' => [40.0, 10.0, 40];
+
+        yield 'dry runs preserve the calculated timeout' => [30.0, 5.0, 90, true];
+    }
+
+    public function test_it_reports_only_standard_output_for_test_suite_evaluations(): void
+    {
+        $expected = 'test output';
+
+        $process = $this->createConfiguredStub(
+            Process::class,
+            [
+                'getOutput' => $expected,
+                'getErrorOutput' => 'diagnostic',
+            ],
+        );
+
+        $processFactory = $this->createStub(ProcessFactory::class);
+        $processFactory
+            ->method('create')
+            ->willReturn($process)
+        ;
+
+        $factory = new MutantProcessContainerFactory(30.0, $processFactory);
+
+        $container = $factory->create(
+            $this->createStub(TestFrameworkAdapter::class),
+            MutantBuilder::withMinimalTestData()->build(),
+            $this->createStub(MutantProcessDetectionStatusResolver::class),
+        );
+
+        $actual = $container->getCurrent()->getResultOutput();
+
+        $this->assertSame($expected, $actual);
     }
 }

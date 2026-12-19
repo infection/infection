@@ -35,12 +35,11 @@ declare(strict_types=1);
 
 namespace Infection\Testing\TestFramework\Debug;
 
+use Infection\Mutant\DetectionStatus;
 use Infection\Mutant\Mutant;
 use Infection\Process\Factory\LazyMutantProcessFactory;
 use Infection\Process\MutantProcess;
-use Infection\TestFramework\Contracts\ShellCommandRunner;
-use Infection\TestFramework\PHPStan\Mutant\PHPStanMutantExecutionResultFactory;
-use Symfony\Component\Process\Process;
+use Infection\TestFramework\Common\Process\ProcessFactory;
 
 /**
  * @internal
@@ -48,6 +47,7 @@ use Symfony\Component\Process\Process;
 final readonly class DebugStaticAnalysisMutantProcessFactory implements LazyMutantProcessFactory
 {
     public function __construct(
+        private ProcessFactory $processFactory,
         private string $runtime,
         private string $logFile,
         private float $timeout,
@@ -58,7 +58,7 @@ final readonly class DebugStaticAnalysisMutantProcessFactory implements LazyMuta
     public function create(Mutant $mutant): MutantProcess
     {
         return new MutantProcess(
-            new Process(
+            $this->processFactory->create(
                 command: $this->commandLine->create(
                     runtime: $this->runtime,
                     phpArguments: [],
@@ -68,12 +68,12 @@ final readonly class DebugStaticAnalysisMutantProcessFactory implements LazyMuta
                         'mutationHash' => $mutant->getMutation()->getHash(),
                     ],
                 ),
-                env: ['SHELL_VERBOSITY' => ShellCommandRunner::DEFAULT_SHELL_VERBOSITY],
                 timeout: $this->timeout,
             ),
             $mutant,
-            // There is not enough differences to warrant a different factory yet at the time of writing.
-            new PHPStanMutantExecutionResultFactory(),
+            'PHPStan',
+            new FixedMutantProcessDetectionStatusResolver(DetectionStatus::KILLED_BY_STATIC_ANALYSIS),
+            includeErrorOutput: true,
         );
     }
 }

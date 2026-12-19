@@ -41,7 +41,6 @@ use Infection\Mutator\MutatorCategory;
 use Infection\Mutator\NodeAttributes;
 use Infection\Mutator\Util\AbstractIdenticalComparison;
 use PhpParser\Node;
-use PhpParser\Node\Expr;
 
 /**
  * @internal
@@ -71,16 +70,16 @@ final class EqualIdentical extends AbstractIdenticalComparison
     /**
      * @psalm-mutation-free
      *
-     * @return iterable<Expr\BinaryOp\Identical>
+     * @return iterable<Node\Expr\BinaryOp\Identical>
      */
     public function mutate(Node $node): iterable
     {
-        yield new Expr\BinaryOp\Identical($node->left, $node->right, NodeAttributes::getAllExceptOriginalNode($node));
+        yield new Node\Expr\BinaryOp\Identical($node->left, $node->right, NodeAttributes::getAllExceptOriginalNode($node));
     }
 
     public function canMutate(Node $node): bool
     {
-        if (!$node instanceof Expr\BinaryOp\Equal) {
+        if (!$node instanceof Node\Expr\BinaryOp\Equal) {
             return false;
         }
 

@@ -52,7 +52,7 @@ use Infection\Testing\SingletonContainer;
 use Infection\Tests\Mutation\MutationBuilder;
 use Infection\Tests\PhpParser\Visitor\VisitorTestCase\VisitorTestCase;
 use function iterator_to_array;
-use PhpParser\Node\Stmt\Nop;
+use PhpParser\Node;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use function Pipeline\take;
@@ -64,7 +64,7 @@ final class NodeMutationGeneratorTest extends VisitorTestCase
 {
     public function test_it_does_not_resolve_mutator_names_for_unannotated_nodes(): void
     {
-        $node = new Nop();
+        $node = new Node\Stmt\Nop();
         LabelNodesAsEligibleVisitor::markAsEligible($node);
 
         $mutator = $this->createMock(Mutator::class);
@@ -278,7 +278,7 @@ final class NodeMutationGeneratorTest extends VisitorTestCase
     #[DataProvider('ignoredMutatorNameProvider')]
     public function test_it_does_not_consult_ignored_mutators(string $mutatorName): void
     {
-        $node = new Nop();
+        $node = new Node\Stmt\Nop();
         LabelNodesAsEligibleVisitor::markAsEligible($node);
         $node->setAttribute(
             ExcludeIgnoredMutatorsVisitor::IGNORED_MUTATORS,

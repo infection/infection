@@ -36,7 +36,7 @@ declare(strict_types=1);
 namespace Infection\Tests\PhpParser\NodeDumper;
 
 use Infection\PhpParser\NodeDumper\PotentialCircularDependencyDetected;
-use PhpParser\Node\Expr\Variable;
+use PhpParser\Node;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use function spl_object_id;
@@ -47,7 +47,7 @@ final class PotentialCircularDependencyDetectedTest extends TestCase
 {
     public function test_it_can_create_an_instance_for_an_attribute(): void
     {
-        $node = new Variable('x');
+        $node = new Node\Expr\Variable('x');
 
         $exception = PotentialCircularDependencyDetected::forAttribute(
             'next',

@@ -248,7 +248,7 @@ final class DiffColorizerTest extends TestCase
             <<<'CODE'
                 <code>
                      function ($a) {
-                <diff-del>-<diff-del-inline>        return 'déjà_vu</diff-del-inline>';</diff-del>
+                <diff-del>-<diff-del-inline>        return 'déjà_vu';</diff-del-inline></diff-del>
                 <diff-add>+</diff-add>
                      }</code>
                 CODE,
@@ -264,8 +264,24 @@ final class DiffColorizerTest extends TestCase
             <<<'CODE'
                 <code>
                      function ($a) {
-                <diff-del>-        return 'déjà_v<diff-del-inline>u' . 'ba</diff-del-inline>r';</diff-del>
+                <diff-del>-        return 'déjà_vu'<diff-del-inline> . 'bar'</diff-del-inline>;</diff-del>
                 <diff-add>+        return 'déjà_vu';</diff-add>
+                     }</code>
+                CODE,
+        ];
+
+        yield 'multibyte characters before and within the change' => [
+            <<<'CODE'
+                     function ($a) {
+                -        return 'déjà_⭐';
+                +        return 'déjà_⚡';
+                     }
+                CODE,
+            <<<'CODE'
+                <code>
+                     function ($a) {
+                <diff-del>-        return 'déjà_<diff-del-inline>⭐</diff-del-inline>';</diff-del>
+                <diff-add>+        return 'déjà_<diff-add-inline>⚡</diff-add-inline>';</diff-add>
                      }</code>
                 CODE,
         ];

@@ -42,8 +42,6 @@ use Infection\PhpParser\Visitor\FullyQualifiedClassNameManipulator;
 use Infection\PhpParser\Visitor\NameResolverFactory;
 use Infection\Tests\PhpParser\Visitor\VisitorTestCase\VisitorTestCase;
 use PhpParser\Node;
-use PhpParser\Node\Name;
-use PhpParser\Node\Name\FullyQualified;
 use PhpParser\NodeTraverser;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -54,7 +52,7 @@ final class FullyQualifiedClassNameManipulatorTest extends VisitorTestCase
     /**
      * This test is to ensure the integration of NameResolver works as expected.
      *
-     * @param array<int, Name|FullyQualified|null> $partialExpectedFqcns
+     * @param array<int, Node\Name|Node\Name\FullyQualified|null> $partialExpectedFqcns
      */
     #[DataProvider('nodeProvider')]
     public function test_it_annotates_the_resolved_node_names(
@@ -110,8 +108,8 @@ final class FullyQualifiedClassNameManipulatorTest extends VisitorTestCase
                 )
                 AST,
             [
-                0 => new Name('calculate'),
-                4 => new FullyQualified('calculate'),
+                0 => new Node\Name('calculate'),
+                4 => new Node\Name\FullyQualified('calculate'),
             ],
         ];
 
@@ -155,8 +153,8 @@ final class FullyQualifiedClassNameManipulatorTest extends VisitorTestCase
                 )
                 AST,
             [
-                2 => new Name('Infection\Tests\Virtual\calculate'),
-                6 => new FullyQualified('Infection\Tests\Virtual\calculate'),
+                2 => new Node\Name('Infection\Tests\Virtual\calculate'),
+                6 => new Node\Name\FullyQualified('Infection\Tests\Virtual\calculate'),
             ],
         ];
 
@@ -202,8 +200,8 @@ final class FullyQualifiedClassNameManipulatorTest extends VisitorTestCase
                 )
                 AST,
             [
-                0 => new Name('Calculator'),
-                6 => new FullyQualified('Calculator'),
+                0 => new Node\Name('Calculator'),
+                6 => new Node\Name\FullyQualified('Calculator'),
             ],
         ];
 
@@ -260,8 +258,8 @@ final class FullyQualifiedClassNameManipulatorTest extends VisitorTestCase
                 )
                 AST,
             [
-                2 => new Name('Infection\Tests\Virtual\Calculator'),
-                8 => new FullyQualified('Infection\Tests\Virtual\Calculator'),
+                2 => new Node\Name('Infection\Tests\Virtual\Calculator'),
+                8 => new Node\Name\FullyQualified('Infection\Tests\Virtual\Calculator'),
             ],
         ];
 
@@ -296,9 +294,9 @@ final class FullyQualifiedClassNameManipulatorTest extends VisitorTestCase
 
     /**
      * @param array<int, Node> $nodesById
-     * @param array<int, Name|FullyQualified|null> $partialExpectedFqcns
+     * @param array<int, Node\Name|Node\Name\FullyQualified|null> $partialExpectedFqcns
      *
-     * @return array<int, Name|FullyQualified|null>
+     * @return array<int, Node\Name|Node\Name\FullyQualified|null>
      */
     private static function completeExpectedFqcns(
         array $nodesById,
@@ -316,7 +314,7 @@ final class FullyQualifiedClassNameManipulatorTest extends VisitorTestCase
     /**
      * @param array<int, Node> $nodesById
      *
-     * @return array<int, Name|FullyQualified|null>
+     * @return array<int, Node\Name|Node\Name\FullyQualified|null>
      */
     private function getFqcns(array $nodesById): array
     {

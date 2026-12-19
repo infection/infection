@@ -58,6 +58,7 @@ use Infection\Configuration\SourceFilter\SourceFilter;
 use Infection\FileSystem\FileSystem;
 use Infection\FileSystem\Locator\FileOrDirectoryNotFound;
 use Infection\FileSystem\TmpDirProvider;
+use Infection\Framework\Console\Terminal;
 use Infection\Git\Git;
 use Infection\Mutator\ConfigurableMutator;
 use Infection\Mutator\Mutator;
@@ -101,6 +102,7 @@ final readonly class ConfigurationFactory
         private CpuCoresCountProvider $cpuCoresCountProvider,
         private PositionalArgumentsClassifier $positionalArgumentsClassifier,
         private FileSystem $fileSystem,
+        private Terminal $terminal,
     ) {
     }
 
@@ -122,6 +124,7 @@ final readonly class ConfigurationFactory
         bool $debug,
         bool $withUncovered,
         bool $noProgress,
+        bool $forceProgress,
         ?bool $ignoreMsiWithNoMutations,
         ?float $minMsi,
         ?int $numberOfShownMutations,
@@ -211,7 +214,7 @@ final readonly class ConfigurationFactory
             skipInitialTests: $skipInitialTests,
             isDebugEnabled: $debug,
             withUncovered: $withUncovered,
-            noProgress: $this->retrieveNoProgress($noProgress),
+            noProgress: $this->retrieveNoProgress($noProgress, $forceProgress),
             ignoreMsiWithNoMutations: self::retrieveIgnoreMsiWithNoMutations($ignoreMsiWithNoMutations, $schema),
             minMsi: self::retrieveMinMsi($minMsi, $schema),
             numberOfShownMutations: $numberOfShownMutations,
@@ -220,7 +223,7 @@ final readonly class ConfigurationFactory
             maxTimeouts: self::retrieveMaxTimeouts($maxTimeouts, $schema),
             msiPrecision: $msiPrecision,
             threadCount: $this->retrieveThreadCount($threadCount, $schema),
-            dotsPerRow: self::retrieveDotsPerRow($dotsPerRow, $schema),
+            dotsPerRow: $this->resolveDotsPerRow($dotsPerRow, $schema),
             isDryRun: $dryRun,
             ignoreSourceCodeMutatorsMap: $ignoreSourceCodeMutatorsMap,
             executeOnlyCoveringTestCases: $executeOnlyCoveringTestCases,
@@ -378,9 +381,9 @@ final readonly class ConfigurationFactory
         return $staticAnalysisToolOptions ?? $schema->staticAnalysisToolOptions;
     }
 
-    private function retrieveNoProgress(bool $noProgress): bool
+    private function retrieveNoProgress(bool $noProgress, bool $forceProgress): bool
     {
-        return $noProgress || $this->ciDetector->isCiDetected();
+        return $noProgress || (!$forceProgress && $this->ciDetector->isCiDetected());
     }
 
     private static function retrieveIgnoreMsiWithNoMutations(
@@ -590,11 +593,15 @@ final readonly class ConfigurationFactory
     /**
      * @param positive-int|'max'|null $dotsPerRow
      *
-     * @return positive-int|'max'
+     * @return positive-int
      */
-    private static function retrieveDotsPerRow(string|int|null $dotsPerRow, SchemaConfiguration $schema): int|string
+    private function resolveDotsPerRow(string|int|null $dotsPerRow, SchemaConfiguration $schema): int
     {
-        return $dotsPerRow ?? $schema->dotsPerRow ?? self::DEFAULT_DOTS_PER_ROW;
+        $dotsPerRow ??= $schema->dotsPerRow ?? self::DEFAULT_DOTS_PER_ROW;
+
+        return $dotsPerRow === 'max'
+            ? $this->terminal->getWidth()
+            : $dotsPerRow;
     }
 
     /**

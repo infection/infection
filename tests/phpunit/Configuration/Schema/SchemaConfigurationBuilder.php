@@ -74,7 +74,7 @@ final class SchemaConfigurationBuilder
         private ?string $bootstrap,
         private ?string $initialTestsPhpOptions,
         private ?string $testFrameworkExtraOptions,
-        private ?string $testFrameworkExtraArgs,
+        private readonly ?string $testFrameworkExtraArgs,
         private ?string $staticAnalysisToolOptions,
         private string|int|null $threads,
         private string|int|null $dotsPerRow,

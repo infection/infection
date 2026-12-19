@@ -37,18 +37,14 @@ namespace Infection\Tests\Architecture\PHPat\Selector\Support\Analyser;
 
 use Infection\Tests\UnsupportedMethod;
 use PhpParser\Node;
-use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Throw_ as ThrowExpression;
-use PhpParser\Node\Stmt\Class_;
-use PhpParser\Node\Stmt\ClassMethod;
-use PhpParser\Node\Stmt\Nop;
 use PhpParser\NodeVisitor;
 use PhpParser\NodeVisitorAbstract;
 use function spl_object_id;
 
 final class DetectConcreteClassMeaningfulImplementationVisitor extends NodeVisitorAbstract
 {
-    private ?Class_ $targetClass = null;
+    private ?Node\Stmt\Class_ $targetClass = null;
 
     private bool $foundTargetClass = false;
 
@@ -59,7 +55,7 @@ final class DetectConcreteClassMeaningfulImplementationVisitor extends NodeVisit
      */
     private array $targetClassStatementIds = [];
 
-    private ?ClassMethod $currentMethod = null;
+    private ?Node\Stmt\ClassMethod $currentMethod = null;
 
     private bool $isInsideCurrentMethodStatement = false;
 
@@ -78,7 +74,7 @@ final class DetectConcreteClassMeaningfulImplementationVisitor extends NodeVisit
     public function enterNode(Node $node): ?int
     {
         if (!$this->foundTargetClass) {
-            if ($node instanceof Class_ && $this->isTargetClass($node)) {
+            if ($node instanceof Node\Stmt\Class_ && $this->isTargetClass($node)) {
                 $this->foundTargetClass = true;
                 $this->isInsideTargetClass = true;
                 $this->targetClass = $node;
@@ -104,7 +100,7 @@ final class DetectConcreteClassMeaningfulImplementationVisitor extends NodeVisit
             return $this->detectMeaningfulMethodImplementation($node);
         }
 
-        if (!$node instanceof ClassMethod || !isset($this->targetClassStatementIds[spl_object_id($node)])) {
+        if (!$node instanceof Node\Stmt\ClassMethod || !isset($this->targetClassStatementIds[spl_object_id($node)])) {
             return null;
         }
 
@@ -151,7 +147,7 @@ final class DetectConcreteClassMeaningfulImplementationVisitor extends NodeVisit
         return $this->meaningfulImplementation;
     }
 
-    private function isTargetClass(Class_ $node): bool
+    private function isTargetClass(Node\Stmt\Class_ $node): bool
     {
         return !$node->isAnonymous()
             && $node->name?->toString() === $this->targetShortClassName;
@@ -160,7 +156,7 @@ final class DetectConcreteClassMeaningfulImplementationVisitor extends NodeVisit
     /**
      * @return array<int, true>
      */
-    private static function getStatementIds(Class_ $class): array
+    private static function getStatementIds(Node\Stmt\Class_ $class): array
     {
         $statementIds = [];
 
@@ -174,7 +170,7 @@ final class DetectConcreteClassMeaningfulImplementationVisitor extends NodeVisit
     /**
      * @return array<int, true>
      */
-    private static function getMethodStatementIds(ClassMethod $method): array
+    private static function getMethodStatementIds(Node\Stmt\ClassMethod $method): array
     {
         if ($method->stmts === null) {
             return [];
@@ -183,7 +179,7 @@ final class DetectConcreteClassMeaningfulImplementationVisitor extends NodeVisit
         $statementIds = [];
 
         foreach ($method->stmts as $statement) {
-            if ($statement instanceof Nop) {
+            if ($statement instanceof Node\Stmt\Nop) {
                 continue;
             }
 
@@ -225,7 +221,7 @@ final class DetectConcreteClassMeaningfulImplementationVisitor extends NodeVisit
      */
     private static function isUnsupportedMethodFactoryCall(Node $node): bool
     {
-        if (!$node instanceof StaticCall) {
+        if (!$node instanceof Node\Expr\StaticCall) {
             return false;
         }
 

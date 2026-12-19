@@ -41,10 +41,7 @@ use Infection\FileSystem\FileSystem;
 use Infection\Mutator\Mutator;
 use Infection\Tests\Architecture\PHPat\Selector\SelectorTestCase;
 use PhpParser\ErrorHandler\Throwing;
-use PhpParser\Node\Expr\FuncCall;
-use PhpParser\Node\Name;
-use PhpParser\Node\Stmt\Class_;
-use PhpParser\Node\Stmt\Expression;
+use PhpParser\Node;
 use PhpParser\Parser;
 use PHPStan\Reflection\ClassReflection;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -81,7 +78,7 @@ final class AnalyserTest extends SelectorTestCase
         $fileContents = 'PHP file contents';
 
         $nodes = [
-            new Class_('RandomTestClass'),
+            new Node\Stmt\Class_('RandomTestClass'),
         ];
 
         $this->fileSystemMock
@@ -112,7 +109,7 @@ final class AnalyserTest extends SelectorTestCase
         $fileContents = 'PHP file contents';
 
         $nodes = [
-            new Class_('RandomTestClass'),
+            new Node\Stmt\Class_('RandomTestClass'),
         ];
 
         $this->fileSystemMock
@@ -184,8 +181,8 @@ final class AnalyserTest extends SelectorTestCase
                 $this->isInstanceOf(Throwing::class),
             )
             ->willReturn([
-                new Class_('CannotBeInstantiated'),
-                new Expression(new FuncCall(new Name\FullyQualified('file_get_contents'))),
+                new Node\Stmt\Class_('CannotBeInstantiated'),
+                new Node\Stmt\Expression(new Node\Expr\FuncCall(new Node\Name\FullyQualified('file_get_contents'))),
             ])
         ;
 

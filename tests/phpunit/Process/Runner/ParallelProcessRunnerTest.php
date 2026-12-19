@@ -36,26 +36,29 @@ declare(strict_types=1);
 namespace Infection\Tests\Process\Runner;
 
 use function array_search;
-use function count;
 use DuoClock\TimeSpy;
+use Generator;
 use Infection\Mutant\DetectionStatus;
 use Infection\Mutant\Mutant;
-use Infection\Mutant\MutantExecutionResultFactory;
-use Infection\Process\Factory\LazyMutantProcessFactory;
+use Infection\Process\DryRunProcess;
 use Infection\Process\MutantProcess;
 use Infection\Process\MutantProcessContainer;
 use Infection\Process\Runner\IndexedMutantProcessContainer;
 use Infection\Process\Runner\ParallelProcessRunner;
 use Infection\Process\Runner\ProcessQueue;
+use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
+use Infection\TestFramework\Mago\Mutant\MagoMutantDetectionStatusResolver;
+use Infection\Testing\TestFramework\Debug\FixedMutantProcessDetectionStatusResolver;
 use Infection\Tests\Fixtures\Process\DummyMutantProcess;
 use Infection\Tests\Mutant\MutantBuilder;
-use Infection\Tests\Mutant\MutantExecutionResultBuilder;
+use Infection\Tests\Process\MutantProcessBuilder;
 use function iterator_count;
 use function iterator_to_array;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use function Pipeline\take;
 use ReflectionClass;
 use Symfony\Component\Process\Exception\ProcessTimedOutException;
 use Symfony\Component\Process\Process;
@@ -65,6 +68,122 @@ use Symfony\Component\Process\Process;
 final class ParallelProcessRunnerTest extends TestCase
 {
     private const int SIMULATED_TIME_MICROSECONDS = 1_000;
+
+    public function test_it_finishes_each_dry_run_process_before_yielding_the_container(): void
+    {
+        $clock = new TimeSpy(100.0);
+        $mutant = MutantBuilder::withCompleteTestData()->build();
+        $resolver = new MagoMutantDetectionStatusResolver();
+        $firstProcess = new DryRunProcess(['check-first'], cwd: __FILE__);
+        $secondProcess = new DryRunProcess(['check-second'], cwd: __FILE__);
+        $first = new MutantProcess($firstProcess, $mutant, 'Mago', $resolver, includeErrorOutput: true);
+        $second = new MutantProcess($secondProcess, $mutant, 'Mago', $resolver, includeErrorOutput: true);
+        $container = MutantProcessContainer::from($mutant, static fn (): MutantProcess => $first)
+            ->append(static function () use ($clock, $second): MutantProcess {
+                $clock->sleep(1);
+
+                return $second;
+            })
+        ;
+        $queue = new ProcessQueue($clock);
+        $runner = new ParallelProcessRunner(1, 0, $clock, $queue);
+
+        $completed = take($runner->run([$container]))->toList();
+        $clock->sleep(10);
+
+        $this->assertSame([$container], $completed);
+        $this->assertSame($second, $container->getCurrent());
+        $this->assertSame(100.0, $first->getFinishedAt());
+        $this->assertSame(101.0, $second->getFinishedAt());
+        $this->assertTrue($firstProcess->isTerminated());
+        $this->assertTrue($secondProcess->isTerminated());
+
+        $result = $container->getMutantExecutionResult();
+
+        $this->assertSame(0.0, $result->getEvaluationTimeExcludingQueueTimeInSeconds());
+        $this->assertSame(1.0, $result->getEvaluationTimeIncludingQueueTimeInSeconds());
+        $this->assertSame([$first, $second], $result->getEvaluationHistory());
+    }
+
+    #[DataProvider('timedEvaluationProvider')]
+    public function test_it_measures_the_whole_evaluation_including_queue_and_follow_up_waits(?DetectionStatus $followUpStatus): void
+    {
+        $clock = new TimeSpy(100.0);
+
+        $firstStatus = $followUpStatus === null
+            ? DetectionStatus::KILLED_BY_TESTS
+            : DetectionStatus::ESCAPED;
+        $first = $this->createTimedProcess($clock, 'PHPUnit', $firstStatus, 2.0);
+
+        $container = MutantProcessContainer::from(
+            MutantBuilder::withMinimalTestData()->build(),
+            static function () use ($clock, $first): MutantProcess {
+                $clock->sleep(1);
+
+                return $first;
+            },
+        );
+
+        if ($followUpStatus !== null) {
+            $container->append(function () use ($clock, $followUpStatus): MutantProcess {
+                // Follow-up preparation counts only when queue time is included.
+                $clock->sleep(1);
+
+                return $this->createTimedProcess($clock, 'PHPStan', $followUpStatus, 0.5);
+            });
+        }
+
+        $input = (
+            /**
+             * @return Generator<MutantProcessContainer>
+             */
+            static function () use ($container, $clock): Generator {
+                yield $container;
+
+                // Advancing the stream prepares more work while this container waits in the queue.
+                $clock->sleep(3);
+            }
+        )();
+        $queue = new ProcessQueue($clock);
+        $runner = new ParallelProcessRunner(1, 0, $clock, $queue);
+
+        $finished = take($runner->run($input))->toList();
+        $clock->sleep(10);
+
+        $result = $container->getMutantExecutionResult();
+
+        $expectedStatus = $followUpStatus ?? $firstStatus;
+        $expectedTimeExcludingQueueTime = $followUpStatus === null
+            ? 2.0
+            : 2.5;
+        $expectedTimeIncludingQueueTime = $followUpStatus === null
+            ? 6.0
+            : 7.5;
+
+        $this->assertSame([$container], $finished);
+        $this->assertSame($expectedStatus, $result->getDetectionStatus());
+        $this->assertSame(
+            $expectedTimeExcludingQueueTime,
+            $result->getEvaluationTimeExcludingQueueTimeInSeconds(),
+        );
+        $this->assertSame(
+            $expectedTimeIncludingQueueTime,
+            $result->getEvaluationTimeIncludingQueueTimeInSeconds(),
+        );
+    }
+
+    public static function timedEvaluationProvider(): iterable
+    {
+        yield 'single attempt' => [null];
+
+        yield 'follow-up escapes' => [DetectionStatus::ESCAPED];
+
+        yield 'follow-up kills' => [DetectionStatus::KILLED_BY_STATIC_ANALYSIS];
+
+        yield 'follow-up errors' => [DetectionStatus::ERROR];
+
+        yield 'follow-up times out' => [DetectionStatus::TIMED_OUT];
+    }
 
     public function test_it_does_nothing_when_no_process_is_given(): void
     {
@@ -88,7 +207,7 @@ final class ParallelProcessRunnerTest extends TestCase
             }
         })();
 
-        $runner = new ParallelProcessRunner($threadsCount, 0, new TimeSpy());
+        $runner = new ParallelProcessRunner($threadsCount, 0, new TimeSpy(1.0));
 
         $executedProcesses = $runner->run($processes);
 
@@ -103,7 +222,7 @@ final class ParallelProcessRunnerTest extends TestCase
             }
         })();
 
-        $runner = new ParallelProcessRunner(4, 0, new TimeSpy());
+        $runner = new ParallelProcessRunner(4, 0, new TimeSpy(1.0));
 
         $runner->run($processes);
 
@@ -119,7 +238,7 @@ final class ParallelProcessRunnerTest extends TestCase
             yield $this->createMutantProcessContainerWithNextMutantProcess($threadCount);
         })();
 
-        $runner = new ParallelProcessRunner($threadCount, 0, new TimeSpy());
+        $runner = new ParallelProcessRunner($threadCount, 0, new TimeSpy(1.0));
 
         $runner->run($processes);
 
@@ -384,7 +503,7 @@ final class ParallelProcessRunnerTest extends TestCase
 
     public function test_it_frees_finished_processes_after_a_running_one(): void
     {
-        $runner = new ParallelProcessRunner(2, 0, new TimeSpy());
+        $runner = new ParallelProcessRunner(2, 0, new TimeSpy(1.0));
 
         $reflection = new ReflectionClass($runner);
 
@@ -422,7 +541,7 @@ final class ParallelProcessRunnerTest extends TestCase
     public function test_mark_as_finished_method_call_removal_mutation(): void
     {
         // This test kills the MethodCallRemoval mutation
-        // Original: $mutantProcess->markAsFinished();
+        // Original: $mutantProcess->markAsFinished($this->clock->microtime());
         // Mutated: (empty)
 
         $runner = new ParallelProcessRunner(1, 0, new TimeSpy());
@@ -476,7 +595,7 @@ final class ParallelProcessRunnerTest extends TestCase
         // Mutated: while (false)
 
         $runner = $this->getMockBuilder(ParallelProcessRunner::class)
-            ->setConstructorArgs([2, 0, new TimeSpy(), new ProcessQueue()])
+            ->setConstructorArgs([2, 0, new TimeSpy(1.0), new ProcessQueue()])
             ->onlyMethods(['hasProcessesThatCouldBeFreed'])
             ->getMock()
         ;
@@ -504,11 +623,14 @@ final class ParallelProcessRunnerTest extends TestCase
             $mutantProcess = new DummyMutantProcess(
                 $process,
                 MutantBuilder::withMinimalTestData()->build(),
-                $this->createStub(MutantExecutionResultFactory::class),
+                new FixedMutantProcessDetectionStatusResolver(DetectionStatus::KILLED_BY_TESTS),
                 false,
             );
 
-            $processes[] = new MutantProcessContainer($mutantProcess, []);
+            $processes[] = MutantProcessContainer::from(
+                MutantBuilder::withMinimalTestData()->build(),
+                static fn (): MutantProcess => $mutantProcess,
+            );
         }
 
         // Run the processes - the while loop should execute because hasProcessesThatCouldBeFreed returns true
@@ -536,7 +658,7 @@ final class ParallelProcessRunnerTest extends TestCase
         ;
 
         $runner = $this->getMockBuilder(ParallelProcessRunner::class)
-            ->setConstructorArgs([2, 0, new TimeSpy(), $queueMock])
+            ->setConstructorArgs([2, 0, new TimeSpy(1.0), $queueMock])
             ->onlyMethods(['hasProcessesThatCouldBeFreed', 'sleepRemaining'])
             ->getMock()
         ;
@@ -570,11 +692,14 @@ final class ParallelProcessRunnerTest extends TestCase
             $mutantProcess = new DummyMutantProcess(
                 $process,
                 MutantBuilder::withMinimalTestData()->build(),
-                $this->createStub(MutantExecutionResultFactory::class),
+                new FixedMutantProcessDetectionStatusResolver(DetectionStatus::KILLED_BY_TESTS),
                 false,
             );
 
-            $processes[] = new MutantProcessContainer($mutantProcess, []);
+            $processes[] = MutantProcessContainer::from(
+                MutantBuilder::withMinimalTestData()->build(),
+                static fn (): MutantProcess => $mutantProcess,
+            );
         }
 
         // Setup queue mock to return the processes
@@ -586,6 +711,250 @@ final class ParallelProcessRunnerTest extends TestCase
 
         // Run the processes - sleepRemaining should be called with the enqueueFrom return value
         iterator_count($runner->run($processes));
+    }
+
+    public function test_it_yields_once_after_running_each_process_in_order(): void
+    {
+        $mutant = MutantBuilder::withCompleteTestData()->build();
+
+        $firstAttempt = $this->createAttempt($mutant, 'PHPUnit', DetectionStatus::ESCAPED);
+        $lastAttempt = $this->createAttempt($mutant, 'Mago', DetectionStatus::KILLED_BY_STATIC_ANALYSIS);
+
+        $evaluation = MutantProcessContainer::from($mutant, static fn (): MutantProcess => $firstAttempt)
+            ->append(static fn (): MutantProcess => $lastAttempt)
+        ;
+
+        $clock = new TimeSpy(1.0);
+        $queue = new ProcessQueue($clock);
+        $runner = new ParallelProcessRunner(1, 0, $clock, $queue);
+
+        $completedEvaluations = take($runner->run([$evaluation]))->toList();
+
+        $this->assertSame([$evaluation], $completedEvaluations);
+
+        $completedEvaluation = $completedEvaluations[0];
+
+        $this->assertSame([$firstAttempt, $lastAttempt], $completedEvaluation->getMutantExecutionResult()->getEvaluationHistory());
+        $this->assertSame(DetectionStatus::KILLED_BY_STATIC_ANALYSIS, $completedEvaluation->getMutantExecutionResult()->getDetectionStatus());
+    }
+
+    public function test_it_times_repeated_evaluators_and_preserves_the_final_status(): void
+    {
+        $clock = new TimeSpy(100.0);
+        $mutant = MutantBuilder::withMinimalTestData()->build();
+
+        $calls = 0;
+        $evaluate = function () use ($clock, &$calls): MutantProcess {
+            ++$calls;
+
+            $clock->usleep(250_000);
+
+            $status = $calls === 1
+                ? DetectionStatus::ESCAPED
+                : DetectionStatus::ERROR;
+            $wallTimeInSeconds = $calls === 1
+                ? 2.0
+                : 0.5;
+
+            return $this->createTimedProcess($clock, 'Evaluator', $status, $wallTimeInSeconds);
+        };
+
+        $evaluation = MutantProcessContainer::from($mutant, $evaluate)
+            ->append($evaluate)
+        ;
+        $queue = new ProcessQueue($clock);
+
+        $runner = new ParallelProcessRunner(1, 0, $clock, $queue);
+
+        $finished = take($runner->run([$evaluation]))->toList();
+
+        $result = $evaluation->getMutantExecutionResult();
+        $history = $result->getEvaluationHistory();
+
+        $this->assertSame([$evaluation], $finished);
+        $this->assertSame(2, $calls);
+        $this->assertCount(2, $history);
+        $this->assertNotSame($history[0], $history[1]);
+        $this->assertSame(DetectionStatus::ERROR, $result->getDetectionStatus());
+        $this->assertSame(2.5, $result->getEvaluationTimeExcludingQueueTimeInSeconds());
+        $this->assertSame(3.0, $result->getEvaluationTimeIncludingQueueTimeInSeconds());
+        $this->assertSame($result, $evaluation->getMutantExecutionResult());
+    }
+
+    public function test_it_times_nested_containers_without_losing_their_follow_ups(): void
+    {
+        $clock = new TimeSpy(0.0);
+        $mutant = MutantBuilder::withMinimalTestData()->build();
+
+        $firstProcess = $this->createTimedProcess(
+            $clock,
+            'First process',
+            DetectionStatus::ESCAPED,
+            0.25,
+        );
+        $thirdProcess = $this->createTimedProcess(
+            $clock,
+            'Third process',
+            DetectionStatus::ESCAPED,
+            0.25,
+        );
+        $first = MutantProcessContainer::from(
+            $mutant,
+            static function () use ($clock, $firstProcess): MutantProcess {
+                $clock->sleep(1);
+
+                return $firstProcess;
+            },
+        )
+            ->append(function () use ($clock): MutantProcess {
+                $clock->usleep(500_000);
+
+                return $this->createTimedProcess(
+                    $clock,
+                    'Nested follow-up',
+                    DetectionStatus::ESCAPED,
+                    2.0,
+                );
+            })
+        ;
+
+        $second = MutantProcessContainer::from(
+            $mutant,
+            static function () use ($clock, $thirdProcess): MutantProcess {
+                $clock->usleep(250_000);
+
+                return $thirdProcess;
+            },
+        );
+
+        $third = MutantProcessContainer::from(
+            $mutant,
+            fn (): MutantProcess => $this->createTimedProcess($clock, 'Last process', DetectionStatus::KILLED_BY_STATIC_ANALYSIS, 0.5),
+        );
+
+        $nested = MutantProcessContainer::from($mutant, static fn (): MutantProcessContainer => $second)
+            ->append(static fn (): MutantProcessContainer => $third)
+        ;
+
+        $combined = MutantProcessContainer::from($mutant, static fn (): MutantProcessContainer => $first)
+            ->append(static fn (): MutantProcessContainer => $nested)
+        ;
+
+        $queue = new ProcessQueue($clock);
+        $runner = new ParallelProcessRunner(1, 0, $clock, $queue);
+
+        $finished = take($runner->run([$combined]))->toList();
+
+        $clock->sleep(10);
+
+        $result = $combined->getMutantExecutionResult();
+        $history = $result->getEvaluationHistory();
+
+        $this->assertSame([$combined], $finished);
+        $this->assertCount(4, $history);
+        $this->assertSame($firstProcess, $history[0]);
+        $this->assertSame('Nested follow-up', $history[1]->getTestFrameworkName());
+        $this->assertSame($thirdProcess, $history[2]);
+        $this->assertSame('Last process', $history[3]->getTestFrameworkName());
+        $this->assertSame(DetectionStatus::KILLED_BY_STATIC_ANALYSIS, $result->getDetectionStatus());
+        $this->assertSame(3.0, $result->getEvaluationTimeExcludingQueueTimeInSeconds());
+        $this->assertSame(4.75, $result->getEvaluationTimeIncludingQueueTimeInSeconds());
+        $this->assertSame($result, $combined->getMutantExecutionResult());
+    }
+
+    public function test_it_includes_time_a_requeued_follow_up_spends_waiting_behind_another_mutant(): void
+    {
+        $clock = new TimeSpy(100.0);
+        $mutant = MutantBuilder::withMinimalTestData()->build();
+
+        $evaluation = MutantProcessContainer::from(
+            $mutant,
+            fn (): MutantProcess => $this->createTimedProcess($clock, 'Tests', DetectionStatus::ESCAPED, 2.0),
+        )
+            ->append(function () use ($clock): MutantProcess {
+                $clock->sleep(1);
+
+                return $this->createTimedProcess($clock, 'Analysis', DetectionStatus::ERROR, 0.5);
+            })
+        ;
+
+        $competitor = MutantProcessContainer::from(
+            $mutant,
+            fn (): MutantProcess => $this->createTimedProcess($clock, 'Other mutant', DetectionStatus::KILLED_BY_TESTS, 4.0),
+        );
+
+        $queue = new ProcessQueue($clock);
+        $runner = new ParallelProcessRunner(1, 0, $clock, $queue);
+
+        $finished = take($runner->run([$evaluation, $competitor]))->toList();
+        $result = $evaluation->getMutantExecutionResult();
+
+        $this->assertSame([$competitor, $evaluation], $finished);
+        $this->assertSame(2.5, $result->getEvaluationTimeExcludingQueueTimeInSeconds());
+        $this->assertSame(7.5, $result->getEvaluationTimeIncludingQueueTimeInSeconds());
+        $this->assertSame(DetectionStatus::ERROR, $result->getDetectionStatus());
+    }
+
+    private function createAttempt(Mutant $mutant, string $framework, DetectionStatus $status): MutantProcess
+    {
+        return new MutantProcess(
+            $this->createProcessThatFinishesImmediately(1),
+            $mutant,
+            $framework,
+            new FixedMutantProcessDetectionStatusResolver($status),
+            includeErrorOutput: false,
+        );
+    }
+
+    private function createTimedProcess(
+        TimeSpy $clock,
+        string $evaluator,
+        DetectionStatus $status,
+        float $wallTimeInSeconds,
+    ): MutantProcess {
+        $process = $this->createMock(Process::class);
+        $startedAt = 0.0;
+        $process
+            ->expects($this->once())
+            ->method('start')
+            ->with(null, ['INFECTION' => '1', 'TEST_TOKEN' => 1])
+            ->willReturnCallback(static function () use ($clock, &$startedAt): void {
+                $startedAt = $clock->microtime();
+            })
+        ;
+        $process
+            ->method('getStartTime')
+            ->willReturnCallback(static function () use (&$startedAt): float {
+                return $startedAt;
+            })
+        ;
+        $process
+            ->expects($this->never())
+            ->method('checkTimeout')
+        ;
+        $process
+            ->expects($this->once())
+            ->method('isRunning')
+            ->willReturnCallback(static function () use ($clock, $wallTimeInSeconds): bool {
+                $clock->setTime($clock->microtime() + $wallTimeInSeconds);
+
+                return false;
+            })
+        ;
+        $resolver = $this->createMock(MutantProcessDetectionStatusResolver::class);
+        $resolver
+            ->expects($this->once())
+            ->method('resolve')
+            ->willReturn($status)
+        ;
+
+        return new MutantProcess(
+            $process,
+            MutantBuilder::withMinimalTestData()->build(),
+            $evaluator,
+            $resolver,
+            includeErrorOutput: false,
+        );
     }
 
     private function runWithAllKindsOfProcesses(int $threadCount): void
@@ -600,7 +969,7 @@ final class ParallelProcessRunnerTest extends TestCase
             }
         })();
 
-        $runner = new ParallelProcessRunner($threadCount, 0, new TimeSpy());
+        $runner = new ParallelProcessRunner($threadCount, 0, new TimeSpy(1.0));
 
         $executedProcesses = $runner->run($processes);
 
@@ -609,120 +978,87 @@ final class ParallelProcessRunnerTest extends TestCase
 
     private function createMutantProcessContainer(int $threadIndex): MutantProcessContainer
     {
-        $processMock = $this->createMock(Process::class);
-        $processMock
+        $process = $this->createProcessThatFinishesImmediately($threadIndex);
+
+        return $this->createDummyMutantProcessContainer($process);
+    }
+
+    private function createProcessThatFinishesImmediately(int $threadIndex): Process
+    {
+        $process = $this->createMock(Process::class);
+        $process
             ->expects($this->once())
             ->method('start')
-            ->with(null, [
-                'INFECTION' => '1',
-                'TEST_TOKEN' => $threadIndex,
-            ])
+            ->with(
+                null,
+                [
+                    'INFECTION' => '1',
+                    'TEST_TOKEN' => $threadIndex,
+                ],
+            )
         ;
-        $processMock
+        $process
             ->expects($this->never())
             ->method('checkTimeout')
         ;
-        $processMock
+        $process
             ->expects($this->once())
             ->method('isRunning')
             ->willReturn(false)
         ;
 
-        return $this->createDummyMutantProcessContainer($processMock);
+        return $process;
     }
 
     private function createDummyMutantProcessContainer(Process $processMock): MutantProcessContainer
     {
-        return new MutantProcessContainer(
-            new DummyMutantProcess(
+        return MutantProcessContainer::from(
+            MutantBuilder::withMinimalTestData()->build(),
+            static fn (): MutantProcess => new DummyMutantProcess(
                 $processMock,
                 MutantBuilder::withMinimalTestData()->build(),
-                $this->createStub(MutantExecutionResultFactory::class),
+                new FixedMutantProcessDetectionStatusResolver(DetectionStatus::KILLED_BY_TESTS),
                 false,
             ),
-            [],
         );
     }
 
     private function createMutantProcessContainerWithNextMutantProcess(int $threadCount): MutantProcessContainer
     {
-        $phpUnitProcessMock = $this->createMock(Process::class);
-        $phpUnitProcessMock
+        $phpUnitProcessMock = $this->createProcessThatFinishesImmediately(1);
+
+        $nextThreadIndex = $threadCount === 0
+            ? 1
+            : (1 % $threadCount) + 1;
+        $nextProcessMock = $this->createProcessThatFinishesImmediately($nextThreadIndex);
+
+        $resolver = $this->createMock(MutantProcessDetectionStatusResolver::class);
+
+        $resolver
             ->expects($this->once())
-            ->method('start')
-            ->with(null, [
-                'INFECTION' => '1',
-                'TEST_TOKEN' => 1,
-            ])
-        ;
-        $phpUnitProcessMock
-            ->expects($this->never())
-            ->method('checkTimeout')
-        ;
-        $phpUnitProcessMock
-            ->expects($this->once())
-            ->method('isRunning')
-            ->willReturn(false)
+            ->method('resolve')
+            ->willReturn(DetectionStatus::ESCAPED)
         ;
 
-        $nextProcessMock = $this->createMock(Process::class);
-        $nextProcessMock
-            ->expects($this->once())
-            ->method('start')
-            ->with(null, [
-                'INFECTION' => '1',
-                'TEST_TOKEN' => $threadCount === 0 ? 1 : (1 % $threadCount) + 1,
-            ])
-        ;
-        $nextProcessMock
-            ->expects($this->never())
-            ->method('checkTimeout')
-        ;
-        $nextProcessMock
-            ->expects($this->once())
-            ->method('isRunning')
-            ->willReturn(false)
+        $mutant = MutantBuilder::withMinimalTestData()->build();
+        $nextMutantProcessBuilder = MutantProcessBuilder::withMinimalTestData()
+            ->withProcess($nextProcessMock)
+            ->withMutant($mutant)
+            ->withDetectionStatusResolver(new FixedMutantProcessDetectionStatusResolver(DetectionStatus::KILLED_BY_TESTS))
+            ->withTestFrameworkName('Evaluator')
         ;
 
-        $mutantExecutionResult = MutantExecutionResultBuilder::withMinimalTestData()
-            ->withDetectionStatus(DetectionStatus::ESCAPED)
-            ->build()
-        ;
-
-        $mutantExecutionResultFactoryMock = $this->createMock(MutantExecutionResultFactory::class);
-
-        $mutantExecutionResultFactoryMock
-            ->expects($this->once())
-            ->method('createFromProcess')
-            ->willReturn($mutantExecutionResult)
-        ;
-
-        return new MutantProcessContainer(
-            new DummyMutantProcess(
+        return MutantProcessContainer::from(
+            $mutant,
+            static fn (): MutantProcess => new DummyMutantProcess(
                 $phpUnitProcessMock,
-                MutantBuilder::withMinimalTestData()->build(),
-                $mutantExecutionResultFactoryMock,
+                $mutant,
+                $resolver,
                 false,
             ),
-            [
-                new readonly class($this->createStub(MutantExecutionResultFactory::class), $nextProcessMock) implements LazyMutantProcessFactory {
-                    public function __construct(
-                        private MutantExecutionResultFactory $mutantExecutionResultFactory,
-                        private Process $nextProcessMock,
-                    ) {
-                    }
-
-                    public function create(Mutant $mutant): MutantProcess
-                    {
-                        return new MutantProcess(
-                            $this->nextProcessMock,
-                            $mutant,
-                            $this->mutantExecutionResultFactory,
-                        );
-                    }
-                },
-            ],
-        );
+        )
+            ->append($nextMutantProcessBuilder->build(...))
+        ;
     }
 
     private function createTimeOutMutantProcessContainer(): MutantProcessContainer
@@ -744,14 +1080,14 @@ final class ParallelProcessRunnerTest extends TestCase
             ->willReturnOnConsecutiveCalls(true, false)
         ;
 
-        return new MutantProcessContainer(
-            new DummyMutantProcess(
+        return MutantProcessContainer::from(
+            MutantBuilder::withMinimalTestData()->build(),
+            static fn (): MutantProcess => new DummyMutantProcess(
                 $processMock,
                 MutantBuilder::withMinimalTestData()->build(),
-                $this->createStub(MutantExecutionResultFactory::class),
+                new FixedMutantProcessDetectionStatusResolver(DetectionStatus::KILLED_BY_TESTS),
                 true,
             ),
-            [],
         );
     }
 }

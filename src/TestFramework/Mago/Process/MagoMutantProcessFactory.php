@@ -37,12 +37,11 @@ namespace Infection\TestFramework\Mago\Process;
 
 use function array_merge;
 use Infection\Mutant\Mutant;
-use Infection\Mutant\MutantExecutionResultFactory;
 use Infection\Process\Factory\LazyMutantProcessFactory;
 use Infection\Process\MutantProcess;
 use Infection\TestFramework\Common\CommandLineBuilder;
-use Infection\TestFramework\Contracts\ShellCommandRunner;
-use Symfony\Component\Process\Process;
+use Infection\TestFramework\Common\Process\ProcessFactory;
+use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
 
 /**
  * @internal
@@ -53,7 +52,8 @@ final readonly class MagoMutantProcessFactory implements LazyMutantProcessFactor
      * @param list<string> $staticAnalysisToolOptions
      */
     public function __construct(
-        private MutantExecutionResultFactory $mutantExecutionResultFactory,
+        private ProcessFactory $processFactory,
+        private MutantProcessDetectionStatusResolver $detectionStatusResolver,
         private string $staticAnalysisToolExecutable,
         private CommandLineBuilder $commandLineBuilder,
         private float $timeout,
@@ -63,19 +63,20 @@ final readonly class MagoMutantProcessFactory implements LazyMutantProcessFactor
 
     public function create(Mutant $mutant): MutantProcess
     {
-        $process = new Process(
+        $process = $this->processFactory->create(
             command: $this->getMutantCommandLine(
                 $mutant->getFilePath(),
                 $mutant->getMutation()->getOriginalFilePath(),
             ),
-            env: ['SHELL_VERBOSITY' => ShellCommandRunner::DEFAULT_SHELL_VERBOSITY],
             timeout: $this->timeout,
         );
 
         return new MutantProcess(
             $process,
             $mutant,
-            $this->mutantExecutionResultFactory,
+            'Mago',
+            $this->detectionStatusResolver,
+            includeErrorOutput: true,
         );
     }
 

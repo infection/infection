@@ -43,8 +43,6 @@ use Infection\Mutator\Mutator;
 use function is_numeric;
 use function is_string;
 use PhpParser\Node;
-use PhpParser\Node\Expr;
-use PhpParser\Node\Expr\CallLike;
 use ReflectionClassConstant;
 use ReflectionConstant;
 use ReflectionException;
@@ -67,15 +65,15 @@ abstract class AbstractIdenticalComparison implements Mutator
      */
     private static array $reflectionCache = [];
 
-    protected function isSameTypeIdenticalComparison(Expr\BinaryOp\Equal|Expr\BinaryOp\Identical $comparison): bool
+    protected function isSameTypeIdenticalComparison(Node\Expr\BinaryOp\Equal|Node\Expr\BinaryOp\Identical $comparison): bool
     {
         if ($this->isComparisonAgainstNonEmptyNonNumericString($comparison)) {
             return true;
         }
 
         if (
-            $comparison->left instanceof Expr\FuncCall
-            && $comparison->right instanceof Expr\FuncCall
+            $comparison->left instanceof Node\Expr\FuncCall
+            && $comparison->right instanceof Node\Expr\FuncCall
             && $this->isSameTypeFuncCall($comparison->left, $comparison->right)
         ) {
             return true;
@@ -83,15 +81,15 @@ abstract class AbstractIdenticalComparison implements Mutator
 
         if (
             (
-                $comparison->left instanceof Expr\FuncCall
-                || $comparison->left instanceof Expr\StaticCall
-                || $comparison->left instanceof Expr\ConstFetch
+                $comparison->left instanceof Node\Expr\FuncCall
+                || $comparison->left instanceof Node\Expr\StaticCall
+                || $comparison->left instanceof Node\Expr\ConstFetch
             )
             && (
                 $comparison->right instanceof Node\Scalar
-                || $comparison->right instanceof Expr\ConstFetch
-                || $comparison->right instanceof Expr\ClassConstFetch
-                || $comparison->right instanceof Expr\Array_
+                || $comparison->right instanceof Node\Expr\ConstFetch
+                || $comparison->right instanceof Node\Expr\ClassConstFetch
+                || $comparison->right instanceof Node\Expr\Array_
             )
             && $this->isSameTypeFuncCall($comparison->left, $comparison->right)
         ) {
@@ -99,19 +97,19 @@ abstract class AbstractIdenticalComparison implements Mutator
         }
 
         return (
-            $comparison->right instanceof Expr\FuncCall
-            || $comparison->right instanceof Expr\StaticCall
-            || $comparison->right instanceof Expr\ConstFetch
+            $comparison->right instanceof Node\Expr\FuncCall
+            || $comparison->right instanceof Node\Expr\StaticCall
+            || $comparison->right instanceof Node\Expr\ConstFetch
         )
             && ($comparison->left instanceof Node\Scalar
-            || $comparison->left instanceof Expr\ConstFetch
-            || $comparison->left instanceof Expr\ClassConstFetch
-            || $comparison->left instanceof Expr\Array_
+            || $comparison->left instanceof Node\Expr\ConstFetch
+            || $comparison->left instanceof Node\Expr\ClassConstFetch
+            || $comparison->left instanceof Node\Expr\Array_
             )
             && $this->isSameTypeFuncCall($comparison->right, $comparison->left);
     }
 
-    private function isSameTypeFuncCall(Expr\FuncCall|Expr\StaticCall|Expr\ConstFetch $call, Node\Scalar|Expr\ConstFetch|Expr\ClassConstFetch|Expr\FuncCall|Expr\Array_ $expr): bool
+    private function isSameTypeFuncCall(Node\Expr\FuncCall|Node\Expr\StaticCall|Node\Expr\ConstFetch $call, Node\Scalar|Node\Expr\ConstFetch|Node\Expr\ClassConstFetch|Node\Expr\FuncCall|Node\Expr\Array_ $expr): bool
     {
         $narrowed = $this->getNarrowedReturnType($call, $expr);
 
@@ -131,7 +129,7 @@ abstract class AbstractIdenticalComparison implements Mutator
             return $narrowed === 'float';
         }
 
-        if ($expr instanceof Expr\ConstFetch) {
+        if ($expr instanceof Node\Expr\ConstFetch) {
             if (in_array($expr->name->toString(), ['true', 'false'], true)) {
                 return $narrowed === 'bool';
             }
@@ -148,7 +146,7 @@ abstract class AbstractIdenticalComparison implements Mutator
         }
 
         if (
-            $expr instanceof Expr\ClassConstFetch
+            $expr instanceof Node\Expr\ClassConstFetch
             && $expr->class instanceof Node\Name
             && $expr->name instanceof Node\Identifier
         ) {
@@ -163,11 +161,11 @@ abstract class AbstractIdenticalComparison implements Mutator
             return $constType !== null && $constType === $narrowed;
         }
 
-        if ($expr instanceof Expr\Array_ && $expr->items === []) {
+        if ($expr instanceof Node\Expr\Array_ && $expr->items === []) {
             return $narrowed === 'array';
         }
 
-        if ($expr instanceof Expr\FuncCall) {
+        if ($expr instanceof Node\Expr\FuncCall) {
             $exprReturnType = $this->getReturnType($expr);
 
             if (!$exprReturnType instanceof ReflectionNamedType) {
@@ -181,11 +179,11 @@ abstract class AbstractIdenticalComparison implements Mutator
     }
 
     private function getNarrowedReturnType(
-        CallLike|Expr\ConstFetch $call,
-        Node\Scalar|Expr\ConstFetch|Expr\ClassConstFetch|Expr\FuncCall|Expr\Array_ $expr,
+        Node\Expr\CallLike|Node\Expr\ConstFetch $call,
+        Node\Scalar|Node\Expr\ConstFetch|Node\Expr\ClassConstFetch|Node\Expr\FuncCall|Node\Expr\Array_ $expr,
     ): ?string {
         if (
-            $call instanceof Expr\ConstFetch
+            $call instanceof Node\Expr\ConstFetch
         ) {
             $value = $this->getGlobalConstantValue($call->name);
 
@@ -205,9 +203,9 @@ abstract class AbstractIdenticalComparison implements Mutator
         return $this->narrowReturnType($returnType, $expr);
     }
 
-    private function getReturnType(CallLike $call): ?ReflectionType
+    private function getReturnType(Node\Expr\CallLike $call): ?ReflectionType
     {
-        if ($call instanceof Expr\FuncCall) {
+        if ($call instanceof Node\Expr\FuncCall) {
             if (!$call->name instanceof Node\Name) {
                 return null;
             }
@@ -217,7 +215,7 @@ abstract class AbstractIdenticalComparison implements Mutator
         }
 
         if (
-            $call instanceof Expr\StaticCall
+            $call instanceof Node\Expr\StaticCall
             && $call->class instanceof Node\Name
             && $call->name instanceof Node\Identifier
         ) {
@@ -311,7 +309,7 @@ abstract class AbstractIdenticalComparison implements Mutator
         return null;
     }
 
-    private function narrowReturnType(ReflectionType $returnType, Node\Scalar|Expr\ConstFetch|Expr\ClassConstFetch|Expr\FuncCall|Expr\Array_ $expr): ?string
+    private function narrowReturnType(ReflectionType $returnType, Node\Scalar|Node\Expr\ConstFetch|Node\Expr\ClassConstFetch|Node\Expr\FuncCall|Node\Expr\Array_ $expr): ?string
     {
         if ($returnType instanceof ReflectionNamedType) {
             return $returnType->getName();
@@ -326,10 +324,6 @@ abstract class AbstractIdenticalComparison implements Mutator
                 || $expr instanceof Node\Scalar\Float_
             ) {
                 $exprValue = $expr->value;
-            } elseif ($expr instanceof Expr\ConstFetch && $expr->name->toString() === 'true') {
-                $exprValue = true;
-            } elseif ($expr instanceof Expr\ConstFetch && $expr->name->toString() === 'false') {
-                $exprValue = false;
             } else {
                 return null; // cannot narrow down the type
             }
@@ -358,13 +352,13 @@ abstract class AbstractIdenticalComparison implements Mutator
         return null;
     }
 
-    private function isComparisonAgainstNonEmptyNonNumericString(Expr\BinaryOp\Equal|Expr\BinaryOp\Identical $comparison): bool
+    private function isComparisonAgainstNonEmptyNonNumericString(Node\Expr\BinaryOp\Equal|Node\Expr\BinaryOp\Identical $comparison): bool
     {
         return $this->isNonEmptyNonNumericStringExpr($comparison->left)
             || $this->isNonEmptyNonNumericStringExpr($comparison->right);
     }
 
-    private function isNonEmptyNonNumericStringExpr(Expr $expr): bool
+    private function isNonEmptyNonNumericStringExpr(Node\Expr $expr): bool
     {
         // you can't type juggle any expression type into a non-numeric&non-empty string
         // see https://github.com/phpstan/phpstan/issues/13120
@@ -373,14 +367,14 @@ abstract class AbstractIdenticalComparison implements Mutator
             return $expr->value !== '' && !is_numeric($expr->value);
         }
 
-        if ($expr instanceof Expr\ConstFetch) {
+        if ($expr instanceof Node\Expr\ConstFetch) {
             $constValue = $this->getGlobalConstantValue($expr->name);
 
             return is_string($constValue) && $constValue !== '' && !is_numeric($constValue);
         }
 
         if (
-            $expr instanceof Expr\ClassConstFetch
+            $expr instanceof Node\Expr\ClassConstFetch
             && $expr->class instanceof Node\Name
             && $expr->name instanceof Node\Identifier
         ) {

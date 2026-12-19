@@ -37,8 +37,6 @@ namespace Infection\Metrics;
 
 use Infection\Mutant\DetectionStatus;
 use Infection\Mutant\MutantExecutionResult;
-use function is_nan;
-use Pipeline\Helper\RunningVariance;
 use function sprintf;
 use Webmozart\Assert\Assert;
 
@@ -56,10 +54,6 @@ class MetricsCalculator implements Collector
 
     private ?Calculator $calculator = null;
 
-    private readonly RunningVariance $testRuntimesVariance;
-
-    private readonly RunningVariance $staticAnalysisRuntimesVariance;
-
     public function __construct(
         private readonly int $roundingPrecision,
         private readonly bool $timeoutsAsEscaped = false,
@@ -67,9 +61,6 @@ class MetricsCalculator implements Collector
         foreach (DetectionStatus::cases() as $status) {
             $this->countByStatus[$status->value] = 0;
         }
-
-        $this->testRuntimesVariance = new RunningVariance();
-        $this->staticAnalysisRuntimesVariance = new RunningVariance();
     }
 
     public function collect(MutantExecutionResult ...$executionResults): void
@@ -93,14 +84,6 @@ class MetricsCalculator implements Collector
 
             ++$this->totalMutantsCount;
             ++$this->countByStatus[$detectionStatus->value];
-
-            if ($detectionStatus === DetectionStatus::KILLED_BY_TESTS) {
-                $this->testRuntimesVariance->observe($executionResult->getProcessRuntime());
-            }
-
-            if ($detectionStatus === DetectionStatus::KILLED_BY_STATIC_ANALYSIS) {
-                $this->staticAnalysisRuntimesVariance->observe($executionResult->getProcessRuntime());
-            }
         }
     }
 
@@ -188,43 +171,8 @@ class MetricsCalculator implements Collector
         return $this->getCalculator()->getCoveredCodeMutationScoreIndicator();
     }
 
-    public function getTestsMinimumRuntime(): float
-    {
-        return self::foldToZero($this->testRuntimesVariance->getMin());
-    }
-
-    public function getTestsAverageRuntime(): float
-    {
-        return self::foldToZero($this->testRuntimesVariance->getMean());
-    }
-
-    public function getTestsMaximumRuntime(): float
-    {
-        return self::foldToZero($this->testRuntimesVariance->getMax());
-    }
-
-    public function getStaticAnalysisMinimumRuntime(): float
-    {
-        return self::foldToZero($this->staticAnalysisRuntimesVariance->getMin());
-    }
-
-    public function getStaticAnalysisAverageRuntime(): float
-    {
-        return self::foldToZero($this->staticAnalysisRuntimesVariance->getMean());
-    }
-
-    public function getStaticAnalysisMaximumRuntime(): float
-    {
-        return self::foldToZero($this->staticAnalysisRuntimesVariance->getMax());
-    }
-
     private function getCalculator(): Calculator
     {
         return $this->calculator ??= Calculator::fromMetrics($this, $this->timeoutsAsEscaped);
-    }
-
-    private static function foldToZero(float $value): float
-    {
-        return is_nan($value) ? 0.0 : $value;
     }
 }

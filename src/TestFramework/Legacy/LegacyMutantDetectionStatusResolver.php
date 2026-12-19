@@ -33,22 +33,48 @@
 
 declare(strict_types=1);
 
-namespace Infection\Process\Runner;
+namespace Infection\TestFramework\Legacy;
+
+use Infection\AbstractTestFramework\SyntaxErrorAware;
+use Infection\AbstractTestFramework\TestFrameworkAdapter;
+use Infection\Mutant\DetectionStatus;
+use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
+use Override;
 
 /**
  * @internal
  */
-final class DryProcessRunner implements ProcessRunner
+final readonly class LegacyMutantDetectionStatusResolver implements MutantProcessDetectionStatusResolver
 {
-    public function run(iterable $processContainers): iterable
+    private const int PROCESS_MIN_ERROR_CODE = 100;
+
+    public function __construct(private TestFrameworkAdapter $adapter)
     {
-        foreach ($processContainers as $processContainer) {
-            yield $processContainer;
-        }
     }
 
-    public function stop(): void
+    #[Override]
+    public function resolve(string $stdout, ?int $exitCode, bool $timedOut): DetectionStatus
     {
-        // not applicable for DryRunner
+        if ($timedOut) {
+            return DetectionStatus::TIMED_OUT;
+        }
+
+        if ($exitCode !== null && $exitCode > self::PROCESS_MIN_ERROR_CODE) {
+            return DetectionStatus::ERROR;
+        }
+
+        if ($exitCode === 0 && $this->adapter->testsPass($stdout)) {
+            return DetectionStatus::ESCAPED;
+        }
+
+        if (!$this->adapter instanceof SyntaxErrorAware) {
+            return DetectionStatus::KILLED_BY_TESTS;
+        }
+
+        if ($this->adapter->isSyntaxError($stdout)) {
+            return DetectionStatus::SYNTAX_ERROR;
+        }
+
+        return DetectionStatus::KILLED_BY_TESTS;
     }
 }

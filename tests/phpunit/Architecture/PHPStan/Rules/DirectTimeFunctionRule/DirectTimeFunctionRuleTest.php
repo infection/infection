@@ -33,34 +33,43 @@
 
 declare(strict_types=1);
 
-namespace Infection\Tests\Process\Factory;
+namespace Infection\Tests\Architecture\PHPStan\Rules;
 
-use Infection\Process\Factory\TestFrameworkMutantProcessFactory;
-use Infection\Process\MutantProcess;
-use Infection\Process\MutantProcessContainer;
-use Infection\TestFramework\Contracts\TestFramework;
-use Infection\Tests\Mutant\MutantBuilder;
+use Override;
+use PHPStan\Testing\RuleTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\TestCase;
 
-#[CoversClass(TestFrameworkMutantProcessFactory::class)]
-final class TestFrameworkMutantProcessFactoryTest extends TestCase
+/**
+ * @extends RuleTestCase<DirectTimeFunctionRule>
+ */
+#[CoversClass(DirectTimeFunctionRule::class)]
+final class DirectTimeFunctionRuleTest extends RuleTestCase
 {
-    public function test_it_creates_the_framework_process_for_the_mutant(): void
+    public function test_it_reports_time_function_calls_in_source_code(): void
     {
-        $mutant = MutantBuilder::withMinimalTestData()->build();
-        $process = $this->createStub(MutantProcess::class);
+        $this->analyse(
+            files: [__DIR__ . '/Fixtures/Source/time-functions.php.fixture'],
+            expectedErrors: [
+                ['Inject a clock instead of using time().', 10],
+                ['Inject a clock instead of using microtime().', 11],
+                ['Inject a clock instead of using hrtime().', 12],
+                ['Inject a clock instead of using usleep().', 13],
+                ['Inject a clock instead of using Safe\\date_create().', 14],
+            ],
+        );
+    }
 
-        $testFramework = $this->createMock(TestFramework::class);
-        $testFramework
-            ->expects($this->once())
-            ->method('test')
-            ->with($mutant)
-            ->willReturn(new MutantProcessContainer($process, []))
-        ;
+    public function test_it_ignores_calls_outside_source_code(): void
+    {
+        $this->analyse(
+            files: [__DIR__ . '/Fixtures/SourceOutside/time-functions.php.fixture'],
+            expectedErrors: [],
+        );
+    }
 
-        $factory = new TestFrameworkMutantProcessFactory($testFramework);
-
-        $this->assertSame($process, $factory->create($mutant));
+    #[Override]
+    protected function getRule(): DirectTimeFunctionRule
+    {
+        return new DirectTimeFunctionRule(__DIR__ . '/Fixtures/Source', self::createReflectionProvider());
     }
 }

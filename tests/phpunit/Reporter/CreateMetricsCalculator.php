@@ -40,12 +40,23 @@ use Infection\Metrics\Collector;
 use Infection\Metrics\MetricsCalculator;
 use Infection\Metrics\ResultsCollector;
 use Infection\Mutant\DetectionStatus;
+use Infection\Mutant\Mutant;
 use Infection\Mutant\MutantExecutionResult;
 use Infection\Mutator\Loop\For_;
 use Infection\Mutator\Regex\PregQuote;
+use Infection\Process\MutantProcess;
 use Infection\Testing\MutatorName;
+use Infection\Testing\TestFramework\Debug\FixedMutantProcessDetectionStatusResolver;
+use Infection\Tests\Mutant\MutantBuilder;
+use Infection\Tests\Mutation\MutationBuilder;
+use Infection\Tests\Process\MutantProcessBuilder;
 use function Later\now;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Process\Process;
 
+/**
+ * @phpstan-require-extends TestCase
+ */
 trait CreateMetricsCalculator
 {
     private static string $originalFilePrefix = '';
@@ -66,6 +77,81 @@ trait CreateMetricsCalculator
         self::feedCollector($collector);
 
         return $collector;
+    }
+
+    private static function createEvaluationHistoryResultsCollector(
+        bool $withTestAttempt = true,
+        DetectionStatus $status = DetectionStatus::ESCAPED,
+    ): ResultsCollector {
+        $mutation = MutationBuilder::withMinimalTestData()
+            ->withHash('abc123def456')
+            ->build()
+        ;
+
+        $mutant = MutantBuilder::withMinimalTestData()
+            ->withMutation($mutation)
+            ->withDiff('mutant diff')
+            ->build()
+        ;
+
+        $history = [];
+
+        if ($withTestAttempt) {
+            $history[] = self::createCompletedReporterProcess(
+                $mutant,
+                "\r\nPHPUnit \r\n",
+                'vendor/bin/phpunit',
+                "\nPHPUnit output \r\nnext line \n",
+                startedAt: 0.5,
+                finishedAt: 1.2506,
+            );
+        }
+
+        $history[] = self::createCompletedReporterProcess(
+            $mutant,
+            'PHPStan',
+            'vendor/bin/phpstan',
+            'PHPStan output',
+            startedAt: 1.5,
+            finishedAt: 1.9996,
+            status: $status,
+        );
+
+        $collector = new ResultsCollector();
+        $collector->collect(
+            MutantExecutionResult::createFromEvaluation($mutant, $status, $history, scheduledAt: 0.0),
+        );
+
+        return $collector;
+    }
+
+    private static function createCompletedReporterProcess(
+        Mutant $mutant,
+        string $framework,
+        string $command,
+        string $output,
+        float $startedAt,
+        float $finishedAt,
+        DetectionStatus $status = DetectionStatus::ESCAPED,
+    ): MutantProcess {
+        $process = self::createConfiguredStub(
+            Process::class,
+            [
+                'getCommandLine' => $command,
+                'getOutput' => $output,
+                'getStartTime' => $startedAt,
+            ],
+        );
+        $attempt = MutantProcessBuilder::withMinimalTestData()
+            ->withMutant($mutant)
+            ->withProcess($process)
+            ->withTestFrameworkName($framework)
+            ->withDetectionStatusResolver(new FixedMutantProcessDetectionStatusResolver($status))
+            ->build()
+        ;
+        $attempt->markAsFinished($finishedAt);
+
+        return $attempt;
     }
 
     private static function feedCollector(Collector $collector): void
@@ -212,7 +298,8 @@ trait CreateMetricsCalculator
             '<?php $a = 1;',
             now('<?php $a = 2;'),
             [],
-            0.0,
+            [],
+            evaluationTimeIncludingQueueTime: null,
         );
     }
 

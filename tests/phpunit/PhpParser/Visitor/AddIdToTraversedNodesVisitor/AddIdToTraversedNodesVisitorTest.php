@@ -37,10 +37,7 @@ namespace Infection\Tests\PhpParser\Visitor\AddIdToTraversedNodesVisitor;
 
 use Infection\PhpParser\Visitor\AddIdToTraversedNodesVisitor\AddIdToTraversedNodesVisitor;
 use Infection\Tests\PhpParser\Visitor\VisitorTestCase\VisitorTestCase;
-use PhpParser\Node\Expr\Assign;
-use PhpParser\Node\Expr\Variable;
-use PhpParser\Node\Scalar\String_;
-use PhpParser\Node\Stmt\Expression;
+use PhpParser\Node;
 use PhpParser\NodeTraverser;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -203,22 +200,22 @@ final class AddIdToTraversedNodesVisitorTest extends VisitorTestCase
         $this->assertCount(2, $nodes);
 
         $expr1 = $nodes[0];
-        $this->assertInstanceOf(Expression::class, $expr1);
+        $this->assertInstanceOf(Node\Stmt\Expression::class, $expr1);
         $assign1 = $expr1->expr;
-        $this->assertInstanceOf(Assign::class, $assign1);
+        $this->assertInstanceOf(Node\Expr\Assign::class, $assign1);
         $var1 = $assign1->var;
-        $this->assertInstanceOf(Variable::class, $var1);
+        $this->assertInstanceOf(Node\Expr\Variable::class, $var1);
         $aString = $assign1->expr;
-        $this->assertInstanceOf(String_::class, $aString);
+        $this->assertInstanceOf(Node\Scalar\String_::class, $aString);
 
         $expr2 = $nodes[1];
-        $this->assertInstanceOf(Expression::class, $expr2);
+        $this->assertInstanceOf(Node\Stmt\Expression::class, $expr2);
         $assign2 = $expr2->expr;
-        $this->assertInstanceOf(Assign::class, $assign2);
+        $this->assertInstanceOf(Node\Expr\Assign::class, $assign2);
         $var2 = $assign2->var;
-        $this->assertInstanceOf(Variable::class, $var2);
+        $this->assertInstanceOf(Node\Expr\Variable::class, $var2);
         $bString = $assign2->expr;
-        $this->assertInstanceOf(String_::class, $bString);
+        $this->assertInstanceOf(Node\Scalar\String_::class, $bString);
 
         $expected = [
             0 => $expr1,

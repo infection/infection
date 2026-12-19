@@ -1982,6 +1982,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
             'mb_strstr',
             'mb_strtolower',
             'mb_strtoupper',
+            'mb_str_split',
             'mb_substr_count',
             'mb_substr',
             'mb_convert_case',
@@ -2041,6 +2042,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
                                 "mb_strstr": false,
                                 "mb_strtolower": false,
                                 "mb_strtoupper": false,
+                                "mb_str_split": false,
                                 "mb_substr_count": false,
                                 "mb_substr": false,
                                 "mb_convert_case": false
@@ -2070,6 +2072,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
                             'mb_strstr' => false,
                             'mb_strtolower' => false,
                             'mb_strtoupper' => false,
+                            'mb_str_split' => false,
                             'mb_substr_count' => false,
                             'mb_substr' => false,
                             'mb_convert_case' => false,
@@ -2380,6 +2383,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
                                 "mb_strstr": false,
                                 "mb_strtolower": false,
                                 "mb_strtoupper": false,
+                                "mb_str_split": false,
                                 "mb_substr_count": false,
                                 "mb_substr": false,
                                 "mb_convert_case": false
@@ -2417,6 +2421,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
                                 "mb_strstr": false,
                                 "mb_strtolower": false,
                                 "mb_strtoupper": false,
+                                "mb_str_split": false,
                                 "mb_substr_count": false,
                                 "mb_substr": false,
                                 "mb_convert_case": false
@@ -2618,6 +2623,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
                             'mb_strstr' => false,
                             'mb_strtolower' => false,
                             'mb_strtoupper' => false,
+                            'mb_str_split' => false,
                             'mb_substr_count' => false,
                             'mb_substr' => false,
                             'mb_convert_case' => false,

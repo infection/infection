@@ -12,6 +12,18 @@ services:
             sourceDirectory: %currentWorkingDirectory%/src
         tags:
             - phpstan.rules.rule
+    directTimeFunctionRule:
+        class: Infection\Tests\Architecture\PHPStan\Rules\DirectTimeFunctionRule
+        arguments:
+            sourceDirectory: %currentWorkingDirectory%/src
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Infection\Tests\Architecture\PHPStan\Rules\DirectTimeFunctionCallableRule
+        arguments:
+            directTimeFunctionRule: @directTimeFunctionRule
+        tags:
+            - phpstan.rules.rule
     -
         class: Infection\Tests\Architecture\PHPStan\ResultCache\PHPatArchitectureResultCacheMetaExtension
         tags:
@@ -85,6 +97,14 @@ services:
         tags:
             - phpat.test
     -
+        class: Infection\Tests\Architecture\PHPat\ProcessFactoryTest
+        tags:
+            - phpat.test
+    -
+        class: Infection\Tests\Architecture\PHPat\SourceCodeShouldUseAClockTest
+        tags:
+            - phpat.test
+    -
         class: Infection\Tests\Architecture\PHPat\StaticOrConstOnlyClassesShouldNotBeInstantiableTest
         tags:
             - phpat.test
@@ -145,10 +165,6 @@ parameters:
         -
             message: '#Return type \((void|mixed)\) of method .*(Visitor|Traverser).* should be compatible with return type .* of method PhpParser\\Node.*#'
             path: ../tests/*
-        -
-            message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertTrue\(\) with true will always evaluate to true\.$#'
-            count: 1
-            path: ../tests/phpunit/Process/Runner/DryProcessRunnerTest.php
 
         # These tests launch PHP subprocesses through OriginalPhpProcess and
         # SymfonyProcessShellCommandRunner, which the I/O rule does not detect.

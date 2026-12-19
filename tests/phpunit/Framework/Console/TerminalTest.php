@@ -33,32 +33,44 @@
 
 declare(strict_types=1);
 
-namespace Infection\Tests\Process\Runner;
+namespace Infection\Tests\Framework\Console;
 
-use Infection\Process\MutantProcessContainer;
-use Infection\Process\Runner\DryProcessRunner;
+use Infection\Framework\Console\Terminal;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Console\Terminal as SymfonyTerminal;
 
-#[CoversClass(DryProcessRunner::class)]
-final class DryProcessRunnerTest extends TestCase
+#[CoversClass(Terminal::class)]
+final class TerminalTest extends TestCase
 {
-    public function test_it_can_iterate_over_the_processes(): void
+    #[DataProvider('widthProvider')]
+    public function test_it_memoizes_the_width(int $reportedWidth, int $expectedWidth): void
     {
-        $called = false;
+        $symfonyTerminal = $this->createMock(SymfonyTerminal::class);
+        $symfonyTerminal
+            ->expects($this->once())
+            ->method('getWidth')
+            ->willReturn($reportedWidth)
+        ;
 
-        $processes = (function () use (&$called): iterable {
-            yield $this->createStub(MutantProcessContainer::class);
+        $terminal = new Terminal($symfonyTerminal);
 
-            $called = true;
+        $expected = [$expectedWidth, $expectedWidth];
+        $actual = [
+            $terminal->getWidth(),
+            $terminal->getWidth(),
+        ];
 
-            yield $this->createStub(MutantProcessContainer::class);
-        })();
+        $this->assertSame($expected, $actual);
+    }
 
-        foreach ((new DryProcessRunner())->run($processes) as $item) {
-            // just trigger a generator
-        }
+    public static function widthProvider(): iterable
+    {
+        yield 'positive width' => [80, 80];
 
-        $this->assertTrue($called);
+        yield 'zero width' => [0, 1];
+
+        yield 'negative width' => [-10, 1];
     }
 }

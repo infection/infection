@@ -59,6 +59,23 @@ $eventsByName = array_combine(
     $events,
 );
 
-if ($eventsByName['MutantProcessWasFinished']['data']['executionResult']['detectionStatus'] !== 'killed by tests') {
+$executionResult = $eventsByName['MutantProcessWasFinished']['data']['executionResult'];
+
+if ($executionResult['detectionStatus'] !== 'killed by tests') {
     throw new RuntimeException('The trace must record that PHPUnit killed the mutant.');
+}
+
+$timeExcludingQueueTime = $executionResult['evaluationTimeExcludingQueueTimeInSeconds'];
+$timeIncludingQueueTime = $executionResult['evaluationTimeIncludingQueueTimeInSeconds'];
+
+if (!is_numeric($timeExcludingQueueTime)
+    || $timeExcludingQueueTime < 0
+) {
+    throw new RuntimeException('The trace must record a non-negative evaluation time excluding queue time.');
+}
+
+if (!is_numeric($timeIncludingQueueTime)
+    || $timeIncludingQueueTime < $timeExcludingQueueTime
+) {
+    throw new RuntimeException('Including queue time must not reduce the evaluation time.');
 }

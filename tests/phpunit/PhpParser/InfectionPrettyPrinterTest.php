@@ -36,7 +36,7 @@ declare(strict_types=1);
 namespace Infection\Tests\PhpParser;
 
 use Infection\PhpParser\InfectionPrettyPrinter;
-use PhpParser\Node\Scalar\String_;
+use PhpParser\Node;
 use PhpParser\NodeFinder;
 use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\CloningVisitor;
@@ -44,6 +44,7 @@ use PhpParser\ParserFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Webmozart\Assert\Assert;
 
 #[CoversClass(InfectionPrettyPrinter::class)]
 final class InfectionPrettyPrinterTest extends TestCase
@@ -110,7 +111,7 @@ final class InfectionPrettyPrinterTest extends TestCase
         $this->assertNotNull($originalStatements);
 
         $statements = (new NodeTraverser(new CloningVisitor()))->traverse($originalStatements);
-        $string = (new NodeFinder())->findFirstInstanceOf($statements, String_::class);
+        $string = (new NodeFinder())->findFirstInstanceOf($statements, Node\Scalar\String_::class);
         $this->assertNotNull($string);
         $string->value = $mutatedValue;
 
@@ -121,5 +122,189 @@ final class InfectionPrettyPrinterTest extends TestCase
         );
 
         $this->assertSame("<?php\n\n{$expectedCode}\n", $printedCode);
+    }
+
+    /**
+     * @param callable(Node\Expr): Node\Expr $mutate
+     */
+    #[DataProvider('mutatedExpressionProvider')]
+    public function test_it_keeps_the_parentheses_of_operands(
+        string $code,
+        callable $mutate,
+        string $expectedCode,
+    ): void {
+        $parser = (new ParserFactory())->createForHostVersion();
+
+        $originalStatements = $parser->parse("<?php\n\n{$code};\n");
+        Assert::notNull($originalStatements);
+
+        $statements = (new NodeTraverser(new CloningVisitor()))->traverse($originalStatements);
+        Assert::isInstanceOf($statements[0], Node\Stmt\Expression::class);
+        $statements[0]->expr = $mutate($statements[0]->expr);
+
+        $printedCode = (new InfectionPrettyPrinter())->printFormatPreserving(
+            $statements,
+            $originalStatements,
+            $parser->getTokens(),
+        );
+
+        $this->assertSame("<?php\n\n{$expectedCode};\n", $printedCode);
+    }
+
+    /**
+     * @return iterable<string, array{string, callable(Node\Expr): Node\Expr, string}>
+     */
+    public static function mutatedExpressionProvider(): iterable
+    {
+        $toNotIdentical = static function (Node\Expr $node): Node\Expr {
+            Assert::isInstanceOf($node, Node\Expr\BinaryOp::class);
+
+            return new Node\Expr\BinaryOp\NotIdentical($node->left, $node->right);
+        };
+
+        yield 'operands with the same precedence' => [
+            '(null === $a) === (null  ===  $b)',
+            $toNotIdentical,
+            '(null === $a) !== (null  ===  $b)',
+        ];
+
+        yield 'operands with lower precedence' => [
+            '($a  && $b) === ($c ?? $d)',
+            $toNotIdentical,
+            '($a  && $b) !== ($c ?? $d)',
+        ];
+
+        yield 'assignment on the left-hand side' => [
+            '($row = $result->fetch()) === false',
+            $toNotIdentical,
+            '($row = $result->fetch()) !== false',
+        ];
+
+        yield 'assignment on the right-hand side' => [
+            'false === ($row = $result->fetch())',
+            $toNotIdentical,
+            'false !== $row = $result->fetch()',
+        ];
+
+        yield 'operands with higher precedence' => [
+            '$a  +  1 === (int)  $b',
+            $toNotIdentical,
+            '$a  +  1 !== (int)  $b',
+        ];
+
+        yield 'operands which are not operators' => [
+            '($a) === ($b->foo())',
+            $toNotIdentical,
+            '$a !== $b->foo()',
+        ];
+
+        yield 'ternary and instanceof' => [
+            '($a ? 1  :  2) === (!$b instanceof  Foo)',
+            $toNotIdentical,
+            '($a ? 1  :  2) !== !$b instanceof  Foo',
+        ];
+
+        yield 'ternary on the right-hand side' => [
+            '$a === ($b ? 1  :  2)',
+            $toNotIdentical,
+            '$a !== ($b ? 1  :  2)',
+        ];
+
+        yield 'instanceof on the right-hand side' => [
+            '$a * ($b instanceof  Foo)',
+            static function (Node\Expr $node): Node\Expr {
+                Assert::isInstanceOf($node, Node\Expr\BinaryOp::class);
+
+                return new Node\Expr\BinaryOp\Pow($node->left, $node->right);
+            },
+            '$a ** ($b instanceof  Foo)',
+        ];
+
+        yield 'new operand' => [
+            '($a && $b) === $c',
+            static function (Node\Expr $node): Node\Expr {
+                Assert::isInstanceOf($node, Node\Expr\BinaryOp::class);
+                Assert::isInstanceOf($node->left, Node\Expr\BinaryOp::class);
+
+                return new Node\Expr\BinaryOp\Identical(
+                    new Node\Expr\BinaryOp\BooleanOr($node->left->left, $node->left->right),
+                    $node->right,
+                );
+            },
+            '($a || $b) === $c',
+        ];
+
+        yield 'operand without parentheses in the original source' => [
+            '$a || $b  ||  $c',
+            static function (Node\Expr $node): Node\Expr {
+                Assert::isInstanceOf($node, Node\Expr\BinaryOp::class);
+
+                return new Node\Expr\BinaryOp\BooleanAnd($node->left, $node->right);
+            },
+            '$a || $b && $c',
+        ];
+
+        yield 'left associative operator' => [
+            '$a - ($b  -  $c)',
+            static function (Node\Expr $node): Node\Expr {
+                Assert::isInstanceOf($node, Node\Expr\BinaryOp::class);
+
+                return new Node\Expr\BinaryOp\Plus($node->left, $node->right);
+            },
+            '$a + ($b  -  $c)',
+        ];
+
+        yield 'operand which was a call argument' => [
+            'foo($a  ||  $b) && $c',
+            static function (Node\Expr $node): Node\Expr {
+                Assert::isInstanceOf($node, Node\Expr\BinaryOp::class);
+                Assert::isInstanceOf($node->left, Node\Expr\FuncCall::class);
+
+                return new Node\Expr\BinaryOp\BooleanAnd($node->left->getArgs()[0]->value, $node->right);
+            },
+            '($a  ||  $b) && $c',
+        ];
+
+        yield 'operand which cannot be copied from the original source' => [
+            '(include  "a.php") === false',
+            static function (Node\Expr $node): Node\Expr {
+                Assert::isInstanceOf($node, Node\Expr\BinaryOp::class);
+                Assert::isInstanceOf($node->left, Node\Expr\Include_::class);
+                $node->left->type = Node\Expr\Include_::TYPE_REQUIRE;
+
+                return new Node\Expr\BinaryOp\NotIdentical($node->left, $node->right);
+            },
+            '(require "a.php") !== false',
+        ];
+    }
+
+    public function test_it_closes_the_php_tag_before_the_inline_html_of_a_new_parent(): void
+    {
+        $parser = (new ParserFactory())->createForHostVersion();
+
+        $originalStatements = $parser->parse('<?php if ($a) { ?>foo<?php }');
+        Assert::notNull($originalStatements);
+
+        $statements = (new NodeTraverser(new CloningVisitor()))->traverse($originalStatements);
+        Assert::isInstanceOf($statements[0], Node\Stmt\If_::class);
+
+        $printedCode = (new InfectionPrettyPrinter())->printFormatPreserving(
+            [new Node\Stmt\While_($statements[0]->cond, $statements[0]->stmts)],
+            $originalStatements,
+            $parser->getTokens(),
+        );
+
+        $this->assertSame("<?php while (\$a) {\n    ?>foo<?php \n}", $printedCode);
+    }
+
+    public function test_it_does_not_add_parentheses_twice_without_the_original_tokens(): void
+    {
+        $parser = (new ParserFactory())->createForHostVersion();
+        $statements = $parser->parse('<?php ($a && $b) === $c;');
+        Assert::notNull($statements);
+
+        $statements = (new NodeTraverser(new CloningVisitor()))->traverse($statements);
+
+        $this->assertSame('($a && $b) === $c;', (new InfectionPrettyPrinter())->prettyPrint($statements));
     }
 }

@@ -2,4 +2,6 @@
 
 declare(strict_types=1);
 
-class_alias(Infection\Tests\Fixtures\Mutator\CustomMutator::class, 'CustomMutator');
+use Infection\Tests\Fixtures\Mutator\CustomMutator;
+
+class_alias(CustomMutator::class, 'CustomMutator');

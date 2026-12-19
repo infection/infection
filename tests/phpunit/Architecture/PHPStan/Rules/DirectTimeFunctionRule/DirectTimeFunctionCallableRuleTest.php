@@ -33,27 +33,47 @@
 
 declare(strict_types=1);
 
-namespace Infection\CI;
+namespace Infection\Tests\Architecture\PHPStan\Rules;
 
-use OndraM\CiDetector\Ci\CiInterface;
-use OndraM\CiDetector\CiDetector;
-use OndraM\CiDetector\Exception\CiNotDetectedException;
 use Override;
+use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
- * @internal
+ * @extends RuleTestCase<DirectTimeFunctionCallableRule>
  */
-final class NullCiDetector extends CiDetector
+#[CoversClass(DirectTimeFunctionCallableRule::class)]
+#[UsesClass(DirectTimeFunctionRule::class)]
+final class DirectTimeFunctionCallableRuleTest extends RuleTestCase
 {
-    #[Override]
-    public function isCiDetected(): bool
+    public function test_it_reports_first_class_time_function_callables_in_source_code(): void
     {
-        return false;
+        $this->analyse(
+            files: [__DIR__ . '/Fixtures/Source/time-functions.php.fixture'],
+            expectedErrors: [
+                ['Inject a clock instead of using usleep().', 15],
+                ['Inject a clock instead of using microtime().', 16],
+            ],
+        );
+    }
+
+    public function test_it_ignores_callables_outside_source_code(): void
+    {
+        $this->analyse(
+            files: [__DIR__ . '/Fixtures/SourceOutside/time-functions.php.fixture'],
+            expectedErrors: [],
+        );
     }
 
     #[Override]
-    public function detect(): CiInterface
+    protected function getRule(): DirectTimeFunctionCallableRule
     {
-        throw new CiNotDetectedException('No CI server detectable with this detector');
+        $functionRule = new DirectTimeFunctionRule(
+            __DIR__ . '/Fixtures/Source',
+            self::createReflectionProvider(),
+        );
+
+        return new DirectTimeFunctionCallableRule($functionRule);
     }
 }

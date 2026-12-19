@@ -70,6 +70,7 @@ use Infection\TestFramework\TestFrameworkTypes;
 use const PHP_SAPI;
 use Psr\Log\LoggerInterface;
 use function sprintf;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Filesystem\Path;
@@ -81,6 +82,7 @@ use Webmozart\Assert\Assert;
 /**
  * @internal
  */
+#[AsCommand(name: 'run', description: 'Runs the mutation testing.')]
 final class RunCommand extends BaseCommand
 {
     public const string OPTION_DOTS_PER_ROW = 'dots-per-row';
@@ -150,11 +152,6 @@ final class RunCommand extends BaseCommand
 
     protected function configure(): void
     {
-        $this
-            ->setName('run')
-            ->setDescription('Runs the mutation testing.')
-        ;
-
         PathsArgument::addArgument(
             $this,
             description: <<<'HELP'
@@ -199,7 +196,7 @@ final class RunCommand extends BaseCommand
                 self::OPTION_DOTS_PER_ROW,
                 null,
                 InputOption::VALUE_REQUIRED,
-                'Number of dots per row in the dot progress formatter. Use "max" to fit the terminal width.',
+                'Maximum number of dots per row in the dot progress formatter (default 50). Use "max" to fill the available width.',
                 Container::DEFAULT_DOTS_PER_ROW,
             )
             ->addOption(

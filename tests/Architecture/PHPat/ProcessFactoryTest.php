@@ -33,14 +33,46 @@
 
 declare(strict_types=1);
 
-namespace Infection\Mutant;
+namespace Infection\Tests\Architecture\PHPat;
 
-use Infection\Process\MutantProcess;
+use function implode;
+use Infection\Process\SymfonyProcessShellCommandRunner;
+use Infection\TestFramework\Common\Process\DryRunAwareProcessFactory;
+use Infection\Tests\Architecture\PHPat\Selector\ClassNamedAny;
+use Infection\Tests\Architecture\PHPat\Selector\InfectionSelector;
+use PHPat\Selector\Selector;
+use PHPat\Selector\SelectorInterface;
+use PHPat\Test\Builder\Rule;
+use PHPat\Test\PHPat;
+use function sprintf;
+use Symfony\Component\Process\Process;
 
-/**
- * @internal
- */
-interface MutantExecutionResultFactory
+final class ProcessFactoryTest
 {
-    public function createFromProcess(MutantProcess $mutantProcess): MutantExecutionResult;
+    private const array ALLOWED_PROCESS_FACTORIES = [
+        SymfonyProcessShellCommandRunner::class,
+        DryRunAwareProcessFactory::class,
+    ];
+
+    public function testOnlyProcessFactoriesConstructProcesses(): Rule
+    {
+        return PHPat::rule()
+            ->classes(InfectionSelector::sourceCode())
+            ->excluding(self::processFactories())
+            ->shouldNot()
+            ->construct()
+            ->classes(Selector::classname(Process::class))
+            ->because(
+                sprintf(
+                    'Use the process factories (%s) so subprocess settings and mutant dry-run behavior are applied consistently.',
+                    implode(', ', self::ALLOWED_PROCESS_FACTORIES),
+                ),
+            )
+        ;
+    }
+
+    private static function processFactories(): SelectorInterface
+    {
+        return new ClassNamedAny(self::ALLOWED_PROCESS_FACTORIES);
+    }
 }

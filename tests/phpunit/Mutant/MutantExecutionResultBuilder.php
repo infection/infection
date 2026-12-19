@@ -39,7 +39,10 @@ use Infection\AbstractTestFramework\Coverage\TestLocation;
 use Infection\Mutant\DetectionStatus;
 use Infection\Mutant\MutantExecutionResult;
 use Infection\Mutator\Loop\For_;
+use Infection\Process\MutantProcess;
 use Infection\Testing\MutatorName;
+use Infection\Tests\Process\DryRunProcessBuilder;
+use Infection\Tests\Process\MutantProcessBuilder;
 use function is_string;
 use Later\Interfaces\Deferred;
 use function Later\now;
@@ -50,6 +53,7 @@ final class MutantExecutionResultBuilder
      * @param Deferred<string> $mutantDiff
      * @param Deferred<string> $mutatedCode
      * @param TestLocation[] $tests
+     * @param list<MutantProcess> $evaluationHistory
      */
     private function __construct(
         private string $processCommandLine,
@@ -65,7 +69,7 @@ final class MutantExecutionResultBuilder
         private string $originalCode,
         private Deferred $mutatedCode,
         private array $tests,
-        private float $processRuntime,
+        private array $evaluationHistory,
     ) {
     }
 
@@ -85,7 +89,7 @@ final class MutantExecutionResultBuilder
             $result->getOriginalCode(),
             now($result->getMutatedCode()),
             $result->getTests(),
-            $result->getProcessRuntime(),
+            $result->getEvaluationHistory(),
         );
     }
 
@@ -119,85 +123,39 @@ final class MutantExecutionResultBuilder
                     PHP,
             ),
             tests: [],
-            processRuntime: 0.123,
+            evaluationHistory: [],
         );
     }
 
     public static function withCompleteTestData(): self
     {
+        $processBuilder = MutantProcessBuilder::withCompleteTestData();
+        $firstProcess = $processBuilder->build();
+        $lastProcess = $processBuilder
+            ->withProcess(DryRunProcessBuilder::withCompleteTestData()->build())
+            ->build()
+        ;
+        $firstProcess->markAsFinished(1.0);
+        $lastProcess->markAsFinished(2.0);
+
+        $mutant = $lastProcess->getMutant();
+        $mutation = $mutant->getMutation();
+
         return new self(
-            processCommandLine: 'vendor/bin/phpunit --configuration phpunit.xml --filter FooTest',
-            processOutput: <<<'STDOUT'
-                PHPUnit 11.0.0 by Sebastian Bergmann
-
-                Time: 00:00.123, Memory: 16.00 MB
-
-                FAILURES!
-                Tests: 2, Assertions: 5, Failures: 1.
-                STDOUT,
-            detectionStatus: DetectionStatus::KILLED_BY_TESTS,
-            mutantDiff: now(
-                <<<'PHP_DIFF'
-                    --- Original
-                    +++ Mutated
-                    @@ @@
-                    -        for ($i = 0; $i < 10; $i++) {
-                    -            echo $i;
-                    -        }
-                    +        // Mutated: removed for loop
-                    PHP_DIFF,
-            ),
-            mutantHash: 'abc123def456789',
-            mutatorClass: For_::class,
-            mutatorName: MutatorName::getName(For_::class),
-            originalFilePath: '/path/to/src/Foo.php',
-            originalStartingLine: 10,
-            originalEndingLine: 15,
-            originalCode: <<<'PHP'
-                <?php
-
-                namespace Acme;
-
-                class Foo
-                {
-                    public function bar(): void
-                    {
-                        for ($i = 0; $i < 10; $i++) {
-                            echo $i;
-                        }
-                    }
-                }
-
-                PHP,
-            mutatedCode: now(
-                <<<'PHP'
-                    <?php
-
-                    namespace Acme;
-
-                    class Foo
-                    {
-                        public function bar(): void
-                        {
-                            // Mutated: removed for loop
-                        }
-                    }
-
-                    PHP,
-            ),
-            tests: [
-                new TestLocation(
-                    'FooTest::test_it_can_do_something',
-                    '/path/to/tests/FooTest.php',
-                    0.123,
-                ),
-                new TestLocation(
-                    'FooTest::test_it_can_do_something_else',
-                    '/path/to/tests/FooTest.php',
-                    0.456,
-                ),
-            ],
-            processRuntime: 0.789,
+            processCommandLine: $lastProcess->getProcess()->getCommandLine(),
+            processOutput: $lastProcess->getResultOutput(),
+            detectionStatus: $lastProcess->getResult(),
+            mutantDiff: $mutant->getDiff(),
+            mutantHash: $mutation->getHash(),
+            mutatorClass: $mutation->getMutatorClass(),
+            mutatorName: $mutation->getMutatorName(),
+            originalFilePath: $mutation->getOriginalFilePath(),
+            originalStartingLine: $mutation->getOriginalStartingLine(),
+            originalEndingLine: $mutation->getOriginalEndingLine(),
+            originalCode: $mutant->getPrettyPrintedOriginalCode(),
+            mutatedCode: $mutant->getMutatedCode(),
+            tests: $mutant->getTests(),
+            evaluationHistory: [$firstProcess, $lastProcess],
         );
     }
 
@@ -316,10 +274,13 @@ final class MutantExecutionResultBuilder
         return $clone;
     }
 
-    public function withProcessRuntime(float $processRuntime): self
+    /**
+     * @param list<MutantProcess> $evaluationHistory
+     */
+    public function withEvaluationHistory(array $evaluationHistory): self
     {
         $clone = clone $this;
-        $clone->processRuntime = $processRuntime;
+        $clone->evaluationHistory = $evaluationHistory;
 
         return $clone;
     }
@@ -342,7 +303,8 @@ final class MutantExecutionResultBuilder
             $this->originalCode,
             $this->mutatedCode,
             $this->tests,
-            $this->processRuntime,
+            $this->evaluationHistory,
+            evaluationTimeIncludingQueueTime: null,
         );
     }
 }

@@ -41,11 +41,6 @@ use Infection\PhpParser\Visitor\LabelNodesAsEligibleVisitor;
 use Infection\PhpParser\Visitor\MarkTraversedNodesAsVisitedVisitor;
 use Infection\Tests\PhpParser\Visitor\VisitorTestCase\VisitorTestCase;
 use PhpParser\Node;
-use PhpParser\Node\Expr\Array_;
-use PhpParser\Node\Expr\ConstFetch;
-use PhpParser\Node\Stmt\Expression;
-use PhpParser\Node\Stmt\Nop;
-use PhpParser\Node\Stmt\Return_;
 use PhpParser\NodeFinder;
 use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\ParentConnectingVisitor;
@@ -1011,7 +1006,7 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                     }
                 }
                 PHP,
-            Expression::class,
+            Node\Stmt\Expression::class,
             [
                 [],
                 [],
@@ -1030,7 +1025,7 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                     }
                 }
                 PHP,
-            Expression::class,
+            Node\Stmt\Expression::class,
             [
                 [],
                 ['TrueValue'],
@@ -1047,7 +1042,7 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                     }
                 }
                 PHP,
-            Expression::class,
+            Node\Stmt\Expression::class,
             [
                 [],
             ],
@@ -1064,7 +1059,7 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                     }
                 }
                 PHP,
-            ConstFetch::class,
+            Node\Expr\ConstFetch::class,
             [
                 ['ArrayItemRemoval', 'FalseValue'],
                 ['ArrayItemRemoval', 'FalseValue'],
@@ -1093,7 +1088,7 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                     }
                 }
                 PHP,
-            Return_::class,
+            Node\Stmt\Return_::class,
             [
                 ['ArrayItemRemoval', 'FalseValue'],
                 ['ArrayItemRemoval'],
@@ -1117,7 +1112,7 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                     }
                 }
                 PHP,
-            Return_::class,
+            Node\Stmt\Return_::class,
             [
                 ['ArrayItemRemoval'],
                 ['ArrayItemRemoval'],
@@ -1140,7 +1135,7 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
 
         yield 'an array item annotation reaches its descendants without leaking to its sibling' => [
             $ignoredArrayItem,
-            ConstFetch::class,
+            Node\Expr\ConstFetch::class,
             [
                 ['FalseValue'],
                 [],
@@ -1149,7 +1144,7 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
 
         yield 'an array item annotation does not reach its parent array' => [
             $ignoredArrayItem,
-            Array_::class,
+            Node\Expr\Array_::class,
             [
                 [],
             ],
@@ -1170,7 +1165,7 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
 
         yield 'an array mutator name on an item still reaches its descendants' => [
             $arrayItemWithIgnoredArrayMutator,
-            ConstFetch::class,
+            Node\Expr\ConstFetch::class,
             [
                 ['ArrayItemRemoval'],
             ],
@@ -1178,7 +1173,7 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
 
         yield 'an array mutator name on an item does not reach the parent array' => [
             $arrayItemWithIgnoredArrayMutator,
-            Array_::class,
+            Node\Expr\Array_::class,
             [
                 [],
             ],
@@ -1195,7 +1190,7 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                     }
                 }
                 PHP,
-            ConstFetch::class,
+            Node\Expr\ConstFetch::class,
             [
                 ['ArrayItemRemoval', 'FalseValue', 'TrueValue'],
                 ['ArrayItemRemoval', 'FalseValue', 'TrueValue'],
@@ -1213,7 +1208,7 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                     }
                 }
                 PHP,
-            Return_::class,
+            Node\Stmt\Return_::class,
             [
                 ['ArrayItemRemoval', 'FalseValue', 'TrueValue'],
             ],
@@ -1230,7 +1225,7 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
                     }
                 }
                 PHP,
-            Return_::class,
+            Node\Stmt\Return_::class,
             [
                 ['ArrayItemRemoval', 'FalseValue', 'TrueValue'],
             ],
@@ -1239,7 +1234,7 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
 
     public function test_it_reads_ignored_mutators_from_a_node(): void
     {
-        $node = new Nop();
+        $node = new Node\Stmt\Nop();
 
         $this->assertSame(
             [],

@@ -41,7 +41,6 @@ use Closure;
 use DIContainer\Container as DIContainer;
 use function dirname;
 use Infection\CI\MemoizedCiDetector;
-use Infection\CI\NullCiDetector;
 use Infection\Configuration\Configuration;
 use Infection\Configuration\ConfigurationFactory;
 use Infection\Configuration\ProjectDirectoryProvider\ChainProjectDirectoryProvider;
@@ -93,6 +92,7 @@ use Infection\FileSystem\Locator\FileOrDirectoryNotFound;
 use Infection\FileSystem\Locator\RootsFileLocator;
 use Infection\FileSystem\Locator\RootsFileOrDirectoryLocator;
 use Infection\FileSystem\ProjectDirProvider;
+use Infection\Framework\Console\Terminal;
 use Infection\Git\CiAwareGit;
 use Infection\Git\CommandLineGit;
 use Infection\Git\Git;
@@ -126,8 +126,6 @@ use Infection\PhpParser\NodeDumper\NodeDumper;
 use Infection\PhpParser\NodeTraverserFactory;
 use Infection\Process\Factory\InitialTestsRunProcessFactory;
 use Infection\Process\Factory\MutantProcessContainerFactory;
-use Infection\Process\Factory\TestFrameworkMutantProcessFactory;
-use Infection\Process\Runner\DryProcessRunner;
 use Infection\Process\Runner\InitialTestsRunner;
 use Infection\Process\Runner\MutationTestingRunner;
 use Infection\Process\Runner\ParallelProcessRunner;
@@ -162,6 +160,8 @@ use Infection\StaticAnalysis\Config\StaticAnalysisConfigLocator;
 use Infection\StaticAnalysis\StaticAnalysisToolFactory;
 use Infection\TestFramework\AdapterInstallationDecider;
 use Infection\TestFramework\AdapterInstaller;
+use Infection\TestFramework\CombinedTestFramework;
+use Infection\TestFramework\Common\Process\DryRunAwareProcessFactory;
 use Infection\TestFramework\Config\TestFrameworkConfigLocator;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
 use Infection\TestFramework\Contracts\StaticAnalysisTestFramework;
@@ -581,23 +581,16 @@ final class Container extends DIContainer
                 $container->getConfiguration()->staticAnalysisTool,
                 $container->getConfiguration()->processTimeout,
             ),
-            MutantProcessContainerFactory::class => static function (self $container): MutantProcessContainerFactory {
-                $config = $container->getConfiguration();
-
-                $mutantProcessKillerFactories = [];
-
-                if ($config->isStaticAnalysisEnabled()) {
-                    $mutantProcessKillerFactories[] = new TestFrameworkMutantProcessFactory($container->getStaticAnalysisTestFramework());
-                }
-
-                $configuration = $container->getConfiguration();
-
-                return new MutantProcessContainerFactory(
-                    $configuration->processTimeout,
-                    $mutantProcessKillerFactories,
-                    $container->getConfiguration(),
-                );
-            },
+            CombinedTestFramework::class => static fn (self $container): CombinedTestFramework => new CombinedTestFramework(
+                $container->getTestFramework(),
+                $container->getConfiguration()->isStaticAnalysisEnabled()
+                    ? $container->getStaticAnalysisTestFramework()
+                    : null,
+            ),
+            MutantProcessContainerFactory::class => static fn (self $container): MutantProcessContainerFactory => new MutantProcessContainerFactory(
+                $container->getConfiguration()->processTimeout,
+                new DryRunAwareProcessFactory($container->getConfiguration()->isDryRun),
+            ),
             MutationGenerator::class => static function (self $container): MutationGenerator {
                 $config = $container->getConfiguration();
 
@@ -612,7 +605,7 @@ final class Container extends DIContainer
                 $configuration = $container->getConfiguration();
 
                 return new MutationTestingRunner(
-                    $container->getTestFramework(),
+                    $container->getCombinedTestFramework(),
                     $container->getMutantFactory(),
                     $container->getProcessRunner(),
                     $container->getEventDispatcher(),
@@ -627,6 +620,7 @@ final class Container extends DIContainer
                 );
             },
             MemoizedComposerExecutableFinder::class => static fn (): ComposerExecutableFinder => new MemoizedComposerExecutableFinder(new ConcreteComposerExecutableFinder()),
+            CiDetector::class => MemoizedCiDetector::class,
             ShellCommandRunner::class => SymfonyProcessShellCommandRunner::class,
             Git::class => static fn (self $container): Git => new CiAwareGit(
                 new CommandLineGit(
@@ -671,6 +665,7 @@ final class Container extends DIContainer
                 $container->getOutput(),
                 $container->get(TeamCity::class),
                 $container->getConfiguration()->configurationPathname,
+                $container->get(Terminal::class),
             ),
             ProjectDirectoryProvider::class => static fn (self $container): ProjectDirectoryProvider => new ChainProjectDirectoryProvider(
                 new EnvironmentVariableBasedProjectDirectoryProvider(
@@ -761,11 +756,6 @@ final class Container extends DIContainer
         }
 
         $clone->offsetSet(
-            CiDetector::class,
-            static fn (): CiDetector => $forceProgress ? new NullCiDetector() : new MemoizedCiDetector(),
-        );
-
-        $clone->offsetSet(
             LoggerInterface::class,
             static fn (): LoggerInterface => $logger,
         );
@@ -810,6 +800,7 @@ final class Container extends DIContainer
                 debug: $debug,
                 withUncovered: $withUncovered,
                 noProgress: $noProgress,
+                forceProgress: $forceProgress,
                 ignoreMsiWithNoMutations: $ignoreMsiWithNoMutations,
                 minMsi: $minMsi,
                 numberOfShownMutations: $numberOfShownMutations,
@@ -952,6 +943,11 @@ final class Container extends DIContainer
     public function getTestFramework(): TestFramework
     {
         return $this->get(TestFramework::class);
+    }
+
+    public function getCombinedTestFramework(): CombinedTestFramework
+    {
+        return $this->get(CombinedTestFramework::class);
     }
 
     public function getInitialTestRunProcessFactory(): InitialTestsRunProcessFactory
@@ -1228,11 +1224,7 @@ final class Container extends DIContainer
 
     private function getProcessRunner(): ProcessRunner
     {
-        $config = $this->getConfiguration();
-
-        return $config->isDryRun
-            ? $this->get(DryProcessRunner::class)
-            : $this->get(ParallelProcessRunner::class);
+        return $this->get(ParallelProcessRunner::class);
     }
 
     private function getMutantFactory(): MutantFactory

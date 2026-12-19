@@ -33,25 +33,59 @@
 
 declare(strict_types=1);
 
-namespace Infection\Process\Factory;
+namespace Infection\Tests\TestFramework\Mutant;
 
-use Infection\Mutant\Mutant;
-use Infection\Process\MutantProcess;
-use Infection\TestFramework\Contracts\TestFramework;
-use Override;
+use Infection\Mutant\DetectionStatus;
 
-/**
- * @internal
- */
-final readonly class TestFrameworkMutantProcessFactory implements LazyMutantProcessFactory
+final class DetectionStatusScenario
 {
-    public function __construct(private TestFramework $testFramework)
-    {
+    public function __construct(
+        public string $stdout,
+        public ?int $exitCode,
+        public bool $timedOut,
+        public DetectionStatus $expected,
+    ) {
     }
 
-    #[Override]
-    public function create(Mutant $mutant): MutantProcess
+    public static function withTestData(): self
     {
-        return $this->testFramework->test($mutant)->getCurrent();
+        return new self(
+            stdout: '',
+            exitCode: 0,
+            timedOut: false,
+            expected: DetectionStatus::ESCAPED,
+        );
+    }
+
+    public function withStdout(string $stdout): self
+    {
+        $clone = clone $this;
+        $clone->stdout = $stdout;
+
+        return $clone;
+    }
+
+    public function withExitCode(?int $exitCode): self
+    {
+        $clone = clone $this;
+        $clone->exitCode = $exitCode;
+
+        return $clone;
+    }
+
+    public function withTimedOut(bool $timedOut): self
+    {
+        $clone = clone $this;
+        $clone->timedOut = $timedOut;
+
+        return $clone;
+    }
+
+    public function withExpected(DetectionStatus $expected): self
+    {
+        $clone = clone $this;
+        $clone->expected = $expected;
+
+        return $clone;
     }
 }

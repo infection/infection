@@ -99,6 +99,16 @@ final class TestFrameworkExtraArgsTest extends TestCase
             ['--long-option=foo baranother'],
         ];
 
+        yield 'mixed quote styles, double quotes first' => [
+            '--long-option="foo bar"\'another\'',
+            ['--long-option=foo baranother'],
+        ];
+
+        yield 'quoted value following a quoted string' => [
+            '"foo"bar"baz"',
+            ['foobarbaz'],
+        ];
+
         yield 'escaped quotes' => [
             "--arg=\\\"'Jenny'\''s'\\\"",
             ['--arg="Jenny\'s"'],

@@ -60,6 +60,8 @@ use Webmozart\Assert\Assert;
 
 final class ConfigurationFactoryScenario
 {
+    public int $terminalWidth = 100;
+
     public CpuCoresCountProvider $cpuCoresCountProvider;
 
     /**
@@ -403,6 +405,7 @@ final class ConfigurationFactoryScenario
         bool $ciDetected,
         bool $noProgress,
         bool $expectedNoProgress,
+        bool $forceProgress = false,
     ): self {
         $previousExpected = $this->expected;
         Assert::isInstanceOf($previousExpected, Configuration::class);
@@ -411,7 +414,8 @@ final class ConfigurationFactoryScenario
             ->withCiDetected($ciDetected)
             ->withInput(
                 $this->inputBuilder
-                    ->withNoProgress($noProgress),
+                    ->withNoProgress($noProgress)
+                    ->withForceProgress($forceProgress),
             )
             ->withExpected(
                 ConfigurationBuilder::from($previousExpected)
@@ -512,17 +516,18 @@ final class ConfigurationFactoryScenario
     /**
      * @param positive-int|'max'|null $dotsPerRowFromSchemaConfiguration
      * @param positive-int|'max'|null $dotsPerRowFromInput
-     * @param positive-int|'max' $expectedDotsPerRow
+     * @param positive-int $expectedDotsPerRow
      */
     public function forValueForDotsPerRow(
         string|int|null $dotsPerRowFromSchemaConfiguration,
         string|int|null $dotsPerRowFromInput,
-        string|int $expectedDotsPerRow,
+        int $terminalWidth,
+        int $expectedDotsPerRow,
     ): self {
         $previousExpected = $this->expected;
         Assert::isInstanceOf($previousExpected, Configuration::class);
 
-        return $this
+        $scenario = $this
             ->withSchema(
                 $this->schemaBuilder
                     ->withDotsPerRow($dotsPerRowFromSchemaConfiguration),
@@ -537,6 +542,9 @@ final class ConfigurationFactoryScenario
                     ->build(),
             )
         ;
+        $scenario->terminalWidth = $terminalWidth;
+
+        return $scenario;
     }
 
     public function forValueForMinCoveredMsi(

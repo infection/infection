@@ -41,7 +41,6 @@ use Infection\Mutator\Loop\For_;
 use Infection\PhpParser\MutatedNode;
 use Infection\Testing\MutatorName;
 use PhpParser\Node;
-use PhpParser\Node\Stmt\Nop;
 use PhpParser\Token;
 use ReflectionClass;
 use ReflectionProperty;
@@ -107,7 +106,7 @@ final class MutationBuilder
                 'endFilePos' => 4,
             ],
             mutatedNodeClass: 'Unknown',
-            mutatedNode: MutatedNode::wrap(new Nop()),
+            mutatedNode: MutatedNode::wrap(new Node\Stmt\Nop()),
             mutationByMutatorIndex: 0,
             tests: [],
             originalFileTokens: [],
@@ -120,7 +119,7 @@ final class MutationBuilder
         return new self(
             hash: null,
             originalFilePath: '/path/to/src/Foo.php',
-            originalFileAst: [new Nop()],
+            originalFileAst: [new Node\Stmt\Nop()],
             mutatorClass: For_::class,
             mutatorName: MutatorName::getName(For_::class),
             attributes: [
@@ -131,8 +130,8 @@ final class MutationBuilder
                 'startFilePos' => 2,
                 'endFilePos' => 4,
             ],
-            mutatedNodeClass: Nop::class,
-            mutatedNode: MutatedNode::wrap(new Nop()),
+            mutatedNodeClass: Node\Stmt\Nop::class,
+            mutatedNode: MutatedNode::wrap(new Node\Stmt\Nop()),
             mutationByMutatorIndex: 3,
             tests: [
                 new TestLocation(

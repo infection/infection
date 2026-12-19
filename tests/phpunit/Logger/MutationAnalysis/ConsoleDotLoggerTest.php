@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Tests\Logger\MutationAnalysis;
 
 use function implode;
+use Infection\Framework\Console\Terminal;
 use Infection\Framework\Enum\EnumBucket;
 use Infection\Framework\Iterable\IterableCounter;
 use Infection\Framework\Str;
@@ -43,15 +44,13 @@ use Infection\Logger\MutationAnalysis\ConsoleDotLogger;
 use Infection\Mutant\DetectionStatus;
 use Infection\Mutant\MutantExecutionResult;
 use Infection\Tests\Mutant\MutantExecutionResultBuilder;
-use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use function strip_tags;
 use Symfony\Component\Console\Output\BufferedOutput;
-use Symfony\Component\Console\Terminal;
+use Symfony\Component\Console\Terminal as SymfonyTerminal;
 
-#[AllowMockObjectsWithoutExpectations]
 #[CoversClass(ConsoleDotLogger::class)]
 final class ConsoleDotLoggerTest extends TestCase
 {
@@ -180,18 +179,23 @@ final class ConsoleDotLoggerTest extends TestCase
 
     /**
      * @param positive-int $totalMutations
-     * @param positive-int|'max' $dotsPerRowSetting
+     * @param positive-int $maxDotsPerRow
      * @param positive-int $terminalWidth
      */
     #[DataProvider('totalMutationsProvider')]
     public function test_it_prints_total_number_of_mutations(
         int $totalMutations,
-        string|int $dotsPerRowSetting,
+        int $maxDotsPerRow,
         int $terminalWidth,
         string $expected,
     ): void {
         $output = new BufferedOutput();
-        $logger = new ConsoleDotLogger($output, $dotsPerRowSetting, $this->createTerminal($terminalWidth));
+
+        $logger = new ConsoleDotLogger(
+            $output,
+            $maxDotsPerRow,
+            $this->createTerminal($terminalWidth),
+        );
         $logger->startAnalysis($totalMutations);
 
         for ($i = 0; $i < $totalMutations; ++$i) {
@@ -237,19 +241,18 @@ final class ConsoleDotLoggerTest extends TestCase
                 TXT,
         ];
 
-        // With a 30-column terminal and a 2-digit total, the (NN / NN) suffix
-        // takes 12 characters, leaving 18 columns for dots.
-        yield 'max fits the terminal width minus the suffix' => [
-            25,
-            'max',
+        yield 'the default leaves room for the count on a narrow terminal' => [
+            52,
+            self::DEFAULT_DOTS_PER_ROW,
             30,
             <<<'TXT'
 
                 .: killed by tests, A: killed by SA, M: escaped, U: uncovered
                 E: fatal error, X: syntax error, T: timed out, S: skipped, I: ignored
 
-                ..................   (18 / 25)
-                .......              (25 / 25)
+                ..................   (18 / 52)
+                ..................   (36 / 52)
+                ................     (52 / 52)
                 TXT,
         ];
 
@@ -257,7 +260,7 @@ final class ConsoleDotLoggerTest extends TestCase
         // 1-digit total, so the resolved row width is floored at 1.
         yield 'max falls back to a single dot per row on very narrow terminals' => [
             3,
-            'max',
+            5,
             5,
             <<<'TXT'
 
@@ -270,10 +273,10 @@ final class ConsoleDotLoggerTest extends TestCase
                 TXT,
         ];
 
-        yield 'max is capped at the total mutation count' => [
+        yield 'a short run ends at the mutation count even with a numeric limit' => [
             7,
-            'max',
-            500,
+            10,
+            self::ANY_TERMINAL_WIDTH,
             <<<'TXT'
 
                 .: killed by tests, A: killed by SA, M: escaped, U: uncovered
@@ -286,18 +289,23 @@ final class ConsoleDotLoggerTest extends TestCase
 
     /**
      * @param positive-int $evaluationsCount
-     * @param positive-int|'max' $dotsPerRowSetting
+     * @param positive-int $maxDotsPerRow
      * @param positive-int $terminalWidth
      */
     #[DataProvider('unknownTotalProvider')]
     public function test_it_prints_current_number_of_processed_mutations_when_the_total_number_is_not_known(
         int $evaluationsCount,
-        string|int $dotsPerRowSetting,
+        int $maxDotsPerRow,
         int $terminalWidth,
         string $expected,
     ): void {
         $output = new BufferedOutput();
-        $logger = new ConsoleDotLogger($output, $dotsPerRowSetting, $this->createTerminal($terminalWidth));
+
+        $logger = new ConsoleDotLogger(
+            $output,
+            $maxDotsPerRow,
+            $this->createTerminal($terminalWidth),
+        );
         $logger->startAnalysis(IterableCounter::UNKNOWN_COUNT);
 
         for ($i = 0; $i < $evaluationsCount; ++$i) {
@@ -343,11 +351,26 @@ final class ConsoleDotLoggerTest extends TestCase
                 TXT,
         ];
 
+        yield 'a custom limit leaves room for the count on a narrow terminal' => [
+            12,
+            10,
+            15,
+            <<<'TXT'
+
+                .: killed by tests, A: killed by SA, M: escaped, U: uncovered
+                E: fatal error, X: syntax error, T: timed out, S: skipped, I: ignored
+
+                .....   (    5)
+                .....   (   10)
+                ..
+                TXT,
+        ];
+
         // With a 30-column terminal and a 10-character (NNNNN) suffix, 20
         // columns remain for dots.
         yield 'max fits the terminal width minus the suffix' => [
             25,
-            'max',
+            30,
             30,
             <<<'TXT'
 
@@ -361,7 +384,7 @@ final class ConsoleDotLoggerTest extends TestCase
 
         yield 'max falls back to a single dot per row on very narrow terminals' => [
             3,
-            'max',
+            5,
             5,
             <<<'TXT'
 
@@ -376,22 +399,30 @@ final class ConsoleDotLoggerTest extends TestCase
         ];
     }
 
-    public function test_max_setting_resolves_the_terminal_width_only_once(): void
+    public function test_it_resets_the_count_and_row_width_for_a_new_analysis(): void
     {
-        $totalMutations = 5;
-
-        $terminal = $this->createMock(Terminal::class);
-        $terminal->expects($this->once())->method('getWidth')->willReturn(self::ANY_TERMINAL_WIDTH);
-
         $output = new BufferedOutput();
-        $logger = new ConsoleDotLogger($output, 'max', $terminal);
-        $logger->startAnalysis($totalMutations);
 
-        for ($i = 0; $i < $totalMutations; ++$i) {
-            $logger->finishEvaluation(
-                $this->createMutantExecutionResultOfType(DetectionStatus::KILLED_BY_TESTS),
-            );
-        }
+        $logger = new ConsoleDotLogger(
+            $output,
+            self::DEFAULT_DOTS_PER_ROW,
+            $this->createTerminal(self::ANY_TERMINAL_WIDTH),
+        );
+
+        $result = $this->createMutantExecutionResultOfType(DetectionStatus::KILLED_BY_TESTS);
+
+        $logger->startAnalysis(1);
+        $logger->finishEvaluation($result);
+        $logger->finishAnalysis();
+
+        $logger->startAnalysis(2);
+        $output->fetch();
+        $logger->finishEvaluation($result);
+        $logger->finishEvaluation($result);
+
+        $actual = strip_tags($output->fetch());
+
+        $this->assertSame('..   (2 / 2)', $actual);
     }
 
     private function createMutantExecutionResultOfType(DetectionStatus $detectionStatus): MutantExecutionResult
@@ -404,9 +435,9 @@ final class ConsoleDotLoggerTest extends TestCase
 
     private function createTerminal(int $width): Terminal
     {
-        $terminal = $this->createMock(Terminal::class);
+        $terminal = $this->createStub(SymfonyTerminal::class);
         $terminal->method('getWidth')->willReturn($width);
 
-        return $terminal;
+        return new Terminal($terminal);
     }
 }

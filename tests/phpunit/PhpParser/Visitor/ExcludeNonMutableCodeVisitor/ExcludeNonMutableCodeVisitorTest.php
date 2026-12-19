@@ -39,7 +39,6 @@ use Infection\PhpParser\Visitor\ExcludeNonMutableCodeVisitor;
 use Infection\PhpParser\Visitor\LabelNodesAsEligibleVisitor;
 use Infection\PhpParser\Visitor\ReflectionVisitor;
 use PhpParser\Node;
-use PhpParser\Node\Expr\Variable;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -238,7 +237,7 @@ final class ExcludeNonMutableCodeVisitorTest extends TestCase
         ?bool $isOnFunctionSignature,
         ?bool $isInsideFunctionSignature,
     ): Node {
-        $node = new Variable('dummy');
+        $node = new Node\Expr\Variable('dummy');
 
         if ($isEligible !== null) {
             $isEligible

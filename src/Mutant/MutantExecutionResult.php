@@ -35,8 +35,12 @@ declare(strict_types=1);
 
 namespace Infection\Mutant;
 
+use function array_key_last;
+use function array_map;
+use function array_sum;
 use Infection\AbstractTestFramework\Coverage\TestLocation;
 use Infection\Mutator\MutatorResolver;
+use Infection\Process\MutantProcess;
 use Later\Interfaces\Deferred;
 use RuntimeException;
 use function sprintf;
@@ -56,6 +60,7 @@ class MutantExecutionResult
      * @param Deferred<string> $mutantDiff
      * @param Deferred<string> $mutatedCode
      * @param TestLocation[] $tests
+     * @param list<MutantProcess> $evaluationHistory
      */
     public function __construct(
         private readonly string $processCommandLine,
@@ -73,11 +78,48 @@ class MutantExecutionResult
         private readonly string $originalCode,
         private readonly Deferred $mutatedCode,
         private readonly array $tests,
-        private readonly float $processRuntime,
+        private readonly array $evaluationHistory,
+        private readonly ?float $evaluationTimeIncludingQueueTime,
     ) {
         Assert::true(MutatorResolver::isValidMutator($mutatorClass), sprintf('Unknown mutator "%s"', $mutatorClass));
 
         $this->mutatorClass = $mutatorClass;
+    }
+
+    /**
+     * The status and process details describe the last completed evaluation.
+     *
+     * @param non-empty-list<MutantProcess> $evaluationHistory
+     */
+    public static function createFromEvaluation(
+        Mutant $mutant,
+        DetectionStatus $detectionStatus,
+        array $evaluationHistory,
+        float $scheduledAt,
+    ): self {
+        $mutation = $mutant->getMutation();
+        $lastProcess = $evaluationHistory[array_key_last($evaluationHistory)];
+        $timeIncludingQueueTime = $lastProcess->getFinishedAt() - $scheduledAt;
+
+        return new self(
+            $lastProcess->getProcess()->getCommandLine(),
+            $lastProcess->getResultOutput(),
+            $detectionStatus,
+            $mutant->getDiff(),
+            $mutation->getHash(),
+            $mutation->getMutatorClass(),
+            $mutation->getMutatorName(),
+            $mutation->getOriginalFilePath(),
+            $mutation->getOriginalStartingLine(),
+            $mutation->getOriginalEndingLine(),
+            $mutation->getOriginalStartFilePosition(),
+            $mutation->getOriginalEndFilePosition(),
+            $mutant->getPrettyPrintedOriginalCode(),
+            $mutant->getMutatedCode(),
+            $mutant->getTests(),
+            $evaluationHistory,
+            $timeIncludingQueueTime,
+        );
     }
 
     public static function createFromNonCoveredMutant(Mutant $mutant): self
@@ -173,9 +215,33 @@ class MutantExecutionResult
         return $this->tests;
     }
 
-    public function getProcessRuntime(): float
+    /**
+     * Sum of wall times for completed processes in seconds, excluding queue time.
+     */
+    public function getEvaluationTimeExcludingQueueTimeInSeconds(): float
     {
-        return $this->processRuntime;
+        return array_sum(
+            array_map(
+                static fn (MutantProcess $attempt): float => $attempt->getWallTimeInSeconds(),
+                $this->evaluationHistory,
+            ),
+        );
+    }
+
+    /**
+     * Seconds from first enqueue to final completion, or null for results without an evaluation history.
+     */
+    public function getEvaluationTimeIncludingQueueTimeInSeconds(): ?float
+    {
+        return $this->evaluationTimeIncludingQueueTime;
+    }
+
+    /**
+     * @return list<MutantProcess>
+     */
+    public function getEvaluationHistory(): array
+    {
+        return $this->evaluationHistory;
     }
 
     /**
@@ -216,7 +282,8 @@ class MutantExecutionResult
             $mutant->getPrettyPrintedOriginalCode(),
             $mutant->getMutatedCode(),
             $mutant->getTests(),
-            0.0,
+            [],
+            null,
         );
     }
 }
