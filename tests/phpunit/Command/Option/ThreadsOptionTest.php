@@ -120,6 +120,27 @@ final class ThreadsOptionTest extends CommandOptionTestCase
             ),
         ];
 
+        yield 'invalid value with a percent sign (sprintf message corruption)' => [
+            new StringInput('--threads=80%'),
+            new InvalidArgumentException(
+                'The value of option `--threads` must be of type integer or string "auto" or "max". String "80%" provided.',
+            ),
+        ];
+
+        yield 'invalid value with a conversion specification (sprintf message corruption)' => [
+            new StringInput('--threads=80%s'),
+            new InvalidArgumentException(
+                'The value of option `--threads` must be of type integer or string "auto" or "max". String "80%s" provided.',
+            ),
+        ];
+
+        yield 'invalid value with an escaped percent sign (sprintf message corruption)' => [
+            new StringInput('--threads=80%%'),
+            new InvalidArgumentException(
+                'The value of option `--threads` must be of type integer or string "auto" or "max". String "80%%" provided.',
+            ),
+        ];
+
         yield 'empty value' => [
             new StringInput('--threads='),
             new InvalidArgumentException(

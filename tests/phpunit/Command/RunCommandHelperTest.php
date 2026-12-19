@@ -56,7 +56,7 @@ final class RunCommandHelperTest extends TestCase
     }
 
     #[DataProvider('providesUsesGitHubLogger')]
-    public function test_it_uses_github_logger(?bool $expected, mixed $optionValue): void
+    public function test_it_uses_github_logger(bool|InvalidArgumentException|null $expected, mixed $optionValue): void
     {
         $this->inputMock->expects($this->once())
             ->method('getOption')
@@ -65,7 +65,16 @@ final class RunCommandHelperTest extends TestCase
         ;
 
         $commandHelper = new RunCommandHelper($this->inputMock);
-        $this->assertSame($expected, $commandHelper->getUseGitHubLogger());
+
+        if ($expected instanceof InvalidArgumentException) {
+            $this->expectExceptionObject($expected);
+        }
+
+        $actual = $commandHelper->getUseGitHubLogger();
+
+        if (!$expected instanceof InvalidArgumentException) {
+            $this->assertSame($expected, $actual);
+        }
     }
 
     public static function providesUsesGitHubLogger(): iterable
@@ -77,6 +86,21 @@ final class RunCommandHelperTest extends TestCase
         yield [true, 'true'];
 
         yield [false, 'false'];
+
+        yield 'invalid value with a percent sign (sprintf message corruption)' => [
+            new InvalidArgumentException('Cannot pass "80%" to "--logger-github": only "true", "false" or no argument is supported'),
+            '80%',
+        ];
+
+        yield 'invalid value with a conversion specification (sprintf message corruption)' => [
+            new InvalidArgumentException('Cannot pass "80%s" to "--logger-github": only "true", "false" or no argument is supported'),
+            '80%s',
+        ];
+
+        yield 'invalid value with an escaped percent sign (sprintf message corruption)' => [
+            new InvalidArgumentException('Cannot pass "80%%" to "--logger-github": only "true", "false" or no argument is supported'),
+            '80%%',
+        ];
     }
 
     #[DataProvider('providesDotsPerRow')]
@@ -124,6 +148,21 @@ final class RunCommandHelperTest extends TestCase
             'foo',
         ];
 
+        yield 'invalid value with a percent sign (sprintf message corruption)' => [
+            new InvalidArgumentException('The value of option `--dots-per-row` must be a positive integer or string "max". "80%" provided.'),
+            '80%',
+        ];
+
+        yield 'invalid value with a conversion specification (sprintf message corruption)' => [
+            new InvalidArgumentException('The value of option `--dots-per-row` must be a positive integer or string "max". "80%s" provided.'),
+            '80%s',
+        ];
+
+        yield 'invalid value with an escaped percent sign (sprintf message corruption)' => [
+            new InvalidArgumentException('The value of option `--dots-per-row` must be a positive integer or string "max". "80%%" provided.'),
+            '80%%',
+        ];
+
         yield 'provided as empty string' => [
             new InvalidArgumentException('The value of option `--dots-per-row` must be a positive integer or string "max". "" provided.'),
             '',
@@ -131,7 +170,7 @@ final class RunCommandHelperTest extends TestCase
     }
 
     #[DataProvider('providesNumberOfShownMutations')]
-    public function test_it_returns_number_of_shown_mutations(?int $expected, mixed $optionValue): void
+    public function test_it_returns_number_of_shown_mutations(int|InvalidArgumentException|null $expected, mixed $optionValue): void
     {
         $this->inputMock->expects($this->once())
             ->method('getOption')
@@ -140,7 +179,16 @@ final class RunCommandHelperTest extends TestCase
         ;
 
         $commandHelper = new RunCommandHelper($this->inputMock);
-        $this->assertSame($expected, $commandHelper->getNumberOfShownMutations());
+
+        if ($expected instanceof InvalidArgumentException) {
+            $this->expectExceptionObject($expected);
+        }
+
+        $actual = $commandHelper->getNumberOfShownMutations();
+
+        if (!$expected instanceof InvalidArgumentException) {
+            $this->assertSame($expected, $actual);
+        }
     }
 
     public static function providesNumberOfShownMutations(): iterable
@@ -150,6 +198,21 @@ final class RunCommandHelperTest extends TestCase
         yield [5, '5'];
 
         yield [null, 'max'];
+
+        yield 'invalid value with a percent sign (sprintf message corruption)' => [
+            new InvalidArgumentException('The value of option `--show-mutations` must be of type integer or string "max". String "80%" provided.'),
+            '80%',
+        ];
+
+        yield 'invalid value with a conversion specification (sprintf message corruption)' => [
+            new InvalidArgumentException('The value of option `--show-mutations` must be of type integer or string "max". String "80%s" provided.'),
+            '80%s',
+        ];
+
+        yield 'invalid value with an escaped percent sign (sprintf message corruption)' => [
+            new InvalidArgumentException('The value of option `--show-mutations` must be of type integer or string "max". String "80%%" provided.'),
+            '80%%',
+        ];
     }
 
     #[DataProvider('providesIgnoreMsiWithNoMutations')]
