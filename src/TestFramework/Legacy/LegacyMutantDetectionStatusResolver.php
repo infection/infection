@@ -48,8 +48,9 @@ final readonly class LegacyMutantDetectionStatusResolver implements MutantProces
 {
     private const int PROCESS_MIN_ERROR_CODE = 100;
 
-    public function __construct(private TestFrameworkAdapter $adapter)
-    {
+    public function __construct(
+        private TestFrameworkAdapter $adapter,
+    ) {
     }
 
     #[Override]

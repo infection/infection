@@ -44,8 +44,9 @@ use Override;
  */
 final readonly class FixedMutantProcessDetectionStatusResolver implements MutantProcessDetectionStatusResolver
 {
-    public function __construct(private DetectionStatus $detectionStatus)
-    {
+    public function __construct(
+        private DetectionStatus $detectionStatus,
+    ) {
     }
 
     #[Override]
