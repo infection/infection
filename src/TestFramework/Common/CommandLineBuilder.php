@@ -53,7 +53,9 @@ class CommandLineBuilder
 {
     private const int BAT_EXTENSION_LENGTH = 4;
 
-    /** @var string[]|null */
+    /**
+     * @var string[]|null
+     */
     private ?array $cachedPhpCmdLine = null;
 
     public function __construct(
