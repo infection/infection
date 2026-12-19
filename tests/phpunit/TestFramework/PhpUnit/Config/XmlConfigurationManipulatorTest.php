@@ -1642,24 +1642,22 @@ final class XmlConfigurationManipulatorTest extends TestCase
     {
         $schema = __DIR__ . '/../../../../../vendor/phpunit/phpunit/schema/9.6.xsd';
 
-        // TODO: Validate the schema regardless of its prefix.
         yield 'alternate prefix for the XML Schema instance namespace' => [
             <<<XML
                 <phpunit xmlns:schema="http://www.w3.org/2001/XMLSchema-instance"
                          schema:noNamespaceSchemaLocation="$schema"
                          foo="bar"/>
                 XML,
-            false,
+            true,
         ];
 
-        // TODO: Ignore xsi bound to a different namespace.
         yield 'xsi prefix for an unrelated namespace' => [
             <<<XML
                 <phpunit xmlns:xsi="urn:example"
                          xsi:noNamespaceSchemaLocation="$schema"
                          foo="bar"/>
                 XML,
-            true,
+            false,
         ];
     }
 
