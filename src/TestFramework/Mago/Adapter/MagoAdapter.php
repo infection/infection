@@ -85,7 +85,7 @@ final class MagoAdapter implements StaticAnalysisToolAdapter
     public function getInitialRunCommandLine(): array
     {
         $options = array_merge([
-            "--config=$this->staticAnalysisConfigPath",
+            "--config={$this->staticAnalysisConfigPath}",
             'analyze',
         ], $this->staticAnalysisToolOptions);
 

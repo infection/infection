@@ -94,7 +94,7 @@ final readonly class MagoMutantProcessFactory implements LazyMutantProcessFactor
                 'analyze',
                 '--reporting-format=short',
                 '--substitute',
-                "$originalFilePath=$mutatedFilePath",
+                "{$originalFilePath}={$mutatedFilePath}",
             ],
             $this->staticAnalysisToolOptions,
         );
