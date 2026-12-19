@@ -48,8 +48,8 @@ use Infection\Console\IO;
 use Infection\Event\Events\ArtefactCollection\InitialTestExecution\InitialTestSuiteWasStarted;
 use Infection\Event\Events\ArtefactCollection\InitialTestExecution\InitialTestSuiteWasStartedSubscriber;
 use Infection\Logger\Console\ConsoleLogger;
-use function sprintf;
 use Webmozart\Assert\Assert;
+use function sprintf;
 
 /**
  * @internal

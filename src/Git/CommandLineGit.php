@@ -35,22 +35,22 @@ declare(strict_types=1);
 
 namespace Infection\Git;
 
-use function array_filter;
-use function array_merge;
-use function implode;
 use Infection\Differ\ChangedLinesParser;
 use Infection\FileSystem\Paths;
 use Infection\Git\Throwable\GitDiffFailed;
 use Infection\Git\Throwable\NoGitProjectFound;
 use Infection\Source\Exception\NoSourceFound;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
-use const PHP_EOL;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
-use function Safe\preg_split;
-use function sprintf;
 use Symfony\Component\Process\Exception\ExceptionInterface as ProcessException;
 use Webmozart\Assert\Assert;
+use function array_filter;
+use function array_merge;
+use function implode;
+use function Safe\preg_split;
+use function sprintf;
+use const PHP_EOL;
 
 /**
  * @internal

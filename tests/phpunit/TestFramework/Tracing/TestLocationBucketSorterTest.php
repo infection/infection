@@ -35,25 +35,25 @@ declare(strict_types=1);
 
 namespace Infection\Tests\TestFramework\Tracing;
 
-use function abs;
-use function array_map;
-use function array_reverse;
-use function array_slice;
 use ArrayIterator;
-use function extension_loaded;
 use Infection\AbstractTestFramework\Coverage\TestLocation;
 use Infection\TestFramework\Tracing\TestLocationBucketSorter;
 use Infection\TestFramework\Tracing\TestRunOrderResolver;
 use Infection\Tests\Fixtures\TestFramework\PhpUnit\Coverage\JUnitTimes;
-use function iterator_to_array;
-use function microtime;
-use const PHP_SAPI;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
+use function abs;
+use function array_map;
+use function array_reverse;
+use function array_slice;
+use function extension_loaded;
+use function iterator_to_array;
+use function microtime;
 use function Pipeline\take;
 use function usort;
+use const PHP_SAPI;
 
 /**
  * Tagged as integration because it can be quite slow.

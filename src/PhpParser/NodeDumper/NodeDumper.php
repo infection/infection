@@ -35,19 +35,11 @@ declare(strict_types=1);
 
 namespace Infection\PhpParser\NodeDumper;
 
-use function get_debug_type;
-use function implode;
-use function in_array;
 use Infection\Framework\ClassName;
 use Infection\PhpParser\Visitor\AddIdToTraversedNodesVisitor\AddIdToTraversedNodesVisitor;
 use Infection\PhpParser\Visitor\FullyQualifiedClassNameManipulator;
 use Infection\PhpParser\Visitor\LabelNodesAsEligibleVisitor;
 use Infection\PhpParser\Visitor\MarkTraversedNodesAsVisitedVisitor;
-use function is_array;
-use function is_float;
-use function is_int;
-use function is_string;
-use function ksort;
 use Later\Interfaces\Deferred;
 use PhpParser\Comment;
 use PhpParser\Modifiers;
@@ -63,12 +55,20 @@ use PhpParser\Node\Stmt\GroupUse;
 use PhpParser\Node\Stmt\Use_;
 use PhpParser\Node\UseItem;
 use RuntimeException;
+use Webmozart\Assert\Assert;
+use function get_debug_type;
+use function implode;
+use function in_array;
+use function is_array;
+use function is_float;
+use function is_int;
+use function is_string;
+use function ksort;
 use function sprintf;
 use function str_replace;
 use function strlen;
 use function strrpos;
 use function substr;
-use Webmozart\Assert\Assert;
 
 /**
  * @internal

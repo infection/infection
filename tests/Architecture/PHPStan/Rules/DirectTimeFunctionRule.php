@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Architecture\PHPStan\Rules;
 
-use function in_array;
 use Override;
 use PhpParser\Node;
 use PHPStan\Analyser\Scope;
@@ -43,9 +42,10 @@ use PHPStan\Reflection\ReflectionProvider;
 use PHPStan\Rules\IdentifierRuleError;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
+use Symfony\Component\Filesystem\Path;
+use function in_array;
 use function sprintf;
 use function strtolower;
-use Symfony\Component\Filesystem\Path;
 
 /**
  * @implements Rule<Node\Expr\FuncCall>

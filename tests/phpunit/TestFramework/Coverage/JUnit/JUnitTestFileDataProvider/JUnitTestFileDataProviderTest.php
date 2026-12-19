@@ -42,15 +42,15 @@ use Infection\TestFramework\XML\InvalidXml;
 use Infection\Tests\TestingUtility\FS;
 use Infection\Tests\TestingUtility\PHPUnit\DataProviderFactory;
 use Infection\Tests\TestingUtility\PHPUnit\ExpectsThrowables;
-use function is_string;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
-use function Safe\file_put_contents;
-use function Safe\unlink;
 use Symfony\Component\Filesystem\Path;
 use Throwable;
+use function is_string;
+use function Safe\file_put_contents;
+use function Safe\unlink;
 
 #[Group('integration')]
 #[CoversClass(JUnitTestFileDataProvider::class)]

@@ -35,8 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\PhpParser\Visitor;
 
-use function array_pop;
-use function count;
 use Infection\Reflection\AnonymousClassReflection;
 use Infection\Reflection\ClassReflection;
 use Infection\Reflection\CoreClassReflection;
@@ -46,6 +44,8 @@ use PhpParser\NodeVisitor;
 use PhpParser\NodeVisitorAbstract;
 use ReflectionException;
 use Webmozart\Assert\Assert;
+use function array_pop;
+use function count;
 
 /**
  * @internal

@@ -36,10 +36,10 @@ declare(strict_types=1);
 namespace Infection\Reporter;
 
 use Generator;
+use Symfony\Component\Console\Output\OutputInterface;
 use function sprintf;
 use function str_repeat;
 use function str_starts_with;
-use Symfony\Component\Console\Output\OutputInterface;
 
 /**
  * Decorator that generates a list of generated report file locations to the console.

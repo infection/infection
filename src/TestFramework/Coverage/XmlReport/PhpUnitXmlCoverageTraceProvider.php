@@ -35,9 +35,9 @@ declare(strict_types=1);
 
 namespace Infection\TestFramework\Coverage\XmlReport;
 
-use function dirname;
 use Infection\TestFramework\Coverage\Locator\ReportLocator;
 use Infection\TestFramework\Tracing\TraceProvider;
+use function dirname;
 
 /**
  * Provides the traces based on the PHPUnit XML coverage collected.

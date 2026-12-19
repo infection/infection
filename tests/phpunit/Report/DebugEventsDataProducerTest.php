@@ -62,14 +62,14 @@ use Infection\Tests\Mutant\MutantBuilder;
 use Infection\Tests\Mutant\MutantExecutionResultBuilder;
 use Infection\Tests\Mutation\MutationBuilder;
 use Later\Interfaces\Deferred;
-use function Later\later;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use function Pipeline\take;
-use function Safe\json_decode;
 use stdClass;
 use Symfony\Component\Process\Process;
+use function Later\later;
+use function Pipeline\take;
+use function Safe\json_decode;
 
 #[CoversClass(DebugEventsDataProducer::class)]
 final class DebugEventsDataProducerTest extends TestCase

@@ -46,8 +46,8 @@ use Infection\TestFramework\Tracing\Trace\SourceMethodLineRange;
 use Infection\TestFramework\Tracing\Trace\TestLocations;
 use Infection\TestFramework\Tracing\Trace\Trace;
 use Infection\TestFramework\XML\SafeDOMXPath;
-use function Later\lazy;
 use Webmozart\Assert\Assert;
+use function Later\lazy;
 
 /**
  * @internal

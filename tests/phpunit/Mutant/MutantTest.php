@@ -39,10 +39,10 @@ use Infection\AbstractTestFramework\Coverage\TestLocation;
 use Infection\Mutant\Mutant;
 use Infection\Mutation\Mutation;
 use Infection\Tests\Mutation\MutationBuilder;
-use function Later\now;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use function Later\now;
 
 #[CoversClass(Mutant::class)]
 final class MutantTest extends TestCase

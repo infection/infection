@@ -35,9 +35,9 @@ declare(strict_types=1);
 
 namespace Infection\TestFramework\Tracing;
 
+use Infection\AbstractTestFramework\Coverage\TestLocation;
 use function count;
 use function current;
-use Infection\AbstractTestFramework\Coverage\TestLocation;
 use function usort;
 
 /**

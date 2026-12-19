@@ -35,11 +35,11 @@ declare(strict_types=1);
 
 namespace Infection\Report\Framework\Writer;
 
+use Symfony\Component\Filesystem\Exception\IOException;
+use Symfony\Component\Filesystem\Filesystem;
 use function implode;
 use function is_string;
 use function iterator_to_array;
-use Symfony\Component\Filesystem\Exception\IOException;
-use Symfony\Component\Filesystem\Filesystem;
 
 /**
  * @internal

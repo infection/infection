@@ -37,8 +37,8 @@ namespace Infection\Source\Exception;
 
 use Infection\Configuration\SourceFilter\PlainFilter;
 use RuntimeException;
-use function sprintf;
 use Throwable;
+use function sprintf;
 use function trim;
 
 /**

@@ -35,8 +35,8 @@ declare(strict_types=1);
 
 namespace Infection\Reporter\Http;
 
-use function in_array;
 use Psr\Log\LoggerInterface;
+use function in_array;
 use function sprintf;
 
 /**

@@ -35,13 +35,13 @@ declare(strict_types=1);
 
 namespace Infection\TestFramework\Mago\Process;
 
-use function array_merge;
 use Infection\Mutant\Mutant;
 use Infection\Process\Factory\LazyMutantProcessFactory;
 use Infection\Process\MutantProcess;
 use Infection\TestFramework\Common\CommandLineBuilder;
 use Infection\TestFramework\Common\Process\ProcessFactory;
 use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
+use function array_merge;
 
 /**
  * @internal

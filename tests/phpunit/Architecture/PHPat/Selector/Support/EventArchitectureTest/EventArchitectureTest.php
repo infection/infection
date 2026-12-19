@@ -35,16 +35,16 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Architecture\PHPat\Selector\Support\EventArchitectureTest;
 
-use function class_exists;
 use Infection\Engine;
 use Infection\Tests\Architecture\PHPat\Selector\SelectorTestCase;
 use Infection\Tests\Architecture\PHPat\Selector\Support\EventArchitecture;
 use Infection\Tests\Architecture\PHPat\Selector\Support\EventArchitectureTest\Fixtures\CompleteEvent;
 use Infection\Tests\Architecture\PHPat\Selector\Support\EventArchitectureTest\Fixtures\CompleteEventSubscriber;
 use Infection\Tests\Architecture\PHPat\Selector\Support\EventArchitectureTest\Fixtures\NotAnEventSubscriber;
-use function interface_exists;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use function class_exists;
+use function interface_exists;
 use function sprintf;
 
 #[CoversClass(EventArchitecture::class)]

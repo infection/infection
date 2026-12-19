@@ -50,9 +50,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
 use PHPUnit\Framework\Attributes\WithEnvironmentVariable;
+use Symfony\Component\Filesystem\Path;
 use function Safe\json_encode;
 use function Safe\putenv;
-use Symfony\Component\Filesystem\Path;
 
 /**
  * Windows is excluded because Symfony 6.4 cannot reliably remove Git's read-only

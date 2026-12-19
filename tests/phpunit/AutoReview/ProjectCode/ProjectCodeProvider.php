@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\AutoReview\ProjectCode;
 
-use const DIRECTORY_SEPARATOR;
 use Infection\CannotBeInstantiated;
 use Infection\Configuration\Schema\SchemaConfigurationFactory;
 use Infection\Configuration\Schema\SchemaConfigurationFileLoader;
@@ -45,13 +44,14 @@ use Infection\Mutator\Definition;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorCategory;
 use Infection\Testing\BaseMutatorTestCase;
-use function Pipeline\take;
-use function sort;
-use const SORT_STRING;
-use function sprintf;
-use function str_replace;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Finder\SplFileInfo;
+use function Pipeline\take;
+use function sort;
+use function sprintf;
+use function str_replace;
+use const DIRECTORY_SEPARATOR;
+use const SORT_STRING;
 
 final class ProjectCodeProvider
 {

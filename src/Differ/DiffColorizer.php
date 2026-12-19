@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\Differ;
 
+use Webmozart\Assert\Assert;
 use function array_filter;
 use function array_map;
 use function count;
@@ -51,7 +52,6 @@ use function str_starts_with;
 use function strlen;
 use function substr;
 use function substr_replace;
-use Webmozart\Assert\Assert;
 
 /**
  * @internal

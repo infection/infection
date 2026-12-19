@@ -35,8 +35,8 @@ declare(strict_types=1);
 
 namespace Infection\TestFramework\Tracing\Trace;
 
-use function range;
 use Webmozart\Assert\Assert;
+use function range;
 
 /**
  * This class represents the line range for a given node. Indeed some statements can count as one line but be

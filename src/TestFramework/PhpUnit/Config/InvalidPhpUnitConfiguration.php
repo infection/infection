@@ -35,9 +35,9 @@ declare(strict_types=1);
 
 namespace Infection\TestFramework\PhpUnit\Config;
 
-use const PHP_EOL;
 use RuntimeException;
 use function sprintf;
+use const PHP_EOL;
 
 /**
  * @internal

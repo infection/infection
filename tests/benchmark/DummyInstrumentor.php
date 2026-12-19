@@ -37,8 +37,8 @@ namespace Infection\Benchmark;
 
 use Closure;
 use LogicException;
-use function sprintf;
 use Symfony\Component\Console\Style\SymfonyStyle;
+use function sprintf;
 
 final class DummyInstrumentor implements Instrumentor
 {

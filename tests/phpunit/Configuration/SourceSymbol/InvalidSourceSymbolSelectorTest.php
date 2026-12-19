@@ -36,9 +36,9 @@ declare(strict_types=1);
 namespace Infection\Tests\Configuration\SourceSymbol;
 
 use Infection\Configuration\SourceSymbol\InvalidSourceSymbolSelector;
-use const PHP_INT_MAX;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use const PHP_INT_MAX;
 
 #[CoversClass(InvalidSourceSymbolSelector::class)]
 final class InvalidSourceSymbolSelectorTest extends TestCase

@@ -35,8 +35,8 @@ declare(strict_types=1);
 
 namespace Infection\Environment;
 
-use function implode;
 use RuntimeException;
+use function implode;
 use function sprintf;
 
 /**

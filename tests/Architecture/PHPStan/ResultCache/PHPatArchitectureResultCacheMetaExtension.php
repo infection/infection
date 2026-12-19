@@ -35,13 +35,13 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Architecture\PHPStan\ResultCache;
 
+use PHPStan\Analyser\ResultCache\ResultCacheMetaExtension;
+use Symfony\Component\Finder\Finder;
 use function hash_final;
 use function hash_init;
 use function hash_update;
-use PHPStan\Analyser\ResultCache\ResultCacheMetaExtension;
 use function Safe\md5_file;
 use function sprintf;
-use Symfony\Component\Finder\Finder;
 
 final class PHPatArchitectureResultCacheMetaExtension implements ResultCacheMetaExtension
 {

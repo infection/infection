@@ -39,8 +39,8 @@ use Infection\AbstractTestFramework\TestFrameworkAdapterFactory;
 use Infection\CannotBeInstantiated;
 use Infection\ExtensionInstaller\GeneratedExtensionsConfig;
 use Infection\TestFramework\Contracts\TestFrameworkFactory;
-use function is_a;
 use Webmozart\Assert\Assert;
+use function is_a;
 
 /**
  * @internal

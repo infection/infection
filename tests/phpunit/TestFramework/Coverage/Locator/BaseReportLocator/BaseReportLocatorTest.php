@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\TestFramework\Coverage\Locator\BaseReportLocator;
 
-use const DIRECTORY_SEPARATOR;
 use Infection\FileSystem\FileSystem;
 use Infection\TestFramework\Coverage\Locator\BaseReportLocator;
 use Infection\TestFramework\Coverage\Locator\ReportLocator;
@@ -45,9 +44,10 @@ use Infection\TestFramework\Coverage\Locator\Throwable\TooManyReportsFound;
 use Infection\Tests\FileSystem\FileSystemTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
-use function sprintf;
 use Symfony\Component\Filesystem\Path;
 use Symfony\Component\Finder\Finder;
+use function sprintf;
+use const DIRECTORY_SEPARATOR;
 
 #[Group('integration')]
 #[CoversClass(BaseReportLocator::class)]

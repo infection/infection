@@ -35,16 +35,16 @@ declare(strict_types=1);
 
 namespace Infection\Git;
 
-use function getenv;
 use Infection\FileSystem\FileSystem;
-use function is_string;
 use Override;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Safe\Exceptions\JsonException;
+use Symfony\Component\Filesystem\Exception\IOException;
+use function getenv;
+use function is_string;
 use function Safe\json_decode;
 use function sprintf;
-use Symfony\Component\Filesystem\Exception\IOException;
 
 /**
  * @internal

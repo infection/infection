@@ -36,8 +36,8 @@ declare(strict_types=1);
 namespace Infection\Differ;
 
 use SebastianBergmann\Diff\Differ as BaseDiffer;
-use function sprintf;
 use Webmozart\Assert\Assert;
+use function sprintf;
 
 /**
  * @internal

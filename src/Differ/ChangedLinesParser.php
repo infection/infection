@@ -35,15 +35,15 @@ declare(strict_types=1);
 
 namespace Infection\Differ;
 
+use Infection\CannotBeInstantiated;
+use Symfony\Component\Filesystem\Path;
+use Webmozart\Assert\Assert;
 use function array_map;
 use function count;
 use function explode;
-use Infection\CannotBeInstantiated;
 use function Safe\preg_match;
 use function sprintf;
 use function str_starts_with;
-use Symfony\Component\Filesystem\Path;
-use Webmozart\Assert\Assert;
 
 /**
  * Reads the lines a unified diff adds or modifies, e.g. the output of "git diff --unified=0".

@@ -35,10 +35,10 @@ declare(strict_types=1);
 
 namespace Infection\Tests\AutoReview\Rector\CountArrayToEmptyArrayComparisonRector;
 
-use function count;
 use Override;
 use PhpParser\Node;
 use Rector\Rector\AbstractRector;
+use function count;
 
 /**
  * Enforces the project's preference for explicit empty-array comparisons.

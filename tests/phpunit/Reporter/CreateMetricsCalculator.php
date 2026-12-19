@@ -50,9 +50,9 @@ use Infection\Testing\TestFramework\Debug\FixedMutantProcessDetectionStatusResol
 use Infection\Tests\Mutant\MutantBuilder;
 use Infection\Tests\Mutation\MutationBuilder;
 use Infection\Tests\Process\MutantProcessBuilder;
-use function Later\now;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Process\Process;
+use function Later\now;
 
 /**
  * @phpstan-require-extends TestCase

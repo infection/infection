@@ -38,10 +38,10 @@ namespace Infection\Tests\Configuration\SourceSymbol;
 use Infection\Configuration\SourceSymbol\InvalidSourceSymbolSelector;
 use Infection\Configuration\SourceSymbol\SourceSymbolSelector;
 use Infection\Configuration\SourceSymbol\SourceSymbolSelectorParser;
-use const PHP_INT_MAX;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use const PHP_INT_MAX;
 
 #[CoversClass(SourceSymbolSelectorParser::class)]
 #[CoversClass(SourceSymbolSelector::class)]

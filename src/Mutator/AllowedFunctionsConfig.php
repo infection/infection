@@ -35,10 +35,10 @@ declare(strict_types=1);
 
 namespace Infection\Mutator;
 
+use Webmozart\Assert\Assert;
 use function array_fill_keys;
 use function array_keys;
 use function sprintf;
-use Webmozart\Assert\Assert;
 
 /**
  * @internal

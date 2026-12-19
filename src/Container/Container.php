@@ -35,11 +35,8 @@ declare(strict_types=1);
 
 namespace Infection\Container;
 
-use function array_filter;
-use function array_keys;
 use Closure;
 use DIContainer\Container as DIContainer;
-use function dirname;
 use Infection\CI\MemoizedCiDetector;
 use Infection\Configuration\Configuration;
 use Infection\Configuration\ConfigurationFactory;
@@ -194,6 +191,9 @@ use Symfony\Component\Console\Output\NullOutput;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Webmozart\Assert\Assert;
+use function array_filter;
+use function array_keys;
+use function dirname;
 
 /**
  * @internal

@@ -47,7 +47,6 @@ use Infection\Testing\FileSystem\MockSplFileInfo;
 use Infection\Tests\Fixtures\Mutator\FakeMutator;
 use Infection\Tests\Fixtures\PhpParser\FakeNode;
 use Infection\Tests\PhpParser\FakeToken;
-use function iterator_to_array;
 use PhpParser\NodeTraverserInterface;
 use PhpParser\Parser;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
@@ -55,6 +54,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use function iterator_to_array;
 use function sprintf;
 
 #[AllowMockObjectsWithoutExpectations]

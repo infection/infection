@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Git\CiAwareGit;
 
-use function array_map;
 use Infection\Differ\ChangedLinesRange;
 use Infection\FileSystem\InMemoryFileSystem;
 use Infection\Git\CiAwareGit;
@@ -49,6 +48,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LogLevel;
 use Psr\Log\Test\TestLogger;
+use function array_map;
 use function Safe\putenv;
 
 /**

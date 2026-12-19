@@ -35,12 +35,12 @@ declare(strict_types=1);
 
 namespace Infection\Tests;
 
-use function array_shift;
-use function count;
 use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\Constraint\Constraint;
 use PHPUnit\Framework\Constraint\IsEqual;
 use RuntimeException;
+use function array_shift;
+use function count;
 
 /**
  * Usage: ->with(...WithConsecutive::create(...$withCodes))

@@ -35,10 +35,10 @@ declare(strict_types=1);
 
 namespace Infection\Console;
 
-use function array_key_exists;
-use function in_array;
 use Infection\CannotBeInstantiated;
 use Symfony\Component\Console\Input\InputInterface;
+use function array_key_exists;
+use function in_array;
 
 /**
  * @internal

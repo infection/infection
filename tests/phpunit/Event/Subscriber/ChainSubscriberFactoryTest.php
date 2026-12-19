@@ -39,10 +39,10 @@ use Infection\Event\Subscriber\ChainSubscriberFactory;
 use Infection\Tests\Fixtures\Console\FakeOutput;
 use Infection\Tests\Fixtures\Event\DummySubscriberFactory;
 use Infection\Tests\Fixtures\Event\IONullSubscriber;
-use function iterator_to_array;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Traversable;
+use function iterator_to_array;
 
 #[CoversClass(ChainSubscriberFactory::class)]
 final class ChainSubscriberFactoryTest extends TestCase

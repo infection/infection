@@ -40,10 +40,10 @@ use Infection\Configuration\SourceFilter\PlainFilter;
 use Infection\FileSystem\Finder\Iterator\RealPathFilterIterator;
 use Infection\Source\Exception\NoSourceFound;
 use Iterator;
-use function Pipeline\take;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Finder\Iterator\PathFilterIterator;
 use Symfony\Component\Finder\SplFileInfo;
+use function Pipeline\take;
 
 /**
  * @internal

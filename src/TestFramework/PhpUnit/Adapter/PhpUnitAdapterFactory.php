@@ -35,8 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\TestFramework\PhpUnit\Adapter;
 
-use function array_map;
-use function array_values;
 use Infection\CannotBeInstantiated;
 use Infection\Config\ValueProvider\PCOVDirectoryProvider;
 use Infection\Configuration\Configuration;
@@ -64,6 +62,8 @@ use SplFileInfo;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Webmozart\Assert\Assert;
+use function array_map;
+use function array_values;
 
 /**
  * @internal

@@ -152,7 +152,10 @@ return (new Config())
         'nullable_type_declaration_for_default_null_value' => true,
         'operator_linebreak' => true,
         'ordered_class_elements' => true,
-        'ordered_imports' => true,
+        'ordered_imports' => [
+            'imports_order' => ['class', 'function', 'const'],
+            'sort_algorithm' => 'alpha',
+        ],
         'ordered_interfaces' => true,
         'phpdoc_align' => [
             'align' => 'left',

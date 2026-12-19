@@ -35,8 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\PhpParser\Visitor\ExcludeNonSelectedSourceNodesVisitor;
 
-use function array_filter;
-use function array_keys;
 use Infection\Configuration\SourceSymbol\SourceSymbolSelector;
 use Infection\PhpParser\Visitor\CollectSourceSymbolsVisitor;
 use Infection\PhpParser\Visitor\ExcludeNonSelectedSourceNodesVisitor;
@@ -47,6 +45,8 @@ use Infection\Tests\PhpParser\Visitor\VisitorTestCase\VisitorTestCase;
 use PhpParser\NodeTraverser;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use function array_filter;
+use function array_keys;
 
 #[CoversClass(ExcludeNonSelectedSourceNodesVisitor::class)]
 #[CoversClass(SourceSymbolMatcher::class)]

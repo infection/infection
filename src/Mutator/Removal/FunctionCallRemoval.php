@@ -35,12 +35,12 @@ declare(strict_types=1);
 
 namespace Infection\Mutator\Removal;
 
-use function in_array;
 use Infection\Mutator\Definition;
 use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorCategory;
 use PhpParser\Node;
+use function in_array;
 
 /**
  * @internal

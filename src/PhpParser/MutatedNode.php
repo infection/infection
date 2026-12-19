@@ -35,9 +35,9 @@ declare(strict_types=1);
 
 namespace Infection\PhpParser;
 
-use function is_array;
 use PhpParser\Node;
 use Webmozart\Assert\Assert;
+use function is_array;
 
 /**
  * @internal

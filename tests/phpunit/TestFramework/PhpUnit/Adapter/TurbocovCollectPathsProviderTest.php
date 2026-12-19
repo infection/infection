@@ -35,13 +35,13 @@ declare(strict_types=1);
 
 namespace Infection\Tests\TestFramework\PhpUnit\Adapter;
 
-use function extension_loaded;
 use Infection\TestFramework\PhpUnit\Adapter\TurbocovCollectPathsProvider;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
+use function extension_loaded;
 use function Safe\ini_get;
 
 #[CoversClass(TurbocovCollectPathsProvider::class)]

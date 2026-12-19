@@ -35,17 +35,17 @@ declare(strict_types=1);
 
 namespace Infection\Process\Runner;
 
-use function array_shift;
-use function count;
 use DuoClock\DuoClock;
 use Generator;
 use Infection\Process\MutantProcess;
 use Infection\Process\MutantProcessContainer;
 use Iterator;
-use function max;
-use function range;
 use Symfony\Component\Process\Exception\ProcessTimedOutException;
 use Webmozart\Assert\Assert;
+use function array_shift;
+use function count;
+use function max;
+use function range;
 
 /**
  * @internal

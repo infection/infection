@@ -35,14 +35,14 @@ declare(strict_types=1);
 
 namespace Infection\Process;
 
-use function array_merge;
 use Closure;
 use Infection\TestFramework\Contracts\CompletedProcess;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
 use Stringable;
 use Symfony\Component\Process\Process;
-use function trim;
 use Webmozart\Assert\Assert;
+use function array_merge;
+use function trim;
 
 /**
  * @internal

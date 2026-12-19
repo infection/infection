@@ -35,6 +35,11 @@ declare(strict_types=1);
 
 namespace Infection\Reporter\Http;
 
+use function Safe\curl_exec;
+use function Safe\curl_getinfo;
+use function Safe\curl_init;
+use function Safe\curl_setopt;
+use function sprintf;
 use const CURLINFO_HTTP_CODE;
 use const CURLOPT_CUSTOMREQUEST;
 use const CURLOPT_HEADER;
@@ -42,11 +47,6 @@ use const CURLOPT_HTTPHEADER;
 use const CURLOPT_POSTFIELDS;
 use const CURLOPT_RETURNTRANSFER;
 use const CURLOPT_URL;
-use function Safe\curl_exec;
-use function Safe\curl_getinfo;
-use function Safe\curl_init;
-use function Safe\curl_setopt;
-use function sprintf;
 
 /**
  * Sends a CURL request to the Stryker dashboard API.

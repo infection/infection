@@ -35,8 +35,8 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Configuration;
 
-use function array_values;
 use Infection\Configuration\ResolvedSource;
+use function array_values;
 
 final class ResolvedSourceBuilder
 {

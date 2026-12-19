@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Command\ListSourcesCommand;
 
-use const DIRECTORY_SEPARATOR;
 use Infection\Command\ListSourcesCommand;
 use Infection\Console\Application;
 use Infection\Container\Container;
@@ -46,10 +45,11 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
-use function Safe\chdir;
-use function Safe\getcwd;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Tester\CommandTester;
+use function Safe\chdir;
+use function Safe\getcwd;
+use const DIRECTORY_SEPARATOR;
 
 #[Group('integration')]
 #[CoversClass(ListSourcesCommand::class)]

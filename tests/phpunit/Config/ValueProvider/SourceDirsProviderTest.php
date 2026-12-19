@@ -40,11 +40,11 @@ use Infection\Config\Guesser\SourceDirGuesser;
 use Infection\Config\ValueProvider\SourceDirsProvider;
 use Infection\Console\IO;
 use LogicException;
-use const PHP_OS;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\Stub;
 use function stripos;
+use const PHP_OS;
 
 #[Group('integration')]
 #[CoversClass(SourceDirsProvider::class)]

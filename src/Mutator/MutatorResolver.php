@@ -35,6 +35,9 @@ declare(strict_types=1);
 
 namespace Infection\Mutator;
 
+use PhpParser\Node;
+use stdClass;
+use Webmozart\Assert\Assert;
 use function array_key_exists;
 use function array_merge_recursive;
 use function array_unique;
@@ -42,10 +45,7 @@ use function array_values;
 use function class_exists;
 use function in_array;
 use function is_subclass_of;
-use PhpParser\Node;
 use function sprintf;
-use stdClass;
-use Webmozart\Assert\Assert;
 
 /**
  * @internal

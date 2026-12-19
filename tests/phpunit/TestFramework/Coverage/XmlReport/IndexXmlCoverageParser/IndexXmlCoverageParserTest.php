@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\TestFramework\Coverage\XmlReport\IndexXmlCoverageParser;
 
-use function dirname;
 use Exception;
 use Infection\FileSystem\FakeFileSystem;
 use Infection\Source\Exception\NoSourceFound;
@@ -49,11 +48,12 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Filesystem\Path;
+use function dirname;
 use function Pipeline\take;
 use function Safe\file_put_contents;
 use function Safe\unlink;
 use function sprintf;
-use Symfony\Component\Filesystem\Path;
 
 #[Group('integration')]
 #[CoversClass(IndexXmlCoverageParser::class)]

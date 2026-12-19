@@ -35,13 +35,13 @@ declare(strict_types=1);
 
 namespace Infection\Testing\TestFramework\Debug;
 
-use function array_key_exists;
-use function explode;
-use const FILTER_VALIDATE_FLOAT;
-use function filter_var;
 use Infection\AbstractTestFramework\MemoryUsageAware;
 use Infection\AbstractTestFramework\TestFrameworkAdapter;
+use function array_key_exists;
+use function explode;
+use function filter_var;
 use function Safe\preg_match;
+use const FILTER_VALIDATE_FLOAT;
 
 /**
  * @internal

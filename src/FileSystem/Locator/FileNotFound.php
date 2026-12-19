@@ -35,10 +35,10 @@ declare(strict_types=1);
 
 namespace Infection\FileSystem\Locator;
 
-use function implode;
 use RuntimeException;
-use function sprintf;
 use Webmozart\Assert\Assert;
+use function implode;
+use function sprintf;
 
 /**
  * @internal

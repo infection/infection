@@ -57,10 +57,10 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\WithEnvironmentVariable;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use function Safe\chdir;
-use function Safe\getcwd;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Tester\CommandTester;
+use function Safe\chdir;
+use function Safe\getcwd;
 
 #[AllowMockObjectsWithoutExpectations]
 #[Group('integration')]

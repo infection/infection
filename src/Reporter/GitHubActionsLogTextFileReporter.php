@@ -37,9 +37,9 @@ namespace Infection\Reporter;
 
 use Infection\Mutant\MutantExecutionResult;
 use Override;
-use const PHP_EOL;
 use function sprintf;
 use function trim;
+use const PHP_EOL;
 
 /**
  * Uses the GitHub Actions line grouping feature to make the output more digestable and collapsable.

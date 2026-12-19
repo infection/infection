@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\TestFramework\Coverage\JUnit;
 
-use const DIRECTORY_SEPARATOR;
 use Infection\FileSystem\FileSystem;
 use Infection\Framework\OperatingSystem;
 use Infection\TestFramework\Coverage\JUnit\JUnitReportLocator;
@@ -46,9 +45,10 @@ use Infection\Tests\FileSystem\FileSystemTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use Symfony\Component\Filesystem\Path;
 use function sprintf;
 use function strtoupper;
-use Symfony\Component\Filesystem\Path;
+use const DIRECTORY_SEPARATOR;
 
 #[Group('integration')]
 #[CoversClass(JUnitReportLocator::class)]

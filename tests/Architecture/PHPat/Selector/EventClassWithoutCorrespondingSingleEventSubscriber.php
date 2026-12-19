@@ -36,9 +36,9 @@ declare(strict_types=1);
 namespace Infection\Tests\Architecture\PHPat\Selector;
 
 use Infection\Tests\Architecture\PHPat\Selector\Support\EventArchitecture;
-use function interface_exists;
 use PHPat\Selector\SelectorInterface;
 use PHPStan\Reflection\ClassReflection;
+use function interface_exists;
 
 final readonly class EventClassWithoutCorrespondingSingleEventSubscriber implements SelectorInterface
 {

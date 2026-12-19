@@ -37,7 +37,6 @@ namespace Infection\Tests\TestFramework\PhpUnit\Config;
 
 use Closure;
 use DOMDocument;
-use const E_ALL;
 use Exception;
 use Infection\Framework\OperatingSystem;
 use Infection\Framework\Str;
@@ -47,19 +46,20 @@ use Infection\TestFramework\PhpUnit\Config\XmlConfigurationManipulator;
 use Infection\TestFramework\XML\SafeDOMXPath;
 use Infection\Tests\TestingUtility\PHPUnit\ExpectsThrowables;
 use InvalidArgumentException;
-use function libxml_clear_errors;
-use function libxml_get_errors;
-use function libxml_use_internal_errors;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Filesystem\Path;
+use function libxml_clear_errors;
+use function libxml_get_errors;
+use function libxml_use_internal_errors;
 use function restore_error_handler;
 use function set_error_handler;
 use function sprintf;
 use function str_replace;
-use Symfony\Component\Filesystem\Filesystem;
-use Symfony\Component\Filesystem\Path;
+use const E_ALL;
 
 #[Group('integration')]
 #[CoversClass(XmlConfigurationManipulator::class)]

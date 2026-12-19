@@ -35,16 +35,16 @@ declare(strict_types=1);
 
 namespace Infection\Console\Input;
 
+use Infection\CannotBeInstantiated;
+use Webmozart\Assert\Assert;
 use function count;
 use function explode;
-use Infection\CannotBeInstantiated;
 use function max;
-use const PHP_ROUND_HALF_UP;
 use function round;
 use function sprintf;
 use function strlen;
 use function trim;
-use Webmozart\Assert\Assert;
+use const PHP_ROUND_HALF_UP;
 
 /**
  * @internal

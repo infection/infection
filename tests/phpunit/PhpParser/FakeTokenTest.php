@@ -35,17 +35,17 @@ declare(strict_types=1);
 
 namespace Infection\Tests\PhpParser;
 
-use function array_key_exists;
 use Closure;
-use function in_array;
 use Infection\Tests\UnsupportedMethod;
-use function is_string;
 use PhpParser\Token;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
+use function array_key_exists;
+use function in_array;
+use function is_string;
 
 #[CoversClass(FakeToken::class)]
 final class FakeTokenTest extends TestCase

@@ -36,11 +36,11 @@ declare(strict_types=1);
 namespace Infection\FileSystem\Finder;
 
 use Infection\FileSystem\Finder\Exception\FinderException;
+use Symfony\Component\Process\ExecutableFinder;
+use Symfony\Component\Process\PhpExecutableFinder;
 use function Safe\getcwd;
 use function Safe\realpath;
 use function str_contains;
-use Symfony\Component\Process\ExecutableFinder;
-use Symfony\Component\Process\PhpExecutableFinder;
 
 /**
  * @internal

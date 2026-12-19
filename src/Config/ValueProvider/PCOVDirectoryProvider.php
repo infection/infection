@@ -36,9 +36,9 @@ declare(strict_types=1);
 namespace Infection\Config\ValueProvider;
 
 use Safe\Exceptions\InfoException;
-use function Safe\ini_get;
 use Symfony\Component\Filesystem\Path;
 use Webmozart\Assert\Assert;
+use function Safe\ini_get;
 
 /**
  * When used as the coverage driver, PCOV selects the first existing directory

@@ -39,8 +39,8 @@ use Infection\Mutant\Mutant;
 use Infection\Mutation\Mutation;
 use Infection\Tests\Mutation\MutationBuilder;
 use InvalidArgumentException;
-use function is_string;
 use Later\Interfaces\Deferred;
+use function is_string;
 use function Later\now;
 
 final class MutantBuilder

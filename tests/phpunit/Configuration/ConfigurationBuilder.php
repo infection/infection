@@ -36,8 +36,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Configuration;
 
-use function array_values;
-use function implode;
 use Infection\Configuration\ClassifiedPositionalArguments;
 use Infection\Configuration\Configuration;
 use Infection\Configuration\Entry\Logs;
@@ -58,6 +56,8 @@ use Infection\TestFramework\MapSourceClassToTestStrategy;
 use Infection\TestFramework\TestFrameworkTypes;
 use Infection\Tests\Fixtures\Mutator\FakeMutator;
 use PhpParser\Node;
+use function array_values;
+use function implode;
 
 final class ConfigurationBuilder
 {

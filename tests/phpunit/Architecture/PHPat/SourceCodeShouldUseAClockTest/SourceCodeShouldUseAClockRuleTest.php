@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Architecture\PHPat\SourceCodeShouldUseAClockTest;
 
-use function array_map;
 use DateTime;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -50,6 +49,7 @@ use PHPStan\Rules\IdentifierRuleError;
 use PHPStan\Testing\PHPStanTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use function array_map;
 
 #[CoversClass(SourceCodeShouldUseAClockTest::class)]
 final class SourceCodeShouldUseAClockRuleTest extends PHPStanTestCase

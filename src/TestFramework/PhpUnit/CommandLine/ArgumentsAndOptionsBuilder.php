@@ -35,12 +35,12 @@ declare(strict_types=1);
 
 namespace Infection\TestFramework\PhpUnit\CommandLine;
 
+use Infection\AbstractTestFramework\Coverage\TestLocation;
+use SplFileInfo;
 use function array_map;
 use function array_merge;
 use function implode;
 use function in_array;
-use Infection\AbstractTestFramework\Coverage\TestLocation;
-use SplFileInfo;
 use function sprintf;
 
 /**

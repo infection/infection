@@ -36,15 +36,15 @@ declare(strict_types=1);
 namespace Infection\Tests\Config\ValueProvider;
 
 use PHPUnit\Framework\TestCase;
-use function Safe\exec;
-use function Safe\fopen;
-use function Safe\fwrite;
-use function Safe\rewind;
 use Symfony\Component\Console\Helper\QuestionHelper;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\StringInput;
 use Symfony\Component\Console\Output\StreamOutput;
 use Webmozart\Assert\Assert;
+use function Safe\exec;
+use function Safe\fopen;
+use function Safe\fwrite;
+use function Safe\rewind;
 
 abstract class BaseProviderTestCase extends TestCase
 {

@@ -38,11 +38,11 @@ namespace Infection\Command\Option;
 use Infection\CannotBeInstantiated;
 use Infection\Console\IO;
 use Infection\Container\Container;
-use function is_numeric;
-use function sprintf;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputOption;
 use Webmozart\Assert\Assert;
+use function is_numeric;
+use function sprintf;
 
 /**
  * @internal

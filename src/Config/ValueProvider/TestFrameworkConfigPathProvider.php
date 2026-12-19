@@ -44,10 +44,10 @@ use Infection\FileSystem\FileSystem;
 use Infection\TestFramework\Config\TestFrameworkConfigLocatorInterface;
 use Infection\TestFramework\TestFrameworkTypes;
 use RuntimeException;
-use function Safe\json_decode;
-use function sprintf;
 use Symfony\Component\Console\Helper\QuestionHelper;
 use Symfony\Component\Console\Question\Question;
+use function Safe\json_decode;
+use function sprintf;
 use function trim;
 
 /**

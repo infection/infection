@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Process\Runner;
 
-use function array_search;
 use DuoClock\TimeSpy;
 use Generator;
 use Infection\Mutant\DetectionStatus;
@@ -52,16 +51,17 @@ use Infection\Testing\TestFramework\Debug\FixedMutantProcessDetectionStatusResol
 use Infection\Tests\Fixtures\Process\DummyMutantProcess;
 use Infection\Tests\Mutant\MutantBuilder;
 use Infection\Tests\Process\MutantProcessBuilder;
-use function iterator_count;
-use function iterator_to_array;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use function Pipeline\take;
 use ReflectionClass;
 use Symfony\Component\Process\Exception\ProcessTimedOutException;
 use Symfony\Component\Process\Process;
+use function array_search;
+use function iterator_count;
+use function iterator_to_array;
+use function Pipeline\take;
 
 #[AllowMockObjectsWithoutExpectations]
 #[CoversClass(ParallelProcessRunner::class)]

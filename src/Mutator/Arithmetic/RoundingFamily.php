@@ -35,14 +35,14 @@ declare(strict_types=1);
 
 namespace Infection\Mutator\Arithmetic;
 
-use function array_diff;
-use function in_array;
 use Infection\Mutator\Definition;
 use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorCategory;
 use Infection\Mutator\NodeAttributes;
 use PhpParser\Node;
+use function array_diff;
+use function in_array;
 
 /**
  * @internal

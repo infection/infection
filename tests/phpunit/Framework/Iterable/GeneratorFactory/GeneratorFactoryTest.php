@@ -39,12 +39,12 @@ use ArrayIterator;
 use Generator;
 use Infection\Framework\Iterable\GeneratorFactory;
 use Infection\Tests\TestingUtility\Iterable\NonRewindableIterator;
-use function iterator_to_array;
 use IteratorAggregate;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Traversable;
+use function iterator_to_array;
 
 #[CoversClass(GeneratorFactory::class)]
 final class GeneratorFactoryTest extends TestCase

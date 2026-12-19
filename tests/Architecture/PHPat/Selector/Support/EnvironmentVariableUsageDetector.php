@@ -35,13 +35,13 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Architecture\PHPat\Selector\Support;
 
-use function array_merge;
-use function array_unique;
-use function array_values;
 use Infection\Tests\Architecture\PHPat\Selector\Support\Analyser\Analyser;
 use PHPStan\Reflection\ClassReflection;
 use PHPStan\Reflection\ReflectionProvider;
 use PHPUnit\Framework\TestCase;
+use function array_merge;
+use function array_unique;
+use function array_values;
 
 final readonly class EnvironmentVariableUsageDetector
 {

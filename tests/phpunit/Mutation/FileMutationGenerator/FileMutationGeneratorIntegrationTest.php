@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Mutation\FileMutationGenerator;
 
-use function current;
 use Infection\AbstractTestFramework\Coverage\TestLocation;
 use Infection\Mutation\FileMutationGenerator;
 use Infection\Mutation\Mutation;
@@ -45,10 +44,11 @@ use Infection\TestFramework\Tracing\Tracer;
 use Infection\Testing\FileSystem\MockSplFileInfo;
 use Infection\Testing\MutatorName;
 use Infection\Testing\SingletonContainer;
-use function iterator_to_array;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use function current;
+use function iterator_to_array;
 
 #[AllowMockObjectsWithoutExpectations]
 #[CoversClass(FileMutationGenerator::class)]

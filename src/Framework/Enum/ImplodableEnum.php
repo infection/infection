@@ -35,8 +35,8 @@ declare(strict_types=1);
 
 namespace Infection\Framework\Enum;
 
-use function array_map;
 use BackedEnum;
+use function array_map;
 use function implode;
 use function sprintf;
 

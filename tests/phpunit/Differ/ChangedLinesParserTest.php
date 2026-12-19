@@ -35,12 +35,12 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Differ;
 
-use function explode;
 use Infection\Differ\ChangedLinesParser;
 use Infection\Differ\ChangedLinesRange;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use function explode;
 
 #[CoversClass(ChangedLinesParser::class)]
 final class ChangedLinesParserTest extends TestCase

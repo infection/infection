@@ -35,10 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Mutator;
 
-use function array_filter;
-use const ARRAY_FILTER_USE_KEY;
-use function array_values;
-use function in_array;
 use Infection\CannotBeInstantiated;
 use Infection\Mutator\IgnoreMutator;
 use Infection\Mutator\Mutator;
@@ -46,16 +42,20 @@ use Infection\Mutator\NoopMutator;
 use Infection\Mutator\ProfileList;
 use Infection\Mutator\SyntaxError;
 use Infection\Tests\TestingUtility\PHPUnit\DataProviderFactory;
-use function ksort;
 use ReflectionClass;
+use Symfony\Component\Filesystem\Path;
+use Symfony\Component\Finder\Finder;
+use function array_filter;
+use function array_values;
+use function in_array;
+use function ksort;
 use function Safe\realpath;
-use const SORT_STRING;
 use function sprintf;
 use function str_ends_with;
 use function str_replace;
 use function substr;
-use Symfony\Component\Filesystem\Path;
-use Symfony\Component\Finder\Finder;
+use const ARRAY_FILTER_USE_KEY;
+use const SORT_STRING;
 
 final class ProfileListProvider
 {

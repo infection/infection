@@ -35,18 +35,18 @@ declare(strict_types=1);
 
 namespace Infection\Mutant;
 
-use function array_key_last;
-use function array_map;
-use function array_sum;
 use Infection\AbstractTestFramework\Coverage\TestLocation;
 use Infection\Mutator\MutatorResolver;
 use Infection\Process\MutantProcess;
 use Later\Interfaces\Deferred;
 use RuntimeException;
+use Webmozart\Assert\Assert;
+use function array_key_last;
+use function array_map;
+use function array_sum;
 use function sprintf;
 use function strlen;
 use function strrpos;
-use Webmozart\Assert\Assert;
 
 /**
  * @internal

@@ -35,10 +35,10 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Environment;
 
-use function implode;
 use Infection\Environment\CouldNotResolveStrykerApiKey;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use function implode;
 use function sprintf;
 
 #[CoversClass(CouldNotResolveStrykerApiKey::class)]

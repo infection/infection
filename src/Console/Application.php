@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Console;
 
-use function array_merge;
 use Infection\Command\ConfigureCommand;
 use Infection\Command\Debug\DumpAstCommand;
 use Infection\Command\Debug\ListSymbolsCommand;
@@ -53,12 +52,13 @@ use Infection\Container\Container;
 use Infection\Framework\InfectionVersion;
 use OutOfBoundsException;
 use Override;
-use function sprintf;
 use Symfony\Component\Console\Application as BaseApplication;
 use Symfony\Component\Console\Input\ArgvInput;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\StringInput;
 use Symfony\Component\Console\Output\OutputInterface;
+use function array_merge;
+use function sprintf;
 use function trim;
 
 /**

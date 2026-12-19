@@ -35,12 +35,12 @@ declare(strict_types=1);
 
 namespace Infection\Benchmark\ParseGitDiff;
 
-use function fclose;
-use function fopen;
-use function fwrite;
 use InvalidArgumentException;
 use Random\Engine\Secure;
 use Random\Randomizer;
+use function fclose;
+use function fopen;
+use function fwrite;
 use function unlink;
 
 require_once __DIR__ . '/generator.php';

@@ -35,30 +35,30 @@ declare(strict_types=1);
 
 namespace Infection\Benchmark\AstProcessing;
 
+use Closure;
+use Infection\Container\Container;
+use Infection\TestFramework\Tracing\Trace\Trace;
+use Infection\TestFramework\Tracing\TraceProvider;
+use PhpParser\Node;
+use PhpParser\NodeVisitor;
+use PhpParser\NodeVisitorAbstract;
+use Psr\Log\NullLogger;
+use Symfony\Component\Console\Output\NullOutput;
+use Webmozart\Assert\Assert;
 use function array_key_exists;
 use function array_map;
 use function array_merge;
 use function array_slice;
 use function class_exists;
-use Closure;
 use function count;
 use function function_exists;
-use Infection\Container\Container;
-use Infection\TestFramework\Tracing\Trace\Trace;
-use Infection\TestFramework\Tracing\TraceProvider;
 use function iterator_to_array;
 use function max;
 use function min;
-use PhpParser\Node;
-use PhpParser\NodeVisitor;
-use PhpParser\NodeVisitorAbstract;
-use Psr\Log\NullLogger;
 use function round;
 use function Safe\preg_replace;
 use function sprintf;
-use Symfony\Component\Console\Output\NullOutput;
 use function usort;
-use Webmozart\Assert\Assert;
 
 require_once __DIR__ . '/../../../vendor/autoload.php';
 

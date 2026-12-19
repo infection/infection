@@ -36,11 +36,11 @@ declare(strict_types=1);
 namespace Infection\Tests\Architecture\PHPat\Selector\Support;
 
 use PHPStan\Reflection\ClassReflection;
+use Symfony\Component\Filesystem\Path;
 use function sprintf;
 use function str_ends_with;
 use function strlen;
 use function substr;
-use Symfony\Component\Filesystem\Path;
 
 final readonly class EventArchitecture
 {

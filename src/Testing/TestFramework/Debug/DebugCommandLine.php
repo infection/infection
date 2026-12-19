@@ -35,18 +35,18 @@ declare(strict_types=1);
 
 namespace Infection\Testing\TestFramework\Debug;
 
+use Infection\FileSystem\Finder\Exception\FinderException;
+use Symfony\Component\Process\PhpExecutableFinder;
 use function array_filter;
 use function array_merge;
 use function array_values;
 use function base64_encode;
-use Infection\FileSystem\Finder\Exception\FinderException;
 use function json_encode;
-use const JSON_THROW_ON_ERROR;
-use const PHP_SAPI;
 use function sprintf;
 use function str_starts_with;
-use Symfony\Component\Process\PhpExecutableFinder;
 use function var_export;
+use const JSON_THROW_ON_ERROR;
+use const PHP_SAPI;
 
 /**
  * @internal

@@ -35,10 +35,10 @@ declare(strict_types=1);
 
 namespace Infection\TestFramework\PhpUnit\Log;
 
-use function implode;
 use Override;
-use const PHP_EOL;
 use Psr\Log\LoggerInterface;
+use function implode;
+use const PHP_EOL;
 
 /**
  * @internal

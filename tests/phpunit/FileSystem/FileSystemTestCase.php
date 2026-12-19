@@ -37,11 +37,11 @@ namespace Infection\Tests\FileSystem;
 
 use Infection\Tests\TestingUtility\FS;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Filesystem\Filesystem;
 use function Safe\chdir;
 use function Safe\getcwd;
 use function Safe\realpath;
 use function str_replace;
-use Symfony\Component\Filesystem\Filesystem;
 
 /**
  * @private

@@ -35,12 +35,12 @@ declare(strict_types=1);
 
 namespace Infection\Tests\AutoReview\ADR;
 
-use function array_map;
-use function array_unique;
 use Infection\Tests\AutoReview\ADR\AdrCollector\AdrCollector;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
+use function array_map;
+use function array_unique;
 use function substr;
 
 #[Group('integration')]

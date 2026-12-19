@@ -35,14 +35,14 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Mutation;
 
-use function array_diff_key;
-use function array_merge;
 use Exception;
 use Infection\Mutation\MutationAttributeKeys;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
+use function array_diff_key;
+use function array_merge;
 
 #[CoversClass(MutationAttributeKeys::class)]
 final class MutationAttributeKeysTest extends TestCase
