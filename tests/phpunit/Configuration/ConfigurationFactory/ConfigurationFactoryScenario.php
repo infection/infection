@@ -404,8 +404,8 @@ final class ConfigurationFactoryScenario
     public function forValueForNoProgress(
         bool $ciDetected,
         bool $noProgress,
+        bool $forceProgress,
         bool $expectedNoProgress,
-        bool $forceProgress = false,
     ): self {
         $previousExpected = $this->expected;
         Assert::isInstanceOf($previousExpected, Configuration::class);
@@ -878,14 +878,14 @@ final class ConfigurationFactoryScenario
     /**
      * @param positive-int|'auto'|'max'|null $schemaThreads
      * @param positive-int|'auto'|'max'|null $inputThreadCount
-     * @param positive-int $expectedThreadCount
      * @param positive-int $cpuCoresCount
+     * @param positive-int $expectedThreadCount
      */
     public function forValueForThreadCount(
         string|int|null $schemaThreads,
         int|string|null $inputThreadCount,
+        int $cpuCoresCount,
         int $expectedThreadCount,
-        int $cpuCoresCount = 1,
     ): self {
         $previousExpected = $this->expected;
         Assert::isInstanceOf($previousExpected, Configuration::class);

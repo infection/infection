@@ -622,6 +622,10 @@ final class ConfigurationFactoryTest extends TestCase
             $defaultScenario->forValueForNoProgress(
                 ciDetected: false,
                 noProgress: false,
+<<<<<<< Updated upstream
+=======
+                forceProgress: false,
+>>>>>>> Stashed changes
                 expectedNoProgress: false,
             ),
         ];
@@ -630,6 +634,10 @@ final class ConfigurationFactoryTest extends TestCase
             $defaultScenario->forValueForNoProgress(
                 ciDetected: true,
                 noProgress: false,
+<<<<<<< Updated upstream
+=======
+                forceProgress: false,
+>>>>>>> Stashed changes
                 expectedNoProgress: true,
             ),
         ];
@@ -638,8 +646,8 @@ final class ConfigurationFactoryTest extends TestCase
             $defaultScenario->forValueForNoProgress(
                 ciDetected: true,
                 noProgress: false,
-                expectedNoProgress: false,
                 forceProgress: true,
+                expectedNoProgress: false,
             ),
         ];
 
@@ -647,6 +655,10 @@ final class ConfigurationFactoryTest extends TestCase
             $defaultScenario->forValueForNoProgress(
                 ciDetected: false,
                 noProgress: true,
+<<<<<<< Updated upstream
+=======
+                forceProgress: false,
+>>>>>>> Stashed changes
                 expectedNoProgress: true,
             ),
         ];
@@ -655,6 +667,10 @@ final class ConfigurationFactoryTest extends TestCase
             $defaultScenario->forValueForNoProgress(
                 ciDetected: true,
                 noProgress: true,
+<<<<<<< Updated upstream
+=======
+                forceProgress: false,
+>>>>>>> Stashed changes
                 expectedNoProgress: true,
             ),
         ];
@@ -944,8 +960,8 @@ final class ConfigurationFactoryTest extends TestCase
             $defaultScenario->forValueForThreadCount(
                 schemaThreads: null,
                 inputThreadCount: null,
-                expectedThreadCount: 1,
                 cpuCoresCount: 1,
+                expectedThreadCount: 1,
             ),
         ];
 
@@ -953,8 +969,8 @@ final class ConfigurationFactoryTest extends TestCase
             $defaultScenario->forValueForThreadCount(
                 schemaThreads: null,
                 inputThreadCount: null,
-                expectedThreadCount: 1,
                 cpuCoresCount: 2,
+                expectedThreadCount: 1,
             ),
         ];
 
@@ -962,8 +978,8 @@ final class ConfigurationFactoryTest extends TestCase
             $defaultScenario->forValueForThreadCount(
                 schemaThreads: null,
                 inputThreadCount: null,
-                expectedThreadCount: 4,
                 cpuCoresCount: 5,
+                expectedThreadCount: 4,
             ),
         ];
 
@@ -971,8 +987,8 @@ final class ConfigurationFactoryTest extends TestCase
             $defaultScenario->forValueForThreadCount(
                 schemaThreads: null,
                 inputThreadCount: null,
-                expectedThreadCount: 6,
                 cpuCoresCount: 8,
+                expectedThreadCount: 6,
             ),
         ];
 
@@ -980,8 +996,8 @@ final class ConfigurationFactoryTest extends TestCase
             $defaultScenario->forValueForThreadCount(
                 schemaThreads: 4,
                 inputThreadCount: 'max',
-                expectedThreadCount: 1,
                 cpuCoresCount: 1,
+                expectedThreadCount: 1,
             ),
         ];
 
@@ -989,8 +1005,8 @@ final class ConfigurationFactoryTest extends TestCase
             $defaultScenario->forValueForThreadCount(
                 schemaThreads: 4,
                 inputThreadCount: 'max',
-                expectedThreadCount: 1,
                 cpuCoresCount: 2,
+                expectedThreadCount: 1,
             ),
         ];
 
@@ -998,8 +1014,8 @@ final class ConfigurationFactoryTest extends TestCase
             $defaultScenario->forValueForThreadCount(
                 schemaThreads: 4,
                 inputThreadCount: 'max',
-                expectedThreadCount: 7,
                 cpuCoresCount: 8,
+                expectedThreadCount: 7,
             ),
         ];
 
@@ -1007,8 +1023,8 @@ final class ConfigurationFactoryTest extends TestCase
             $defaultScenario->forValueForThreadCount(
                 schemaThreads: 'max',
                 inputThreadCount: null,
-                expectedThreadCount: 7,
                 cpuCoresCount: 8,
+                expectedThreadCount: 7,
             ),
         ];
 
@@ -1016,8 +1032,8 @@ final class ConfigurationFactoryTest extends TestCase
             $defaultScenario->forValueForThreadCount(
                 schemaThreads: 4,
                 inputThreadCount: 'auto',
-                expectedThreadCount: 1,
                 cpuCoresCount: 1,
+                expectedThreadCount: 1,
             ),
         ];
 
@@ -1025,8 +1041,8 @@ final class ConfigurationFactoryTest extends TestCase
             $defaultScenario->forValueForThreadCount(
                 schemaThreads: 4,
                 inputThreadCount: 'auto',
-                expectedThreadCount: 1,
                 cpuCoresCount: 2,
+                expectedThreadCount: 1,
             ),
         ];
 
@@ -1034,8 +1050,8 @@ final class ConfigurationFactoryTest extends TestCase
             $defaultScenario->forValueForThreadCount(
                 schemaThreads: 'max',
                 inputThreadCount: 'auto',
-                expectedThreadCount: 6,
                 cpuCoresCount: 8,
+                expectedThreadCount: 6,
             ),
         ];
 
@@ -1043,8 +1059,8 @@ final class ConfigurationFactoryTest extends TestCase
             $defaultScenario->forValueForThreadCount(
                 schemaThreads: 'auto',
                 inputThreadCount: null,
-                expectedThreadCount: 6,
                 cpuCoresCount: 8,
+                expectedThreadCount: 6,
             ),
         ];
 
@@ -1052,6 +1068,7 @@ final class ConfigurationFactoryTest extends TestCase
             $defaultScenario->forValueForThreadCount(
                 schemaThreads: 4,
                 inputThreadCount: null,
+                cpuCoresCount: 1,
                 expectedThreadCount: 4,
             ),
         ];
@@ -1060,6 +1077,7 @@ final class ConfigurationFactoryTest extends TestCase
             $defaultScenario->forValueForThreadCount(
                 schemaThreads: null,
                 inputThreadCount: 4,
+                cpuCoresCount: 1,
                 expectedThreadCount: 4,
             ),
         ];
@@ -1068,6 +1086,7 @@ final class ConfigurationFactoryTest extends TestCase
             $defaultScenario->forValueForThreadCount(
                 schemaThreads: 2,
                 inputThreadCount: 4,
+                cpuCoresCount: 1,
                 expectedThreadCount: 4,
             ),
         ];
