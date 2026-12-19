@@ -799,129 +799,196 @@ final class XmlConfigurationManipulatorTest extends TestCase
         );
     }
 
-    public function test_it_sets_set_stop_on_failure(): void
+    #[DataProvider('stopConditionsProvider')]
+    public function test_it_configures_when_to_stop_the_test_run(string $version, string $inputXml, string $expectedXml): void
     {
         $this->assertItChangesXML(
-            self::PRE_PHPUNIT_93_CONFIGURATION,
-            function (SafeDOMXPath $xPath): void {
-                $this->configManipulator->setStopOnFailureOrDefect(new Version('9.3'), $xPath);
+            $inputXml,
+            function (SafeDOMXPath $xPath) use ($version): void {
+                $this->configManipulator->setStopOnFailureOrDefect(new Version($version), $xPath);
             },
-            <<<'XML'
-                <?xml version="1.0" encoding="UTF-8"?>
-                <phpunit
-                    backupGlobals="false"
-                    backupStaticAttributes="false"
-                    bootstrap="app/autoload2.php"
-                    colors="true"
-                    convertErrorsToExceptions="true"
-                    convertNoticesToExceptions="true"
-                    convertWarningsToExceptions="true"
-                    printerClass="Fake\Printer\Class"
-                    processIsolation="false"
-                    stopOnFailure="true"
-                    syntaxCheck="false"
-                >
-                    <testsuites>
-                        <testsuite name="Application Test Suite">
-                            <directory>./*Bundle</directory>
-                            <exclude>./*Bundle/Fixtures</exclude>
-                        </testsuite>
-                    </testsuites>
-                    <filter>
-                        <whitelist>
-                            <directory>src/</directory>
-                        </whitelist>
-                    </filter>
-                    <logging>
-                        <log type="coverage-html" target="/path/to/tmp"/>
-                    </logging>
-                </phpunit>
-                XML,
+            $expectedXml,
         );
     }
 
-    public function test_it_sets_set_stop_on_failure_when_it_is_already_present(): void
+    public static function stopConditionsProvider(): iterable
     {
-        $this->assertItChangesXML(<<<'XML'
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit
-                backupGlobals="false"
-                backupStaticAttributes="false"
-                bootstrap="app/autoload2.php"
-                colors="true"
-                convertErrorsToExceptions="true"
-                convertNoticesToExceptions="true"
-                convertWarningsToExceptions="true"
-                printerClass="Fake\Printer\Class"
-                processIsolation="false"
-                stopOnFailure="false"
-                syntaxCheck="false"
-            >
-            </phpunit>
-            XML,
-            function (SafeDOMXPath $xPath): void {
-                $this->configManipulator->setStopOnFailureOrDefect(new Version('9.3'), $xPath);
-            },
-            <<<'XML'
-                <?xml version="1.0" encoding="UTF-8"?>
-                <phpunit
-                    backupGlobals="false"
-                    backupStaticAttributes="false"
-                    bootstrap="app/autoload2.php"
-                    colors="true"
-                    convertErrorsToExceptions="true"
-                    convertNoticesToExceptions="true"
-                    convertWarningsToExceptions="true"
-                    printerClass="Fake\Printer\Class"
-                    processIsolation="false"
-                    stopOnFailure="true"
-                    syntaxCheck="false"
-                >
-                </phpunit>
-                XML,
-        );
-    }
+        $defaults = <<<'XML'
+            <phpunit/>
+            XML;
 
-    public function test_it_sets_set_stop_on_defect_when_it_is_already_present_10_0(): void
-    {
-        $this->assertItChangesXML(<<<'XML'
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit
-                backupGlobals="false"
-                backupStaticAttributes="false"
-                bootstrap="app/autoload2.php"
-                colors="true"
-                convertErrorsToExceptions="true"
-                convertNoticesToExceptions="true"
-                convertWarningsToExceptions="true"
-                printerClass="Fake\Printer\Class"
-                processIsolation="false"
-                stopOnDefect="false"
-                syntaxCheck="false"
-            >
-            </phpunit>
-            XML,
-            function (SafeDOMXPath $xPath): void {
-                $this->configManipulator->setStopOnFailureOrDefect(new Version('10.0'), $xPath);
-            },
+        yield 'PHPUnit 9 defaults' => [
+            '9.3',
+            $defaults,
             <<<'XML'
-                <?xml version="1.0" encoding="UTF-8"?>
+                <phpunit stopOnFailure="true"/>
+                XML,
+        ];
+
+        yield 'PHPUnit 9 stops on failures and errors even when stopOnFailure was disabled' => [
+            '9.6',
+            <<<'XML'
+                <phpunit failOnRisky="false" failOnWarning="false" stopOnFailure="false"/>
+                XML,
+            <<<'XML'
+                <phpunit failOnRisky="false" failOnWarning="false" stopOnFailure="true"/>
+                XML,
+        ];
+
+        // TODO: Also stop on warnings and risky tests when both fail the run.
+        yield 'PHPUnit 9 fails on warnings and risky tests' => [
+            '9.6',
+            <<<'XML'
+                <phpunit failOnRisky="true" failOnWarning="true"/>
+                XML,
+            <<<'XML'
+                <phpunit failOnRisky="true" failOnWarning="true" stopOnFailure="true"/>
+                XML,
+        ];
+
+        // TODO: Stop only on failures and errors.
+        yield 'PHPUnit 10 defaults' => [
+            '10.0',
+            $defaults,
+            <<<'XML'
+                <phpunit stopOnDefect="true"/>
+                XML,
+        ];
+
+        yield 'PHPUnit 10 fails on every defect with stopOnDefect disabled' => [
+            '10.0',
+            <<<'XML'
+                <phpunit failOnRisky="true" failOnWarning="true" stopOnDefect="false"/>
+                XML,
+            <<<'XML'
+                <phpunit failOnRisky="true" failOnWarning="true" stopOnDefect="true"/>
+                XML,
+        ];
+
+        // TODO: A warning must not stop the run.
+        yield 'warnings are tolerated but risky tests fail the run' => [
+            '10.5',
+            <<<'XML'
+                <phpunit failOnRisky="true" failOnWarning="false"/>
+                XML,
+            <<<'XML'
+                <phpunit failOnRisky="true" failOnWarning="false" stopOnDefect="true"/>
+                XML,
+        ];
+
+        // TODO: A risky test must not stop the run.
+        yield 'risky tests are tolerated but warnings fail the run' => [
+            '11.0',
+            <<<'XML'
+                <phpunit failOnRisky="false" failOnWarning="true"/>
+                XML,
+            <<<'XML'
+                <phpunit failOnRisky="false" failOnWarning="true" stopOnDefect="true"/>
+                XML,
+        ];
+
+        // TODO: Stop only on failures and errors.
+        yield 'warnings and risky tests are both tolerated' => [
+            '13.5',
+            <<<'XML'
+                <phpunit failOnRisky="false" failOnWarning="false"/>
+                XML,
+            <<<'XML'
+                <phpunit failOnRisky="false" failOnWarning="false" stopOnDefect="true"/>
+                XML,
+        ];
+
+        // TODO: Continue after warnings.
+        yield 'only failOnRisky is enabled' => [
+            '12.5',
+            <<<'XML'
+                <phpunit failOnRisky="true"/>
+                XML,
+            <<<'XML'
+                <phpunit failOnRisky="true" stopOnDefect="true"/>
+                XML,
+        ];
+
+        // TODO: Continue after risky tests.
+        yield 'only failOnWarning is enabled' => [
+            '12.5',
+            <<<'XML'
+                <phpunit failOnWarning="true"/>
+                XML,
+            <<<'XML'
+                <phpunit failOnWarning="true" stopOnDefect="true"/>
+                XML,
+        ];
+
+        // TODO: Neither stopOnDefect nor stopOnWarning distinguishes PHPUnit warnings.
+        yield 'PHPUnit warnings are tolerated but PHP warnings fail the run' => [
+            '13.5',
+            <<<'XML'
+                <phpunit failOnRisky="true" failOnWarning="true" failOnPhpunitWarning="false"/>
+                XML,
+            <<<'XML'
+                <phpunit failOnRisky="true" failOnWarning="true" failOnPhpunitWarning="false" stopOnDefect="true"/>
+                XML,
+        ];
+
+        $stopOnDefect = <<<'XML'
+            <phpunit failOnRisky="1" failOnWarning="0" stopOnDefect="true"/>
+            XML;
+
+        // TODO: stopOnDefect also stops on tolerated warnings.
+        yield 'numeric failure flags with stopOnDefect already enabled' => ['13.5', $stopOnDefect, $stopOnDefect];
+
+        // TODO: Stop on incomplete tests too.
+        yield 'incomplete tests fail the run but skipped tests are allowed' => [
+            '9.6',
+            <<<'XML'
+                <phpunit failOnRisky="false" failOnWarning="false" failOnIncomplete="true" failOnSkipped="false"/>
+                XML,
+            <<<'XML'
                 <phpunit
-                    backupGlobals="false"
-                    backupStaticAttributes="false"
-                    bootstrap="app/autoload2.php"
-                    colors="true"
-                    convertErrorsToExceptions="true"
-                    convertNoticesToExceptions="true"
-                    convertWarningsToExceptions="true"
-                    printerClass="Fake\Printer\Class"
-                    processIsolation="false"
+                    failOnRisky="false"
+                    failOnWarning="false"
+                    failOnIncomplete="true"
+                    failOnSkipped="false"
+                    stopOnFailure="true"
+                />
+                XML,
+        ];
+
+        // TODO: Stop on skipped tests, notices and deprecations too.
+        yield 'additional failures outside stopOnDefect' => [
+            '10.1',
+            <<<'XML'
+                <phpunit
+                    failOnRisky="true"
+                    failOnWarning="true"
+                    failOnSkipped="true"
+                    failOnNotice="true"
+                    failOnDeprecation="true"
+                />
+                XML,
+            <<<'XML'
+                <phpunit
+                    failOnRisky="true"
+                    failOnWarning="true"
+                    failOnSkipped="true"
+                    failOnNotice="true"
+                    failOnDeprecation="true"
                     stopOnDefect="true"
-                    syntaxCheck="false"
-                >
-                </phpunit>
+                />
                 XML,
-        );
+        ];
+
+        // TODO: Stop on all issues with matching stop conditions.
+        yield 'PHPUnit 13.5 fails on all issues' => [
+            '13.5',
+            <<<'XML'
+                <phpunit failOnAllIssues="true"/>
+                XML,
+            <<<'XML'
+                <phpunit failOnAllIssues="true" stopOnDefect="true"/>
+                XML,
+        ];
     }
 
     public function test_it_deactivates_colors(): void
