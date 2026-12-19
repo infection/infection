@@ -39,8 +39,8 @@ use Infection\CannotBeInstantiated;
 use Infection\TestFramework\Coverage\JUnit\TestFileTimeData;
 use Infection\TestFramework\Coverage\JUnit\TestNotFound;
 use InvalidArgumentException;
-use function Safe\file_get_contents;
 use Symfony\Component\Filesystem\Path;
+use function Safe\file_get_contents;
 
 final class CodeceptionBDDProvider
 {

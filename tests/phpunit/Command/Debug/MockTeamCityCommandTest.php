@@ -36,7 +36,6 @@ declare(strict_types=1);
 namespace Infection\Tests\Command\Debug;
 
 use Closure;
-use function explode;
 use Infection\Command\Debug\MockTeamCityCommand;
 use Infection\Configuration\Schema\SchemaConfiguration;
 use Infection\Console\Application;
@@ -49,8 +48,9 @@ use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use function Safe\file_put_contents;
 use Symfony\Component\Console\Tester\CommandTester;
+use function explode;
+use function Safe\file_put_contents;
 
 #[Group('integration')]
 #[CoversClass(MockTeamCityCommand::class)]

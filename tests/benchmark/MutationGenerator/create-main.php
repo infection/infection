@@ -35,18 +35,18 @@ declare(strict_types=1);
 
 namespace Infection\Benchmark\MutationGenerator;
 
-use function class_exists;
 use Closure;
-use function function_exists;
 use Infection\Container\Container;
 use Infection\TestFramework\Tracing\Trace\EmptyTrace;
 use Infection\TestFramework\Tracing\Trace\Trace;
 use Infection\TestFramework\Tracing\Tracer;
-use function iterator_to_array;
 use Psr\Log\NullLogger;
 use SplFileInfo;
 use Symfony\Component\Console\Output\NullOutput;
 use Symfony\Component\Finder\Finder;
+use function class_exists;
+use function function_exists;
+use function iterator_to_array;
 
 require_once __DIR__ . '/../../../vendor/autoload.php';
 

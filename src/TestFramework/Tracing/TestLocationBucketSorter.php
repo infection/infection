@@ -35,10 +35,10 @@ declare(strict_types=1);
 
 namespace Infection\TestFramework\Tracing;
 
-use function array_shift;
-use function array_unshift;
 use Infection\AbstractTestFramework\Coverage\TestLocation;
 use Infection\CannotBeInstantiated;
+use function array_shift;
+use function array_unshift;
 use function ksort;
 
 /**

@@ -35,11 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Testing;
 
-use function array_map;
-use function array_shift;
-use function count;
-use function explode;
-use function implode;
 use Infection\Framework\ClassName;
 use Infection\Framework\Str;
 use Infection\Mutation\Mutation;
@@ -49,17 +44,22 @@ use Infection\Mutator\NodeMutationGenerator;
 use Infection\PhpParser\Visitor\MutationCollectorVisitor;
 use Infection\TestFramework\Tracing\Trace\EmptyTrace;
 use Infection\Testing\FileSystem\MockSplFileInfo;
-use const PHP_EOL;
 use PhpParser\Node;
 use PHPUnit\Framework\TestCase;
-use function Pipeline\take;
 use Psr\Log\NullLogger;
-use function sprintf;
 use Symfony\Component\Console\Output\NullOutput;
 use Throwable;
-use function token_get_all;
-use const TOKEN_PARSE;
 use Webmozart\Assert\Assert;
+use function array_map;
+use function array_shift;
+use function count;
+use function explode;
+use function implode;
+use function Pipeline\take;
+use function sprintf;
+use function token_get_all;
+use const PHP_EOL;
+use const TOKEN_PARSE;
 
 abstract class BaseMutatorTestCase extends TestCase
 {

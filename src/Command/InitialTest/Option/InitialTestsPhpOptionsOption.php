@@ -39,9 +39,9 @@ use Infection\CannotBeInstantiated;
 use Infection\Command\Option\CommandOption;
 use Infection\Console\IO;
 use Infection\Container\Container;
-use function sprintf;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputOption;
+use function sprintf;
 use function trim;
 
 /**

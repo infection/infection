@@ -35,25 +35,25 @@ declare(strict_types=1);
 
 namespace Infection\FileSystem\Finder;
 
-use function array_key_exists;
-use function dirname;
-use function getenv;
 use Infection\FileSystem\FileSystem;
 use Infection\FileSystem\Finder\Exception\FinderException;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
-use function ltrim;
-use const PATH_SEPARATOR;
-use function rtrim;
 use RuntimeException;
+use Symfony\Component\Process\ExecutableFinder;
+use Webmozart\Assert\Assert;
+use function array_key_exists;
+use function dirname;
+use function getenv;
+use function ltrim;
+use function rtrim;
 use function Safe\file_get_contents;
 use function Safe\getcwd;
 use function Safe\preg_match;
 use function Safe\putenv;
 use function Safe\realpath;
 use function substr;
-use Symfony\Component\Process\ExecutableFinder;
 use function trim;
-use Webmozart\Assert\Assert;
+use const PATH_SEPARATOR;
 
 /**
  * @internal

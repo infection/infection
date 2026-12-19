@@ -38,11 +38,11 @@ namespace Infection\Command\Git\Option;
 use Infection\CannotBeInstantiated;
 use Infection\Console\IO;
 use Infection\Git\Git;
-use function sprintf;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputOption;
-use function trim;
 use Webmozart\Assert\Assert;
+use function sprintf;
+use function trim;
 
 /**
  * @internal

@@ -35,12 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\AutoReview\Mutator;
 
-use function array_diff;
-use function array_filter;
-use function array_map;
-use function count;
-use function implode;
-use function in_array;
 use Infection\Mutator\ConfigurableMutator;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorConfig;
@@ -51,10 +45,16 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use ReflectionNamedType;
+use function array_diff;
+use function array_filter;
+use function array_map;
+use function count;
+use function implode;
+use function in_array;
 use function Safe\class_implements;
 use function sort;
-use const SORT_STRING;
 use function sprintf;
+use const SORT_STRING;
 
 /**
  * This class is responsible for testing that all Mutator classes adhere to certain rules e.g.

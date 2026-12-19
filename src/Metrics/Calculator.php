@@ -35,8 +35,8 @@ declare(strict_types=1);
 
 namespace Infection\Metrics;
 
-use const PHP_ROUND_HALF_UP;
 use function round;
+use const PHP_ROUND_HALF_UP;
 
 /**
  * @internal

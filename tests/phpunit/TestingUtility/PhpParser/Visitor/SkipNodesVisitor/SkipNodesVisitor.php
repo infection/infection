@@ -35,11 +35,11 @@ declare(strict_types=1);
 
 namespace Infection\Tests\TestingUtility\PhpParser\Visitor\SkipNodesVisitor;
 
-use function in_array;
 use Infection\PhpParser\Visitor\AddIdToTraversedNodesVisitor\AddIdToTraversedNodesVisitor;
 use PhpParser\Node;
 use PhpParser\NodeVisitor;
 use PhpParser\NodeVisitorAbstract;
+use function in_array;
 
 /**
  * Utility visitor which allows stopping the traverse when one of the specified nodes is encountered.

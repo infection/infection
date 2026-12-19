@@ -35,11 +35,11 @@ declare(strict_types=1);
 
 namespace Infection\PhpParser\Visitor;
 
-use function array_pop;
-use function array_reverse;
 use Override;
 use PhpParser\Node;
 use PhpParser\NodeVisitorAbstract;
+use function array_pop;
+use function array_reverse;
 use function sprintf;
 
 /**

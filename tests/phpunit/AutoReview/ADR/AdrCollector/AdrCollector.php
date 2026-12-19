@@ -35,11 +35,11 @@ declare(strict_types=1);
 
 namespace Infection\Tests\AutoReview\ADR\AdrCollector;
 
+use Infection\CannotBeInstantiated;
 use function array_filter;
 use function array_map;
 use function array_values;
 use function basename;
-use Infection\CannotBeInstantiated;
 use function Safe\glob;
 use function str_starts_with;
 

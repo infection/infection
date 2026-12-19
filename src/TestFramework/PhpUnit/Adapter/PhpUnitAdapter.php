@@ -35,9 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\TestFramework\PhpUnit\Adapter;
 
-use function array_key_exists;
-use function explode;
-use function implode;
 use Infection\AbstractTestFramework\InvalidVersion;
 use Infection\AbstractTestFramework\SyntaxErrorAware;
 use Infection\AbstractTestFramework\TestFrameworkAdapter;
@@ -64,12 +61,15 @@ use Infection\TestFramework\PhpUnit\MemoryLimiter;
 use Infection\TestFramework\PhpUnit\Mutant\PHPUnitMutantDetectionStatusResolver;
 use Infection\TestFramework\TestFrameworkExtraOptionsFilter;
 use Override;
+use Symfony\Component\Process\Exception\RuntimeException as SymfonyProcessRuntimeException;
+use Webmozart\Assert\Assert;
+use function array_key_exists;
+use function explode;
+use function implode;
 use function Safe\preg_match;
 use function sprintf;
-use Symfony\Component\Process\Exception\RuntimeException as SymfonyProcessRuntimeException;
 use function trim;
 use function version_compare;
-use Webmozart\Assert\Assert;
 
 /**
  * @internal

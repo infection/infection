@@ -35,12 +35,12 @@ declare(strict_types=1);
 
 namespace Infection\Reporter;
 
-use function array_map;
 use Infection\Metrics\ResultsCollector;
 use Infection\Mutant\MutantExecutionResult;
+use Symfony\Component\Filesystem\Path;
+use function array_map;
 use function sprintf;
 use function str_replace;
-use Symfony\Component\Filesystem\Path;
 
 /**
  * @internal

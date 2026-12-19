@@ -35,19 +35,19 @@ declare(strict_types=1);
 
 namespace Infection\FileSystem;
 
-use function array_key_exists;
-use function array_keys;
-use function dirname;
 use DomainException;
-use function is_string;
 use Override;
-use function sprintf;
-use function str_starts_with;
 use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\Filesystem\Path;
 use Symfony\Component\Finder\Finder;
 use Traversable;
 use Webmozart\Assert\Assert;
+use function array_key_exists;
+use function array_keys;
+use function dirname;
+use function is_string;
+use function sprintf;
+use function str_starts_with;
 
 /**
  * @internal

@@ -36,8 +36,8 @@ declare(strict_types=1);
 namespace Infection\Configuration\SourceSymbol;
 
 use InvalidArgumentException;
-use const PHP_INT_MAX;
 use function sprintf;
+use const PHP_INT_MAX;
 
 /**
  * @internal

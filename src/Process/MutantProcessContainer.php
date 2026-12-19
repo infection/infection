@@ -35,13 +35,13 @@ declare(strict_types=1);
 
 namespace Infection\Process;
 
-use function array_key_last;
 use Closure;
 use Infection\Mutant\DetectionStatus;
 use Infection\Mutant\Mutant;
 use Infection\Mutant\MutantExecutionResult;
 use Webmozart\Assert\Assert;
 use Webmozart\Assert\InvalidArgumentException;
+use function array_key_last;
 
 /**
  * @phpstan-type MutantProcessFactory = Closure(): (MutantProcess|self)

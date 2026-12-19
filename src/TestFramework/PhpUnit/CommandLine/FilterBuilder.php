@@ -35,12 +35,12 @@ declare(strict_types=1);
 
 namespace Infection\TestFramework\PhpUnit\CommandLine;
 
-use function array_key_exists;
-use function count;
-use function explode;
 use Infection\AbstractTestFramework\Coverage\TestLocation;
 use Infection\CannotBeInstantiated;
 use Infection\Framework\ClassName;
+use function array_key_exists;
+use function count;
+use function explode;
 use function preg_quote;
 use function sprintf;
 use function strlen;

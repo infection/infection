@@ -35,10 +35,10 @@ declare(strict_types=1);
 
 namespace Infection\Report\Framework\Factory;
 
-use function array_map;
 use Infection\Configuration\Entry\Logs;
 use Infection\Report\AggregateReporter;
 use Infection\Reporter\Reporter;
+use function array_map;
 
 /**
  * @internal

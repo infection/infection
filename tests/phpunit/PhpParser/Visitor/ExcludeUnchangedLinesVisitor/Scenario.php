@@ -35,8 +35,8 @@ declare(strict_types=1);
 
 namespace Infection\Tests\PhpParser\Visitor\ExcludeUnchangedLinesVisitor;
 
-use function array_values;
 use Infection\Differ\ChangedLinesRange;
+use function array_values;
 
 final class Scenario
 {

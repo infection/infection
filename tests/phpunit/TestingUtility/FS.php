@@ -35,15 +35,15 @@ declare(strict_types=1);
 
 namespace Infection\Tests\TestingUtility;
 
-use function bin2hex;
-use const DIRECTORY_SEPARATOR;
 use Infection\CannotBeInstantiated;
+use Symfony\Component\Filesystem\Exception\IOException;
+use Symfony\Component\Filesystem\Filesystem;
+use function bin2hex;
 use function random_bytes;
 use function sprintf;
 use function str_replace;
-use Symfony\Component\Filesystem\Exception\IOException;
-use Symfony\Component\Filesystem\Filesystem;
 use function sys_get_temp_dir;
+use const DIRECTORY_SEPARATOR;
 
 final class FS
 {

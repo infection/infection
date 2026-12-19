@@ -36,10 +36,10 @@ declare(strict_types=1);
 namespace Infection\Mutator;
 
 use Infection\Framework\ClassName;
-use function is_a;
 use PhpParser\Node;
-use function sprintf;
 use Webmozart\Assert\Assert;
+use function is_a;
+use function sprintf;
 
 /**
  * @internal

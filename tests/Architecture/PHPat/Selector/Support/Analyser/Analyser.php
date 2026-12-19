@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Architecture\PHPat\Selector\Support\Analyser;
 
-use function array_filter;
 use Infection\FileSystem\FileSystem;
 use Infection\Framework\ClassName;
 use Infection\Tests\Architecture\PHPat\Selector\Support\ClassReflectionPredicates;
@@ -48,8 +47,9 @@ use PhpParser\NodeVisitor;
 use PhpParser\NodeVisitor\ParentConnectingVisitor;
 use PhpParser\Parser;
 use PHPStan\Reflection\ClassReflection;
-use function sprintf;
 use Webmozart\Assert\Assert;
+use function array_filter;
+use function sprintf;
 
 final class Analyser
 {

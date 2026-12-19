@@ -35,8 +35,8 @@ declare(strict_types=1);
 
 namespace Infection\Metrics;
 
-use function sprintf;
 use UnexpectedValueException;
+use function sprintf;
 
 /**
  * @internal

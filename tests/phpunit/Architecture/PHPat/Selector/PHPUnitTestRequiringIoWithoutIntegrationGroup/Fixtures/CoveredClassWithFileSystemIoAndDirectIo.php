@@ -35,8 +35,8 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Architecture\PHPat\Selector\PHPUnitTestRequiringIoWithoutIntegrationGroup\Fixtures;
 
-use function Safe\file_get_contents;
 use Symfony\Component\Filesystem\Filesystem;
+use function Safe\file_get_contents;
 
 final readonly class CoveredClassWithFileSystemIoAndDirectIo
 {

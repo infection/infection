@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\TestFramework\Tracing;
 
-use function array_key_exists;
 use Generator;
 use Infection\Framework\Iterable\GeneratorFactory;
 use Infection\TestFramework\Tracing\Throwable\NoTraceFound;
@@ -43,6 +42,7 @@ use Infection\TestFramework\Tracing\Trace\Trace;
 use SplFileInfo;
 use Symfony\Component\Filesystem\Path;
 use Webmozart\Assert\Assert;
+use function array_key_exists;
 
 /**
  * Note that this implementation is not meant as a long-lived one. The goal

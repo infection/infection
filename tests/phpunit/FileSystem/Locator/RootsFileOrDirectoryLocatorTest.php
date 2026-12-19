@@ -38,15 +38,15 @@ namespace Infection\Tests\FileSystem\Locator;
 use Infection\FileSystem\Locator\FileOrDirectoryNotFound;
 use Infection\FileSystem\Locator\RootsFileOrDirectoryLocator;
 use Infection\Framework\OperatingSystem;
-use function iterator_to_array;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
-use function Safe\realpath;
-use function sprintf;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Filesystem\Path;
+use function iterator_to_array;
+use function Safe\realpath;
+use function sprintf;
 
 #[Group('integration')]
 #[CoversClass(RootsFileOrDirectoryLocator::class)]

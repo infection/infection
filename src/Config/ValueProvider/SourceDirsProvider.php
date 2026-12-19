@@ -35,18 +35,18 @@ declare(strict_types=1);
 
 namespace Infection\Config\ValueProvider;
 
-use function array_merge;
-use function array_unique;
-use function array_values;
-use function count;
-use function implode;
-use function in_array;
 use Infection\Config\ConsoleHelper;
 use Infection\Config\Guesser\SourceDirGuesser;
 use Infection\Console\IO;
 use LogicException;
 use Symfony\Component\Console\Helper\QuestionHelper;
 use Symfony\Component\Console\Question\ChoiceQuestion;
+use function array_merge;
+use function array_unique;
+use function array_values;
+use function count;
+use function implode;
+use function in_array;
 
 /**
  * @internal

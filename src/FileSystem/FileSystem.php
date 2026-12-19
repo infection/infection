@@ -35,19 +35,19 @@ declare(strict_types=1);
 
 namespace Infection\FileSystem;
 
+use Safe\Exceptions\FilesystemException;
+use Symfony\Component\Filesystem\Exception\IOException;
+use Symfony\Component\Filesystem\Filesystem as SymfonyFilesystem;
+use Symfony\Component\Finder\Finder;
 use function file_get_contents;
 use function is_dir;
 use function is_file;
 use function is_readable;
 use function method_exists;
 use function restore_error_handler;
-use Safe\Exceptions\FilesystemException;
 use function Safe\realpath;
 use function set_error_handler;
 use function sprintf;
-use Symfony\Component\Filesystem\Exception\IOException;
-use Symfony\Component\Filesystem\Filesystem as SymfonyFilesystem;
-use Symfony\Component\Finder\Finder;
 
 /**
  * @internal

@@ -35,13 +35,13 @@ declare(strict_types=1);
 
 namespace Infection\Command\Option;
 
-use function array_filter;
-use function array_map;
-use function array_values;
 use Infection\CannotBeInstantiated;
 use Infection\Console\IO;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
+use function array_filter;
+use function array_map;
+use function array_values;
 use function trim;
 
 /**

@@ -35,11 +35,11 @@ declare(strict_types=1);
 
 namespace Infection\PhpParser;
 
-use function array_key_exists;
 use Override;
 use PhpParser\Node;
 use PhpParser\PrettyPrinter\Standard;
 use PhpParser\PrettyPrinterAbstract;
+use function array_key_exists;
 use function Safe\preg_replace;
 use function strtr;
 use function substr;

@@ -35,14 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Console;
 
-use function array_merge;
-use function basename;
 use Composer\Autoload\ClassLoader;
-use function extension_loaded;
-use function file_exists;
-use function function_exists;
-use function getenv;
-use function implode;
 use Infection\Command\ConfigureCommand;
 use Infection\Console\Application;
 use Infection\FileSystem\Finder\ConcreteComposerExecutableFinder;
@@ -50,15 +43,25 @@ use Infection\FileSystem\Finder\Exception\FinderException;
 use Infection\Framework\OperatingSystem;
 use Infection\Framework\Str;
 use Infection\Testing\SingletonContainer;
-use function is_readable;
-use const PHP_OS;
-use const PHP_SAPI;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Large;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Console\Input\ArgvInput;
+use Symfony\Component\Console\Output\BufferedOutput;
+use Symfony\Component\Finder\Finder;
+use Symfony\Component\Process\Exception\ProcessTimedOutException;
+use Symfony\Component\Process\Process;
+use function array_merge;
+use function basename;
+use function extension_loaded;
+use function file_exists;
+use function function_exists;
+use function getenv;
+use function implode;
+use function is_readable;
 use function Safe\chdir;
 use function Safe\copy;
 use function Safe\file_get_contents;
@@ -67,11 +70,8 @@ use function Safe\ini_get;
 use function sprintf;
 use function str_contains;
 use function str_starts_with;
-use Symfony\Component\Console\Input\ArgvInput;
-use Symfony\Component\Console\Output\BufferedOutput;
-use Symfony\Component\Finder\Finder;
-use Symfony\Component\Process\Exception\ProcessTimedOutException;
-use Symfony\Component\Process\Process;
+use const PHP_OS;
+use const PHP_SAPI;
 
 #[Group('e2e')]
 #[Group('integration')]

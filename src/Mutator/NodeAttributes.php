@@ -35,10 +35,10 @@ declare(strict_types=1);
 
 namespace Infection\Mutator;
 
-use function array_diff_key;
-use function array_flip;
 use Infection\CannotBeInstantiated;
 use PhpParser\Node;
+use function array_diff_key;
+use function array_flip;
 
 /**
  * @internal

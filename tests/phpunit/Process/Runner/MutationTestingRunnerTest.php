@@ -35,12 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Process\Runner;
 
-use function array_filter;
-use function array_map;
-use function array_values;
 use ArrayIterator;
-use function count;
-use function implode;
 use Infection\AbstractTestFramework\Coverage\TestLocation;
 use Infection\Differ\DiffSourceCodeMatcher;
 use Infection\Event\Events\MutationAnalysis\MutationEvaluation\MutantProcessWasFinished;
@@ -75,8 +70,13 @@ use PHPUnit\Framework\Constraint\Callback;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
-use function sprintf;
 use Symfony\Component\Filesystem\Filesystem;
+use function array_filter;
+use function array_map;
+use function array_values;
+use function count;
+use function implode;
+use function sprintf;
 
 #[AllowMockObjectsWithoutExpectations]
 #[CoversClass(MutationTestingRunner::class)]

@@ -35,8 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Command\Git;
 
-use function array_map;
-use function dirname;
 use Infection\Command\BaseCommand;
 use Infection\Command\Git\Option\BaseOption;
 use Infection\Command\Git\Option\FilterOption;
@@ -47,10 +45,12 @@ use Infection\Configuration\SourceFilter\IncompleteGitDiffFilter;
 use Infection\Console\IO;
 use Infection\Git\Git;
 use Infection\Git\Throwable\GitDiffFailed;
-use function Safe\getcwd;
-use function sprintf;
 use Symfony\Component\Filesystem\Path;
 use Webmozart\Assert\Assert;
+use function array_map;
+use function dirname;
+use function Safe\getcwd;
+use function sprintf;
 
 /**
  * @internal

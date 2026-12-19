@@ -35,12 +35,12 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Logger\MutationAnalysis\TeamCity;
 
+use Infection\CannotBeInstantiated;
+use Webmozart\Assert\Assert;
 use function count;
 use function explode;
 use function implode;
-use Infection\CannotBeInstantiated;
 use function trim;
-use Webmozart\Assert\Assert;
 
 /**
  * This service is a utility to make the TeamCity logs more readable by allowing

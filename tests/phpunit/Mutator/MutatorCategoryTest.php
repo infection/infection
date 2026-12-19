@@ -35,15 +35,15 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Mutator;
 
-use function array_keys;
-use function array_unique;
-use function array_values;
-use function in_array;
 use Infection\Mutator\MutatorCategory;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use function array_keys;
+use function array_unique;
+use function array_values;
+use function in_array;
 use function sprintf;
 
 #[Group('integration')]

@@ -37,9 +37,9 @@ namespace Infection\Tests\Mutator\Boolean;
 
 use Infection\Mutator\Boolean\ArrayAll;
 use Infection\Testing\BaseMutatorTestCase;
-use const PHP_VERSION_ID;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use const PHP_VERSION_ID;
 
 #[CoversClass(ArrayAll::class)]
 final class ArrayAllTest extends BaseMutatorTestCase

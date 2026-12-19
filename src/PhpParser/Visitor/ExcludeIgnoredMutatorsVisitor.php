@@ -35,11 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\PhpParser\Visitor;
 
-use function array_flip;
-use function array_key_exists;
-use function array_unique;
-use function array_values;
-use function explode;
 use Generator;
 use Infection\Logger\MutationGeneration\MutationGenerationDiagnosticLogger;
 use Infection\Mutator\ProfileList;
@@ -47,6 +42,11 @@ use Override;
 use PhpParser\Comment;
 use PhpParser\Node;
 use PhpParser\NodeVisitorAbstract;
+use function array_flip;
+use function array_key_exists;
+use function array_unique;
+use function array_values;
+use function explode;
 use function Pipeline\take;
 use function Safe\preg_match_all;
 use function sprintf;

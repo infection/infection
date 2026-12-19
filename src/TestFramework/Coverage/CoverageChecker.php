@@ -36,16 +36,16 @@ declare(strict_types=1);
 namespace Infection\TestFramework\Coverage;
 
 use Composer\XdebugHandler\XdebugHandler;
-use function extension_loaded;
-use function implode;
 use Infection\TestFramework\Coverage\Locator\ReportLocator;
 use Infection\TestFramework\Coverage\Locator\Throwable\ReportLocationThrowable;
+use function extension_loaded;
+use function implode;
 use function ini_get as ini_get_unsafe;
-use const PHP_EOL;
-use const PHP_SAPI;
 use function Safe\preg_match;
 use function sprintf;
 use function strtolower;
+use const PHP_EOL;
+use const PHP_SAPI;
 
 /**
  * @internal

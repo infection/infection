@@ -35,23 +35,23 @@ declare(strict_types=1);
 
 namespace Infection\Config\ValueProvider;
 
-use function array_map;
-use function array_unique;
-use function array_values;
 use Closure;
-use function count;
-use const GLOB_ONLYDIR;
-use function in_array;
 use Infection\Config\ConsoleHelper;
 use Infection\Console\IO;
 use Infection\FileSystem\Locator\Locator;
 use Infection\FileSystem\Locator\RootsFileOrDirectoryLocator;
-use function Safe\glob;
-use function str_contains;
-use function str_replace;
 use Symfony\Component\Console\Helper\QuestionHelper;
 use Symfony\Component\Console\Question\Question;
 use Symfony\Component\Filesystem\Filesystem;
+use function array_map;
+use function array_unique;
+use function array_values;
+use function count;
+use function in_array;
+use function Safe\glob;
+use function str_contains;
+use function str_replace;
+use const GLOB_ONLYDIR;
 
 /**
  * @internal

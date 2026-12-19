@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Source\MatcherLine;
 
-use const DIRECTORY_SEPARATOR;
 use Infection\Differ\ChangedLinesRange;
 use Infection\Git\Git;
 use Infection\Source\MatcherLine\GitDiffSourceLineMatcher;
@@ -46,6 +45,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use function sprintf;
 use function str_replace;
+use const DIRECTORY_SEPARATOR;
 
 #[AllowMockObjectsWithoutExpectations]
 #[CoversClass(GitDiffSourceLineMatcher::class)]

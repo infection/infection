@@ -35,17 +35,17 @@ declare(strict_types=1);
 
 namespace Infection\Tests;
 
-use function file_exists;
 use Infection\Framework\OperatingSystem;
 use Infection\Framework\Str;
 use Infection\Tests\TestingUtility\Process\TestPhpExecutableFinder;
-use const PHP_SAPI;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Path;
 use Symfony\Component\Process\Process;
+use function file_exists;
+use const PHP_SAPI;
 
 /**
  * Smoke test to ensure the benchmark profile scripts somewhat work.

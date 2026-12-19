@@ -35,9 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\TestFramework;
 
-use function array_merge;
-use function dirname;
-use function implode;
 use Infection\AbstractTestFramework\TestFrameworkAdapter;
 use Infection\AbstractTestFramework\TestFrameworkAdapterFactory;
 use Infection\Configuration\Configuration;
@@ -57,12 +54,15 @@ use Infection\TestFramework\PhpUnit\Adapter\PhpUnitAdapterFactory;
 use Infection\Testing\TestFramework\Debug\DebugCommandLine;
 use Infection\Testing\TestFramework\Debug\DebugTestFrameworkAdapter;
 use InvalidArgumentException;
-use function is_a;
 use Psr\Log\LoggerInterface;
 use SplFileInfo;
-use function sprintf;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Webmozart\Assert\Assert;
+use function array_merge;
+use function dirname;
+use function implode;
+use function is_a;
+use function sprintf;
 
 /**
  * @internal

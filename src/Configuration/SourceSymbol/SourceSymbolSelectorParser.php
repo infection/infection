@@ -35,12 +35,12 @@ declare(strict_types=1);
 
 namespace Infection\Configuration\SourceSymbol;
 
-use const PREG_UNMATCHED_AS_NULL;
+use Webmozart\Assert\Assert;
 use function Safe\preg_match;
 use function str_contains;
 use function str_ends_with;
 use function str_starts_with;
-use Webmozart\Assert\Assert;
+use const PREG_UNMATCHED_AS_NULL;
 
 /**
  * Parses source-symbol selectors without consulting the autoloader.

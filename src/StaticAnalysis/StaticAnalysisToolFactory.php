@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\StaticAnalysis;
 
-use function implode;
 use Infection\Configuration\Configuration;
 use Infection\Event\EventDispatcher\EventDispatcher;
 use Infection\FileSystem\FileSystem;
@@ -52,8 +51,9 @@ use Infection\TestFramework\PHPStan\Adapter\PHPStanAdapterFactory;
 use Infection\Testing\TestFramework\Debug\DebugCommandLine;
 use Infection\Testing\TestFramework\Debug\DebugStaticAnalysisAdapter;
 use InvalidArgumentException;
-use function sprintf;
 use Symfony\Component\Process\PhpExecutableFinder;
+use function implode;
+use function sprintf;
 
 /**
  * @internal

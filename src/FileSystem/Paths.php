@@ -35,10 +35,10 @@ declare(strict_types=1);
 
 namespace Infection\FileSystem;
 
-use function array_map;
 use Infection\CannotBeInstantiated;
 use Symfony\Component\Filesystem\Path;
 use Webmozart\Assert\Assert;
+use function array_map;
 
 /**
  * @internal

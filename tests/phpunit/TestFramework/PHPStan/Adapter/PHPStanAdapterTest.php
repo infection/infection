@@ -48,8 +48,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
-use function sprintf;
 use Symfony\Component\Filesystem\Filesystem;
+use function sprintf;
 
 #[AllowMockObjectsWithoutExpectations]
 #[CoversClass(PHPStanAdapter::class)]

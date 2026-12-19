@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\TestFramework\Coverage\XmlReport;
 
-use function array_key_exists;
 use Infection\AbstractTestFramework\Coverage\TestLocation;
 use Infection\TestFramework\Coverage\XmlReport\TestLocator;
 use Infection\TestFramework\Tracing\Trace\NodeLineRangeData;
@@ -46,6 +45,7 @@ use Infection\Tests\TestingUtility\PHPUnit\DataProviderFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use function array_key_exists;
 
 #[CoversClass(TestLocator::class)]
 final class TestLocatorTest extends TestCase

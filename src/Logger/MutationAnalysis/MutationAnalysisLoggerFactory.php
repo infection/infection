@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Logger\MutationAnalysis;
 
-use function dirname;
 use Infection\Framework\Console\Terminal;
 use Infection\Logger\Console\BasicConsoleLogger;
 use Infection\Logger\MutationAnalysis\TeamCity\TeamCity;
@@ -43,6 +42,7 @@ use Infection\Logger\MutationAnalysis\TeamCity\TeamCityLogger;
 use Infection\Logger\MutationAnalysis\TeamCity\TeamCityLoggerState;
 use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Console\Output\OutputInterface;
+use function dirname;
 
 /**
  * @internal

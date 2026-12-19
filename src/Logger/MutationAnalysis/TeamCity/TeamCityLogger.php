@@ -35,12 +35,12 @@ declare(strict_types=1);
 
 namespace Infection\Logger\MutationAnalysis\TeamCity;
 
-use function hash;
 use Infection\Framework\Iterable\IterableCounter;
 use Infection\Logger\MutationAnalysis\MutationAnalysisLogger;
 use Infection\Mutant\MutantExecutionResult;
 use Infection\Mutation\Mutation;
 use Psr\Log\LoggerInterface;
+use function hash;
 
 /**
  * @phpstan-type MutationRecord = array{hash: string, message: string}

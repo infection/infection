@@ -35,9 +35,9 @@ declare(strict_types=1);
 
 namespace Infection\Tests\CI;
 
-use function array_key_exists;
 use OndraM\CiDetector\Env;
 use Override;
+use function array_key_exists;
 
 final class ConfigurableEnv extends Env
 {

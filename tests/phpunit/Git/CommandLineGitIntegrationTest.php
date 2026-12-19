@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Git;
 
-use function implode;
 use Infection\Git\CommandLineGit;
 use Infection\Git\Git;
 use Infection\Git\Throwable\GitDiffFailed;
@@ -46,10 +45,11 @@ use Infection\Tests\TestingUtility\FS;
 use Infection\Tests\TestingUtility\GitRepositorySetup;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
-use function Safe\chdir;
-use function sprintf;
 use Symfony\Component\Process\Exception\ProcessFailedException;
 use Webmozart\Assert\Assert;
+use function implode;
+use function Safe\chdir;
+use function sprintf;
 
 /**
  * This is an integration to smoke test that the adapter works. More accurate

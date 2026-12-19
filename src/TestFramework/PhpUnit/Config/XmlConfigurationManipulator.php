@@ -35,29 +35,29 @@ declare(strict_types=1);
 
 namespace Infection\TestFramework\PhpUnit\Config;
 
-use function array_filter;
-use function array_key_exists;
 use DOMDocument;
 use DOMElement;
 use DOMNode;
+use Infection\TestFramework\PhpUnit\Config\Path\PathReplacer;
+use Infection\TestFramework\XML\SafeDOMXPath;
+use LibXMLError;
+use LogicException;
+use Webmozart\Assert\Assert;
+use function array_filter;
+use function array_key_exists;
 use function explode;
-use const FILTER_VALIDATE_URL;
 use function filter_var;
 use function implode;
 use function in_array;
-use Infection\TestFramework\PhpUnit\Config\Path\PathReplacer;
-use Infection\TestFramework\XML\SafeDOMXPath;
 use function libxml_clear_errors;
+use function libxml_get_errors;
+use function libxml_use_internal_errors;
+use function sprintf;
+use function version_compare;
+use const FILTER_VALIDATE_URL;
 use const LIBXML_ERR_ERROR;
 use const LIBXML_ERR_FATAL;
 use const LIBXML_ERR_WARNING;
-use function libxml_get_errors;
-use function libxml_use_internal_errors;
-use LibXMLError;
-use LogicException;
-use function sprintf;
-use function version_compare;
-use Webmozart\Assert\Assert;
 
 /**
  * @internal

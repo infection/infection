@@ -36,7 +36,6 @@ declare(strict_types=1);
 namespace Infection\Config\ValueProvider;
 
 use Closure;
-use const DIRECTORY_SEPARATOR;
 use Infection\Config\ConsoleHelper;
 use Infection\Console\IO;
 use Infection\FileSystem\FileSystem;
@@ -44,11 +43,12 @@ use Infection\FileSystem\Finder\Exception\FinderException;
 use Infection\FileSystem\Finder\TestFrameworkFinder;
 use Infection\TestFramework\TestFrameworkTypes;
 use RuntimeException;
-use function sprintf;
-use function str_replace;
 use Symfony\Component\Console\Helper\QuestionHelper;
 use Symfony\Component\Console\Question\Question;
+use function sprintf;
+use function str_replace;
 use function trim;
+use const DIRECTORY_SEPARATOR;
 
 /**
  * @internal

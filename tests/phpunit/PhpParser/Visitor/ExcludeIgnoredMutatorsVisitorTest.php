@@ -46,9 +46,9 @@ use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\ParentConnectingVisitor;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use function Pipeline\take;
 use Psr\Log\LogLevel;
 use Psr\Log\Test\TestLogger;
+use function Pipeline\take;
 use function str_replace;
 
 #[CoversClass(ExcludeIgnoredMutatorsVisitor::class)]

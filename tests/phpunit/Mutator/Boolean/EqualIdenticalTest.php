@@ -38,9 +38,9 @@ namespace Infection\Tests\Mutator\Boolean;
 use Infection\Mutator\Boolean\EqualIdentical;
 use Infection\Testing\BaseMutatorTestCase;
 use Infection\Tests\Mutator\MutatorFixturesProvider;
-use const PHP_VERSION_ID;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use const PHP_VERSION_ID;
 
 #[CoversClass(EqualIdentical::class)]
 final class EqualIdenticalTest extends BaseMutatorTestCase

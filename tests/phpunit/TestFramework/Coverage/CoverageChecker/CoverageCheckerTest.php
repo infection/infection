@@ -35,22 +35,22 @@ declare(strict_types=1);
 
 namespace Infection\Tests\TestFramework\Coverage\CoverageChecker;
 
-use function extension_loaded;
 use Infection\TestFramework\Coverage\CoverageChecker;
 use Infection\TestFramework\Coverage\CoverageNotFound;
 use Infection\TestFramework\Coverage\Locator\FakeLocator;
 use Infection\TestFramework\Coverage\Locator\FixedLocator;
 use Infection\TestFramework\Coverage\Locator\ReportLocator;
 use Infection\Tests\TestFramework\Coverage\Locator\Throwable\UnknownReportLocatorException;
-use const PHP_SAPI;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
-use function sprintf;
 use Symfony\Component\Filesystem\Path;
+use function extension_loaded;
+use function sprintf;
+use const PHP_SAPI;
 
 /**
  * All these tests should be run in separate processes, as otherwise they may rely

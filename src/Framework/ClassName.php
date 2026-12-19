@@ -35,11 +35,12 @@ declare(strict_types=1);
 
 namespace Infection\Framework;
 
+use Infection\CannotBeInstantiated;
+use Webmozart\Assert\Assert;
 use function array_unshift;
 use function class_exists;
 use function end;
 use function explode;
-use Infection\CannotBeInstantiated;
 use function rtrim;
 use function sprintf;
 use function str_ends_with;
@@ -47,7 +48,6 @@ use function str_starts_with;
 use function strlen;
 use function strrpos;
 use function substr;
-use Webmozart\Assert\Assert;
 
 /**
  * @internal

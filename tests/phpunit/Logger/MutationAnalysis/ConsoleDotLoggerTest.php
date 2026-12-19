@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Logger\MutationAnalysis;
 
-use function implode;
 use Infection\Framework\Console\Terminal;
 use Infection\Framework\Enum\EnumBucket;
 use Infection\Framework\Iterable\IterableCounter;
@@ -47,9 +46,10 @@ use Infection\Tests\Mutant\MutantExecutionResultBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use function strip_tags;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Console\Terminal as SymfonyTerminal;
+use function implode;
+use function strip_tags;
 
 #[CoversClass(ConsoleDotLogger::class)]
 final class ConsoleDotLoggerTest extends TestCase

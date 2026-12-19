@@ -35,11 +35,11 @@ declare(strict_types=1);
 
 namespace Infection\Mutator\Unwrap;
 
-use function count;
 use Infection\Mutator\Definition;
 use Infection\Mutator\MutatorCategory;
 use Override;
 use PhpParser\Node;
+use function count;
 use function range;
 
 /**

@@ -38,10 +38,10 @@ namespace Infection\Process;
 use Infection\Mutant\DetectionStatus;
 use Infection\Mutant\Mutant;
 use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
-use function sprintf;
 use Symfony\Component\Process\Process;
-use function trim;
 use Webmozart\Assert\Assert;
+use function sprintf;
+use function trim;
 
 /**
  * @internal

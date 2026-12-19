@@ -35,13 +35,13 @@ declare(strict_types=1);
 
 namespace Infection\Differ;
 
+use Webmozart\Assert\Assert;
 use function array_slice;
 use function current;
 use function end;
 use function implode;
 use function max;
 use function min;
-use Webmozart\Assert\Assert;
 
 /**
  * Internal utility service used to keep track of the tokens used for a diff

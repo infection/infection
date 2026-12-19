@@ -41,8 +41,8 @@ use Infection\StaticAnalysis\Config\StaticAnalysisConfigLocator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
-use function sprintf;
 use Symfony\Component\Filesystem\Path;
+use function sprintf;
 
 #[Group('integration')]
 #[CoversClass(StaticAnalysisConfigLocator::class)]

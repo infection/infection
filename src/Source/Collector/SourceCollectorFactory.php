@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Source\Collector;
 
-use function get_debug_type;
 use Infection\Configuration\ResolvedSource;
 use Infection\Configuration\SourceFilter\GitDiffFilter;
 use Infection\Configuration\SourceFilter\PlainFilter;
@@ -43,6 +42,7 @@ use Infection\Configuration\SourceFilter\SourceFileFilter;
 use Infection\Git\Git;
 use Infection\Git\Throwable\GitDiffFailed;
 use InvalidArgumentException;
+use function get_debug_type;
 use function sprintf;
 use const true;
 

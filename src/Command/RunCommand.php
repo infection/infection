@@ -35,8 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Command;
 
-use function extension_loaded;
-use function implode;
 use Infection\Command\InitialTest\Option\InitialTestsPhpOptionsOption;
 use Infection\Command\Option\ConfigurationOption;
 use Infection\Command\Option\DebugOption;
@@ -67,17 +65,19 @@ use Infection\StaticAnalysis\StaticAnalysisToolTypes;
 use Infection\TestFramework\AdapterInstaller;
 use Infection\TestFramework\Contracts\Throwable\InitialTestsFailed;
 use Infection\TestFramework\TestFrameworkTypes;
-use const PHP_SAPI;
 use Psr\Log\LoggerInterface;
-use function sprintf;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Filesystem\Path;
 use Symfony\Component\Process\Exception\ExceptionInterface as ProcessException;
 use Symfony\Component\Process\Exception\ProcessTimedOutException;
-use function trim;
 use Webmozart\Assert\Assert;
+use function extension_loaded;
+use function implode;
+use function sprintf;
+use function trim;
+use const PHP_SAPI;
 
 /**
  * @internal

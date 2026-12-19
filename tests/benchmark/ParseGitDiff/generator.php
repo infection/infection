@@ -35,31 +35,31 @@ declare(strict_types=1);
 
 namespace Infection\Benchmark\ParseGitDiff;
 
+use Closure;
+use InvalidArgumentException;
+use Random\Randomizer;
+use RuntimeException;
 use function abs;
 use function array_map;
 use function array_sum;
-use Closure;
 use function count;
 use function floor;
 use function fwrite;
 use function implode;
-use InvalidArgumentException;
 use function log;
 use function max;
 use function md5;
 use function min;
 use function number_format;
-use Random\Randomizer;
 use function round;
-use RuntimeException;
 use function sort;
-use const SORT_NUMERIC;
 use function sprintf;
-use const STDERR;
 use function str_pad;
-use const STR_PAD_LEFT;
 use function substr;
 use function time;
+use const SORT_NUMERIC;
+use const STDERR;
+use const STR_PAD_LEFT;
 
 /**
  * Configuration for git diff generation.

@@ -35,12 +35,12 @@ declare(strict_types=1);
 
 namespace Infection\Command\Git;
 
-use function array_fill_keys;
 use Infection\CannotBeInstantiated;
 use Psr\Log\LoggerInterface;
 use Psr\Log\LogLevel;
 use Symfony\Component\Console\Logger\ConsoleLogger;
 use Symfony\Component\Console\Output\OutputInterface;
+use function array_fill_keys;
 
 /**
  * @internal

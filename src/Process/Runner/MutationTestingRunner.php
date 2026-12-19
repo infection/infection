@@ -35,8 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Process\Runner;
 
-use function array_key_exists;
-use function in_array;
 use Infection\Differ\DiffSourceCodeMatcher;
 use Infection\Event\EventDispatcher\EventDispatcher;
 use Infection\Event\Events\MutationAnalysis\MutationEvaluation\MutantProcessWasFinished;
@@ -50,8 +48,10 @@ use Infection\Mutant\MutantFactory;
 use Infection\Mutation\Mutation;
 use Infection\Process\MutantProcessContainer;
 use Infection\TestFramework\Contracts\TestFramework;
-use function Pipeline\take;
 use Symfony\Component\Filesystem\Filesystem;
+use function array_key_exists;
+use function in_array;
+use function Pipeline\take;
 
 /**
  * @internal

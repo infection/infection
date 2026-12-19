@@ -35,12 +35,12 @@ declare(strict_types=1);
 
 namespace Infection\Mutator\Util;
 
-use function in_array;
 use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\NodeAttributes;
 use Infection\PhpParser\Visitor\ParentConnector;
 use PhpParser\Node;
+use function in_array;
 
 /**
  * @internal

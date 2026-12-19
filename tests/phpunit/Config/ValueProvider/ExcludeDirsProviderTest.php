@@ -35,18 +35,18 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Config\ValueProvider;
 
-use const DIRECTORY_SEPARATOR;
 use Infection\Config\ConsoleHelper;
 use Infection\Config\ValueProvider\ExcludeDirsProvider;
 use Infection\Console\IO;
-use function microtime;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use Symfony\Component\Filesystem\Filesystem;
+use function microtime;
 use function random_int;
 use function Safe\mkdir;
-use Symfony\Component\Filesystem\Filesystem;
 use function sys_get_temp_dir;
+use const DIRECTORY_SEPARATOR;
 
 #[Group('integration')]
 #[CoversClass(ExcludeDirsProvider::class)]

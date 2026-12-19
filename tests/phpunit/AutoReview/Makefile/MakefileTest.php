@@ -35,17 +35,17 @@ declare(strict_types=1);
 
 namespace Infection\Tests\AutoReview\Makefile;
 
+use Fidry\Makefile\Rule;
+use Fidry\Makefile\Test\BaseMakefileTestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use function array_filter;
 use function array_map;
 use function array_shift;
 use function array_unshift;
 use function array_values;
-use Fidry\Makefile\Rule;
-use Fidry\Makefile\Test\BaseMakefileTestCase;
 use function implode;
-use PHPUnit\Framework\Attributes\CoversNothing;
-use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\Group;
 use function Safe\array_replace;
 use function sprintf;
 use function str_ends_with;

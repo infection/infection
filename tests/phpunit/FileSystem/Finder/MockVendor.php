@@ -35,12 +35,12 @@ declare(strict_types=1);
 
 namespace Infection\Tests\FileSystem\Finder;
 
+use Infection\Framework\OperatingSystem;
+use Symfony\Component\Filesystem\Filesystem;
 use function array_filter;
 use function implode;
-use Infection\Framework\OperatingSystem;
-use const PHP_EOL;
 use function Safe\file_put_contents;
-use Symfony\Component\Filesystem\Filesystem;
+use const PHP_EOL;
 
 final readonly class MockVendor
 {

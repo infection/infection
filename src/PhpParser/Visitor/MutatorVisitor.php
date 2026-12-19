@@ -35,10 +35,10 @@ declare(strict_types=1);
 
 namespace Infection\PhpParser\Visitor;
 
-use function array_key_exists;
 use Infection\Mutation\Mutation;
 use PhpParser\Node;
 use PhpParser\NodeVisitorAbstract;
+use function array_key_exists;
 
 /**
  * @internal

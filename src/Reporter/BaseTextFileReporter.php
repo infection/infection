@@ -35,19 +35,19 @@ declare(strict_types=1);
 
 namespace Infection\Reporter;
 
+use Infection\Framework\Str;
+use Infection\Metrics\ResultsCollector;
+use Infection\Mutant\MutantExecutionResult;
+use Infection\Process\MutantProcess;
+use Infection\Resource\Time\TimeFormatter;
 use function array_map;
 use function array_merge;
 use function array_push;
 use function count;
 use function explode;
 use function implode;
-use Infection\Framework\Str;
-use Infection\Metrics\ResultsCollector;
-use Infection\Mutant\MutantExecutionResult;
-use Infection\Process\MutantProcess;
-use Infection\Resource\Time\TimeFormatter;
-use const PHP_EOL;
 use function sprintf;
+use const PHP_EOL;
 
 /**
  * @internal

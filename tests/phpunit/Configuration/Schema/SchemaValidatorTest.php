@@ -39,13 +39,13 @@ use Infection\Configuration\Schema\InvalidSchema;
 use Infection\Configuration\Schema\SchemaConfigurationFile;
 use Infection\Configuration\Schema\SchemaValidator;
 use Infection\Framework\Str;
-use function json_last_error_msg;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
-use function Safe\json_decode;
 use Webmozart\Assert\Assert;
+use function json_last_error_msg;
+use function Safe\json_decode;
 
 #[CoversClass(SchemaValidator::class)]
 final class SchemaValidatorTest extends TestCase

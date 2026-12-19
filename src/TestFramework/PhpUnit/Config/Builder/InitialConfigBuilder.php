@@ -40,10 +40,10 @@ use Infection\TestFramework\PhpUnit\Config\InvalidPhpUnitConfiguration;
 use Infection\TestFramework\PhpUnit\Config\XmlConfigurationManipulator;
 use Infection\TestFramework\PhpUnit\Config\XmlConfigurationVersionProvider;
 use Infection\TestFramework\XML\SafeDOMXPath;
-use function sprintf;
 use Symfony\Component\Filesystem\Filesystem;
-use function version_compare;
 use Webmozart\Assert\Assert;
+use function sprintf;
+use function version_compare;
 
 /**
  * @internal

@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\PhpParser;
 
-use function array_map;
 use Infection\Configuration\SourceSymbol\SourceSymbolSelector;
 use Infection\Logger\MutationGeneration\PsrMutationGenerationDiagnosticLogger;
 use Infection\PhpParser\NodeTraverserFactory;
@@ -72,6 +71,7 @@ use Psr\Log\NullLogger;
 use Psr\Log\Test\TestLogger;
 use ReflectionClass;
 use ReflectionProperty;
+use function array_map;
 
 #[CoversClass(NodeTraverserFactory::class)]
 final class NodeTraverserFactoryTest extends TestCase

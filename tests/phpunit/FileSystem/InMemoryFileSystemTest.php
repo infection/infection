@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\FileSystem;
 
-use const DIRECTORY_SEPARATOR;
 use DomainException;
 use Infection\FileSystem\InMemoryFileSystem;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -43,6 +42,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Exception\IOException;
+use const DIRECTORY_SEPARATOR;
 
 #[Group('integration')]
 #[CoversClass(InMemoryFileSystem::class)]

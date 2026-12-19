@@ -35,9 +35,9 @@ declare(strict_types=1);
 
 namespace Infection\PhpParser\Visitor;
 
-use function array_pop;
 use PhpParser\Node;
 use PhpParser\NodeVisitorAbstract;
+use function array_pop;
 
 /**
  * Connects sequential statement nodes by adding a "next" attribute pointing to the following statement.

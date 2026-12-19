@@ -35,17 +35,17 @@ declare(strict_types=1);
 
 namespace Infection\Reporter;
 
+use Infection\Command\RunCommand;
+use Infection\Metrics\MetricsCalculator;
+use Symfony\Component\Console\Output\OutputInterface;
 use function array_map;
 use function count;
 use function floor;
 use function implode;
-use Infection\Command\RunCommand;
-use Infection\Metrics\MetricsCalculator;
 use function sprintf;
 use function str_pad;
-use const STR_PAD_LEFT;
 use function str_repeat;
-use Symfony\Component\Console\Output\OutputInterface;
+use const STR_PAD_LEFT;
 
 /**
  * @internal

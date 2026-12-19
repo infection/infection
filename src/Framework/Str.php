@@ -35,16 +35,16 @@ declare(strict_types=1);
 
 namespace Infection\Framework;
 
+use Infection\CannotBeInstantiated;
+use LogicException;
 use function array_map;
 use function array_slice;
 use function count;
 use function explode;
 use function implode;
-use Infection\CannotBeInstantiated;
-use LogicException;
-use const PHP_EOL;
 use function Safe\mb_convert_encoding;
 use function strtr;
+use const PHP_EOL;
 
 /**
  * @internal

@@ -35,11 +35,11 @@ declare(strict_types=1);
 
 namespace Infection\Mutator;
 
-use function array_keys;
 use RuntimeException;
-use function sprintf;
 use Throwable;
 use Webmozart\Assert\Assert;
+use function array_keys;
+use function sprintf;
 
 /**
  * @internal

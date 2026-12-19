@@ -43,8 +43,8 @@ use Infection\Process\MutantProcess;
 use Infection\Testing\MutatorName;
 use Infection\Tests\Process\DryRunProcessBuilder;
 use Infection\Tests\Process\MutantProcessBuilder;
-use function is_string;
 use Later\Interfaces\Deferred;
+use function is_string;
 use function Later\now;
 
 final class MutantExecutionResultBuilder

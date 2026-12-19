@@ -35,13 +35,13 @@ declare(strict_types=1);
 
 namespace Infection\TestFramework\Common\Throwable;
 
-use function implode;
 use Infection\TestFramework\Contracts\CompletedProcess;
 use Infection\TestFramework\Contracts\Throwable\InitialTestsFailed as InitialTestsFailedContract;
 use RuntimeException;
-use function sprintf;
 use Symfony\Component\Process\Process;
 use Webmozart\Assert\Assert;
+use function implode;
+use function sprintf;
 
 /**
  * @internal

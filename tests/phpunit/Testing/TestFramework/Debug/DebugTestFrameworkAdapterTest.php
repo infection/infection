@@ -35,16 +35,16 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Testing\TestFramework\Debug;
 
-use function base64_encode;
 use Infection\AbstractTestFramework\Coverage\TestLocation;
 use Infection\Testing\TestFramework\Debug\DebugCommandLine;
 use Infection\Testing\TestFramework\Debug\DebugTestFrameworkAdapter;
-use function json_encode;
-use const JSON_THROW_ON_ERROR;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Process\PhpExecutableFinder;
+use function base64_encode;
+use function json_encode;
+use const JSON_THROW_ON_ERROR;
 
 #[CoversClass(DebugTestFrameworkAdapter::class)]
 final class DebugTestFrameworkAdapterTest extends TestCase

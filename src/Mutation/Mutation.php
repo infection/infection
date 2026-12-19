@@ -35,16 +35,16 @@ declare(strict_types=1);
 
 namespace Infection\Mutation;
 
-use function implode;
 use Infection\AbstractTestFramework\Coverage\TestLocation;
 use Infection\Mutator\MutatorResolver;
 use Infection\PhpParser\MutatedNode;
 use Infection\TestFramework\Tracing\TestTotalTimeCalculator;
-use function md5;
 use PhpParser\Node;
 use PhpParser\Token;
-use function sprintf;
 use Webmozart\Assert\Assert;
+use function implode;
+use function md5;
+use function sprintf;
 
 /**
  * @internal

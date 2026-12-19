@@ -37,8 +37,6 @@ namespace Infection\Benchmark\Tracing;
 
 use Infection\Benchmark\InstrumentorFactory;
 use LogicException;
-use const PHP_INT_MAX;
-use function sprintf;
 use Symfony\Component\Console\Input\ArgvInput;
 use Symfony\Component\Console\Input\InputDefinition;
 use Symfony\Component\Console\Input\InputInterface;
@@ -46,6 +44,8 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\ConsoleOutput;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Webmozart\Assert\Assert;
+use function sprintf;
+use const PHP_INT_MAX;
 
 require_once __DIR__ . '/../../../vendor/autoload.php';
 

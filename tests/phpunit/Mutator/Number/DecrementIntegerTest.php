@@ -37,11 +37,11 @@ namespace Infection\Tests\Mutator\Number;
 
 use Infection\Mutator\Number\DecrementInteger;
 use Infection\Testing\BaseMutatorTestCase;
-use const PHP_INT_MAX;
-use const PHP_INT_MIN;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use function sprintf;
+use const PHP_INT_MAX;
+use const PHP_INT_MIN;
 
 #[CoversClass(DecrementInteger::class)]
 final class DecrementIntegerTest extends BaseMutatorTestCase

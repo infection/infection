@@ -35,13 +35,13 @@ declare(strict_types=1);
 
 namespace Infection\Tests\PhpParser\Visitor\ExcludeIgnoredNodesVisitor;
 
-use function array_intersect;
-use function array_keys;
 use Infection\PhpParser\Visitor\AddIdToTraversedNodesVisitor\AddIdToTraversedNodesVisitor;
 use Infection\Tests\PhpParser\Visitor\VisitorTestCase\VisitorTestCase;
 use PhpParser\NodeTraverser;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use function array_intersect;
+use function array_keys;
 
 #[CoversClass(MarkAllButIneligibleNodesAsVisitedVisitor::class)]
 final class MarkAllButIneligibleNodesAsVisitedVisitorTest extends VisitorTestCase

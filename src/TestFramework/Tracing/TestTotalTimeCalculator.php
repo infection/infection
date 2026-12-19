@@ -35,9 +35,9 @@ declare(strict_types=1);
 
 namespace Infection\TestFramework\Tracing;
 
+use Infection\AbstractTestFramework\Coverage\TestLocation;
 use function array_key_exists;
 use function array_sum;
-use Infection\AbstractTestFramework\Coverage\TestLocation;
 use function min;
 use function strpos;
 use function substr;

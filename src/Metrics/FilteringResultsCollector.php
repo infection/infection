@@ -35,10 +35,10 @@ declare(strict_types=1);
 
 namespace Infection\Metrics;
 
-use function array_filter;
-use function in_array;
 use Infection\Mutant\DetectionStatus;
 use Infection\Mutant\MutantExecutionResult;
+use function array_filter;
+use function in_array;
 
 /**
  * @internal

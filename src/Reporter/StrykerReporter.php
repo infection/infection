@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Reporter;
 
-use function getenv;
 use Infection\Configuration\Entry\StrykerConfig;
 use Infection\Environment\BuildContextResolver;
 use Infection\Environment\CouldNotResolveBuildContext;
@@ -45,6 +44,7 @@ use Infection\Metrics\MetricsCalculator;
 use Infection\Reporter\Html\StrykerHtmlReportBuilder;
 use Infection\Reporter\Http\StrykerDashboardClient;
 use Psr\Log\LoggerInterface;
+use function getenv;
 use function Safe\json_encode;
 use function sprintf;
 

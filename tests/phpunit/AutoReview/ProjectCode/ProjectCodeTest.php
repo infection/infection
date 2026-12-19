@@ -35,9 +35,9 @@ declare(strict_types=1);
 
 namespace Infection\Tests\AutoReview\ProjectCode;
 
-use function is_executable;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
+use function is_executable;
 
 /**
  * This class is responsible for testing that our code base adheres to certain rules,

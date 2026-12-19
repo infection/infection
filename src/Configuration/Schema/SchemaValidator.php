@@ -35,11 +35,11 @@ declare(strict_types=1);
 
 namespace Infection\Configuration\Schema;
 
-use function array_map;
 use JsonSchema\Validator;
-use const PHP_EOL;
+use function array_map;
 use function sprintf;
 use function str_contains;
+use const PHP_EOL;
 
 /**
  * @final

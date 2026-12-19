@@ -35,10 +35,10 @@ declare(strict_types=1);
 
 namespace Infection\TestFramework\Coverage\Locator\Throwable;
 
-use function implode;
 use RuntimeException;
-use function sprintf;
 use Throwable;
+use function implode;
+use function sprintf;
 
 /**
  * @internal

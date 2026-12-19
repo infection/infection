@@ -35,10 +35,10 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Architecture\PHPat\Selector;
 
-use function implode;
-use function in_array;
 use PHPat\Selector\SelectorInterface;
 use PHPStan\Reflection\ClassReflection;
+use function implode;
+use function in_array;
 
 final readonly class ClassNamedAny implements SelectorInterface
 {

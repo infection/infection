@@ -42,9 +42,9 @@ use Infection\TestFramework\Coverage\XmlReport\SourceFileInfoProvider;
 use Infection\TestFramework\Coverage\XmlReport\XmlCoverageParser;
 use Infection\TestFramework\Tracing\Trace\Trace;
 use Infection\Tests\FileSystem\FileSystemTestCase;
-use function iterator_to_array;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
+use function iterator_to_array;
 use function Safe\file_put_contents;
 
 #[Group('integration')]

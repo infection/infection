@@ -35,16 +35,16 @@ declare(strict_types=1);
 
 namespace Infection\Configuration;
 
-use function array_map;
-use function ctype_upper;
 use Infection\Configuration\SourceSymbol\SourceSymbolSelectorParser;
 use Infection\FileSystem\FileSystem;
+use Symfony\Component\Filesystem\Path;
+use Webmozart\Assert\Assert;
+use function array_map;
+use function ctype_upper;
 use function sprintf;
 use function str_contains;
 use function str_ends_with;
 use function str_starts_with;
-use Symfony\Component\Filesystem\Path;
-use Webmozart\Assert\Assert;
 
 /**
  * Classifies positional arguments into source paths, test paths, and source

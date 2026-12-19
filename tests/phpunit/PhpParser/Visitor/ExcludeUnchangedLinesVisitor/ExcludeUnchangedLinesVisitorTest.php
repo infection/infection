@@ -35,9 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\PhpParser\Visitor\ExcludeUnchangedLinesVisitor;
 
-use function array_intersect;
-use function array_keys;
-use function implode;
 use Infection\Differ\ChangedLinesRange;
 use Infection\PhpParser\Visitor\ExcludeUnchangedLinesVisitor;
 use Infection\PhpParser\Visitor\LabelNodesAsEligibleVisitor;
@@ -49,6 +46,9 @@ use PhpParser\Node;
 use PhpParser\NodeTraverser;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use function array_intersect;
+use function array_keys;
+use function implode;
 use function sprintf;
 
 #[CoversClass(ExcludeUnchangedLinesVisitor::class)]

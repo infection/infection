@@ -35,8 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Command\Debug;
 
-use function array_map;
-use function explode;
 use Infection\Command\BaseCommand;
 use Infection\Command\Git\LoggerFactory;
 use Infection\Command\Git\Option\BaseOption;
@@ -59,14 +57,16 @@ use PhpParser\Node;
 use PhpParser\NodeTraverser;
 use Psr\Log\LoggerInterface;
 use SplFileObject;
-use function sprintf;
 use Symfony\Component\Console\Formatter\OutputFormatterStyle;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\ConsoleOutputInterface;
 use Symfony\Component\Filesystem\Path;
-use function trim;
 use Webmozart\Assert\Assert;
+use function array_map;
+use function explode;
+use function sprintf;
+use function trim;
 
 /**
  * @internal

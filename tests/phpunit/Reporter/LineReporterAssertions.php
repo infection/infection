@@ -35,10 +35,10 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Reporter;
 
-use function implode;
 use Infection\Framework\Str;
 use Infection\Reporter\LineMutationTestingResultsReporter;
 use PHPUnit\Framework\TestCase;
+use function implode;
 
 /**
  * @phpstan-require-extends TestCase

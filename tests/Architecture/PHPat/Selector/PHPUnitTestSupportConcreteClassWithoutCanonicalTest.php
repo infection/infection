@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Architecture\PHPat\Selector;
 
-use function in_array;
 use Infection\Framework\ClassName;
 use Infection\Tests\Architecture\PHPat\Selector\Support\ClassReflectionPredicates;
 use Infection\Tests\FileSystem\Finder\MockVendor;
@@ -45,9 +44,10 @@ use Infection\Tests\Reflection\ProtChild;
 use Infection\Tests\Reflection\ProtParent;
 use PHPat\Selector\SelectorInterface;
 use PHPStan\Reflection\ClassReflection;
+use Symfony\Component\Filesystem\Path;
+use function in_array;
 use function str_ends_with;
 use function str_starts_with;
-use Symfony\Component\Filesystem\Path;
 
 final class PHPUnitTestSupportConcreteClassWithoutCanonicalTest implements SelectorInterface
 {

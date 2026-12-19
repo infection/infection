@@ -35,10 +35,10 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Architecture\PHPat\Selector\Support\Analyser;
 
-use function array_keys;
-use function explode;
 use PhpParser\Node;
 use PhpParser\NodeVisitorAbstract;
+use function array_keys;
+use function explode;
 use function str_contains;
 use function strtolower;
 

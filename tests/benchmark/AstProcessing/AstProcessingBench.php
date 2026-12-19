@@ -36,11 +36,11 @@ declare(strict_types=1);
 namespace Infection\Benchmark\AstProcessing;
 
 use Closure;
-use const PHP_INT_MAX;
 use PhpBench\Attributes\AfterMethods;
 use PhpBench\Attributes\BeforeMethods;
 use PhpBench\Attributes\Iterations;
 use Webmozart\Assert\Assert;
+use const PHP_INT_MAX;
 
 /**
  * To execute this test run `make benchmark_ast_processing`

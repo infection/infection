@@ -35,11 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Logger\MutationAnalysis\TeamCity;
 
-use function array_map;
-use function array_unique;
 use Closure;
-use function count;
-use function implode;
 use Infection\Framework\Iterable\IterableCounter;
 use Infection\Logger\MutationAnalysis\MutationAnalysisLogger;
 use Infection\Logger\MutationAnalysis\TeamCity\TeamCity;
@@ -63,6 +59,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LogLevel;
 use Psr\Log\Test\TestLogger;
+use function array_map;
+use function array_unique;
+use function count;
+use function implode;
 
 #[CoversClass(Test::class)]
 #[CoversClass(TestSuite::class)]

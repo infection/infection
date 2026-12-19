@@ -35,10 +35,10 @@ declare(strict_types=1);
 
 namespace Infection\Tests\PhpParser\Visitor\SkipIgnoredNodesVisitor;
 
-use function in_array;
 use Infection\PhpParser\Visitor\AddIdToTraversedNodesVisitor\AddIdToTraversedNodesVisitor;
 use Infection\PhpParser\Visitor\IgnoreNode\NodeIgnorer;
 use PhpParser\Node;
+use function in_array;
 
 final readonly class IdNodeIgnorer implements NodeIgnorer
 {

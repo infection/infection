@@ -35,15 +35,15 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Architecture\PHPat\Selector;
 
-use function array_filter;
-use function array_values;
-use function count;
 use Infection\Tests\Architecture\PHPat\Selector\Support\ClassReflectionPredicates;
 use Infection\Tests\Architecture\PHPat\Selector\Support\EventArchitecture;
 use PHPat\Selector\SelectorInterface;
 use PHPStan\Reflection\ClassReflection;
 use ReflectionMethod;
 use ReflectionNamedType;
+use function array_filter;
+use function array_values;
+use function count;
 use function strtolower;
 
 final readonly class SingleEventSubscriberWithoutExpectedMethod implements SelectorInterface

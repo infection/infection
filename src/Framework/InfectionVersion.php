@@ -35,9 +35,9 @@ declare(strict_types=1);
 
 namespace Infection\Framework;
 
-use function class_exists;
 use Composer\InstalledVersions;
 use OutOfBoundsException;
+use function class_exists;
 use function preg_quote;
 use function Safe\preg_match;
 

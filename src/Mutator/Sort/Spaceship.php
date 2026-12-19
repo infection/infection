@@ -40,8 +40,8 @@ use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorCategory;
 use Infection\PhpParser\Visitor\ParentConnector;
-use function is_numeric;
 use PhpParser\Node;
+use function is_numeric;
 
 /**
  * @internal

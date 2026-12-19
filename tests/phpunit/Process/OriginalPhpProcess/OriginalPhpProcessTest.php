@@ -35,16 +35,16 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Process\OriginalPhpProcess;
 
-use function extension_loaded;
 use Infection\Process\OriginalPhpProcess;
 use Infection\Process\SymfonyProcessShellCommandRunner;
-use const PHP_BINARY;
-use const PHP_EOL;
-use const PHP_SAPI;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
+use function extension_loaded;
+use const PHP_BINARY;
+use const PHP_EOL;
+use const PHP_SAPI;
 
 #[Group('integration')]
 #[CoversClass(OriginalPhpProcess::class)]

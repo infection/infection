@@ -39,8 +39,8 @@ use Infection\Logger\ArtefactCollection\InitialStaticAnalysisExecution\InitialSt
 use Infection\Logger\ArtefactCollection\InitialTestsExecution\InitialTestsExecutionLogger;
 use Infection\TestFramework\Contracts\TestFramework;
 use InvalidArgumentException;
-use function sprintf;
 use Symfony\Component\Console\Output\OutputInterface;
+use function sprintf;
 
 /**
  * @internal

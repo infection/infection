@@ -35,14 +35,14 @@ declare(strict_types=1);
 
 namespace Infection\Config\Guesser;
 
+use LogicException;
+use stdClass;
 use function array_walk_recursive;
-use const DIRECTORY_SEPARATOR;
 use function in_array;
 use function is_array;
 use function is_string;
-use LogicException;
-use stdClass;
 use function trim;
+use const DIRECTORY_SEPARATOR;
 
 /**
  * @internal

@@ -35,10 +35,10 @@ declare(strict_types=1);
 
 namespace Infection\Report\Framework\Writer;
 
-use function is_string;
 use Symfony\Component\Console\Output\ConsoleOutput;
 use Symfony\Component\Console\Output\OutputInterface;
 use UnexpectedValueException;
+use function is_string;
 
 /**
  * Writes the content to a stream. It is implemented as a wrapper around the
