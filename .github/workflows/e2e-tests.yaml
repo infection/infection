@@ -18,7 +18,25 @@ concurrency:
 permissions: {}
 
 jobs:
+  # Detects whether this merge queue run is redundant, see .github/merge-queue-ci-skipper/action.yml.
+  merge-queue-ci-skipper:
+    name: Merge queue CI skipper
+    if: ${{ github.event_name == 'merge_group' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      skip-checks: ${{ steps.skipper.outputs.skip-check }}
+    steps:
+      - name: Check if the merge queue run is redundant
+        id: skipper
+        uses: $/.github/merge-queue-ci-skipper
+
   tests:
+    needs: merge-queue-ci-skipper
+    # A skipped job reports as a passing required check. Runs when the skipper is skipped or fails.
+    if: ${{ !cancelled() && needs.merge-queue-ci-skipper.outputs.skip-checks != 'true' }}
     runs-on: ${{ matrix.operating-system }}
     timeout-minutes: 30
     permissions:
@@ -179,6 +197,9 @@ jobs:
         run: make test-e2e E2E_PHPUNIT_GROUP=e2e INFECTION=dist/infection.phar BENCHMARK_SOURCES=
 
   phpstan-build-infection:
+    needs: merge-queue-ci-skipper
+    # A skipped job reports as a passing required check. Runs when the skipper is skipped or fails.
+    if: ${{ !cancelled() && needs.merge-queue-ci-skipper.outputs.skip-checks != 'true' }}
     name: PHPStan's infection build
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -253,14 +274,15 @@ jobs:
       runs-on: ubuntu-latest
       timeout-minutes: 30
       needs:
+          - merge-queue-ci-skipper
           - tests
           - phpstan-build-infection
-      if: always()
+      if: ${{ always() && needs.merge-queue-ci-skipper.outputs.skip-checks != 'true' }}
       steps:
           - name: Successful run
-            if: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && !contains(needs.*.result, 'skipped') }}
+            if: ${{ needs.tests.result == 'success' && needs.phpstan-build-infection.result == 'success' }}
             run: exit 0
 
           - name: Failing run
-            if: ${{ always() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')) }}
+            if: ${{ always() && (needs.tests.result != 'success' || needs.phpstan-build-infection.result != 'success') }}
             run: exit 1
