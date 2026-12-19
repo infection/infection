@@ -842,15 +842,9 @@ count = 1
 
 [[issues]]
 file = "src/Differ/ChangedLinesParser.php"
-code = "possibly-null-argument"
-message = "Argument #2 of function `explode` is possibly `null`, but parameter type `string` does not accept it."
-count = 1
-
-[[issues]]
-file = "src/Differ/ChangedLinesParser.php"
 code = "possibly-null-array-access"
 message = "Cannot perform array access on possibly `null` value."
-count = 2
+count = 1
 
 [[issues]]
 file = "src/Differ/ChangedLinesParser.php"
