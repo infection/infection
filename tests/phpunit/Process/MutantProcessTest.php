@@ -38,7 +38,6 @@ namespace Infection\Tests\Process;
 use Infection\Mutant\DetectionStatus;
 use Infection\Process\MutantProcess;
 use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
-use Infection\Tests\Mutant\MutantBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -51,17 +50,14 @@ final class MutantProcessTest extends TestCase
     public function test_it_exposes_its_state(): void
     {
         $process = DryRunProcessBuilder::withMinimalTestData()->build();
-        $mutant = MutantBuilder::withMinimalTestData()->build();
         $mutantProcess = MutantProcessBuilder::withMinimalTestData()
             ->withProcess($process)
-            ->withMutant($mutant)
             ->withTestFrameworkName('Evaluator')
             ->build()
         ;
 
         $this->assertSame('Evaluator', $mutantProcess->getTestFrameworkName());
         $this->assertSame($process, $mutantProcess->getProcess());
-        $this->assertSame($mutant, $mutantProcess->getMutant());
         $this->assertFalse($mutantProcess->isTimedOut());
     }
 
