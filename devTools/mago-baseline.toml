@@ -4141,30 +4141,6 @@ message = "Reference created from a previously undefined variable `$returnCode`.
 count = 1
 
 [[issues]]
-file = "tests/phpunit/TestFramework/PhpUnit/Config/Path/PathReplacerTest.php"
-code = "invalid-property-access"
-message = "Attempting to access property `$nodeValue` on type `DOMElement|false`, which can be `false`."
-count = 1
-
-[[issues]]
-file = "tests/phpunit/TestFramework/PhpUnit/Config/Path/PathReplacerTest.php"
-code = "possibly-false-argument"
-message = "Argument #1 of method `DOMNode::appendChild` is possibly `false`, but parameter type `DOMNode` does not accept it."
-count = 1
-
-[[issues]]
-file = "tests/phpunit/TestFramework/PhpUnit/Config/Path/PathReplacerTest.php"
-code = "possibly-false-argument"
-message = 'Argument #1 of method `Infection\TestFramework\PhpUnit\Config\Path\PathReplacer::replaceInNode` is possibly `false`, but parameter type `DOMNameSpaceNode|DOMNode` does not accept it.'
-count = 1
-
-[[issues]]
-file = "tests/phpunit/TestFramework/PhpUnit/Config/Path/PathReplacerTest.php"
-code = "possibly-null-argument"
-message = 'Argument #1 of method `Symfony\Component\Filesystem\Path::normalize` is possibly `null`, but parameter type `string` does not accept it.'
-count = 1
-
-[[issues]]
 file = "tests/phpunit/TestFramework/PhpUnit/Config/XmlConfigurationManipulatorTest.php"
 code = "unused-parameter"
 message = "Parameter `$file` is never used."
