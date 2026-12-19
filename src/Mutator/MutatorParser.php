@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\Mutator;
 
+use UnexpectedValueException;
 use function array_filter;
 use function array_key_exists;
 use function array_map;
@@ -42,7 +43,6 @@ use function array_search;
 use function array_values;
 use function explode;
 use function sprintf;
-use UnexpectedValueException;
 
 /**
  * @internal

@@ -35,8 +35,8 @@ declare(strict_types=1);
 
 namespace Infection\Logger\MutationAnalysis\TeamCity;
 
-use function hash;
 use Infection\CannotBeInstantiated;
+use function hash;
 
 /**
  * @internal

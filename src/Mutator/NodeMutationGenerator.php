@@ -35,8 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Mutator;
 
-use function array_diff_key;
-use function array_flip;
 use Infection\Mutation\Mutation;
 use Infection\PhpParser\MutatedNode;
 use Infection\PhpParser\Visitor\AddTestsVisitor;
@@ -47,6 +45,8 @@ use PhpParser\Node;
 use PhpParser\Token;
 use Throwable;
 use Webmozart\Assert\Assert;
+use function array_diff_key;
+use function array_flip;
 
 /**
  * @internal

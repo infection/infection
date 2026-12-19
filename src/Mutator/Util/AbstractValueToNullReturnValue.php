@@ -38,8 +38,8 @@ namespace Infection\Mutator\Util;
 use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\Mutator;
 use Infection\PhpParser\Visitor\ReflectionVisitor;
-use function is_string;
 use PhpParser\Node;
+use function is_string;
 
 /**
  * @internal

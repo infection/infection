@@ -35,6 +35,8 @@ declare(strict_types=1);
 
 namespace Infection\Logger\MutationAnalysis\TeamCity;
 
+use LogicException;
+use Webmozart\Assert\Assert;
 use function array_diff;
 use function array_fill_keys;
 use function array_key_exists;
@@ -42,9 +44,7 @@ use function array_keys;
 use function array_map;
 use function count;
 use function implode;
-use LogicException;
 use function sprintf;
-use Webmozart\Assert\Assert;
 
 /**
  * Since we are launching test suites and tests in parallel, we need to do a fair amount of tracking.

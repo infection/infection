@@ -35,9 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\PhpParser\Visitor;
 
-use function array_flip;
-use function array_intersect_key;
-use function array_keys;
 use Infection\AbstractTestFramework\Coverage\TestLocation;
 use Infection\PhpParser\Visitor\AddIdToTraversedNodesVisitor\AddIdToTraversedNodesVisitor;
 use Infection\PhpParser\Visitor\AddTestsVisitor;
@@ -48,6 +45,9 @@ use PhpParser\Node;
 use PhpParser\NodeTraverser;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use function array_flip;
+use function array_intersect_key;
+use function array_keys;
 
 #[CoversClass(ExcludeUntestedNodesVisitor::class)]
 final class ExcludeUntestedNodesVisitorTest extends VisitorTestCase

@@ -35,13 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\Mutator\Util;
 
-use function class_exists;
-use function count;
-use function gettype;
-use function in_array;
 use Infection\Mutator\Mutator;
-use function is_numeric;
-use function is_string;
 use PhpParser\Node;
 use ReflectionClassConstant;
 use ReflectionConstant;
@@ -51,6 +45,12 @@ use ReflectionMethod;
 use ReflectionNamedType;
 use ReflectionType;
 use ReflectionUnionType;
+use function class_exists;
+use function count;
+use function gettype;
+use function in_array;
+use function is_numeric;
+use function is_string;
 
 /**
  * @internal

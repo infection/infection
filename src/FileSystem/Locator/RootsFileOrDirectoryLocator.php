@@ -35,11 +35,11 @@ declare(strict_types=1);
 
 namespace Infection\FileSystem\Locator;
 
-use const DIRECTORY_SEPARATOR;
-use function Safe\realpath;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Filesystem\Path;
 use Webmozart\Assert\Assert;
+use function Safe\realpath;
+use const DIRECTORY_SEPARATOR;
 
 /**
  * @internal

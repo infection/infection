@@ -35,8 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\TestFramework\PHPStan\Adapter;
 
-use function array_merge;
-use function explode;
 use Infection\Process\Factory\LazyMutantProcessFactory;
 use Infection\StaticAnalysis\StaticAnalysisToolAdapter;
 use Infection\TestFramework\Common\CommandLineBuilder;
@@ -46,9 +44,11 @@ use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolve
 use Infection\TestFramework\Contracts\ShellCommandRunner;
 use Infection\TestFramework\PHPStan\Process\PHPStanMutantProcessFactory;
 use RuntimeException;
+use Symfony\Component\Filesystem\Filesystem;
+use function array_merge;
+use function explode;
 use function sprintf;
 use function str_starts_with;
-use Symfony\Component\Filesystem\Filesystem;
 use function version_compare;
 
 /**

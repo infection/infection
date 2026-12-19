@@ -35,9 +35,9 @@ declare(strict_types=1);
 
 namespace Infection\Metrics;
 
-use function array_is_list;
 use Infection\Mutant\MutantExecutionResult;
 use LogicException;
+use function array_is_list;
 use function usort;
 
 /**

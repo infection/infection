@@ -36,11 +36,11 @@ declare(strict_types=1);
 namespace Infection\Tests\TestFramework\PhpUnit\Log;
 
 use Infection\TestFramework\PhpUnit\Log\PsrPhpUnitLogger;
-use const PHP_EOL;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LogLevel;
 use Psr\Log\Test\TestLogger;
+use const PHP_EOL;
 
 #[CoversClass(PsrPhpUnitLogger::class)]
 final class PsrPhpUnitLoggerTest extends TestCase

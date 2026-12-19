@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\TestFramework\Mago\Adapter;
 
-use function array_merge;
 use Infection\Process\Factory\LazyMutantProcessFactory;
 use Infection\StaticAnalysis\StaticAnalysisToolAdapter;
 use Infection\TestFramework\Common\CommandLineBuilder;
@@ -46,10 +45,11 @@ use Infection\TestFramework\Contracts\ShellCommandRunner;
 use Infection\TestFramework\Mago\Process\MagoMutantProcessFactory;
 use RuntimeException;
 use Safe\Exceptions\PcreException;
-use function sprintf;
 use Symfony\Component\Process\Exception\ProcessFailedException;
 use Symfony\Component\Process\Exception\ProcessSignaledException;
 use Symfony\Component\Process\Exception\ProcessTimedOutException;
+use function array_merge;
+use function sprintf;
 use function version_compare;
 
 /**

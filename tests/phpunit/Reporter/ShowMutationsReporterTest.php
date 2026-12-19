@@ -35,8 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Reporter;
 
-use function array_shift;
-use function explode;
 use Infection\Differ\DiffColorizer;
 use Infection\Framework\Str;
 use Infection\Metrics\ResultsCollector;
@@ -48,9 +46,11 @@ use Infection\Tests\Mutant\MutantExecutionResultBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Console\Output\BufferedOutput;
+use function array_shift;
+use function explode;
 use function Pipeline\take;
 use function sprintf;
-use Symfony\Component\Console\Output\BufferedOutput;
 use function ucfirst;
 
 #[CoversClass(ShowMutationsReporter::class)]

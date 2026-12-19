@@ -48,9 +48,9 @@ use Infection\Source\Collector\FixedSourceCollector;
 use Infection\Testing\FileSystem\MockSplFileInfo;
 use Infection\Tests\Fixtures\Mutator\FakeMutator;
 use Infection\Tests\WithConsecutive;
-use function iterator_to_array;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use function iterator_to_array;
 
 #[CoversClass(MutationGenerator::class)]
 final class MutationGeneratorTest extends TestCase

@@ -35,13 +35,13 @@ declare(strict_types=1);
 
 namespace Infection\TestFramework;
 
-use function preg_quote;
 use Safe\Exceptions\PcreException;
 use Safe\Exceptions\StringsException;
+use Webmozart\Assert\Assert;
+use function preg_quote;
 use function Safe\preg_replace;
 use function sprintf;
 use function trim;
-use Webmozart\Assert\Assert;
 
 /**
  * @internal

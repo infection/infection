@@ -37,10 +37,10 @@ namespace Infection\Tests\TestingUtility\Iterable;
 
 use ArrayIterator;
 use Infection\Tests\TestingUtility\PHPUnit\ExpectsThrowables;
-use function iterator_to_array;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use function iterator_to_array;
 
 #[CoversClass(YieldOnceIterator::class)]
 final class YieldOnceIteratorTest extends TestCase

@@ -57,9 +57,9 @@ use Psr\Log\LoggerInterface;
 use Psr\Log\LogLevel;
 use Psr\Log\NullLogger;
 use Psr\Log\Test\TestLogger;
-use function sprintf;
 use Symfony\Component\Console\Output\NullOutput;
 use Webmozart\Assert\InvalidArgumentException as AssertException;
+use function sprintf;
 
 #[CoversClass(Container::class)]
 #[Group('integration')]

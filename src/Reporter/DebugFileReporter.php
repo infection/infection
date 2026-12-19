@@ -35,14 +35,14 @@ declare(strict_types=1);
 
 namespace Infection\Reporter;
 
-use function implode;
 use Infection\Metrics\MetricsCalculator;
 use Infection\Metrics\ResultsCollector;
 use Infection\Mutant\MutantExecutionResult;
-use const PHP_EOL;
+use function implode;
 use function sprintf;
 use function str_repeat;
 use function strlen;
+use const PHP_EOL;
 
 /**
  * Simple loggers recording the mutation names and original first line. This is mostly intended for

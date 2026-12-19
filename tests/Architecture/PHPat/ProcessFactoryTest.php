@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Architecture\PHPat;
 
-use function implode;
 use Infection\Process\SymfonyProcessShellCommandRunner;
 use Infection\TestFramework\Common\Process\DryRunAwareProcessFactory;
 use Infection\Tests\Architecture\PHPat\Selector\ClassNamedAny;
@@ -44,8 +43,9 @@ use PHPat\Selector\Selector;
 use PHPat\Selector\SelectorInterface;
 use PHPat\Test\Builder\Rule;
 use PHPat\Test\PHPat;
-use function sprintf;
 use Symfony\Component\Process\Process;
+use function implode;
+use function sprintf;
 
 final class ProcessFactoryTest
 {

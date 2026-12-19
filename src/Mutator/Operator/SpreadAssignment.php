@@ -35,13 +35,13 @@ declare(strict_types=1);
 
 namespace Infection\Mutator\Operator;
 
-use function count;
 use Infection\Mutator\Definition;
 use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorCategory;
 use PhpParser\Node;
 use Webmozart\Assert\Assert;
+use function count;
 
 /**
  * @internal

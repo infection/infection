@@ -35,8 +35,8 @@ declare(strict_types=1);
 
 namespace Infection\Framework\Console;
 
-use function max;
 use Symfony\Component\Console\Terminal as SymfonyTerminal;
+use function max;
 
 /**
  * SymfonyTerminal does not provide a consistent terminal width if the value comes from `COLUMNS`, also accepts

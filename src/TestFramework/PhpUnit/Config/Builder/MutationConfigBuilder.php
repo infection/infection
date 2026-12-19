@@ -44,12 +44,12 @@ use Infection\TestFramework\PhpUnit\Config\XmlConfigurationManipulator;
 use Infection\TestFramework\Tracing\TestRunOrderResolver;
 use Infection\TestFramework\XML\SafeDOMXPath;
 use Phar;
+use Symfony\Component\Filesystem\Filesystem;
+use Webmozart\Assert\Assert;
 use function sprintf;
 use function str_replace;
 use function str_starts_with;
 use function strstr;
-use Symfony\Component\Filesystem\Filesystem;
-use Webmozart\Assert\Assert;
 
 /**
  * @internal

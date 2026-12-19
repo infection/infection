@@ -90,9 +90,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
-use function str_contains;
 use Symfony\Component\Console\Terminal as SymfonyTerminal;
 use Symfony\Component\Filesystem\Path;
+use function str_contains;
 use function sys_get_temp_dir;
 
 #[Group('integration')]

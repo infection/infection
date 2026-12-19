@@ -35,15 +35,15 @@ declare(strict_types=1);
 
 namespace Infection\TestFramework\Common;
 
+use Infection\FileSystem\Finder\Exception\FinderException;
+use Symfony\Component\Process\PhpExecutableFinder;
 use function array_filter;
 use function array_merge;
 use function array_values;
-use Infection\FileSystem\Finder\Exception\FinderException;
 use function is_executable;
-use const PHP_SAPI;
 use function shell_exec;
 use function substr;
-use Symfony\Component\Process\PhpExecutableFinder;
+use const PHP_SAPI;
 
 /**
  * @internal

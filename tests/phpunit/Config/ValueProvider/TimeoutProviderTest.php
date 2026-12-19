@@ -44,11 +44,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Psr\Log\LogLevel;
 use Psr\Log\Test\TestLogger;
-use function Safe\rewind;
-use function Safe\stream_get_contents;
 use Symfony\Component\Console\Exception\RuntimeException as SymfonyRuntimeException;
 use Symfony\Component\Console\Helper\QuestionHelper;
 use Symfony\Component\Console\Input\StringInput;
+use function Safe\rewind;
+use function Safe\stream_get_contents;
 
 #[Group('integration')]
 #[CoversClass(TimeoutProvider::class)]

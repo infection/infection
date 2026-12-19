@@ -35,8 +35,8 @@ declare(strict_types=1);
 
 namespace Infection\Metrics;
 
-use function count;
 use Infection\Mutant\DetectionStatus;
+use function count;
 
 /**
  * @internal

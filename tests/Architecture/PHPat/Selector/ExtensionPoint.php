@@ -35,10 +35,10 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Architecture\PHPat\Selector;
 
-use function in_array;
 use Infection\Tests\AutoReview\ProjectCode\ProjectCodeProvider;
 use PHPat\Selector\SelectorInterface;
 use PHPStan\Reflection\ClassReflection;
+use function in_array;
 
 final class ExtensionPoint implements SelectorInterface
 {

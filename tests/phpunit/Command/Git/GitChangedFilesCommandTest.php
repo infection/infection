@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Command\Git;
 
-use const DIRECTORY_SEPARATOR;
 use Infection\Command\Git\GitChangedFilesCommand;
 use Infection\Configuration\Entry\Source;
 use Infection\Configuration\Schema\SchemaConfiguration;
@@ -49,11 +48,12 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
-use function Safe\chdir;
-use function Safe\getcwd;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Filesystem\Path;
+use function Safe\chdir;
+use function Safe\getcwd;
+use const DIRECTORY_SEPARATOR;
 
 #[Group('integration')]
 #[CoversClass(GitChangedFilesCommand::class)]

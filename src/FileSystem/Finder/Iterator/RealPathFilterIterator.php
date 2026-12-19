@@ -36,12 +36,12 @@ declare(strict_types=1);
 namespace Infection\FileSystem\Finder\Iterator;
 
 use Infection\Framework\OperatingSystem;
-use function preg_quote;
 use Safe\Exceptions\PcreException;
-use function Safe\preg_match;
-use function sprintf;
 use Symfony\Component\Filesystem\Path;
 use Symfony\Component\Finder\Iterator\MultiplePcreFilterIterator;
+use function preg_quote;
+use function Safe\preg_match;
+use function sprintf;
 
 /**
  * @internal

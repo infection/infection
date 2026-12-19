@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Mutator;
 
-use function count;
 use Infection\AbstractTestFramework\Coverage\TestLocation;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\NodeMutationGenerator;
@@ -51,13 +50,14 @@ use Infection\Testing\FileSystem\MockSplFileInfo;
 use Infection\Testing\SingletonContainer;
 use Infection\Tests\Mutation\MutationBuilder;
 use Infection\Tests\PhpParser\Visitor\VisitorTestCase\VisitorTestCase;
-use function iterator_to_array;
 use PhpParser\Node;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use function Pipeline\take;
 use Psr\Log\NullLogger;
 use Symfony\Component\Console\Output\NullOutput;
+use function count;
+use function iterator_to_array;
+use function Pipeline\take;
 
 #[CoversClass(NodeMutationGenerator::class)]
 final class NodeMutationGeneratorTest extends VisitorTestCase

@@ -35,10 +35,10 @@ declare(strict_types=1);
 
 namespace Infection\Mutator\Unwrap;
 
-use function array_key_exists;
 use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\Mutator;
 use PhpParser\Node;
+use function array_key_exists;
 use function strtolower;
 
 /**

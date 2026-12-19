@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\Mutation;
 
+use UnexpectedValueException;
 use function array_diff_key;
 use function array_flip;
 use function array_intersect_key;
@@ -43,7 +44,6 @@ use function array_map;
 use function count;
 use function implode;
 use function sprintf;
-use UnexpectedValueException;
 
 /**
  * @internal

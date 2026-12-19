@@ -35,11 +35,11 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Architecture\PHPat\Selector;
 
-use function array_diff;
 use Infection\Tests\Architecture\PHPat\Selector\Support\EnvironmentVariableUsageDetector;
 use Infection\Tests\Architecture\PHPat\Selector\Support\PHPUnitTestClassAnalysis;
 use PHPat\Selector\SelectorInterface;
 use PHPStan\Reflection\ClassReflection;
+use function array_diff;
 
 final readonly class PHPUnitTestMissingEnvironmentVariable implements SelectorInterface
 {

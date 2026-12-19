@@ -35,10 +35,10 @@ declare(strict_types=1);
 
 namespace Infection\Configuration\ProjectDirectoryProvider;
 
-use function getenv;
 use Infection\FileSystem\FileSystem;
-use function sprintf;
 use Webmozart\Assert\Assert;
+use function getenv;
+use function sprintf;
 
 /**
  * @internal

@@ -58,15 +58,15 @@ declare(strict_types=1);
 
 namespace Infection\Framework\Enum;
 
+use BackedEnum;
+use OutOfBoundsException;
+use Webmozart\Assert\Assert;
 use function array_map;
 use function array_search;
 use function array_values;
-use BackedEnum;
 use function get_debug_type;
 use function implode;
-use OutOfBoundsException;
 use function sprintf;
-use Webmozart\Assert\Assert;
 
 /**
  * @internal

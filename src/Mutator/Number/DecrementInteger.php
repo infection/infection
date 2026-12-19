@@ -35,15 +35,15 @@ declare(strict_types=1);
 
 namespace Infection\Mutator\Number;
 
-use function in_array;
 use Infection\Mutator\Definition;
 use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\MutatorCategory;
 use Infection\PhpParser\Visitor\ParentConnector;
-use function is_string;
-use const PHP_INT_MAX;
 use PhpParser\Node;
+use function in_array;
+use function is_string;
 use function stripos;
+use const PHP_INT_MAX;
 
 /**
  * @internal

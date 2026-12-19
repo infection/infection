@@ -35,16 +35,16 @@ declare(strict_types=1);
 
 namespace Infection\Mutator\Extensions;
 
-use function array_fill_keys;
-use function array_intersect_key;
 use Closure;
-use function count;
 use Infection\Mutator\ConfigurableMutator;
 use Infection\Mutator\Definition;
 use Infection\Mutator\GetConfigClassName;
 use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\MutatorCategory;
 use PhpParser\Node;
+use function array_fill_keys;
+use function array_intersect_key;
+use function count;
 
 /**
  * @internal

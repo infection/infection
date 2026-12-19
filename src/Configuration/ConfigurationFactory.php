@@ -35,15 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Configuration;
 
-use function array_fill_keys;
-use function array_key_exists;
-use function array_map;
-use function array_unique;
-use function array_values;
-use function dirname;
-use function explode;
-use function implode;
-use function in_array;
 use Infection\Configuration\Entry\Logs;
 use Infection\Configuration\Entry\Mago;
 use Infection\Configuration\Entry\PhpStan;
@@ -69,15 +60,24 @@ use Infection\Reporter\FileReporter;
 use Infection\Resource\Processor\CpuCoresCountProvider;
 use Infection\Source\Exception\NoSourceFound;
 use Infection\TestFramework\TestFrameworkTypes;
-use function ltrim;
 use OndraM\CiDetector\CiDetector;
 use OndraM\CiDetector\CiDetectorInterface;
 use OndraM\CiDetector\Exception\CiNotDetectedException;
 use PhpParser\Node;
-use function sprintf;
 use Symfony\Component\Filesystem\Path;
-use function sys_get_temp_dir;
 use Webmozart\Assert\Assert;
+use function array_fill_keys;
+use function array_key_exists;
+use function array_map;
+use function array_unique;
+use function array_values;
+use function dirname;
+use function explode;
+use function implode;
+use function in_array;
+use function ltrim;
+use function sprintf;
+use function sys_get_temp_dir;
 
 /**
  * @internal

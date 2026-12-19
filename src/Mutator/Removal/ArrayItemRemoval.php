@@ -35,16 +35,16 @@ declare(strict_types=1);
 
 namespace Infection\Mutator\Removal;
 
-use function count;
-use function in_array;
 use Infection\Mutator\ConfigurableMutator;
 use Infection\Mutator\Definition;
 use Infection\Mutator\GetConfigClassName;
 use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\MutatorCategory;
 use Infection\PhpParser\Visitor\ParentConnector;
-use function min;
 use PhpParser\Node;
+use function count;
+use function in_array;
+use function min;
 use function range;
 
 /**

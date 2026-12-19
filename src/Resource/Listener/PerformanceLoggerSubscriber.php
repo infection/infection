@@ -42,9 +42,9 @@ use Infection\Event\Events\Application\ApplicationExecutionWasStartedSubscriber;
 use Infection\Resource\Memory\MemoryFormatter;
 use Infection\Resource\Time\Stopwatch;
 use Infection\Resource\Time\TimeFormatter;
+use Symfony\Component\Console\Output\OutputInterface;
 use function memory_get_peak_usage;
 use function sprintf;
-use Symfony\Component\Console\Output\OutputInterface;
 
 /**
  * @internal

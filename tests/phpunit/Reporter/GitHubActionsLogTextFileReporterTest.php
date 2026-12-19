@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Reporter;
 
-use function array_map;
 use Infection\Framework\Str;
 use Infection\Metrics\ResultsCollector;
 use Infection\Mutant\DetectionStatus;
@@ -44,6 +43,7 @@ use Infection\Reporter\GitHubActionsLogTextFileReporter;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use function array_map;
 
 #[CoversClass(GitHubActionsLogTextFileReporter::class)]
 #[CoversClass(BaseTextFileReporter::class)]

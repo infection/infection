@@ -35,13 +35,13 @@ declare(strict_types=1);
 
 namespace Infection\Process;
 
-use function array_merge;
 use Composer\XdebugHandler\PhpConfig;
 use Composer\XdebugHandler\XdebugHandler;
-use function extension_loaded;
 use Override;
-use const PHP_SAPI;
 use Symfony\Component\Process\Process;
+use function array_merge;
+use function extension_loaded;
+use const PHP_SAPI;
 
 /**
  * @internal

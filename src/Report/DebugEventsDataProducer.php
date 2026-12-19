@@ -45,10 +45,10 @@ use Infection\Event\Events\MutationAnalysis\MutationGeneration\MutableFileWasPro
 use Infection\Event\Events\MutationAnalysis\MutationGeneration\MutationGenerationWasStarted;
 use Infection\Event\Events\MutationAnalysis\MutationTestingWasStarted;
 use Infection\Report\Framework\DataProducer;
+use Override;
 use function json_encode;
 use const JSON_INVALID_UTF8_SUBSTITUTE;
 use const JSON_THROW_ON_ERROR;
-use Override;
 
 /**
  * Produces a JSONL trace from the collected events.

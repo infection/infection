@@ -35,19 +35,19 @@ declare(strict_types=1);
 
 namespace Infection\Command;
 
+use Infection\Container\Container;
+use Symfony\Component\Console\Input\InputInterface;
+use Webmozart\Assert\Assert;
 use function array_filter;
 use function array_map;
 use function array_unique;
 use function array_values;
 use function ctype_digit;
 use function getenv;
-use Infection\Container\Container;
 use function is_numeric;
 use function is_string;
 use function sprintf;
-use Symfony\Component\Console\Input\InputInterface;
 use function trim;
-use Webmozart\Assert\Assert;
 
 /**
  * @internal

@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Command;
 
-use function array_map;
 use Infection\Command\Git\LoggerFactory;
 use Infection\Command\Option\ConfigurationOption;
 use Infection\Command\Option\PathsArgument;
@@ -44,13 +43,14 @@ use Infection\Configuration\Configuration;
 use Infection\Console\IO;
 use Infection\Source\Collector\SourceCollector;
 use Infection\Source\Exception\NoSourceFound;
-use function Safe\getcwd;
-use function sort;
 use SplFileInfo;
-use function sprintf;
 use Symfony\Component\Console\Output\ConsoleOutputInterface;
 use Symfony\Component\Filesystem\Path;
 use Webmozart\Assert\Assert;
+use function array_map;
+use function Safe\getcwd;
+use function sort;
+use function sprintf;
 
 /**
  * @internal

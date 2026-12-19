@@ -38,8 +38,8 @@ namespace Infection\Tests\PhpParser\Visitor;
 use Infection\Mutation\Mutation;
 use Infection\Mutator\NodeMutationGenerator;
 use Infection\PhpParser\Visitor\MutationCollectorVisitor;
-use function iterator_to_array;
 use PHPUnit\Framework\Attributes\CoversClass;
+use function iterator_to_array;
 
 #[CoversClass(MutationCollectorVisitor::class)]
 final class MutationCollectorVisitorTest extends BaseVisitorTestCase

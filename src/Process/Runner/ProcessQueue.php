@@ -35,12 +35,12 @@ declare(strict_types=1);
 
 namespace Infection\Process\Runner;
 
-use function count;
 use DuoClock\DuoClock;
 use Infection\Process\MutantProcessContainer;
 use Iterator;
 use SplQueue;
 use Webmozart\Assert\Assert;
+use function count;
 
 /**
  * @final

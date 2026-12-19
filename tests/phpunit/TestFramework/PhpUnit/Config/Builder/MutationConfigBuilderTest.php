@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\TestFramework\PhpUnit\Config\Builder;
 
-use function escapeshellarg;
 use Infection\AbstractTestFramework\Coverage\TestLocation;
 use Infection\FileSystem\FileSystem;
 use Infection\FileSystem\InMemoryFileSystem;
@@ -49,10 +48,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
+use Symfony\Component\Filesystem\Path;
+use function escapeshellarg;
 use function Safe\exec;
 use function Safe\file_get_contents;
 use function sprintf;
-use Symfony\Component\Filesystem\Path;
 
 #[Group('integration')]
 #[CoversClass(MutationConfigBuilder::class)]

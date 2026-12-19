@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Source\Collector\BasicSourceCollector;
 
-use function array_map;
 use Exception;
 use Infection\Configuration\Entry\Source;
 use Infection\Configuration\ResolvedSource;
@@ -46,12 +45,13 @@ use Infection\Tests\FileSystem\FileSystemTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use function Pipeline\take;
-use function sort;
 use SplFileInfo;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Filesystem\Path;
 use Symfony\Component\Finder\SplFileInfo as FinderSplFileInfo;
+use function array_map;
+use function Pipeline\take;
+use function sort;
 
 #[Group('integration')]
 #[CoversClass(BasicSourceCollector::class)]

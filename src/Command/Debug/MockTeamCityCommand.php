@@ -36,22 +36,22 @@ declare(strict_types=1);
 namespace Infection\Command\Debug;
 
 use Closure;
-use function explode;
 use Infection\Command\BaseCommand;
 use Infection\Command\Option\ConfigurationOption;
 use Infection\Console\IO;
 use Infection\FileSystem\FileSystem;
-use const PHP_EOL;
-use function Safe\stream_get_contents;
-use function sprintf;
-use const STDIN;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Input\StreamableInputInterface;
 use Symfony\Component\Filesystem\Path;
-use function trim;
 use Webmozart\Assert\Assert;
+use function explode;
+use function Safe\stream_get_contents;
+use function sprintf;
+use function trim;
+use const PHP_EOL;
+use const STDIN;
 
 /**
  * @internal

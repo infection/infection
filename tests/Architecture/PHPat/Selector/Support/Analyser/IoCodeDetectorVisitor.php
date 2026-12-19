@@ -35,18 +35,18 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Architecture\PHPat\Selector\Support\Analyser;
 
-use function array_key_exists;
-use function array_slice;
-use function count;
-use function implode;
 use Infection\FileSystem\FileSystem;
 use Infection\Tests\TestingUtility\FS;
 use PhpParser\Node;
 use PhpParser\NodeVisitorAbstract;
-use function strtolower;
 use Symfony\Component\Filesystem\Filesystem as SymfonyFilesystem;
 use XMLReader;
 use XMLWriter;
+use function array_key_exists;
+use function array_slice;
+use function count;
+use function implode;
+use function strtolower;
 
 final class IoCodeDetectorVisitor extends NodeVisitorAbstract
 {

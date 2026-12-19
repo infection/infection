@@ -36,12 +36,12 @@ declare(strict_types=1);
 namespace Infection\Configuration\Schema;
 
 use ColinODell\Json5\SyntaxError;
+use stdClass;
 use function get_debug_type;
 use function is_file;
 use function is_readable;
 use function json5_decode;
 use function Safe\file_get_contents;
-use stdClass;
 
 /**
  * @internal

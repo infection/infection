@@ -37,12 +37,12 @@ namespace Infection\Tests\Framework;
 
 use Infection\Framework\Str;
 use Infection\Tests\TestingUtility\PHPUnit\DataProviderFactory;
-use const PHP_EOL;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use function str_repeat;
 use function str_replace;
+use const PHP_EOL;
 
 #[CoversClass(Str::class)]
 final class StrTest extends TestCase

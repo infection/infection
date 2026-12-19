@@ -35,9 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Configuration\Schema;
 
-use function array_filter;
-use function array_map;
-use function array_values;
 use Infection\Configuration\Entry\Logs;
 use Infection\Configuration\Entry\Mago;
 use Infection\Configuration\Entry\PhpStan;
@@ -46,10 +43,13 @@ use Infection\Configuration\Entry\Source;
 use Infection\Configuration\Entry\StrykerConfig;
 use Infection\StaticAnalysis\StaticAnalysisToolTypes;
 use Infection\TestFramework\TestFrameworkTypes;
-use function property_exists;
 use stdClass;
-use function trim;
 use Webmozart\Assert\Assert;
+use function array_filter;
+use function array_map;
+use function array_values;
+use function property_exists;
+use function trim;
 
 /**
  * @final

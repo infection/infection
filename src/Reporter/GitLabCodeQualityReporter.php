@@ -37,9 +37,9 @@ namespace Infection\Reporter;
 
 use Infection\Framework\Str;
 use Infection\Metrics\ResultsCollector;
+use Symfony\Component\Filesystem\Path;
 use function json_encode;
 use const JSON_THROW_ON_ERROR;
-use Symfony\Component\Filesystem\Path;
 
 /**
  * @internal

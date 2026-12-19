@@ -35,15 +35,15 @@ declare(strict_types=1);
 
 namespace Infection\Tests\AutoReview\Mutator;
 
-use function array_column;
-use function in_array;
 use Infection\CannotBeInstantiated;
 use Infection\Mutator\ConfigurableMutator;
 use Infection\Tests\AutoReview\ConcreteClassReflector;
 use Infection\Tests\Mutator\ProfileListProvider;
 use Infection\Tests\TestingUtility\PHPUnit\DataProviderFactory;
-use function iterator_to_array;
 use PHPUnit\Framework\Attributes\CoversNothing;
+use function array_column;
+use function in_array;
+use function iterator_to_array;
 use function Safe\class_implements;
 
 /**

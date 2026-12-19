@@ -44,8 +44,8 @@ use DOMNodeList;
 use DOMXPath;
 use Error;
 use InvalidArgumentException;
-use function sprintf;
 use Webmozart\Assert\Assert;
+use function sprintf;
 
 /**
  * @internal

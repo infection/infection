@@ -35,26 +35,26 @@ declare(strict_types=1);
 
 namespace Infection\Reporter;
 
+use Infection\Metrics\MetricsCalculator;
+use Infection\Metrics\ResultsCollector;
+use Infection\Mutant\MutantExecutionResult;
+use Pipeline\Helper\RunningVariance;
 use function array_fill;
 use function array_keys;
 use function array_unshift;
 use function count;
 use function implode;
-use Infection\Metrics\MetricsCalculator;
-use Infection\Metrics\ResultsCollector;
-use Infection\Mutant\MutantExecutionResult;
 use function ksort;
 use function max;
-use const PHP_ROUND_HALF_UP;
-use Pipeline\Helper\RunningVariance;
 use function round;
-use const SORT_STRING;
 use function sprintf;
 use function str_pad;
-use const STR_PAD_LEFT;
-use const STR_PAD_RIGHT;
 use function str_repeat;
 use function strlen;
+use const PHP_ROUND_HALF_UP;
+use const SORT_STRING;
+use const STR_PAD_LEFT;
+use const STR_PAD_RIGHT;
 
 /**
  * @internal

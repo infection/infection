@@ -44,19 +44,19 @@ use Infection\TestFramework\Tracing\Tracer;
 use Infection\Testing\MutatorName;
 use Infection\Testing\SingletonContainer;
 use Infection\Tests\TestFramework\Tracing\DummyTracer;
-use function ksort;
 use PhpParser\Node;
 use PHPUnit\Framework\AssertionFailedError;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
-use function Pipeline\take;
-use const SORT_STRING;
 use SplFileInfo;
-use function sprintf;
 use Symfony\Component\Finder\Finder;
 use Throwable;
+use function ksort;
+use function Pipeline\take;
+use function sprintf;
+use const SORT_STRING;
 
 #[CoversNothing]
 #[Group('integration')]

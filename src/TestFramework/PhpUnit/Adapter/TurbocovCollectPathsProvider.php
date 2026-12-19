@@ -35,11 +35,11 @@ declare(strict_types=1);
 
 namespace Infection\TestFramework\PhpUnit\Adapter;
 
-use function implode;
 use Safe\Exceptions\InfoException;
+use Webmozart\Assert\Assert;
+use function implode;
 use function Safe\ini_get;
 use function Safe\preg_match;
-use Webmozart\Assert\Assert;
 
 /**
  * When used as the coverage driver, turbocov only collects the coverage of the

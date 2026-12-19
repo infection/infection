@@ -35,12 +35,12 @@ declare(strict_types=1);
 
 namespace Infection\Logger\MutationAnalysis\TeamCity;
 
-use function array_keys;
-use function array_map;
-use function implode;
 use Infection\Differ\Differ;
 use Infection\Mutant\DetectionStatus;
 use Infection\Mutant\MutantExecutionResult;
+use function array_keys;
+use function array_map;
+use function implode;
 use function is_int;
 use function is_string;
 use function Safe\json_encode;

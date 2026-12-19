@@ -36,6 +36,8 @@ declare(strict_types=1);
 namespace Infection\TestFramework\PhpUnit\CommandLine;
 
 use Infection\CannotBeInstantiated;
+use Symfony\Component\Console\Exception\InvalidArgumentException;
+use Symfony\Component\Console\Input\StringInput;
 use function method_exists;
 use function Safe\preg_match;
 use function sprintf;
@@ -43,8 +45,6 @@ use function str_replace;
 use function stripcslashes;
 use function strlen;
 use function substr;
-use Symfony\Component\Console\Exception\InvalidArgumentException;
-use Symfony\Component\Console\Input\StringInput;
 use function trim;
 
 /**

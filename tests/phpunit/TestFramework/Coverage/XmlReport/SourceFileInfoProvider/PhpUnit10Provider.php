@@ -35,9 +35,9 @@ declare(strict_types=1);
 
 namespace Infection\Tests\TestFramework\Coverage\XmlReport\SourceFileInfoProvider;
 
-use function dirname;
 use Infection\CannotBeInstantiated;
 use Symfony\Component\Filesystem\Path;
+use function dirname;
 
 final class PhpUnit10Provider
 {

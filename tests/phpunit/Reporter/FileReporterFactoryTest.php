@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Reporter;
 
-use function array_map;
 use Infection\Configuration\Entry\Logs;
 use Infection\Configuration\Entry\StrykerConfig;
 use Infection\Console\LogVerbosity;
@@ -62,6 +61,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use Symfony\Component\Filesystem\Filesystem;
+use function array_map;
 
 #[CoversClass(FileReporterFactory::class)]
 final class FileReporterFactoryTest extends TestCase

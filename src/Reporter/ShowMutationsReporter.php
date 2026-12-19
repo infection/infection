@@ -35,15 +35,15 @@ declare(strict_types=1);
 
 namespace Infection\Reporter;
 
-use function count;
 use Infection\Differ\DiffColorizer;
 use Infection\Metrics\ResultsCollector;
 use Infection\Mutant\MutantExecutionResult;
 use LogicException;
+use Symfony\Component\Console\Output\OutputInterface;
+use function count;
 use function sprintf;
 use function str_repeat;
 use function strlen;
-use Symfony\Component\Console\Output\OutputInterface;
 
 /**
  * @internal

@@ -35,18 +35,18 @@ declare(strict_types=1);
 
 namespace Infection\Command;
 
-use function basename;
 use Infection\Console\IO;
 use RuntimeException;
-use function Safe\file_get_contents;
-use function Safe\getcwd;
-use function sprintf;
-use function str_replace;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\Question;
+use function basename;
+use function Safe\file_get_contents;
+use function Safe\getcwd;
+use function sprintf;
+use function str_replace;
 use function trim;
 use function ucfirst;
 

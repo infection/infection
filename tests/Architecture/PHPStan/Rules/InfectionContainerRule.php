@@ -35,16 +35,16 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Architecture\PHPStan\Rules;
 
-use function array_map;
-use function in_array;
 use Infection\Container\Container;
 use Infection\Testing\SingletonContainer;
 use PhpParser\Node;
 use PHPStan\Analyser\Scope;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
-use function sprintf;
 use Symfony\Component\Filesystem\Path;
+use function array_map;
+use function in_array;
+use function sprintf;
 
 /**
  * @implements Rule<Node\Expr\New_>

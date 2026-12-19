@@ -35,16 +35,16 @@ declare(strict_types=1);
 
 namespace Infection\TestFramework\Coverage\Locator;
 
-use function array_first;
-use function count;
 use Infection\FileSystem\FileSystem;
 use Infection\TestFramework\Coverage\Locator\Throwable\InvalidReportSource;
 use Infection\TestFramework\Coverage\Locator\Throwable\NoReportFound;
 use Infection\TestFramework\Coverage\Locator\Throwable\TooManyReportsFound;
-use function Pipeline\take;
 use SplFileInfo;
 use Symfony\Component\Filesystem\Path;
 use Symfony\Component\Finder\Finder;
+use function array_first;
+use function count;
+use function Pipeline\take;
 
 /**
  * This class provides the base code for a generic report locator. It does the

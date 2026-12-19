@@ -42,11 +42,11 @@ use Infection\PhpParser\NodeTraverserFactory;
 use Infection\PhpParser\UnparsableFile;
 use Infection\PhpParser\Visitor\CollectSourceSymbolsVisitor;
 use SplFileInfo;
-use function sprintf;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Filesystem\Path;
-use function trim;
 use Webmozart\Assert\Assert;
+use function sprintf;
+use function trim;
 
 /**
  * @internal

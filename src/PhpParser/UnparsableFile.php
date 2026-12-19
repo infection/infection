@@ -36,8 +36,8 @@ declare(strict_types=1);
 namespace Infection\PhpParser;
 
 use RuntimeException;
-use function sprintf;
 use Throwable;
+use function sprintf;
 
 /**
  * @internal

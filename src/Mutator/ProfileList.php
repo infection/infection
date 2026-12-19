@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Mutator;
 
-use function array_values;
 use Infection\CannotBeInstantiated;
 use Infection\Mutator\Arithmetic\Assignment;
 use Infection\Mutator\Arithmetic\AssignmentEqual;
@@ -202,6 +201,7 @@ use Infection\Mutator\Unwrap\UnwrapSubstr;
 use Infection\Mutator\Unwrap\UnwrapTrim;
 use Infection\Mutator\Unwrap\UnwrapUcFirst;
 use Infection\Mutator\Unwrap\UnwrapUcWords;
+use function array_values;
 
 /**
  * @internal

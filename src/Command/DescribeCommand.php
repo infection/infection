@@ -35,17 +35,17 @@ declare(strict_types=1);
 
 namespace Infection\Command;
 
-use function array_key_exists;
-use function array_keys;
 use Infection\Console\IO;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorResolver;
 use Infection\Mutator\ProfileList;
-use function sprintf;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Question\Question;
 use Webmozart\Assert\Assert;
+use function array_key_exists;
+use function array_keys;
+use function sprintf;
 
 /**
  * @internal

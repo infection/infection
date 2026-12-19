@@ -36,10 +36,10 @@ declare(strict_types=1);
 namespace Infection\Reporter;
 
 use function implode;
-use const PHP_EOL;
 use function sprintf;
 use function str_repeat;
 use function strlen;
+use const PHP_EOL;
 
 /**
  * @internal

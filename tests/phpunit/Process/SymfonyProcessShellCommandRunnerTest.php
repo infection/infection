@@ -37,7 +37,6 @@ namespace Infection\Tests\Process;
 
 use Infection\Process\SymfonyProcessShellCommandRunner;
 use Infection\Tests\TestFramework\Contracts\CompletedProcessBuilder;
-use const PHP_BINARY;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -46,6 +45,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Process\Exception\ProcessFailedException;
 use Symfony\Component\Process\Exception\ProcessTimedOutException;
 use Symfony\Component\Process\Process;
+use const PHP_BINARY;
 
 #[CoversClass(SymfonyProcessShellCommandRunner::class)]
 #[Group('integration')]

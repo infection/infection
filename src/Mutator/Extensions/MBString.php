@@ -35,14 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\Mutator\Extensions;
 
-use function array_fill_keys;
-use function array_intersect_key;
-use function array_key_exists;
-use function array_slice;
 use Closure;
-use function constant;
-use function count;
-use function defined;
 use Generator;
 use Infection\Mutator\ConfigurableMutator;
 use Infection\Mutator\Definition;
@@ -51,6 +44,13 @@ use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\MutatorCategory;
 use Infection\Mutator\NodeAttributes;
 use PhpParser\Node;
+use function array_fill_keys;
+use function array_intersect_key;
+use function array_key_exists;
+use function array_slice;
+use function constant;
+use function count;
+use function defined;
 
 /**
  * @internal

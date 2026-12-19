@@ -36,10 +36,10 @@ declare(strict_types=1);
 namespace Infection\Tests\TestingUtility\Iterable;
 
 use ArrayIterator;
-use function iterator_to_array;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use function iterator_to_array;
 
 #[CoversClass(TrackableIterator::class)]
 final class TrackableIteratorTest extends TestCase

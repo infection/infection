@@ -35,13 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Configuration\Schema;
 
-use function array_diff_key;
-use function array_fill_keys;
-use function array_keys;
-use function array_map;
-use function array_merge;
-use function array_values;
-use function implode;
 use Infection\Configuration\Entry\Logs;
 use Infection\Configuration\Entry\Mago;
 use Infection\Configuration\Entry\PhpStan;
@@ -54,13 +47,20 @@ use Infection\Mutator\ProfileList;
 use Infection\TestFramework\TestFrameworkTypes;
 use InvalidArgumentException;
 use JsonSchema\Validator;
-use const PHP_EOL;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use stdClass;
+use function array_diff_key;
+use function array_fill_keys;
+use function array_keys;
+use function array_map;
+use function array_merge;
+use function array_values;
+use function implode;
 use function Safe\json_decode;
 use function sprintf;
-use stdClass;
+use const PHP_EOL;
 
 #[CoversClass(Logs::class)]
 #[CoversClass(PhpUnit::class)]

@@ -35,9 +35,9 @@ declare(strict_types=1);
 
 namespace Infection\Tests\TestingUtility\PHPUnit;
 
+use Infection\CannotBeInstantiated;
 use function array_slice;
 use function array_values;
-use Infection\CannotBeInstantiated;
 
 final class DataProviderFactory
 {

@@ -35,10 +35,10 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Architecture\PHPat\Selector;
 
-use function class_exists;
 use Infection\Tests\Architecture\PHPat\Selector\Support\EventArchitecture;
 use PHPat\Selector\SelectorInterface;
 use PHPStan\Reflection\ClassReflection;
+use function class_exists;
 
 final readonly class SingleEventSubscriberWithoutCorrespondingEvent implements SelectorInterface
 {

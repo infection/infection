@@ -35,15 +35,15 @@ declare(strict_types=1);
 
 namespace Infection\Tests\PhpParser\Visitor;
 
-use function array_map;
-use function explode;
-use function implode;
 use Infection\PhpParser\Visitor\NextConnectingVisitor;
 use Infection\Tests\PhpParser\Visitor\VisitorTestCase\VisitorTestCase;
 use PhpParser\Node;
 use PhpParser\NodeTraverser;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use function array_map;
+use function explode;
+use function implode;
 use function rtrim;
 use function strpos;
 use function substr;

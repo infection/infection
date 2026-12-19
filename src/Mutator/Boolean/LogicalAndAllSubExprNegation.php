@@ -39,11 +39,11 @@ use Infection\Mutator\Definition;
 use Infection\Mutator\MutatorCategory;
 use Infection\Mutator\Util\AbstractAllSubExprNegation;
 use Infection\Mutator\Util\NameResolver;
-use function is_string;
 use Override;
 use PhpParser\Node;
 use ReflectionClass;
 use ReflectionException;
+use function is_string;
 
 /**
  * @internal

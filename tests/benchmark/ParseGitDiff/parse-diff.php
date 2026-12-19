@@ -36,8 +36,8 @@ declare(strict_types=1);
 namespace Infection\Benchmark\ParseGitDiff;
 
 use Closure;
-use function count;
 use Infection\Git\CommandLineGit;
+use function count;
 use function Safe\file_get_contents;
 
 require_once __DIR__ . '/../../../vendor/autoload.php';

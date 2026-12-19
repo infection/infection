@@ -35,10 +35,10 @@ declare(strict_types=1);
 
 namespace Infection\FileSystem;
 
-use function is_string;
 use SplFileInfo;
 use Symfony\Component\Filesystem\Exception\IOException;
 use Webmozart\Assert\Assert;
+use function is_string;
 
 /**
  * @internal

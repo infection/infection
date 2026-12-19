@@ -37,8 +37,8 @@ namespace Infection\Mutator;
 
 use function array_flip;
 use function array_key_exists;
-use const FNM_NOESCAPE;
 use function fnmatch;
+use const FNM_NOESCAPE;
 
 /**
  * @internal

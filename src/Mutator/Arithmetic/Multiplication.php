@@ -42,8 +42,8 @@ use Infection\Mutator\MutatorCategory;
 use Infection\Mutator\NodeAttributes;
 use Infection\PhpParser\Visitor\ParentConnector;
 use Infection\PhpParser\Visitor\ReflectionVisitor;
-use function is_string;
 use PhpParser\Node;
+use function is_string;
 
 /**
  * @internal

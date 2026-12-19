@@ -35,11 +35,11 @@ declare(strict_types=1);
 
 namespace Infection\Resource\Memory;
 
+use Webmozart\Assert\Assert;
 use function log;
 use function number_format;
 use function round;
 use function sprintf;
-use Webmozart\Assert\Assert;
 
 /**
  * @internal

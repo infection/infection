@@ -35,8 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Configuration;
 
-use function array_map;
-use function explode;
 use Infection\Configuration\Entry\Logs;
 use Infection\Configuration\Entry\Mago;
 use Infection\Configuration\Entry\PhpStan;
@@ -45,9 +43,11 @@ use Infection\Configuration\SourceFilter\SourceFilter;
 use Infection\Mutator\Mutator;
 use Infection\StaticAnalysis\StaticAnalysisToolTypes;
 use Infection\TestFramework\TestFrameworkTypes;
-use function ltrim;
 use PhpParser\Node;
 use Webmozart\Assert\Assert;
+use function array_map;
+use function explode;
+use function ltrim;
 
 /**
  * @internal

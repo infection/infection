@@ -35,16 +35,16 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Mutant;
 
-use function array_map;
 use Infection\Mutant\DetectionStatus;
 use Infection\Mutant\MutantExecutionResult;
 use Infection\Process\MutantProcess;
 use Later\Interfaces\Deferred;
-use function Later\later;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Process\Process;
+use function array_map;
+use function Later\later;
 
 #[CoversClass(MutantExecutionResult::class)]
 final class MutantExecutionResultTest extends TestCase

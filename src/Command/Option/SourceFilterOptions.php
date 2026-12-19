@@ -42,12 +42,12 @@ use Infection\Configuration\SourceFilter\PositionalArgumentsFilter;
 use Infection\Console\IO;
 use Infection\Container\Container;
 use Infection\Git\Git;
-use function sprintf;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
-use function trim;
 use Webmozart\Assert\Assert;
+use function sprintf;
+use function trim;
 
 /**
  * @internal

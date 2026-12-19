@@ -35,9 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Mutator;
 
-use function array_diff_key;
-use function array_fill_keys;
-use function array_flip;
 use Infection\Mutator\Definition;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorCategory;
@@ -48,6 +45,9 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
+use function array_diff_key;
+use function array_fill_keys;
+use function array_flip;
 use function sprintf;
 
 #[Group('integration')]

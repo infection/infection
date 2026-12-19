@@ -36,8 +36,6 @@ declare(strict_types=1);
 namespace Infection\Command;
 
 use Composer\InstalledVersions;
-use const GLOB_ONLYDIR;
-use function implode;
 use Infection\Config\ConsoleHelper;
 use Infection\Config\Guesser\SourceDirGuesser;
 use Infection\Config\ValueProvider\ExcludeDirsProvider;
@@ -53,20 +51,22 @@ use Infection\FileSystem\Finder\TestFrameworkFinder;
 use Infection\Framework\InfectionVersion;
 use Infection\TestFramework\Config\TestFrameworkConfigLocator;
 use Infection\TestFramework\TestFrameworkTypes;
-use const JSON_PRETTY_PRINT;
-use const JSON_UNESCAPED_SLASHES;
 use OutOfBoundsException;
 use RuntimeException;
-use function Safe\glob;
-use function Safe\json_decode;
-use function Safe\json_encode;
-use function sprintf;
 use stdClass;
-use function str_starts_with;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Helper\FormatterHelper;
 use Symfony\Component\Console\Helper\QuestionHelper;
 use Symfony\Component\Console\Input\InputOption;
+use function implode;
+use function Safe\glob;
+use function Safe\json_decode;
+use function Safe\json_encode;
+use function sprintf;
+use function str_starts_with;
+use const GLOB_ONLYDIR;
+use const JSON_PRETTY_PRINT;
+use const JSON_UNESCAPED_SLASHES;
 
 /**
  * @internal

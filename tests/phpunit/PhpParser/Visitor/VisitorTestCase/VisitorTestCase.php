@@ -35,8 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\PhpParser\Visitor\VisitorTestCase;
 
-use function array_flip;
-use function array_intersect_key;
 use Infection\PhpParser\NodeDumper\NodeDumper;
 use Infection\PhpParser\Visitor\AddIdToTraversedNodesVisitor\AddIdToTraversedNodesVisitor;
 use Infection\PhpParser\Visitor\LabelNodesAsEligibleVisitor;
@@ -47,6 +45,8 @@ use PhpParser\Node;
 use PhpParser\NodeTraverser;
 use PhpParser\Parser;
 use PHPUnit\Framework\TestCase;
+use function array_flip;
+use function array_intersect_key;
 
 abstract class VisitorTestCase extends TestCase
 {

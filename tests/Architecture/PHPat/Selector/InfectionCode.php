@@ -37,8 +37,8 @@ namespace Infection\Tests\Architecture\PHPat\Selector;
 
 use PHPat\Selector\SelectorInterface;
 use PHPStan\Reflection\ClassReflection;
-use function str_starts_with;
 use Symfony\Component\Filesystem\Path;
+use function str_starts_with;
 
 final class InfectionCode implements SelectorInterface
 {

@@ -37,8 +37,8 @@ namespace Infection\Source\Matcher;
 
 use Infection\Configuration\SourceSymbol\SourceSymbolSelector;
 use Infection\PhpParser\Visitor\FullyQualifiedClassNameManipulator;
-use function ltrim;
 use PhpParser\Node;
+use function ltrim;
 use function str_contains;
 use function str_ends_with;
 use function strcasecmp;

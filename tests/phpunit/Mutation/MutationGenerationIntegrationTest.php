@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Mutation;
 
-use function implode;
 use Infection\AbstractTestFramework\Coverage\TestLocation;
 use Infection\Configuration\Configuration;
 use Infection\Configuration\SourceSymbol\SourceSymbolSelector;
@@ -56,12 +55,13 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
-use function Pipeline\take;
 use Psr\Log\NullLogger;
-use function Safe\preg_replace;
 use SebastianBergmann\Diff\Differ as BaseDiffer;
 use SebastianBergmann\Diff\Output\StrictUnifiedDiffOutputBuilder;
 use Symfony\Component\Console\Output\NullOutput;
+use function implode;
+use function Pipeline\take;
+use function Safe\preg_replace;
 
 #[Group('integration')]
 #[CoversNothing]

@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Tests\PhpParser\Visitor\SkipIgnoredNodesVisitor;
 
-use function array_keys;
 use Infection\PhpParser\Visitor\LabelNodesAsEligibleVisitor;
 use Infection\PhpParser\Visitor\MarkTraversedNodesAsVisitedVisitor;
 use Infection\PhpParser\Visitor\SkipIgnoredNodesVisitor;
@@ -43,6 +42,7 @@ use Infection\Tests\PhpParser\Visitor\VisitorTestCase\VisitorTestCase;
 use PhpParser\NodeTraverser;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use function array_keys;
 
 #[CoversClass(SkipIgnoredNodesVisitor::class)]
 final class SkipIgnoredNodesVisitorTest extends VisitorTestCase
