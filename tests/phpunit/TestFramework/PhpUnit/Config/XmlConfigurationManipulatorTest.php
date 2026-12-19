@@ -50,6 +50,7 @@ use InvalidArgumentException;
 use function libxml_clear_errors;
 use function libxml_get_errors;
 use function libxml_use_internal_errors;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -69,6 +70,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
     private XmlConfigurationManipulator $configManipulator;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->configManipulator = new XmlConfigurationManipulator(

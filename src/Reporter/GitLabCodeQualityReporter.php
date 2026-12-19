@@ -39,6 +39,7 @@ use Infection\Framework\Str;
 use Infection\Metrics\ResultsCollector;
 use function json_encode;
 use const JSON_THROW_ON_ERROR;
+use Override;
 use Symfony\Component\Filesystem\Path;
 
 /**
@@ -52,6 +53,7 @@ final readonly class GitLabCodeQualityReporter implements LineMutationTestingRes
     ) {
     }
 
+    #[Override]
     public function getLines(): array
     {
         $lines = [];

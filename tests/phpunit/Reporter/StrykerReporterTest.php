@@ -46,6 +46,7 @@ use Infection\Reporter\StrykerReporter;
 use Infection\Tests\CI\ConfigurableEnv;
 use Infection\Tests\Logger\DummyLogger;
 use OndraM\CiDetector\CiDetector;
+use Override;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\WithEnvironmentVariable;
@@ -70,6 +71,7 @@ final class StrykerReporterTest extends TestCase
 
     private StrykerReporter $reporter;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->strykerDashboardClient = $this->createMock(StrykerDashboardClient::class);

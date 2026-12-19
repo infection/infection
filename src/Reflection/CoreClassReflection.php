@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\Reflection;
 
+use Override;
 use ReflectionClass;
 use ReflectionException;
 
@@ -56,6 +57,7 @@ final readonly class CoreClassReflection implements ClassReflection
         return new self(new ReflectionClass($className));
     }
 
+    #[Override]
     public function hasParentMethodWithVisibility(string $methodName, Visibility $visibility): bool
     {
         try {
@@ -71,11 +73,13 @@ final readonly class CoreClassReflection implements ClassReflection
         return $method->isProtected();
     }
 
+    #[Override]
     public function getName(): string
     {
         return $this->reflectionClass->getName();
     }
 
+    #[Override]
     public function isFinal(): bool
     {
         return $this->reflectionClass->isFinal();

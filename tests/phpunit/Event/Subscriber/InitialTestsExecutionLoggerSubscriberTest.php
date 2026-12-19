@@ -42,6 +42,7 @@ use Infection\Event\Events\ArtefactCollection\InitialTestExecution\InitialTestSu
 use Infection\Event\Events\ArtefactCollection\InitialTestExecution\InitialTestSuiteWasStarted;
 use Infection\Event\Subscriber\InitialTestsExecutionLoggerSubscriber;
 use Infection\Logger\ArtefactCollection\InitialTestsExecution\InitialTestsExecutionLogger;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -53,6 +54,7 @@ final class InitialTestsExecutionLoggerSubscriberTest extends TestCase
 
     private EventDispatcher $dispatcher;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->loggerMock = $this->createMock(InitialTestsExecutionLogger::class);

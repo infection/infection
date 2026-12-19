@@ -68,6 +68,7 @@ final readonly class UnifiedDiffOutputBuilder implements DiffOutputBuilderInterf
     /**
      * @param array<array-key, mixed> $diff
      */
+    #[\Override]
     public function getDiff(array $diff): string
     {
         $diff = self::normalizeDiff($diff);

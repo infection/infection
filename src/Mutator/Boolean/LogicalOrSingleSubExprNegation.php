@@ -39,6 +39,7 @@ use Infection\Mutator\Definition;
 use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\MutatorCategory;
 use Infection\Mutator\Util\AbstractSingleSubExprNegation;
+use Override;
 use PhpParser\Node;
 
 /**
@@ -50,6 +51,7 @@ final class LogicalOrSingleSubExprNegation extends AbstractSingleSubExprNegation
 {
     use GetMutatorName;
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -68,6 +70,7 @@ final class LogicalOrSingleSubExprNegation extends AbstractSingleSubExprNegation
         );
     }
 
+    #[Override]
     protected function getSupportedBinaryOpExprClass(): string
     {
         return Node\Expr\BinaryOp\BooleanOr::class;

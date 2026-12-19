@@ -39,6 +39,7 @@ use Infection\Framework\Str;
 use Infection\Metrics\MetricsCalculator;
 use Infection\Reporter\Reporter;
 use Infection\Reporter\ShowMetricsReporter;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -49,6 +50,7 @@ final class ShowMetricsReporterTest extends TestCase
 {
     private BufferedOutput $output;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->output = new BufferedOutput();

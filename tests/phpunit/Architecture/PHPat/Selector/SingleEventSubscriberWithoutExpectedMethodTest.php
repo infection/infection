@@ -42,6 +42,7 @@ use Infection\Tests\Architecture\PHPat\Selector\Support\EventArchitectureTest\Fi
 use Infection\Tests\Architecture\PHPat\Selector\Support\EventArchitectureTest\Fixtures\InvalidParameterTypeEventSubscriber;
 use Infection\Tests\Architecture\PHPat\Selector\Support\EventArchitectureTest\Fixtures\InvalidReturnTypeEventSubscriber;
 use Infection\Tests\Architecture\PHPat\Selector\Support\EventArchitectureTest\Fixtures\InvalidStaticMethodEventSubscriber;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -50,6 +51,7 @@ final class SingleEventSubscriberWithoutExpectedMethodTest extends EventSelector
 {
     private SingleEventSubscriberWithoutExpectedMethod $selector;
 
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\PhpParser\Visitor;
 
 use function array_pop;
+use Override;
 use PhpParser\Node;
 use PhpParser\NodeVisitorAbstract;
 
@@ -60,6 +61,7 @@ final class NextConnectingVisitor extends NodeVisitorAbstract
         return $node->hasAttribute(self::NEXT_ATTRIBUTE);
     }
 
+    #[Override]
     public function beforeTraverse(array $nodes)
     {
         $this->previous = null;
@@ -68,6 +70,7 @@ final class NextConnectingVisitor extends NodeVisitorAbstract
         return null;
     }
 
+    #[Override]
     public function enterNode(Node $node)
     {
         if ($node instanceof Node\FunctionLike) {
@@ -93,6 +96,7 @@ final class NextConnectingVisitor extends NodeVisitorAbstract
         return null;
     }
 
+    #[Override]
     public function leaveNode(Node $node)
     {
         if (!$node instanceof Node\FunctionLike) {

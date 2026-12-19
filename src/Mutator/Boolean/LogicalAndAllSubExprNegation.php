@@ -54,6 +54,7 @@ final class LogicalAndAllSubExprNegation extends AbstractAllSubExprNegation
 {
     private ?string $seenVariabeName = null;
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -69,6 +70,7 @@ final class LogicalAndAllSubExprNegation extends AbstractAllSubExprNegation
         );
     }
 
+    #[Override]
     protected function getSupportedBinaryOpExprClass(): string
     {
         return Node\Expr\BinaryOp\BooleanAnd::class;

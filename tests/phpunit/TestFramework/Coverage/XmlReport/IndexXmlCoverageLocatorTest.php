@@ -45,6 +45,7 @@ use Infection\TestFramework\Coverage\Locator\Throwable\NoReportFound;
 use Infection\TestFramework\Coverage\Locator\Throwable\TooManyReportsFound;
 use Infection\TestFramework\Coverage\XmlReport\IndexXmlCoverageLocator;
 use Infection\Tests\FileSystem\FileSystemTestCase;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -62,6 +63,7 @@ final class IndexXmlCoverageLocatorTest extends FileSystemTestCase
 
     private IndexXmlCoverageLocator $locator;
 
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

@@ -38,6 +38,7 @@ namespace Infection\Tests\Command\Option;
 use Infection\Command\Option\ThreadsOption;
 use Infection\Tests\Command\CommandOptionTestCase;
 use InvalidArgumentException;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\Console\Exception\RuntimeException;
 use Symfony\Component\Console\Input\StringInput;
@@ -45,6 +46,7 @@ use Symfony\Component\Console\Input\StringInput;
 #[CoversClass(ThreadsOption::class)]
 final class ThreadsOptionTest extends CommandOptionTestCase
 {
+    #[Override]
     public static function optionProvider(): iterable
     {
         yield 'not provided' => [
@@ -168,6 +170,7 @@ final class ThreadsOptionTest extends CommandOptionTestCase
         ];
     }
 
+    #[Override]
     protected function getOptionClassName(): string
     {
         return ThreadsOption::class;

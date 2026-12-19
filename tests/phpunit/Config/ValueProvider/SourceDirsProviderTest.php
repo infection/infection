@@ -40,6 +40,7 @@ use Infection\Config\Guesser\SourceDirGuesser;
 use Infection\Config\ValueProvider\SourceDirsProvider;
 use Infection\Console\IO;
 use LogicException;
+use Override;
 use const PHP_OS;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -54,6 +55,7 @@ final class SourceDirsProviderTest extends BaseProviderTestCase
 
     private Stub&SourceDirGuesser $sourceDirGuesser;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->sourceDirGuesser = $this->createStub(SourceDirGuesser::class);

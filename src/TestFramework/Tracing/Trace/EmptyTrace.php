@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\TestFramework\Tracing\Trace;
 
+use Override;
 use SplFileInfo;
 
 /**
@@ -47,26 +48,31 @@ final readonly class EmptyTrace implements Trace
     ) {
     }
 
+    #[Override]
     public function getSourceFileInfo(): SplFileInfo
     {
         return $this->sourceFileInfo;
     }
 
+    #[Override]
     public function getRealPath(): string
     {
         return $this->sourceFileInfo->getRealPath();
     }
 
+    #[Override]
     public function hasTests(): bool
     {
         return false;
     }
 
+    #[Override]
     public function getTests(): TestLocations
     {
         return new TestLocations();
     }
 
+    #[Override]
     public function getAllTestsForMutation(
         NodeLineRangeData $lineRange,
         bool $isOnFunctionSignature,

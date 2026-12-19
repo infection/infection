@@ -37,6 +37,7 @@ namespace Infection\Command\Git;
 
 use Infection\Command\BaseCommand;
 use Infection\Console\IO;
+use Override;
 
 /**
  * @internal
@@ -48,6 +49,7 @@ final class GitDefaultBaseCommand extends BaseCommand
         parent::__construct('git:default-base');
     }
 
+    #[Override]
     protected function configure(): void
     {
         $this->setDescription(
@@ -55,6 +57,7 @@ final class GitDefaultBaseCommand extends BaseCommand
         );
     }
 
+    #[Override]
     protected function executeCommand(IO $io): bool
     {
         $io->writeln(

@@ -43,6 +43,7 @@ use Infection\Resource\Memory\MemoryFormatter;
 use Infection\Resource\Time\Stopwatch;
 use Infection\Resource\Time\TimeFormatter;
 use function memory_get_peak_usage;
+use Override;
 use function sprintf;
 use Symfony\Component\Console\Output\OutputInterface;
 
@@ -60,11 +61,13 @@ final readonly class PerformanceLoggerSubscriber implements ApplicationExecution
     ) {
     }
 
+    #[Override]
     public function onApplicationExecutionWasStarted(ApplicationExecutionWasStarted $event): void
     {
         $this->stopwatch->start();
     }
 
+    #[Override]
     public function onApplicationExecutionWasFinished(ApplicationExecutionWasFinished $event): void
     {
         $time = $this->stopwatch->stop();

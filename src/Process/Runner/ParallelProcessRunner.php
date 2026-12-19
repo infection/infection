@@ -43,6 +43,7 @@ use Infection\Process\MutantProcess;
 use Infection\Process\MutantProcessContainer;
 use Iterator;
 use function max;
+use Override;
 use function range;
 use Symfony\Component\Process\Exception\ProcessTimedOutException;
 use Webmozart\Assert\Assert;
@@ -80,6 +81,7 @@ class ParallelProcessRunner implements ProcessRunner
     ) {
     }
 
+    #[Override]
     public function stop(): void
     {
         $this->shouldStop = true;
@@ -90,6 +92,7 @@ class ParallelProcessRunner implements ProcessRunner
      *
      * @return iterable<MutantProcessContainer>
      */
+    #[Override]
     public function run(iterable $processContainers): iterable
     {
         /*

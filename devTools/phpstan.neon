@@ -114,6 +114,7 @@ services:
             - phpat.test
 
 parameters:
+    checkMissingOverrideMethodAttribute: true
     tmpDir: ../var/cache/phpstan
     inferPrivatePropertyTypeFromConstructor: true
     sidzIgnoreMagicNumbers: [0, 0.0, 1, -1, 1.0, -1.0, 100]

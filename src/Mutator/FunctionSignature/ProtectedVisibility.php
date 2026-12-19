@@ -41,6 +41,7 @@ use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorCategory;
 use Infection\PhpParser\Visitor\ReflectionVisitor;
 use Infection\Reflection\Visibility;
+use Override;
 use PhpParser\Modifiers;
 use PhpParser\Node;
 use Webmozart\Assert\Assert;
@@ -54,6 +55,7 @@ final class ProtectedVisibility implements Mutator
 {
     use GetMutatorName;
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -72,6 +74,7 @@ final class ProtectedVisibility implements Mutator
      *
      * @return iterable<Node\Stmt\ClassMethod>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         /* @var Node\Stmt\ClassMethod $node */
@@ -89,6 +92,7 @@ final class ProtectedVisibility implements Mutator
         );
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         if (!$node instanceof Node\Stmt\ClassMethod) {

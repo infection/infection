@@ -37,6 +37,7 @@ namespace Infection\Mutator\Extensions;
 
 use Infection\Mutator\AllowedFunctionsConfig;
 use Infection\Mutator\MutatorConfig;
+use Override;
 
 /**
  * @internal
@@ -58,6 +59,7 @@ final class BCMathConfig extends AllowedFunctionsConfig implements MutatorConfig
     /**
      * @param array<string, bool> $settings
      */
+    #[Override]
     public function __construct(array $settings)
     {
         parent::__construct($settings, self::KNOWN_FUNCTIONS);

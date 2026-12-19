@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Mutator\Boolean;
 
 use Infection\Mutator\MutatorConfig;
+use Override;
 use function sprintf;
 use Webmozart\Assert\Assert;
 
@@ -57,6 +58,7 @@ final class TrueValueConfig implements MutatorConfig
     /**
      * @param array<string, bool> $settings
      */
+    #[Override]
     public function __construct(array $settings)
     {
         foreach ($settings as $functionName => $enabled) {

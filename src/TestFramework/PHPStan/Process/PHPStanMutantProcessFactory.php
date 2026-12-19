@@ -42,6 +42,7 @@ use Infection\Process\MutantProcess;
 use Infection\TestFramework\Common\CommandLineBuilder;
 use Infection\TestFramework\Common\Process\ProcessFactory;
 use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
+use Override;
 use function sprintf;
 use Symfony\Component\Filesystem\Filesystem;
 
@@ -68,6 +69,7 @@ final readonly class PHPStanMutantProcessFactory implements LazyMutantProcessFac
     ) {
     }
 
+    #[Override]
     public function create(Mutant $mutant): MutantProcess
     {
         $process = $this->processFactory->create(

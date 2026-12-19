@@ -41,6 +41,7 @@ use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorCategory;
 use Infection\Mutator\NodeAttributes;
 use Infection\PhpParser\Visitor\ParentConnector;
+use Override;
 use PhpParser\Node;
 
 /**
@@ -52,6 +53,7 @@ final class LessThanOrEqualToNegotiation implements Mutator
 {
     use GetMutatorName;
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -72,11 +74,13 @@ final class LessThanOrEqualToNegotiation implements Mutator
      *
      * @return iterable<Node\Expr\BinaryOp\Greater>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         yield new Node\Expr\BinaryOp\Greater($node->left, $node->right, NodeAttributes::getAllExceptOriginalNode($node));
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         $parentNode = ParentConnector::findParent($node);

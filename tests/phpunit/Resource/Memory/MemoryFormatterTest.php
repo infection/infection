@@ -37,6 +37,7 @@ namespace Infection\Tests\Resource\Memory;
 
 use Infection\Resource\Memory\MemoryFormatter;
 use InvalidArgumentException;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -46,6 +47,7 @@ final class MemoryFormatterTest extends TestCase
 {
     private MemoryFormatter $memoryFormatter;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->memoryFormatter = new MemoryFormatter();

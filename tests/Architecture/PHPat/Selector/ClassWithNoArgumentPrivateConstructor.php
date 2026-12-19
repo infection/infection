@@ -36,16 +36,19 @@ declare(strict_types=1);
 namespace Infection\Tests\Architecture\PHPat\Selector;
 
 use Infection\Tests\Architecture\PHPat\Selector\Support\ClassReflectionPredicates;
+use Override;
 use PHPat\Selector\SelectorInterface;
 use PHPStan\Reflection\ClassReflection;
 
 final class ClassWithNoArgumentPrivateConstructor implements SelectorInterface
 {
+    #[Override]
     public function getName(): string
     {
         return 'class with a no-argument private constructor';
     }
 
+    #[Override]
     public function matches(ClassReflection $classReflection): bool
     {
         if (

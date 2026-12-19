@@ -38,6 +38,7 @@ namespace Infection\Tests\Process\OriginalPhpProcess;
 use function extension_loaded;
 use Infection\Process\OriginalPhpProcess;
 use Infection\Process\SymfonyProcessShellCommandRunner;
+use Override;
 use const PHP_BINARY;
 use const PHP_EOL;
 use const PHP_SAPI;
@@ -52,6 +53,7 @@ final class OriginalPhpProcessTest extends TestCase
 {
     private SymfonyProcessShellCommandRunner $runner;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->runner = new SymfonyProcessShellCommandRunner();

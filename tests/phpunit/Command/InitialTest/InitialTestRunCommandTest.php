@@ -50,6 +50,7 @@ use Infection\TestFramework\Common\Throwable\InitialTestsFailed;
 use Infection\TestFramework\Contracts\InitialRunResults;
 use Infection\TestFramework\Contracts\TestFramework;
 use InvalidArgumentException;
+use Override;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -72,12 +73,14 @@ final class InitialTestRunCommandTest extends TestCase
 
     private string $cwd = '';
 
+    #[Override]
     protected function setUp(): void
     {
         $this->cwd = getcwd();
         chdir(self::FIXTURES_DIR);
     }
 
+    #[Override]
     protected function tearDown(): void
     {
         chdir($this->cwd);

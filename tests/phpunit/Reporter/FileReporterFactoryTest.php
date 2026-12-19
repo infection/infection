@@ -57,6 +57,7 @@ use Infection\Reporter\SummaryFileReporter;
 use Infection\Reporter\SummaryJsonReporter;
 use Infection\Reporter\TextFileReporter;
 use Infection\Tests\Fixtures\Logger\FakeLogger;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -70,6 +71,7 @@ final class FileReporterFactoryTest extends TestCase
 
     private ResultsCollector $resultsCollector;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->metricsCalculator = new MetricsCalculator(2);

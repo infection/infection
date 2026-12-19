@@ -38,6 +38,7 @@ namespace Infection\Tests\Mutator\Extensions;
 use function defined;
 use Infection\Mutator\Extensions\MBString;
 use Infection\Testing\BaseMutatorTestCase;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use function Safe\define;
@@ -45,6 +46,7 @@ use function Safe\define;
 #[CoversClass(MBString::class)]
 final class MBStringTest extends BaseMutatorTestCase
 {
+    #[Override]
     public static function setUpBeforeClass(): void
     {
         self::defineMissingMbCaseConstants();

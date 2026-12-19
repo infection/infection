@@ -45,6 +45,7 @@ use Infection\TestFramework\Contracts\InitialRunResults;
 use Infection\TestFramework\LegacyStaticAnalysisBridge;
 use Infection\Tests\Mutant\MutantBuilder;
 use Infection\Tests\TestFramework\Contracts\CompletedProcessBuilder;
+use Override;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -60,6 +61,7 @@ final class LegacyStaticAnalysisBridgeTest extends TestCase
 
     private LegacyStaticAnalysisBridge $bridge;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->runner = $this->createMock(InitialStaticAnalysisRunner::class);

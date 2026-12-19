@@ -56,6 +56,7 @@ use Infection\Source\Exception\NoSourceFound;
 use Infection\Source\MatcherLine\SimpleSourceLineMatcher;
 use Infection\Source\MatcherLine\SourceLineMatcher;
 use Infection\TestFramework\Tracing\Trace\EmptyTrace;
+use Override;
 use PhpParser\Node;
 use PhpParser\NodeTraverser;
 use Psr\Log\LoggerInterface;
@@ -92,6 +93,7 @@ final class DumpAstCommand extends BaseCommand
     }
 
     // @infection-ignore-all
+    #[Override]
     protected function configure(): void
     {
         $this->setDescription('Dumps the AST of a given file.');
@@ -136,6 +138,7 @@ final class DumpAstCommand extends BaseCommand
         BaseOption::addOption($this);
     }
 
+    #[Override]
     protected function executeCommand(IO $io): bool
     {
         $file = $this->getFile($io);

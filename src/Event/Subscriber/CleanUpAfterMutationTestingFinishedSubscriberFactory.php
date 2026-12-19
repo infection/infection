@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\Event\Subscriber;
 
+use Override;
 use Symfony\Component\Filesystem\Filesystem;
 
 /**
@@ -49,6 +50,7 @@ final readonly class CleanUpAfterMutationTestingFinishedSubscriberFactory implem
     ) {
     }
 
+    #[Override]
     public function create(): EventSubscriber
     {
         return $this->debug

@@ -48,6 +48,7 @@ use Infection\Console\IO;
 use Infection\Event\Events\ArtefactCollection\InitialTestExecution\InitialTestSuiteWasStarted;
 use Infection\Event\Events\ArtefactCollection\InitialTestExecution\InitialTestSuiteWasStartedSubscriber;
 use Infection\Logger\Console\ConsoleLogger;
+use Override;
 use function sprintf;
 use Webmozart\Assert\Assert;
 
@@ -63,6 +64,7 @@ final class InitialTestRunCommand extends BaseCommand
         parent::__construct(self::NAME);
     }
 
+    #[Override]
     protected function configure(): void
     {
         $this->setDescription(
@@ -78,6 +80,7 @@ final class InitialTestRunCommand extends BaseCommand
         DebugOption::addOption($this, default: true);
     }
 
+    #[Override]
     protected function executeCommand(IO $io): bool
     {
         $logger = new ConsoleLogger($io);
@@ -107,6 +110,7 @@ final class InitialTestRunCommand extends BaseCommand
                 ) {
                 }
 
+                #[Override]
                 public function onInitialTestSuiteWasStarted(InitialTestSuiteWasStarted $event): void
                 {
                     $this->io->writeln([

@@ -37,6 +37,7 @@ namespace Infection\Tests\FileSystem;
 
 use Infection\FileSystem\TmpDirProvider;
 use InvalidArgumentException;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -46,6 +47,7 @@ final class TmpDirProviderTest extends TestCase
 {
     private TmpDirProvider $tmpDirProvider;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->tmpDirProvider = new TmpDirProvider();

@@ -40,6 +40,7 @@ use Infection\Reporter\Http\Response;
 use Infection\Reporter\Http\StrykerCurlClient;
 use Infection\Reporter\Http\StrykerDashboardClient;
 use Infection\Tests\Logger\DummyLogger;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -57,6 +58,7 @@ final class StrykerDashboardClientTest extends TestCase
 
     private StrykerDashboardClient $dashboardClient;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->clientMock = $this->createMock(StrykerCurlClient::class);

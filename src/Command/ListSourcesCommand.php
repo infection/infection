@@ -44,6 +44,7 @@ use Infection\Configuration\Configuration;
 use Infection\Console\IO;
 use Infection\Source\Collector\SourceCollector;
 use Infection\Source\Exception\NoSourceFound;
+use Override;
 use function Safe\getcwd;
 use function sort;
 use SplFileInfo;
@@ -64,6 +65,7 @@ final class ListSourcesCommand extends BaseCommand
         parent::__construct(self::NAME);
     }
 
+    #[Override]
     protected function configure(): void
     {
         PathsArgument::addArgument($this);
@@ -76,6 +78,7 @@ final class ListSourcesCommand extends BaseCommand
         );
     }
 
+    #[Override]
     protected function executeCommand(IO $io): bool
     {
         $diagnosticIo = self::createDiagnosticIo($io);

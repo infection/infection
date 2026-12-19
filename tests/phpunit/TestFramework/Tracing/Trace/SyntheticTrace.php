@@ -40,6 +40,7 @@ use Infection\TestFramework\Tracing\Trace\NodeLineRangeData;
 use Infection\TestFramework\Tracing\Trace\TestLocations;
 use Infection\TestFramework\Tracing\Trace\Trace;
 use Infection\Testing\FileSystem\MockSplFileInfo;
+use Override;
 use SplFileInfo;
 
 /**
@@ -70,26 +71,31 @@ final readonly class SyntheticTrace implements Trace
         );
     }
 
+    #[Override]
     public function getSourceFileInfo(): SplFileInfo
     {
         return $this->sourceFileInfo;
     }
 
+    #[Override]
     public function getRealPath(): string
     {
         return $this->realPath;
     }
 
+    #[Override]
     public function hasTests(): bool
     {
         return $this->hasTest;
     }
 
+    #[Override]
     public function getTests(): TestLocations
     {
         return $this->tests;
     }
 
+    #[Override]
     public function getAllTestsForMutation(
         NodeLineRangeData $lineRange,
         bool $isOnFunctionSignature,

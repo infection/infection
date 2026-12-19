@@ -39,6 +39,7 @@ use DIContainer\Builder;
 use Infection\Configuration\Configuration;
 use Infection\FileSystem\FileSystem;
 use Infection\TestFramework\Coverage\XmlReport\IndexXmlCoverageParser;
+use Override;
 
 /**
  * @internal
@@ -52,6 +53,7 @@ final readonly class IndexXmlCoverageParserBuilder implements Builder
     ) {
     }
 
+    #[Override]
     public function build(): IndexXmlCoverageParser
     {
         return new IndexXmlCoverageParser(

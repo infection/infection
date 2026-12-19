@@ -35,6 +35,8 @@ declare(strict_types=1);
 
 namespace Infection\Configuration\ProjectDirectoryProvider;
 
+use Override;
+
 /**
  * @internal
  */
@@ -51,6 +53,7 @@ final readonly class ChainProjectDirectoryProvider implements ProjectDirectoryPr
         $this->providers = $providers;
     }
 
+    #[Override]
     public function provide(): ?string
     {
         foreach ($this->providers as $provider) {

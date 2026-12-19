@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Reporter\Html;
 
 use Infection\Reporter\LineMutationTestingResultsReporter;
+use Override;
 use function Safe\json_encode;
 
 /**
@@ -48,6 +49,7 @@ final readonly class HtmlFileReporter implements LineMutationTestingResultsRepor
     ) {
     }
 
+    #[Override]
     public function getLines(): array
     {
         return [

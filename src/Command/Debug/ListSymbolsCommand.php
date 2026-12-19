@@ -41,6 +41,7 @@ use Infection\FileSystem\FileSystem;
 use Infection\PhpParser\NodeTraverserFactory;
 use Infection\PhpParser\UnparsableFile;
 use Infection\PhpParser\Visitor\CollectSourceSymbolsVisitor;
+use Override;
 use SplFileInfo;
 use function sprintf;
 use function str_replace;
@@ -65,6 +66,7 @@ final class ListSymbolsCommand extends BaseCommand
     }
 
     // @infection-ignore-all
+    #[Override]
     protected function configure(): void
     {
         $this->setDescription('Lists the symbols Infection tracks in a PHP file.');
@@ -96,6 +98,7 @@ final class ListSymbolsCommand extends BaseCommand
     /**
      * @throws UnparsableFile
      */
+    #[Override]
     protected function executeCommand(IO $io): bool
     {
         $file = $this->getFile($io);

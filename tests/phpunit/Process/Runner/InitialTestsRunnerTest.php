@@ -50,6 +50,7 @@ use Infection\Process\Factory\InitialTestsRunProcessFactory;
 use Infection\Process\Runner\InitialTestsRunner;
 use Infection\Tests\Fixtures\Event\EventDispatcherCollector;
 use Infection\Tests\TestingUtility\Process\TestPhpExecutableFinder;
+use Override;
 use const PHP_SAPI;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -70,6 +71,7 @@ final class InitialTestsRunnerTest extends TestCase
 
     private TestFrameworkAdapter $testFrameworkAdapter;
 
+    #[Override]
     protected function setUp(): void
     {
         if (PHP_SAPI === 'phpdbg') {

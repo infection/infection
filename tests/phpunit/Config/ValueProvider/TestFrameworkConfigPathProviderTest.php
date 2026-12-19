@@ -41,6 +41,7 @@ use Infection\Config\ValueProvider\TestFrameworkConfigPathProvider;
 use Infection\Console\IO;
 use Infection\FileSystem\FileSystem;
 use Infection\TestFramework\Config\TestFrameworkConfigLocatorInterface;
+use Override;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -60,6 +61,7 @@ final class TestFrameworkConfigPathProviderTest extends BaseProviderTestCase
 
     private MockObject&FileSystem $fileSystemMock;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->locatorMock = $this->createMock(TestFrameworkConfigLocatorInterface::class);

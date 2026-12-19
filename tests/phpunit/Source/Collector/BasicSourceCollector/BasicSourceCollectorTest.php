@@ -43,6 +43,7 @@ use Infection\Configuration\SourceFilter\PlainFilter;
 use Infection\Source\Collector\BasicSourceCollector;
 use Infection\Source\Exception\NoSourceFound;
 use Infection\Tests\FileSystem\FileSystemTestCase;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -61,6 +62,7 @@ final class BasicSourceCollectorTest extends FileSystemTestCase
 
     private Filesystem $filesystem;
 
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

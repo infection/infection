@@ -40,6 +40,7 @@ use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorCategory;
 use Infection\PhpParser\Visitor\ParentConnector;
+use Override;
 use PhpParser\Node;
 use Webmozart\Assert\Assert;
 
@@ -52,6 +53,7 @@ final class InstanceOf_ implements Mutator
 {
     use GetMutatorName;
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -71,6 +73,7 @@ final class InstanceOf_ implements Mutator
      *
      * @return iterable<Node\Expr>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         if ($node instanceof Node\Expr\BooleanNot) {
@@ -94,6 +97,7 @@ final class InstanceOf_ implements Mutator
         yield new Node\Expr\BooleanNot($node);
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         if ($node instanceof Node\Expr\BooleanNot && $node->expr instanceof Node\Expr\Instanceof_) {

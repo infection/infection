@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Reporter;
 
 use function implode;
+use Override;
 use const PHP_EOL;
 use function sprintf;
 use function str_repeat;
@@ -46,6 +47,7 @@ use function strlen;
  */
 final readonly class TextFileReporter extends BaseTextFileReporter
 {
+    #[Override]
     protected function getHeadlineLines(string $headlinePrefix): string
     {
         $headline = sprintf('%s mutants:', $headlinePrefix);

@@ -38,6 +38,7 @@ namespace Infection\Benchmark\ParseGitDiff;
 use Closure;
 use Infection\TestFramework\Contracts\CompletedProcess;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
+use Override;
 
 /**
  * @internal
@@ -50,6 +51,7 @@ final readonly class DummyShellCommandRunner implements ShellCommandRunner
     ) {
     }
 
+    #[Override]
     public function mustRun(
         array $command,
         ?Closure $callback = null,
@@ -66,6 +68,7 @@ final readonly class DummyShellCommandRunner implements ShellCommandRunner
         return $this->executeResult;
     }
 
+    #[Override]
     public function run(
         array $command,
         ?Closure $callback = null,

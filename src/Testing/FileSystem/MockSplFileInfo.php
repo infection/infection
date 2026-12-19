@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\Testing\FileSystem;
 
+use Override;
 use SplFileInfo;
 
 /**
@@ -54,6 +55,7 @@ final class MockSplFileInfo extends SplFileInfo
         return new self($pathname, $pathname);
     }
 
+    #[Override]
     public function getRealPath(): false|string
     {
         return $this->realPath;

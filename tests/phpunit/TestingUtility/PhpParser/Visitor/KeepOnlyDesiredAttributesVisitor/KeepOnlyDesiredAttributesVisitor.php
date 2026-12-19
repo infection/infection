@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Tests\TestingUtility\PhpParser\Visitor\KeepOnlyDesiredAttributesVisitor;
 
 use function array_intersect_key;
+use Override;
 use PhpParser\Node;
 use PhpParser\NodeVisitorAbstract;
 use function Safe\array_flip;
@@ -57,6 +58,7 @@ final class KeepOnlyDesiredAttributesVisitor extends NodeVisitorAbstract
         $this->desiredAttributeKeys = array_flip($attributes);
     }
 
+    #[Override]
     public function enterNode(Node $node): void
     {
         $this->removeUndesiredAttributes($node);

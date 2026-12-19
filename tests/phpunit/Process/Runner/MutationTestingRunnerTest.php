@@ -68,6 +68,7 @@ use Infection\Tests\Fixtures\Event\EventDispatcherCollector;
 use Infection\Tests\Mutant\MutantBuilder;
 use Infection\Tests\Mutant\MutantExecutionResultBuilder;
 use Infection\Tests\WithConsecutive;
+use Override;
 use PhpParser\Node;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -98,6 +99,7 @@ final class MutationTestingRunnerTest extends TestCase
 
     private MutationTestingRunner $runner;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->testFrameworkMock = $this->createMock(TestFramework::class);

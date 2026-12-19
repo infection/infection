@@ -114,6 +114,7 @@ final class JUnitReportLocator extends BaseReportLocator implements ReportLocato
         );
     }
 
+    #[Override]
     protected function configureFinder(Finder $finder): void
     {
         // TODO: should the file depth be limited too?

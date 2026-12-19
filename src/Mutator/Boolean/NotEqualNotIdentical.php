@@ -40,6 +40,7 @@ use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorCategory;
 use Infection\Mutator\NodeAttributes;
+use Override;
 use PhpParser\Node;
 
 /**
@@ -51,6 +52,7 @@ final class NotEqualNotIdentical implements Mutator
 {
     use GetMutatorName;
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -72,11 +74,13 @@ final class NotEqualNotIdentical implements Mutator
      *
      * @return iterable<Node\Expr\BinaryOp\NotIdentical>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         yield new Node\Expr\BinaryOp\NotIdentical($node->left, $node->right, NodeAttributes::getAllExceptOriginalNode($node));
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         return $node instanceof Node\Expr\BinaryOp\NotEqual;

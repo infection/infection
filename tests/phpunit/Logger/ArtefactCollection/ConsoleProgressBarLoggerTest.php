@@ -39,6 +39,7 @@ use Infection\Logger\ArtefactCollection\ConsoleProgressBarLogger;
 use Infection\Logger\ArtefactCollection\InitialTestsExecution\InitialTestsExecutionLogger;
 use Infection\TestFramework\Contracts\TestFramework;
 use InvalidArgumentException;
+use Override;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -53,6 +54,7 @@ final class ConsoleProgressBarLoggerTest extends TestCase
 
     private TestFramework&MockObject $testFrameworkMock;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->outputMock = $this->createMock(OutputInterface::class);

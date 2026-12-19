@@ -40,6 +40,7 @@ use Infection\FileSystem\Finder\Exception\FinderException;
 use Infection\Testing\TestFramework\Debug\DebugCommandLine;
 use function json_encode;
 use const JSON_THROW_ON_ERROR;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -50,6 +51,7 @@ final class DebugCommandLineTest extends TestCase
 {
     private DebugCommandLine $commandLine;
 
+    #[Override]
     protected function setUp(): void
     {
         $phpExecutableFinder = $this->createStub(PhpExecutableFinder::class);

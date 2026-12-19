@@ -176,6 +176,7 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
         );
     }
 
+    #[Override]
     public function hasJUnitReport(): bool
     {
         return true;
@@ -240,6 +241,7 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
         );
     }
 
+    #[Override]
     public function getMutantCommandLine(
         array $coverageTests,
         string $mutatedFilePath,
@@ -264,6 +266,7 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
         );
     }
 
+    #[Override]
     public function getVersion(): string
     {
         return $this->version ??= $this->versionParser->parse(
@@ -277,16 +280,19 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
         );
     }
 
+    #[Override]
     public function testsPass(string $output): bool
     {
         return PHPUnitMutantDetectionStatusResolver::testsPass($output);
     }
 
+    #[Override]
     public function isSyntaxError(string $output): bool
     {
         return PHPUnitMutantDetectionStatusResolver::isSyntaxError($output);
     }
 
+    #[Override]
     public function getName(): string
     {
         return 'PHPUnit';
