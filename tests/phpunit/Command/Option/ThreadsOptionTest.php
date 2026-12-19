@@ -120,6 +120,13 @@ final class ThreadsOptionTest extends CommandOptionTestCase
             ),
         ];
 
+        yield 'percentage is rejected' => [
+            new StringInput('--threads=80%'),
+            new InvalidArgumentException(
+                'The value of option `--threads` must be of type integer or string "auto" or "max". String "80%" provided.',
+            ),
+        ];
+
         yield 'empty value' => [
             new StringInput('--threads='),
             new InvalidArgumentException(

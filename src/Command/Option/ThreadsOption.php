@@ -113,10 +113,7 @@ final class ThreadsOption implements CommandOption
         Assert::oneOf(
             $threads,
             ['auto', 'max'],
-            sprintf(
-                'The value of option `--threads` must be of type integer or string "auto" or "max". String "%s" provided.',
-                $threads,
-            ),
+            'The value of option `--threads` must be of type integer or string "auto" or "max". String %s provided.',
         );
     }
 }

@@ -38,6 +38,7 @@ namespace Infection\Console\Input;
 use function count;
 use function explode;
 use Infection\CannotBeInstantiated;
+use function is_numeric;
 use function max;
 use const PHP_ROUND_HALF_UP;
 use function round;
@@ -45,6 +46,7 @@ use function sprintf;
 use function strlen;
 use function trim;
 use Webmozart\Assert\Assert;
+use Webmozart\Assert\InvalidArgumentException;
 
 /**
  * @internal
@@ -88,10 +90,11 @@ final class MsiParser
             return null;
         }
 
-        Assert::numeric(
-            $value,
-            sprintf('Expected %s to be a float. Got "%s"', $optionName, $value),
-        );
+        if (!is_numeric($value)) {
+            throw new InvalidArgumentException(
+                sprintf('Expected %s to be a float. Got "%s"', $optionName, $value),
+            );
+        }
 
         $roundedValue = round((float) $value, $precision, PHP_ROUND_HALF_UP);
 
