@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\Command;
 
+use function array_column;
 use function extension_loaded;
 use function implode;
 use Infection\Command\InitialTest\Option\InitialTestsPhpOptionsOption;
@@ -644,14 +645,23 @@ final class RunCommand extends BaseCommand
         RunCommandHelper $commandHelper,
         bool $teamcity,
     ): MutationAnalysisLoggerName {
-        return $teamcity
-            ? MutationAnalysisLoggerName::TEAMCITY
-            : MutationAnalysisLoggerName::from(
-                $commandHelper->getStringOption(
-                    self::OPTION_FORMATTER,
-                    Container::DEFAULT_FORMATTER_NAME->value,
-                ),
+        $formatter = $teamcity
+            ? MutationAnalysisLoggerName::TEAMCITY->value
+            : $commandHelper->getStringOption(
+                self::OPTION_FORMATTER,
+                Container::DEFAULT_FORMATTER_NAME->value,
             );
+
+        Assert::oneOf(
+            $formatter,
+            array_column(MutationAnalysisLoggerName::cases(), 'value'),
+            sprintf(
+                'The value of option `--formatter` must be one of %s. %%s provided.',
+                MutationAnalysisLoggerName::quotedCommaSeparatedList(),
+            ),
+        );
+
+        return MutationAnalysisLoggerName::from($formatter);
     }
 
     /**
