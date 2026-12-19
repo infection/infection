@@ -39,6 +39,7 @@ use Infection\CannotBeInstantiated;
 use Infection\Console\IO;
 use Infection\TestFramework\MapSourceClassToTestStrategy;
 use function sprintf;
+use function str_replace;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputOption;
 use Webmozart\Assert\Assert;
@@ -99,7 +100,7 @@ final class MapSourceClassToTestOption implements CommandOption
             MapSourceClassToTestStrategy::getAll(),
             sprintf(
                 'Cannot pass "%s" to "--%s": only "%s" or no argument is supported',
-                $inputValue,
+                str_replace('%', '%%', $inputValue),
                 self::NAME,
                 MapSourceClassToTestStrategy::SIMPLE,
             ),
