@@ -52,7 +52,9 @@ final class NextConnectingVisitor extends NodeVisitorAbstract
 
     private ?Node $previous = null;
 
-    /** @var list<Node|null> */
+    /**
+     * @var list<Node|null>
+     */
     private array $previousStack = [];
 
     public static function hasNextNode(Node $node): bool
