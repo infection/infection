@@ -647,6 +647,9 @@
                                         "mb_strtoupper": {
                                             "type": "boolean"
                                         },
+                                        "mb_str_split": {
+                                            "type": "boolean"
+                                        },
                                         "mb_substr_count": {
                                             "type": "boolean"
                                         },
