@@ -132,6 +132,10 @@
                 "summaryJson": {
                     "type": "string",
                     "definition": "Summary JSON log file, which contains only the statistics from the complete JSON file."
+                },
+                "svgBadge": {
+                    "type": "string",
+                    "description": "Path to an SVG badge showing the Mutation Score Indicator."
                 }
             }
         },
