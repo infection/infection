@@ -664,6 +664,7 @@ final class ConfigurationFactoryTest extends TestCase
                 false,
                 false,
                 false,
+                false,
             ),
         ];
 
@@ -671,6 +672,7 @@ final class ConfigurationFactoryTest extends TestCase
             $defaultScenario->forValueForGithubActionsDetected(
                 false,
                 true,
+                false,
                 false,
             ),
         ];
@@ -680,6 +682,7 @@ final class ConfigurationFactoryTest extends TestCase
                 null,
                 false,
                 false,
+                false,
             ),
         ];
 
@@ -687,6 +690,7 @@ final class ConfigurationFactoryTest extends TestCase
             $defaultScenario->forValueForGithubActionsDetected(
                 null,
                 true,
+                false,
                 true,
             ),
         ];
@@ -694,6 +698,7 @@ final class ConfigurationFactoryTest extends TestCase
         yield 'Github Actions annotation enabled, logged in non-Github Actions environment' => [
             $defaultScenario->forValueForGithubActionsDetected(
                 true,
+                false,
                 false,
                 true,
             ),
@@ -703,7 +708,44 @@ final class ConfigurationFactoryTest extends TestCase
             $defaultScenario->forValueForGithubActionsDetected(
                 true,
                 true,
+                false,
                 true,
+            ),
+        ];
+
+        yield 'CLI disables GitHub annotations enabled in the config outside GitHub Actions' => [
+            $defaultScenario->forValueForGithubActionsDetected(
+                inputUseGitHubAnnotationsLogger: false,
+                githubActionsDetected: false,
+                useGitHubAnnotationsLoggerFromSchema: true,
+                expectedUseGitHubAnnotationsLogger: false,
+            ),
+        ];
+
+        yield 'CLI disables GitHub annotations enabled in the config in GitHub Actions' => [
+            $defaultScenario->forValueForGithubActionsDetected(
+                inputUseGitHubAnnotationsLogger: false,
+                githubActionsDetected: true,
+                useGitHubAnnotationsLoggerFromSchema: true,
+                expectedUseGitHubAnnotationsLogger: false,
+            ),
+        ];
+
+        yield 'Config enables GitHub annotations outside GitHub Actions' => [
+            $defaultScenario->forValueForGithubActionsDetected(
+                inputUseGitHubAnnotationsLogger: null,
+                githubActionsDetected: false,
+                useGitHubAnnotationsLoggerFromSchema: true,
+                expectedUseGitHubAnnotationsLogger: true,
+            ),
+        ];
+
+        yield 'Config enables GitHub annotations in GitHub Actions' => [
+            $defaultScenario->forValueForGithubActionsDetected(
+                inputUseGitHubAnnotationsLogger: null,
+                githubActionsDetected: true,
+                useGitHubAnnotationsLoggerFromSchema: true,
+                expectedUseGitHubAnnotationsLogger: true,
             ),
         ];
 
@@ -1892,7 +1934,7 @@ final class ConfigurationFactoryTest extends TestCase
                             ->withGitlabLogFilePath('/gitlab.log')
                             ->withDebugLogFilePath('/debug.log')
                             ->withPerMutatorFilePath('/mutator.log')
-                            ->withUseGitHubAnnotationsLogger(true)
+                            ->withUseGitHubAnnotationsLogger(false)
                             ->withStrykerConfig(StrykerConfig::forFullReport('master'))
                             ->withSummaryJsonLogFilePath('/summary.json')
                             ->withDebugEventsLogFilePath('/debug-events.jsonl')
