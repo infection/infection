@@ -58,6 +58,8 @@ final readonly class ArrayItemRemovalConfig implements MutatorConfig
     /**
      * @param array{remove?: string|null, limit?: int|null} $settings
      */
+    // PHP accepts #[Override] because MutatorConfig declares the constructor.
+    // @mago-expect analysis:invalid-override-attribute
     #[Override]
     public function __construct(array $settings)
     {

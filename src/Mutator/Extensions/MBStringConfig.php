@@ -69,6 +69,8 @@ final class MBStringConfig extends AllowedFunctionsConfig implements MutatorConf
     /**
      * @param array<string, bool> $settings
      */
+    // PHP accepts #[Override] because MutatorConfig declares the constructor.
+    // @mago-expect analysis:invalid-override-attribute
     #[Override]
     public function __construct(array $settings)
     {

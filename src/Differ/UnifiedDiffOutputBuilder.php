@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\Differ;
 
+use Override;
 use function array_splice;
 use function count;
 use function in_array;
@@ -68,7 +69,7 @@ final readonly class UnifiedDiffOutputBuilder implements DiffOutputBuilderInterf
     /**
      * @param array<array-key, mixed> $diff
      */
-    #[\Override]
+    #[Override]
     public function getDiff(array $diff): string
     {
         $diff = self::normalizeDiff($diff);
