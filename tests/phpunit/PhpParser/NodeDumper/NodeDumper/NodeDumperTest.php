@@ -89,7 +89,7 @@ final class NodeDumperTest extends TestCase
 
         $actual = $dumper->dump($node);
 
-        if (!($expected instanceof Exception)) {
+        if (!$expected instanceof Exception) {
             $this->assertSame($expected, $actual);
         }
     }

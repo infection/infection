@@ -150,7 +150,7 @@ final class ClassNameTest extends TestCase
 
         $actual = ClassName::getCanonicalTestClassNames($sourceClassName);
 
-        if (!($expected instanceof Exception)) {
+        if (!$expected instanceof Exception) {
             $this->assertSame($expected, $actual);
         }
     }
@@ -252,7 +252,7 @@ final class ClassNameTest extends TestCase
 
         $actual = ClassName::getCanonicalSourceClassNames($testClassName);
 
-        if (!($expected instanceof Exception)) {
+        if (!$expected instanceof Exception) {
             $this->assertSame($expected, $actual);
         }
     }

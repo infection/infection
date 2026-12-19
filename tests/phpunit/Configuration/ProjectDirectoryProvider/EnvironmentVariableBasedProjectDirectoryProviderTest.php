@@ -83,7 +83,7 @@ final class EnvironmentVariableBasedProjectDirectoryProviderTest extends TestCas
 
         $actual = $provider->provide();
 
-        if (!($expected instanceof Exception)) {
+        if (!$expected instanceof Exception) {
             $this->assertSame($expected, $actual);
         }
     }

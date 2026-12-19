@@ -96,7 +96,7 @@ final class BasicSourceCollectorTest extends FileSystemTestCase
 
         $files = $collector->collect();
 
-        if (!($expected instanceof Exception)) {
+        if (!$expected instanceof Exception) {
             self::assertIsEqualUnorderedLists($expected, $files);
         }
     }
@@ -277,7 +277,7 @@ final class BasicSourceCollectorTest extends FileSystemTestCase
             ->toList()
         ;
 
-        if (!($expected instanceof Exception)) {
+        if (!$expected instanceof Exception) {
             $this->assertEqualsCanonicalizing($expected, $actual);
         }
     }

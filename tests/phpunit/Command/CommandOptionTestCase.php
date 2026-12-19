@@ -70,7 +70,7 @@ abstract class CommandOptionTestCase extends TestCase
 
         $actual = $commandOptionClassName::get($io);
 
-        if (!($expected instanceof Exception)) {
+        if (!$expected instanceof Exception) {
             $this->assertSame($expected, $actual);
         }
     }

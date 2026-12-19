@@ -167,7 +167,7 @@ final class EnumBucketTest extends TestCase
         $bucket->assertIsEmpty();
     }
 
-    /** @phpstan-ignore missingType.generics */
+    // @phpstan-ignore missingType.generics
     #[DataProvider('nonExistentValueProvider')]
     public function test_it_cannot_take_values_which_are_not_available_in_the_enum(
         EnumBucket $bucket,
@@ -204,8 +204,7 @@ final class EnumBucketTest extends TestCase
         ];
     }
 
-    /** @phpstan-ignore missingType.generics */
-    /** @phpstan-ignore missingType.generics */
+    // @phpstan-ignore missingType.generics
     #[DataProvider('noLongerAvailableValueProvider')]
     public function test_it_cannot_take_a_value_from_the_bucket_twice(
         EnumBucket $bucket,

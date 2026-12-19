@@ -64,7 +64,9 @@ final class ReflectionVisitor extends NodeVisitorAbstract
 
     public const string FUNCTION_NAME = 'functionName';
 
-    /** @var array<int, Node> */
+    /**
+     * @var array<int, Node>
+     */
     private array $functionScopeStack = [];
 
     /**

@@ -165,9 +165,7 @@ final class MakeCustomMutatorCommandTest extends TestCase
 
     private function createFileSystemMock(): MockObject
     {
-        /**
-         * @var FileSystem&MockObject $fileSystemMock
-         */
+        /** @var FileSystem&MockObject $fileSystemMock */
         $fileSystemMock = $this->createMock(FileSystem::class);
 
         $fileSystemMock

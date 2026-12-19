@@ -65,7 +65,9 @@ abstract class BaseMutatorTestCase extends TestCase
 {
     private const string WRAPPED_CODE_METHOD_BODY_INDENT = '        ';
 
-    /** @var Mutator<Node> */
+    /**
+     * @var Mutator<Node>
+     */
     protected Mutator $mutator;
 
     protected function setUp(): void

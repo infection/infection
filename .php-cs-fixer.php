@@ -115,6 +115,8 @@ return (new Config())
         'compact_nullable_type_declaration' => true,
         'concat_space' => ['spacing' => 'one'],
         'class_attributes_separation' => true,
+        // @Symfony:risky removes the declaration
+        'declare_strict_types' => true,
         'fully_qualified_strict_types' => [
             'import_symbols' => true,
         ],
@@ -175,6 +177,9 @@ return (new Config())
         ],
         'php_unit_test_case_static_method_calls' => [
             'call_type' => 'this',
+        ],
+        'phpdoc_line_span' => [
+            'other' => 'single',
         ],
         'phpdoc_no_empty_return' => true,
         'phpdoc_order' => true,
