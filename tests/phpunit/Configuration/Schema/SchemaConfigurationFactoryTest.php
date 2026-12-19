@@ -1787,7 +1787,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
                         "mutators": {
                             "BCMath": {
                                 "settings": {
-                                    "$bcMathSetting": false
+                                    "{$bcMathSetting}": false
                                 }
                             }
                         }
@@ -1997,7 +1997,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
                         "mutators": {
                             "MBString": {
                                 "settings": {
-                                    "$mbStringSetting": false
+                                    "{$mbStringSetting}": false
                                 }
                             }
                         }
@@ -2100,7 +2100,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
                             "directories": ["src"]
                         },
                         "mutators": {
-                            "$mutator": true
+                            "{$mutator}": true
                         }
                     }
                     JSON,
@@ -2119,7 +2119,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
                             "directories": ["src"]
                         },
                         "mutators": {
-                            "$mutator": false
+                            "{$mutator}": false
                         }
                     }
                     JSON,
@@ -2138,7 +2138,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
                             "directories": ["src"]
                         },
                         "mutators": {
-                            "$mutator": {
+                            "{$mutator}": {
                                 "ignore": ["fileA", "fileB"]
                             }
                         }
@@ -2161,7 +2161,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
                             "directories": ["src"]
                         },
                         "mutators": {
-                            "$mutator": {
+                            "{$mutator}": {
                                 "ignore": [" file ", ""]
                             }
                         }
@@ -2189,7 +2189,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
                             "directories": ["src"]
                         },
                         "mutators": {
-                            "$profile": false
+                            "{$profile}": false
                         }
                     }
                     JSON,
@@ -2208,7 +2208,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
                             "directories": ["src"]
                         },
                         "mutators": {
-                            "$profile": true
+                            "{$profile}": true
                         }
                     }
                     JSON,
@@ -2227,7 +2227,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
                             "directories": ["src"]
                         },
                         "mutators": {
-                            "$profile": {
+                            "{$profile}": {
                                 "ignore": ["fileA", "fileB"]
                             }
                         }
@@ -2250,7 +2250,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
                             "directories": ["src"]
                         },
                         "mutators": {
-                            "$profile": {
+                            "{$profile}": {
                                 "ignore": [" file ", ""]
                             }
                         }

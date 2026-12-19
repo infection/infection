@@ -820,7 +820,7 @@ final class ConfigurationFactoryScenario
         return $this
             ->withInput(
                 $this->inputBuilder
-                ->withSourceFilter($sourceFilter),
+                    ->withSourceFilter($sourceFilter),
             )
             ->withExpected(
                 ConfigurationBuilder::from($previousExpected)

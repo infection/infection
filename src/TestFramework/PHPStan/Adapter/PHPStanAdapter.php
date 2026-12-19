@@ -105,7 +105,7 @@ final class PHPStanAdapter implements StaticAnalysisToolAdapter
         // see https://github.com/phpstan/phpstan/issues/11352#issuecomment-2233403781
 
         $options = array_merge([
-            "--configuration=$this->staticAnalysisConfigPath",
+            "--configuration={$this->staticAnalysisConfigPath}",
             // todo [phpstan-integration] add --stop-on-first-error when it's implemented on PHPStan side
         ], $this->staticAnalysisToolOptions);
 

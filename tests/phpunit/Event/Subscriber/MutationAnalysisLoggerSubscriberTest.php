@@ -93,7 +93,7 @@ final class MutationAnalysisLoggerSubscriberTest extends TestCase
         $this->loggerMock
             ->expects($this->once())
             ->method('startEvaluation')
-        ->with($this->identicalTo($mutation))
+            ->with($this->identicalTo($mutation))
         ;
 
         $this->dispatcher->dispatch(

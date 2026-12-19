@@ -312,7 +312,7 @@ final class NodeDumper
             $end .= ':' . $this->toColumn($code, $node->getEndFilePos());
         }
 
-        return "[$start - $end]";
+        return "[{$start} - {$end}]";
     }
 
     /**
@@ -360,7 +360,7 @@ final class NodeDumper
             $nodeDetails = '(';
 
             foreach ($node->getSubNodeNames() as $key) {
-                $value = $node->$key;
+                $value = $node->{$key};
 
                 // Skip "extra" properties unless configured to dump them
                 if (!$this->dumpProperties && !$this->isNodeOrNodeArray($value)) {
@@ -368,7 +368,7 @@ final class NodeDumper
                 }
 
                 $hasDetails = true;
-                $nodeDetails .= "$newLine    " . $key . ': ';
+                $nodeDetails .= "{$newLine}    " . $key . ': ';
 
                 if (is_int($value)) {
                     if ($key === 'flags' || $key === 'newModifier') {
@@ -396,7 +396,7 @@ final class NodeDumper
 
             if ($this->dumpComments && $comments = $node->getComments()) {
                 $hasDetails = true;
-                $nodeDetails .= "$newLine    comments: ";
+                $nodeDetails .= "{$newLine}    comments: ";
 
                 $this->dumpRecursive($comments, $code, $nodeDetails, $newLine);
             }
@@ -411,7 +411,7 @@ final class NodeDumper
                     }
 
                     $hasDetails = true;
-                    $nodeDetails .= "$newLine    $key: ";
+                    $nodeDetails .= "{$newLine}    {$key}: ";
 
                     if (is_int($value)) {
                         if ($key === 'kind') {
@@ -472,7 +472,7 @@ final class NodeDumper
                 }
             }
 
-            $nodeDetails .= "$newLine)";
+            $nodeDetails .= "{$newLine})";
 
             if ($hasDetails) {
                 $result .= $nodeDetails;
@@ -481,12 +481,12 @@ final class NodeDumper
             $result .= 'array(';
 
             foreach ($node as $key => $value) {
-                $result .= "$newLine    " . $key . ': ';
+                $result .= "{$newLine}    " . $key . ': ';
 
                 $this->dumpRecursive($value, $code, $result, $newLine);
             }
 
-            $result .= "$newLine)";
+            $result .= "{$newLine})";
         } elseif ($node instanceof Comment) {
             $result .= str_replace("\n", $newLine, $node->getReformattedText());
         } elseif (is_string($node)) {
@@ -513,12 +513,12 @@ final class NodeDumper
                 $result .= 'array(';
 
                 foreach ($deferredValue as $key => $value) {
-                    $result .= "$newLine    " . $key . ': ';
+                    $result .= "{$newLine}    " . $key . ': ';
 
                     $this->dumpRecursive($value, $code, $result, $newLine);
                 }
 
-                $result .= "$newLine))";
+                $result .= "{$newLine}))";
             }
         } else {
             Assert::object($node,

@@ -385,7 +385,7 @@ final class E2ETest extends TestCase
             <<<EOF
                 Unexpected exit code. Command output was:
                 ---
-                $outputText
+                {$outputText}
                 --- end of output
 
                 EOF,
