@@ -57,6 +57,7 @@ final class InitialTestRunScenario
         public bool $skipCoverage,
         public string $pcovDirectory,
         public string $turbocovCollectPaths,
+        public string $tmpDir,
         public array $expected,
     ) {
     }
@@ -154,6 +155,14 @@ final class InitialTestRunScenario
     {
         $clone = clone $this;
         $clone->turbocovCollectPaths = $turbocovCollectPaths;
+
+        return $clone;
+    }
+
+    public function withTmpDir(string $tmpDir): self
+    {
+        $clone = clone $this;
+        $clone->tmpDir = $tmpDir;
 
         return $clone;
     }
