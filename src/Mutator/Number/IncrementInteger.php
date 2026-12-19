@@ -116,6 +116,10 @@ final class IncrementInteger extends AbstractNumberMutator
             return false;
         }
 
+        if ($this->isBreakOrContinueLevel($node) && !$this->isValidBreakOrContinueLevel($node, $node->value + 1)) {
+            return false;
+        }
+
         if ($this->isPregSplitLimitZeroOrMinusOneArgument($node)) {
             return false;
         }

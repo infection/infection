@@ -61,6 +61,50 @@ abstract class AbstractNumberMutator implements Mutator
         return $this->isComparison($parent);
     }
 
+    protected function isBreakOrContinueLevel(Node $node): bool
+    {
+        $parent = ParentConnector::findParent($node);
+
+        return $parent instanceof Node\Stmt\Break_
+            || $parent instanceof Node\Stmt\Continue_;
+    }
+
+    protected function isValidBreakOrContinueLevel(Node $node, int $level): bool
+    {
+        $target = $this->findEnclosingStructure($node, $level);
+
+        if ($target instanceof Node\Stmt\Switch_) {
+            return ParentConnector::findParent($node) instanceof Node\Stmt\Break_;
+        }
+
+        return $target !== null;
+    }
+
+    private function findEnclosingStructure(Node $node, int $level): ?Node
+    {
+        $parent = ParentConnector::findParent($node);
+
+        while ($parent !== null && !$parent instanceof Node\FunctionLike && !$parent instanceof Node\Stmt\Finally_) {
+            if (
+                $parent instanceof Node\Stmt\For_
+                || $parent instanceof Node\Stmt\Foreach_
+                || $parent instanceof Node\Stmt\While_
+                || $parent instanceof Node\Stmt\Do_
+                || $parent instanceof Node\Stmt\Switch_
+            ) {
+                --$level;
+
+                if ($level === 0) {
+                    return $parent;
+                }
+            }
+
+            $parent = ParentConnector::findParent($parent);
+        }
+
+        return null;
+    }
+
     private function isSizeComparison(?Node $node): bool
     {
         if ($node === null) {
