@@ -622,10 +622,7 @@ final class ConfigurationFactoryTest extends TestCase
             $defaultScenario->forValueForNoProgress(
                 ciDetected: false,
                 noProgress: false,
-<<<<<<< Updated upstream
-=======
                 forceProgress: false,
->>>>>>> Stashed changes
                 expectedNoProgress: false,
             ),
         ];
@@ -634,10 +631,7 @@ final class ConfigurationFactoryTest extends TestCase
             $defaultScenario->forValueForNoProgress(
                 ciDetected: true,
                 noProgress: false,
-<<<<<<< Updated upstream
-=======
                 forceProgress: false,
->>>>>>> Stashed changes
                 expectedNoProgress: true,
             ),
         ];
@@ -655,10 +649,7 @@ final class ConfigurationFactoryTest extends TestCase
             $defaultScenario->forValueForNoProgress(
                 ciDetected: false,
                 noProgress: true,
-<<<<<<< Updated upstream
-=======
                 forceProgress: false,
->>>>>>> Stashed changes
                 expectedNoProgress: true,
             ),
         ];
@@ -667,10 +658,7 @@ final class ConfigurationFactoryTest extends TestCase
             $defaultScenario->forValueForNoProgress(
                 ciDetected: true,
                 noProgress: true,
-<<<<<<< Updated upstream
-=======
                 forceProgress: false,
->>>>>>> Stashed changes
                 expectedNoProgress: true,
             ),
         ];
