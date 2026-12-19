@@ -29,6 +29,12 @@ php "$INFECTION" --git-diff-base=HEAD --git-diff-lines
 
 diff --unified=3 --ignore-all-space expected-output.txt var/infection.log
 
+php "$INFECTION" git:diff --base=HEAD --verbose > var/changes.diff
+php "$INFECTION" git:changed-lines var/changes.diff | diff -u <(printf 'src/SourceClass.php: [11,11]\n') -
+php "$INFECTION" --git-diff-file=var/changes.diff
+
+diff --unified=3 --ignore-all-space expected-output.txt var/infection.log
+
 if output=$(php "$INFECTION" --git-diff-base=missing-base --git-diff-lines 2>&1); then
     printf 'Expected a missing Git base to fail.\n%s\n' "$output" >&2
     exit 1

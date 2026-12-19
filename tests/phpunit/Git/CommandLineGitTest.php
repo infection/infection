@@ -35,11 +35,13 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Git;
 
+use Closure;
 use Exception;
 use Infection\Differ\ChangedLinesRange;
 use Infection\Framework\Str;
 use Infection\Git\CommandLineGit;
 use Infection\Git\Git;
+use Infection\Git\Throwable\GitDiffFailed;
 use Infection\Source\Exception\NoSourceFound;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
 use Infection\Tests\Process\Exception\GenericProcessException;
@@ -73,6 +75,77 @@ final class CommandLineGitTest extends TestCase
             $this->commandLineMock,
             $this->logger,
         );
+    }
+
+    public function test_it_preserves_stdout_chunks_including_trailing_whitespace(): void
+    {
+        $this->commandLineMock
+            ->expects($this->once())
+            ->method('mustRun')
+            ->with([
+                'git',
+                '-C',
+                '/project',
+                '-c',
+                'core.quotePath=false',
+                '--no-pager',
+                'diff',
+                '--no-ext-diff',
+                '--no-color',
+                '--no-textconv',
+                '--word-diff=none',
+                '--unified=0',
+                '--inter-hunk-context=0',
+                '--relative',
+                '--src-prefix=a/',
+                '--dst-prefix=b/',
+                '--diff-filter=M',
+                '--end-of-options',
+                'main',
+                '--',
+                '/project/src',
+                '/project/my lib',
+            ])
+            ->willReturnCallback(static function (array $_command, Closure $callback): string {
+                $callback('out', "diff --git a/src/File.php b/src/File.php\n");
+                $callback('err', "warning\n");
+                $callback('out', "@@ -0,0 +1 @@\n+text  \n");
+
+                return 'trimmed output';
+            })
+        ;
+
+        $directories = ['app' => '/project/src', 'library' => '/project/my lib'];
+        $diff = $this->git->getDiff('M', 'main', $directories, '/project');
+
+        $this->assertSame("diff --git a/src/File.php b/src/File.php\n@@ -0,0 +1 @@\n+text  \n", $diff);
+    }
+
+    public function test_it_reports_a_failed_diff(): void
+    {
+        $this->commandLineMock
+            ->method('mustRun')
+            ->willThrowException(new GenericProcessException('fatal!'))
+        ;
+
+        $this->expectException(GitDiffFailed::class);
+        $this->expectExceptionMessage('Could not compute the Git diff against "missing" in "/project".');
+
+        $this->git->getDiff('AM', 'missing', ['/project/src'], '/project');
+    }
+
+    public function test_it_stops_before_diffing_when_the_repository_root_cannot_be_resolved(): void
+    {
+        $this->commandLineMock
+            ->expects($this->once())
+            ->method('mustRun')
+            ->with(['git', '-C', '/project', 'rev-parse', '--show-toplevel'])
+            ->willThrowException(new GenericProcessException('not a repository'))
+        ;
+
+        $this->expectException(GitDiffFailed::class);
+
+        $this->git->getChangedFilePaths('AM', 'HEAD', ['src'], '/project');
     }
 
     public function test_it_throws_no_code_to_mutate_exception_when_diff_is_empty(): void
@@ -138,13 +211,19 @@ final class CommandLineGitTest extends TestCase
                     'git',
                     '-C',
                     '/project',
+                    '-c',
+                    'core.quotePath=false',
                     '--no-pager',
                     'diff',
-                    'main',
                     '--no-ext-diff',
                     '--no-color',
+                    '--no-textconv',
+                    '--word-diff=none',
                     '--name-only',
+                    '--no-relative',
                     '--diff-filter=AM',
+                    '--end-of-options',
+                    'main',
                     '--',
                     'app/',
                     'my lib/',
@@ -184,29 +263,13 @@ final class CommandLineGitTest extends TestCase
         }
 
         $this->commandLineMock
-            ->expects($this->exactly(2))
+            ->expects($this->once())
             ->method('mustRun')
-            ->with(
-                $this->logicalOr(
-                    ['git', '-C', '/project', 'rev-parse', '--show-toplevel'],
-                    [
-                        'git',
-                        '-C',
-                        '/project',
-                        '--no-pager',
-                        'diff',
-                        'main',
-                        '--no-ext-diff',
-                        '--no-color',
-                        '--unified=0',
-                        '--diff-filter=AM',
-                        '--',
-                        'src',
-                        'lib',
-                    ],
-                ),
-            )
-            ->willReturnOnConsecutiveCalls('/repository', $diff)
+            ->willReturnCallback(static function (array $_command, Closure $callback) use ($diff): string {
+                $callback('out', $diff);
+
+                return $diff;
+            })
         ;
 
         $actual = $this->git->getChangedLinesRangesByFilePaths(
@@ -241,8 +304,8 @@ final class CommandLineGitTest extends TestCase
                 @@ -1 +1 @@
                 DIFF,
             [
-                '/repository/src/Container.php' => [ChangedLinesRange::create(12, 18)],
-                '/repository/lib/Foo.php' => [ChangedLinesRange::create(1, 1)],
+                '/project/src/Container.php' => [ChangedLinesRange::create(12, 18)],
+                '/project/lib/Foo.php' => [ChangedLinesRange::create(1, 1)],
             ],
         ];
     }

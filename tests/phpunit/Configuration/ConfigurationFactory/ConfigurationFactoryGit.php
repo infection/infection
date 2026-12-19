@@ -57,6 +57,16 @@ final readonly class ConfigurationFactoryGit implements Git
     }
 
     #[Override]
+    public function getDiff(
+        string $diffFilter,
+        string $base,
+        array $sourceDirectories,
+        string $configurationDirectory,
+    ): never {
+        throw new DomainException('Not implemented.');
+    }
+
+    #[Override]
     public function getChangedFilePaths(
         string $diffFilter,
         string $base,

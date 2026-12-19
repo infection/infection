@@ -387,6 +387,21 @@ final class CiAwareGitTest extends TestCase
         ];
     }
 
+    public function test_it_delegates_diff_generation(): void
+    {
+        $expected = "diff --git a/src/Foo.php b/src/Foo.php\n";
+        $this->decoratedGit
+            ->expects($this->once())
+            ->method('getDiff')
+            ->with('M', 'base', ['/project/src'], '/project')
+            ->willReturn($expected)
+        ;
+
+        $actual = $this->git->getDiff('M', 'base', ['/project/src'], '/project');
+
+        $this->assertSame($expected, $actual);
+    }
+
     public function test_it_delegates_changed_file_paths(): void
     {
         $expected = ['/project/src/Changed.php'];

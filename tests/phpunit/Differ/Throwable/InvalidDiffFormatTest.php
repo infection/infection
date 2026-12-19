@@ -50,7 +50,7 @@ final class InvalidDiffFormatTest extends TestCase
         $exception = InvalidDiffFormat::fromParsingFailure($previous);
 
         $this->assertSame(
-            'Could not parse the diff. Expected a Git-style unified diff without context lines, e.g. the output of "git --no-pager diff --no-color --no-ext-diff --no-textconv --word-diff=none --unified=0 --no-relative --src-prefix=a/ --dst-prefix=b/". Invalid hunk header.',
+            'Could not parse the diff. Expected a Git-style unified diff without context lines, such as the output of "infection git:diff". Invalid hunk header.',
             $exception->getMessage(),
         );
         $this->assertSame($previous, $exception->getPrevious());

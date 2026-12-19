@@ -83,6 +83,23 @@ interface Git
     public function getDefaultBase(): string;
 
     /**
+     * Returns a zero-context Git diff with paths relative to the configuration directory.
+     *
+     * @param non-empty-string $diffFilter
+     * @param non-empty-string $base
+     * @param non-empty-string[] $sourceDirectories
+     * @param non-empty-string $configurationDirectory
+     *
+     * @throws GitDiffFailed
+     */
+    public function getDiff(
+        string $diffFilter,
+        string $base,
+        array $sourceDirectories,
+        string $configurationDirectory,
+    ): string;
+
+    /**
      * Finds the absolute paths of the changed files compared to the base branch and matching the given filter.
      *
      * @param non-empty-string $diffFilter E.g. 'AM'.

@@ -48,7 +48,7 @@ final class InvalidDiffFormat extends RuntimeException
     {
         return new self(
             sprintf(
-                'Could not parse the diff. Expected a Git-style unified diff without context lines, e.g. the output of "git --no-pager diff --no-color --no-ext-diff --no-textconv --word-diff=none --unified=0 --no-relative --src-prefix=a/ --dst-prefix=b/". %s',
+                'Could not parse the diff. Expected a Git-style unified diff without context lines, such as the output of "infection git:diff". %s',
                 $previous->getMessage(),
             ),
             previous: $previous,
