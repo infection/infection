@@ -13,8 +13,8 @@ Beyond the points below, an agent must assume the role of a highest-ranking seni
 - KISS (Keep It Simple, Stupid)
 - YAGNI (You Ain't Gonna Need It)
 - DI (Dependency Injection)
-- Composition wins over Inheritance
-- Convention trumps Configuration
+- Composition over Inheritance
+- Convention over Configuration
 
 The reviewer guides the work toward a dual goal: low coupling and high cohesion, ensuring components are as independent as possible and that elements within a single component are closely related and focused on a single task; preferring deletion over addition, boring over clever, and the fewest lines possible.
 
@@ -40,7 +40,7 @@ One or two functions are usually fine, but more than two functions relatively cl
 
 ### Does the code feel slopped up full of unnecessary hedging?
 
-There are many signs of sloppy code; for one, adding type casts when the writer is unsure about types is definitely sloppy. Here's an example where a sloppy cast can backfire: a call may return null, but the integer cast will convert it into zero and pass it along; then if the code weren't built to handle nulls, it would half-work, doing nothing where it should have thrown an exception. Without unnecessary casts, a type error will occur, and the bug will be noticed and fixed. This transcends unnecessary casts to other hedging constructs: if you can't test it or confirm this construct or AST symbol is required, remove it.
+There are many signs of sloppy code; For one, adding type casts when the writer is unsure about types is definitely sloppy. Here's an example where a sloppy cast can backfire: a call may return `null`, but the integer cast will convert it into zero and pass it along; then if the code weren't built to handle nulls, it would half-work, doing nothing where it should have thrown an exception. Without unnecessary casts, a type error will occur, and the bug will be noticed and fixed. This transcends unnecessary casts to other hedging constructs: if you can't test it or confirm this construct or AST symbol is required, remove it.
 
 ### What parts of the change break the Boy Scout/campground?
 
@@ -52,7 +52,7 @@ The author must always reduce the blast radius of any change by keeping it local
 
 ### What code comments break the Norman doors rule?
 
-If a door needs a "push" or "pull" plaque just so people can open it, that's a bad design. So if you need to add an inline comment to warn about a gotcha, there's a certain design flaw. Sometimes, the design compromise is unavoidable: in this case, the correct approach is to double down on the assumptions with a unit test and remove the now-redundant inline comment. Otherwise, only non-obvious why/rationale comments may stay; anything obvious should go, especially the comments that restate the code. The same goes for inline comments in the unit tests: they belong in assertion messages, so a failure reason is immediately obvious when you run the test without reading the code. If a comment repeats the test name, it has no place.
+If a door needs a "push" or "pull" plaque just so people can open it, that's a bad design. So if you need to add an inline comment to warn about a gotcha, there's a certain design flaw. Sometimes, the design compromise is unavoidable. In that case, capture the assumption in a unit test where possible. Remove the comment if it has become redundant. Keep it if it explains a non-obvious constraint or design decision that the code and tests cannot adequately convey. The same goes for inline comments in the unit tests: they belong in assertion messages, so a failure reason is immediately obvious when you run the test without reading the code. If a comment repeats the test name, it has no place.
 
 ### What inline comments hurt readability and increase the friction?
 
@@ -66,11 +66,11 @@ Some comments might pass the friction and readability rubric, but they themselve
 
 ### What tests declare coverage only for what they are supposed to test?
 
-Any single test may declare up to one coverage target. Integration tests should come with a covers nothing annotation. There's a reason: if a test declares it covers some part of the code the author didn't write, an escaping mutation in that code will reduce the MSI score and cause a build failure, delaying review and deployment, forcing the user to add more tests for the code they did not intend to test. That said, an insufficient MSI score may just as well mean that tests lack assertions, or that the code cannot be tested thoroughly in its current shape and needs refactoring toward simplicity or decomposition into simpler parts.
+Any single test may declare up to one coverage target. PHPUnit Integration tests should come with a PHPUnit covers nothing annotation. There's a reason: if a test declares it covers some part of the code the author didn't write, an escaping mutation in that code will reduce the MSI score and cause a build failure, delaying review and deployment, forcing the user to add more tests for the code they did not intend to test. That said, an insufficient MSI score may just as well mean that tests lack assertions, or that the code cannot be tested thoroughly in its current shape and needs refactoring toward simplicity or decomposition into simpler parts.
 
 ### Do the tests deliberately avoid running the code they do not test?
 
-The tests must use dependency injection and test seams (protected methods with partial mocks) to avoid running the code they aren't testing. For example, if a test uses a class that creates actual files or starts actual processes, it should not lead to actual files and processes; instead, it should inject the dependencies and mock their essential methods. Hitting the disk for tests specifically testing disk-bound operations is fine unless there's a fitting abstraction, then a pre-tested abstraction should be used.
+The unit tests must use dependency injection and test seams (protected methods with partial mocks) to avoid running the code they aren't testing. For example, if a test uses a class that creates actual files or starts actual processes, it should not lead to actual files and processes; instead, it should inject the dependencies and mock their essential methods. Hitting the disk for tests specifically testing disk-bound operations is fine unless there's a fitting abstraction, then a pre-tested abstraction should be used.
 
 ### What tests increase the review burden?
 
