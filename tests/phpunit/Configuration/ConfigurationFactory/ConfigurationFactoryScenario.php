@@ -429,6 +429,7 @@ final class ConfigurationFactoryScenario
         ?bool $inputUseGitHubAnnotationsLogger,
         bool $githubActionsDetected,
         bool $useGitHubAnnotationsLogger,
+        bool $useGitHubAnnotationsLoggerFromSchema = false,
     ): self {
         $previousExpected = $this->expected;
         Assert::isInstanceOf($previousExpected, Configuration::class);
@@ -437,7 +438,11 @@ final class ConfigurationFactoryScenario
             ->withGithubActionsDetected($githubActionsDetected)
             ->withSchema(
                 SchemaConfigurationBuilder::from($this->schemaBuilder->build())
-                    ->withLogs(Logs::createEmpty()),
+                    ->withLogs(
+                        LogsBuilder::from(Logs::createEmpty())
+                            ->withUseGitHubAnnotationsLogger($useGitHubAnnotationsLoggerFromSchema)
+                            ->build(),
+                    ),
             )
             ->withInput(
                 $this->inputBuilder

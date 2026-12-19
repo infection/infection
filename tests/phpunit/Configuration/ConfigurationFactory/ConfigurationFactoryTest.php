@@ -707,6 +707,42 @@ final class ConfigurationFactoryTest extends TestCase
             ),
         ];
 
+        yield 'Github Actions annotation disabled in the CLI but enabled in the config, not logged in non-Github Actions environment' => [
+            $defaultScenario->forValueForGithubActionsDetected(
+                false,
+                false,
+                false,
+                useGitHubAnnotationsLoggerFromSchema: true,
+            ),
+        ];
+
+        yield 'Github Actions annotation disabled in the CLI but enabled in the config, not logged in Github Actions environment' => [
+            $defaultScenario->forValueForGithubActionsDetected(
+                false,
+                true,
+                false,
+                useGitHubAnnotationsLoggerFromSchema: true,
+            ),
+        ];
+
+        yield 'Github Actions annotation not provided in the CLI but enabled in the config, logged in non-Github Actions environment' => [
+            $defaultScenario->forValueForGithubActionsDetected(
+                null,
+                false,
+                true,
+                useGitHubAnnotationsLoggerFromSchema: true,
+            ),
+        ];
+
+        yield 'Github Actions annotation not provided in the CLI but enabled in the config, logged in Github Actions environment' => [
+            $defaultScenario->forValueForGithubActionsDetected(
+                null,
+                true,
+                true,
+                useGitHubAnnotationsLoggerFromSchema: true,
+            ),
+        ];
+
         yield 'null GitLab file log path with existing path from config file' => [
             $defaultScenario->forValueForGitlabLogger(
                 '/from-config.json',
@@ -1892,7 +1928,7 @@ final class ConfigurationFactoryTest extends TestCase
                             ->withGitlabLogFilePath('/gitlab.log')
                             ->withDebugLogFilePath('/debug.log')
                             ->withPerMutatorFilePath('/mutator.log')
-                            ->withUseGitHubAnnotationsLogger(true)
+                            ->withUseGitHubAnnotationsLogger(false)
                             ->withStrykerConfig(StrykerConfig::forFullReport('master'))
                             ->withSummaryJsonLogFilePath('/summary.json')
                             ->withDebugEventsLogFilePath('/debug-events.jsonl')
