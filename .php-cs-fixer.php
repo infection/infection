@@ -37,6 +37,8 @@ use PhpCsFixer\Config;
 use PhpCsFixer\Finder;
 use PhpCsFixer\Runner\Parallel\ParallelConfigFactory;
 
+$cacheNamespace = require __DIR__ . '/devTools/cache-namespace.php';
+
 $header = \trim(\sprintf(
     'This code is licensed under the BSD 3-Clause License.%s',
     \substr(
@@ -198,5 +200,5 @@ return (new Config())
         'blank_line_after_opening_tag' => false,
     ])
     ->setFinder($finder)
-    ->setCacheFile(__DIR__ . '/var/cache/php-cs-fixer')
+    ->setCacheFile(__DIR__ . '/var/cache/php-cs-fixer/' . $cacheNamespace . '/cache.json')
 ;

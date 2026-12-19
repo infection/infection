@@ -39,8 +39,9 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ./var/cache/php-cs-fixer
-          key: "8.3-php-cs-fixer-${{ github.run_id }}"
-          restore-keys: "php-cs-fixer"
+          # "-v2" is because the previous key was referring to a file not a directory.
+          key: "8.3-php-cs-fixer-v2-${{ github.run_id }}"
+          restore-keys: "8.3-php-cs-fixer-v2-"
 
       - name: Run PHP-CS-Fixer
         run: make cs-check

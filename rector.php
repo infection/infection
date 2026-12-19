@@ -79,6 +79,8 @@ use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\AddReturnDocblockForJsonA
 use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\DocblockGetterReturnArrayFromPropertyDocblockVarRector;
 use Rector\TypeDeclarationDocblocks\Rector\Property\MergePhpstanDocTagIntoNativeRector;
 
+$cacheNamespace = require __DIR__ . '/devTools/cache-namespace.php';
+
 $skippedPaths = [
     __DIR__ . '/src/PhpParser/NodeDumper/NodeDumper.php',
     __DIR__ . '/tests/benchmark/MutationGenerator/sources',
@@ -101,7 +103,7 @@ $config = RectorConfig::configure()
     ])
     ->withCache(
         cacheClass: FileCacheStorage::class,
-        cacheDirectory: __DIR__ . '/var/cache/rector',
+        cacheDirectory: __DIR__ . '/var/cache/rector/' . $cacheNamespace,
     )
     ->withPhpSets(php83: true)
     ->withPreparedSets(
