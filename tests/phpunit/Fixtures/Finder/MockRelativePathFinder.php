@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Infection\Tests\Fixtures\Finder;
 
 use Iterator;
+use Override;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Finder\Iterator\PathFilterIterator;
 
@@ -26,7 +27,7 @@ class MockRelativePathFinder extends Finder
         return $this;
     }
 
-    #[\Override]
+    #[Override]
     public function getIterator(): Iterator
     {
         $iterator = parent::getIterator();

@@ -111,7 +111,7 @@ $config = RectorConfig::configure()
         typeDeclarations: true,
     )
     ->withImportNames(
-        importShortClasses: false,
+        importShortClasses: true,
         partialImports: ['PhpParser\Node'],
     )
     ->withRules([
