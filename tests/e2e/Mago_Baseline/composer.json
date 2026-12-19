@@ -3,6 +3,13 @@
         "phpunit/phpunit": "^12.5",
         "carthage-software/mago": "^1"
     },
+    "config": {
+        "policy": {
+            "cooldown": {
+                "period": "1 day"
+            }
+        }
+    },
     "autoload": {
         "classmap": [
             "src/"

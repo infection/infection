@@ -137,6 +137,8 @@ jobs:
           ls tests/e2e/*/composer.json | xargs dirname |
              xargs -I{} -P 4 $CHRONIC composer --working-dir={} install --no-interaction --prefer-dist --no-progress || true
 
+      # Mago releases are published on Packagist before their binaries are available on GitHub, so the
+      # E2E tests using Mago set a Composer cooldown: https://github.com/carthage-software/mago/issues/3152
       - name: Download mago used in some E2E tests
         run: vendor/bin/mago --version
         working-directory: tests/e2e/Mago_Integration
