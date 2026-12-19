@@ -428,7 +428,8 @@ final class ConfigurationFactoryScenario
     public function forValueForGithubActionsDetected(
         ?bool $inputUseGitHubAnnotationsLogger,
         bool $githubActionsDetected,
-        bool $useGitHubAnnotationsLogger,
+        bool $useGitHubAnnotationsLoggerFromSchema,
+        bool $expectedUseGitHubAnnotationsLogger,
     ): self {
         $previousExpected = $this->expected;
         Assert::isInstanceOf($previousExpected, Configuration::class);
@@ -437,7 +438,11 @@ final class ConfigurationFactoryScenario
             ->withGithubActionsDetected($githubActionsDetected)
             ->withSchema(
                 SchemaConfigurationBuilder::from($this->schemaBuilder->build())
-                    ->withLogs(Logs::createEmpty()),
+                    ->withLogs(
+                        LogsBuilder::from(Logs::createEmpty())
+                            ->withUseGitHubAnnotationsLogger($useGitHubAnnotationsLoggerFromSchema)
+                            ->build(),
+                    ),
             )
             ->withInput(
                 $this->inputBuilder
@@ -447,7 +452,7 @@ final class ConfigurationFactoryScenario
                 ConfigurationBuilder::from($previousExpected)
                     ->withLogs(
                         LogsBuilder::from($previousExpected->logs)
-                            ->withUseGitHubAnnotationsLogger($useGitHubAnnotationsLogger)
+                            ->withUseGitHubAnnotationsLogger($expectedUseGitHubAnnotationsLogger)
                             ->build(),
                     )
                     ->build(),

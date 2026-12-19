@@ -500,10 +500,10 @@ final readonly class ConfigurationFactory
 
     private function retrieveLogs(Logs $logs, string $configDir, ?bool $useGitHubLogger, ?string $gitlabLogFilePath, ?string $htmlLogFilePath, ?string $textLogFilePath, ?string $summaryJsonLogFilePath, ?string $jsonLogFilePath): Logs
     {
-        $useGitHubLogger ??= $this->detectCiGithubActions();
-
-        if ($useGitHubLogger) {
+        if ($useGitHubLogger !== null) {
             $logs->setUseGitHubAnnotationsLogger($useGitHubLogger);
+        } elseif ($this->detectCiGithubActions()) {
+            $logs->setUseGitHubAnnotationsLogger(true);
         }
 
         if ($gitlabLogFilePath !== null) {
