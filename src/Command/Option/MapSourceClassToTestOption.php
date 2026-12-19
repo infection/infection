@@ -98,8 +98,7 @@ final class MapSourceClassToTestOption implements CommandOption
             $inputValue,
             MapSourceClassToTestStrategy::getAll(),
             sprintf(
-                'Cannot pass "%s" to "--%s": only "%s" or no argument is supported',
-                $inputValue,
+                'Cannot pass %%s to "--%s": only "%s" or no argument is supported',
                 self::NAME,
                 MapSourceClassToTestStrategy::SIMPLE,
             ),

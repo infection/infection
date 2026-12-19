@@ -181,6 +181,10 @@ final class MsiParserTest extends TestCase
 
         yield 'pseudo-numerical string' => ['foo18', 'Expected min-msi to be a float. Got "foo18"'];
 
+        yield 'percentage' => ['80%', 'Expected min-msi to be a float. Got "80%"'];
+
+        yield 'conversion specification' => ['80%s', 'Expected min-msi to be a float. Got "80%s"'];
+
         yield 'negative value' => ['-1', 'Expected min-msi to be an element of [0;100]. Got -1'];
 
         yield 'above max value' => ['100.01', 'Expected min-msi to be an element of [0;100]. Got 100.01'];

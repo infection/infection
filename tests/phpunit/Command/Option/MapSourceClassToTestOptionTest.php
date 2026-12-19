@@ -68,6 +68,13 @@ final class MapSourceClassToTestOptionTest extends CommandOptionTestCase
                 'Cannot pass "NotValid" to "--map-source-class-to-test": only "simple" or no argument is supported',
             ),
         ];
+
+        yield 'invalid value with a percent sign' => [
+            new StringInput('--map-source-class-to-test=80%'),
+            new InvalidArgumentException(
+                'Cannot pass "80%" to "--map-source-class-to-test": only "simple" or no argument is supported',
+            ),
+        ];
     }
 
     protected function getOptionClassName(): string
