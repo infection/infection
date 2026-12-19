@@ -44,6 +44,7 @@ use Symfony\Component\Console\Helper\QuestionHelper;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\StringInput;
 use Symfony\Component\Console\Output\StreamOutput;
+use Symfony\Component\Console\Terminal;
 use Webmozart\Assert\Assert;
 
 abstract class BaseProviderTestCase extends TestCase
@@ -89,7 +90,7 @@ abstract class BaseProviderTestCase extends TestCase
     }
 
     /**
-     * @see \Symfony\Component\Console\Terminal::hasSttyAvailable()
+     * @see Terminal::hasSttyAvailable()
      */
     final protected function hasSttyAvailable(): bool
     {

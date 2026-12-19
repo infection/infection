@@ -83,7 +83,7 @@ final class SourceCollectorFactoryTest extends TestCase
             $sourceFilter,
         );
 
-        if (!($exceptionOrExpectedCollectorClassName instanceof Exception)) {
+        if (!$exceptionOrExpectedCollectorClassName instanceof Exception) {
             $this->assertSame($actual::class, $exceptionOrExpectedCollectorClassName);
         }
     }

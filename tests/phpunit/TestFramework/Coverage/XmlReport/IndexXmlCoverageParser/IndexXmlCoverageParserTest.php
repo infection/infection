@@ -102,7 +102,7 @@ final class IndexXmlCoverageParserTest extends TestCase
 
         $actual = take($actual)->toAssoc();
 
-        if (!($expected instanceof Exception)) {
+        if (!$expected instanceof Exception) {
             $this->assertEquals($expected, $actual);
         }
     }

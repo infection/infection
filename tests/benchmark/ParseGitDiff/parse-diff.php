@@ -49,7 +49,5 @@ $git = new CommandLineGit(
 );
 
 // The values used for this method do not matter: we return the diff content.
-/**
- * @return Closure(): positive-int|0
- */
+/** @return Closure(): positive-int|0 */
 return static fn (): int => count($git->getChangedLinesRangesByFilePaths('AM', 'unknown', [], __DIR__));

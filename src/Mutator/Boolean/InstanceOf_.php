@@ -109,7 +109,7 @@ final class InstanceOf_ implements Mutator
         }
 
         // prevent double negation, e.g. "!! $example instanceof Example"
-        return !(ParentConnector::findParent($node) instanceof Node\Expr\BooleanNot);
+        return !ParentConnector::findParent($node) instanceof Node\Expr\BooleanNot;
     }
 
     private function isArgumentOfAssertFunction(Node\Expr\Instanceof_ $node): bool
