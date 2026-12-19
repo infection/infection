@@ -100,6 +100,12 @@ final class Version extends BaseVersion
         return $this->isAtLeast('13.2.0');
     }
 
+    public function supportsJsonOutput(): bool
+    {
+        // https://github.com/sebastianbergmann/phpunit/pull/7198
+        return $this->isAtLeast('13.5.0');
+    }
+
     public function reportsSchemaErrorsAsWarnings(): bool
     {
         return $this->isAtLeast('10.0');

@@ -945,6 +945,92 @@ final class XmlConfigurationManipulatorTest extends TestCase
         ];
     }
 
+    #[DataProvider('failOnAttributesProvider')]
+    public function test_it_adds_missing_fail_on_attributes(string $version, string $inputXml, string $expectedXml): void
+    {
+        $this->assertItChangesXML(
+            $inputXml,
+            function (SafeDOMXPath $xPath) use ($version): void {
+                $this->configManipulator->addFailOnAttributesIfNotSet(new Version($version), $xPath);
+            },
+            $expectedXml,
+        );
+    }
+
+    public static function failOnAttributesProvider(): iterable
+    {
+        $defaults = <<<'XML'
+            <phpunit/>
+            XML;
+
+        $bothEnabled = <<<'XML'
+            <phpunit failOnRisky="true" failOnWarning="true"/>
+            XML;
+
+        yield 'PHPUnit 5.1 does not support failOn attributes' => ['5.1.99', $defaults, $defaults];
+
+        yield 'PHPUnit 5.2 adds both missing attributes' => ['5.2', $defaults, $bothEnabled];
+
+        yield 'only failOnRisky is explicitly disabled' => [
+            '9.6',
+            <<<'XML'
+                <phpunit failOnRisky="false"/>
+                XML,
+            <<<'XML'
+                <phpunit failOnRisky="false" failOnWarning="true"/>
+                XML,
+        ];
+
+        yield 'only failOnWarning is explicitly disabled' => [
+            '9.6',
+            <<<'XML'
+                <phpunit failOnWarning="false"/>
+                XML,
+            <<<'XML'
+                <phpunit failOnWarning="false" failOnRisky="true"/>
+                XML,
+        ];
+
+        $bothDisabled = <<<'XML'
+            <phpunit failOnRisky="false" failOnWarning="false"/>
+            XML;
+
+        yield 'both explicitly disabled' => ['10.0', $bothDisabled, $bothDisabled];
+
+        yield 'both explicitly enabled' => ['10.0', $bothEnabled, $bothEnabled];
+
+        $mixed = <<<'XML'
+            <phpunit failOnRisky="true" failOnWarning="false"/>
+            XML;
+
+        yield 'mixed explicit settings' => ['11.5', $mixed, $mixed];
+
+        yield 'failOnAllIssues still allows both defaults to be added' => [
+            '12.1',
+            <<<'XML'
+                <phpunit failOnAllIssues="true"/>
+                XML,
+            <<<'XML'
+                <phpunit failOnAllIssues="true" failOnRisky="true" failOnWarning="true"/>
+                XML,
+        ];
+
+        yield 'PHPUnit 13.5 preserves separate PHPUnit warning and deprecation settings' => [
+            '13.5',
+            <<<'XML'
+                <phpunit failOnPhpunitWarning="false" failOnSelfDeprecation="true"/>
+                XML,
+            <<<'XML'
+                <phpunit
+                    failOnPhpunitWarning="false"
+                    failOnSelfDeprecation="true"
+                    failOnRisky="true"
+                    failOnWarning="true"
+                />
+                XML,
+        ];
+    }
+
     #[DataProvider('stopConditionsProvider')]
     public function test_it_configures_when_to_stop_the_test_run(string $version, string $inputXml, string $expectedXml): void
     {
