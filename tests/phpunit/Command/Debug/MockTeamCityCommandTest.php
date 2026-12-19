@@ -177,6 +177,21 @@ final class MockTeamCityCommandTest extends FileSystemTestCase
             'expectedMessage' => 'Expected a natural value for the option "--time". Got "abc".',
         ];
 
+        yield 'non-numeric string with a percent sign (sprintf message corruption)' => [
+            'timeValue' => '80%',
+            'expectedMessage' => 'Expected a natural value for the option "--time". Got "80%".',
+        ];
+
+        yield 'non-numeric string with a conversion specification (sprintf message corruption)' => [
+            'timeValue' => '80%s',
+            'expectedMessage' => 'Expected a natural value for the option "--time". Got "80%s".',
+        ];
+
+        yield 'non-numeric string with an escaped percent sign (sprintf message corruption)' => [
+            'timeValue' => '80%%',
+            'expectedMessage' => 'Expected a natural value for the option "--time". Got "80%%".',
+        ];
+
         yield 'negative value' => [
             'timeValue' => '-100',
             'expectedMessage' => 'Expected a natural value for the option "--time". Got "-100".',
