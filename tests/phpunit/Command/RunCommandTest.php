@@ -82,6 +82,21 @@ final class RunCommandTest extends TestCase
         $this->assertSame(1, $result);
     }
 
+    public function test_it_fails_when_formatter_value_is_unknown(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('The value of option `--formatter` must be one of "dot", "progress", "teamcity". "abc" provided.');
+
+        $app = new Application(SingletonContainer::getContainer());
+
+        $tester = new CommandTester($app->find('run'));
+
+        $tester->execute([
+            '--formatter' => 'abc',
+            '--configuration' => 'non-existent.json5',
+        ]);
+    }
+
     public function test_it_fails_when_both_test_framework_option_names_are_passed(): void
     {
         $this->expectException(InvalidArgumentException::class);
