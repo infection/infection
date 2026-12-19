@@ -85,8 +85,8 @@ final readonly class PerMutatorReporter implements LineMutationTestingResultsRep
             sprintf('Timed Out (Limit: %s secs)', $this->processTimeout),
             'Skipped',
             'Ignored',
-            'MSI (%s)',
-            'Covered MSI (%s)',
+            'MSI (%)',
+            'Covered MSI (%)',
             'Elapsed evaluation time excluding queue time min/avg/max',
             'Elapsed evaluation time including queue time min/avg/max',
         ];
