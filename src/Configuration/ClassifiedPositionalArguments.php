@@ -54,6 +54,5 @@ final readonly class ClassifiedPositionalArguments
         public array $sourcePaths,
         public array $testPaths,
         public array $sourceSelectors,
-    ) {
-    }
+    ) {}
 }

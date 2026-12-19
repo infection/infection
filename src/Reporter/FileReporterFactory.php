@@ -60,8 +60,7 @@ final readonly class FileReporterFactory
         private StrykerHtmlReportBuilder $strykerHtmlReportBuilder,
         private string $projectDirectory,
         private float $processTimeout,
-    ) {
-    }
+    ) {}
 
     public function createFromConfiguration(Logs $logConfig): Reporter
     {

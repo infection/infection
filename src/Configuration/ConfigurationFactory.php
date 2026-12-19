@@ -103,8 +103,7 @@ final readonly class ConfigurationFactory
         private PositionalArgumentsClassifier $positionalArgumentsClassifier,
         private FileSystem $fileSystem,
         private Terminal $terminal,
-    ) {
-    }
+    ) {}
 
     /**
      * @param non-empty-string|null $projectDirectory Absolute path.

@@ -45,8 +45,7 @@ final readonly class PhpUnit
     public function __construct(
         public ?string $configDir,
         public ?string $customPath,
-    ) {
-    }
+    ) {}
 
     public function withAbsolutePaths(string $basePath): self
     {

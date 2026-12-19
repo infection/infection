@@ -38,6 +38,4 @@ namespace Infection\Event\Events\MutationAnalysis\MutationGeneration;
 /**
  * @internal
  */
-final readonly class MutationGenerationWasFinished
-{
-}
+final readonly class MutationGenerationWasFinished {}

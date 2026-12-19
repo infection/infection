@@ -59,9 +59,7 @@ final readonly class NullStaticAnalysisTestFramework implements StaticAnalysisTe
         return '';
     }
 
-    public function checkRequirements(): void
-    {
-    }
+    public function checkRequirements(): void {}
 
     public function executeInitialRun(): InitialRunResults
     {

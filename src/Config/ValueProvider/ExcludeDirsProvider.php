@@ -64,8 +64,7 @@ final readonly class ExcludeDirsProvider
         private ConsoleHelper $consoleHelper,
         private QuestionHelper $questionHelper,
         private Filesystem $filesystem,
-    ) {
-    }
+    ) {}
 
     /**
      * @param string[] $dirsInCurrentDir

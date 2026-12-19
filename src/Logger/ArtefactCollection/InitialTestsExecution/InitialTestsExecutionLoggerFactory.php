@@ -50,8 +50,7 @@ final readonly class InitialTestsExecutionLoggerFactory
         private TestFramework $testFramework,
         private bool $debug,
         private OutputInterface $output,
-    ) {
-    }
+    ) {}
 
     public function create(): InitialTestsExecutionLogger
     {

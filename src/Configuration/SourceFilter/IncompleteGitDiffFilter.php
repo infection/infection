@@ -50,6 +50,5 @@ final readonly class IncompleteGitDiffFilter
     public function __construct(
         public string $value,
         public ?string $base,
-    ) {
-    }
+    ) {}
 }

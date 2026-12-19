@@ -56,8 +56,7 @@ final class ProxyTrace implements Trace
         private readonly SplFileInfo $sourceFile,
         private readonly string $sourceRealPath,
         private readonly ?Deferred $lazyTestLocations = null,
-    ) {
-    }
+    ) {}
 
     public function getSourceFileInfo(): SplFileInfo
     {

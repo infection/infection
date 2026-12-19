@@ -61,8 +61,7 @@ final readonly class StrykerReporter implements Reporter
         private StrykerHtmlReportBuilder $strykerHtmlReportBuilder,
         private StrykerConfig $strykerConfig,
         private LoggerInterface $logger,
-    ) {
-    }
+    ) {}
 
     public function report(): void
     {

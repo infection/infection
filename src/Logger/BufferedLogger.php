@@ -53,8 +53,7 @@ final class BufferedLogger extends AbstractLogger
 
     public function __construct(
         private readonly LoggerInterface $decoratedLogger,
-    ) {
-    }
+    ) {}
 
     public function log($level, Stringable|string $message, array $context = []): void
     {

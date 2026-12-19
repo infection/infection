@@ -44,8 +44,7 @@ final readonly class ConsoleNoProgressLogger implements MutationGenerationLogger
 {
     public function __construct(
         private OutputInterface $output,
-    ) {
-    }
+    ) {}
 
     public function start(int $sourceFilesCount): void
     {

@@ -57,8 +57,7 @@ final class Calculator
         private readonly int $notTestedCount,
         private readonly int $totalCount,
         private readonly bool $timeoutsAsEscaped = false,
-    ) {
-    }
+    ) {}
 
     public static function fromMetrics(MetricsCalculator $calculator, bool $timeoutsAsEscaped = false): self
     {

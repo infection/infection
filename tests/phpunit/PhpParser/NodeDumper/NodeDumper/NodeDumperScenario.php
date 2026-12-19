@@ -54,8 +54,7 @@ final class NodeDumperScenario
         public bool $onlyVisitedNodes = true,
         public bool $decorateNodes = false,
         public bool $showLineNumbers = false,
-    ) {
-    }
+    ) {}
 
     /**
      * @param list<Node>|Node $node

@@ -85,8 +85,7 @@ final class ConfigurationFactoryInputBuilder
         private ?string $projectDirectory,
         private ?string $staticAnalysisTool,
         private array $mutantIds,
-    ) {
-    }
+    ) {}
 
     public function withExistingCoveragePath(?string $existingCoveragePath): self
     {

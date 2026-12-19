@@ -40,6 +40,4 @@ use LogicException;
 /**
  * @internal
  */
-final class CoverageNotFound extends LogicException
-{
-}
+final class CoverageNotFound extends LogicException {}

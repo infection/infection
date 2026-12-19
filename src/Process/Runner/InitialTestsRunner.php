@@ -52,8 +52,7 @@ class InitialTestsRunner
     public function __construct(
         private readonly InitialTestsRunProcessFactory $processBuilder,
         private readonly EventDispatcher $eventDispatcher,
-    ) {
-    }
+    ) {}
 
     /**
      * @param string[] $phpExtraOptions

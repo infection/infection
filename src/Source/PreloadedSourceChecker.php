@@ -47,8 +47,7 @@ final readonly class PreloadedSourceChecker
 {
     public function __construct(
         private string $preloadedSourceFile,
-    ) {
-    }
+    ) {}
 
     public static function create(): self
     {

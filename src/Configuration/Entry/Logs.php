@@ -53,8 +53,7 @@ class Logs
         private readonly ?StrykerConfig $strykerConfig,
         private ?string $summaryJsonLogFilePath,
         public readonly ?string $debugEventsLogFilePath,
-    ) {
-    }
+    ) {}
 
     public static function createEmpty(): self
     {

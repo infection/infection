@@ -50,8 +50,7 @@ final class TestLocations
     public function __construct(
         private array $byLine = [],
         private readonly array $byMethod = [],
-    ) {
-    }
+    ) {}
 
     /**
      * This method needs to be able to return a reference for performance reasons.

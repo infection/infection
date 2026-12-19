@@ -104,8 +104,7 @@ final class InitialTestRunCommand extends BaseCommand
             new readonly class($io) implements InitialTestSuiteWasStartedSubscriber {
                 public function __construct(
                     private IO $io,
-                ) {
-                }
+                ) {}
 
                 public function onInitialTestSuiteWasStarted(InitialTestSuiteWasStarted $event): void
                 {

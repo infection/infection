@@ -74,8 +74,7 @@ final class TraceProviderAdapterTracer implements Tracer
 
     public function __construct(
         private readonly TraceProvider $traceProvider,
-    ) {
-    }
+    ) {}
 
     public function trace(SplFileInfo $fileInfo): Trace
     {

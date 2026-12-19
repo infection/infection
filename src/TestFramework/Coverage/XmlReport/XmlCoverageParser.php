@@ -57,8 +57,7 @@ class XmlCoverageParser
 {
     public function __construct(
         private readonly FileSystem $fileSystem,
-    ) {
-    }
+    ) {}
 
     public function parse(SourceFileInfoProvider $provider): Trace
     {

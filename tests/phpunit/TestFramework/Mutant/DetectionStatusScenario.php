@@ -44,8 +44,7 @@ final class DetectionStatusScenario
         public ?int $exitCode,
         public bool $timedOut,
         public DetectionStatus $expected,
-    ) {
-    }
+    ) {}
 
     public static function withTestData(): self
     {

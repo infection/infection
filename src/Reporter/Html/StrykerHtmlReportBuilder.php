@@ -98,8 +98,7 @@ final readonly class StrykerHtmlReportBuilder
     public function __construct(
         private MetricsCalculator $metricsCalculator,
         private ResultsCollector $resultsCollector,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array{

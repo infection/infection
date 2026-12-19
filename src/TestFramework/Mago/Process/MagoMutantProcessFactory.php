@@ -58,8 +58,7 @@ final readonly class MagoMutantProcessFactory implements LazyMutantProcessFactor
         private CommandLineBuilder $commandLineBuilder,
         private float $timeout,
         private array $staticAnalysisToolOptions,
-    ) {
-    }
+    ) {}
 
     public function create(Mutant $mutant): MutantProcess
     {

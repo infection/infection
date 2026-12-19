@@ -47,8 +47,7 @@ final readonly class FixedSourceCollector implements SourceCollector
      */
     public function __construct(
         public array $files,
-    ) {
-    }
+    ) {}
 
     public function collect(): array
     {

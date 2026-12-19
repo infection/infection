@@ -60,8 +60,7 @@ final readonly class AgentGuidanceReporter implements Reporter
     public function __construct(
         private OutputInterface $output,
         private MetricsCalculator $metricsCalculator,
-    ) {
-    }
+    ) {}
 
     public function report(): void
     {

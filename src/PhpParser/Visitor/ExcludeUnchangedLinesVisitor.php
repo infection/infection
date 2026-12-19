@@ -47,8 +47,7 @@ final class ExcludeUnchangedLinesVisitor extends NodeVisitorAbstract
     public function __construct(
         private readonly SourceLineMatcher $sourceLineMatcher,
         private readonly string $filePath,
-    ) {
-    }
+    ) {}
 
     public function enterNode(Node $node): null
     {

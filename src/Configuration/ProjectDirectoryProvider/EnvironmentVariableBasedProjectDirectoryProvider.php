@@ -48,8 +48,7 @@ final readonly class EnvironmentVariableBasedProjectDirectoryProvider implements
     public function __construct(
         private FileSystem $fileSystem,
         private string $environmentVariableName,
-    ) {
-    }
+    ) {}
 
     public function provide(): ?string
     {

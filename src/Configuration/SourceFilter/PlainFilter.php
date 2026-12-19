@@ -52,8 +52,7 @@ final readonly class PlainFilter implements SourceFileFilter
      */
     public function __construct(
         public array $values,
-    ) {
-    }
+    ) {}
 
     /**
      * @param string|array<string> $value A comma-separated string or individual path values.

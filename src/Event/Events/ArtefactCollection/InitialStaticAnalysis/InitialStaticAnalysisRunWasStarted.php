@@ -38,6 +38,4 @@ namespace Infection\Event\Events\ArtefactCollection\InitialStaticAnalysis;
 /**
  * @internal
  */
-final readonly class InitialStaticAnalysisRunWasStarted
-{
-}
+final readonly class InitialStaticAnalysisRunWasStarted {}

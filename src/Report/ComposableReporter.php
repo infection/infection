@@ -56,8 +56,7 @@ final readonly class ComposableReporter implements Reporter
     public function __construct(
         private DataProducer $producer,
         private ReportWriter $writer,
-    ) {
-    }
+    ) {}
 
     public function report(): void
     {

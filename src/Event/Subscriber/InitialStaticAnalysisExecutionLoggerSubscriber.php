@@ -50,8 +50,7 @@ final readonly class InitialStaticAnalysisExecutionLoggerSubscriber implements I
 {
     public function __construct(
         private InitialStaticAnalysisExecutionLogger $logger,
-    ) {
-    }
+    ) {}
 
     public function onInitialStaticAnalysisRunWasStarted(InitialStaticAnalysisRunWasStarted $event): void
     {

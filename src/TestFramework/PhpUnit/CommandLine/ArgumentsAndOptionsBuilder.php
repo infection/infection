@@ -56,8 +56,7 @@ final readonly class ArgumentsAndOptionsBuilder
         private array $filteredSourceFilesToMutate,
         private ?string $mapSourceClassToTestStrategy,
         private bool $useWindowsFilterLimit,
-    ) {
-    }
+    ) {}
 
     /**
      * @return list<string>

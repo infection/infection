@@ -52,8 +52,7 @@ final readonly class DebugStaticAnalysisMutantProcessFactory implements LazyMuta
         private string $logFile,
         private float $timeout,
         private DebugCommandLine $commandLine,
-    ) {
-    }
+    ) {}
 
     public function create(Mutant $mutant): MutantProcess
     {

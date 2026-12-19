@@ -49,8 +49,7 @@ final readonly class CompletedProcess
         public int $exitCode,
         public string $stdout,
         public string $stderr,
-    ) {
-    }
+    ) {}
 
     public function isSuccessful(): bool
     {

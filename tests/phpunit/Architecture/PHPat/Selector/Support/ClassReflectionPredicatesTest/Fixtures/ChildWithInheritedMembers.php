@@ -35,6 +35,4 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Architecture\PHPat\Selector\Support\ClassReflectionPredicatesTest\Fixtures;
 
-final class ChildWithInheritedMembers extends ParentWithDeclaredMembers
-{
-}
+final class ChildWithInheritedMembers extends ParentWithDeclaredMembers {}

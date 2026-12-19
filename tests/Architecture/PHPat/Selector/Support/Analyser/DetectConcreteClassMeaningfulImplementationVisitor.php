@@ -68,8 +68,7 @@ final class DetectConcreteClassMeaningfulImplementationVisitor extends NodeVisit
 
     public function __construct(
         private readonly string $targetShortClassName,
-    ) {
-    }
+    ) {}
 
     public function enterNode(Node $node): ?int
     {

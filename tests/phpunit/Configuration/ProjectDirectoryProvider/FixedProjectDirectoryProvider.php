@@ -44,8 +44,7 @@ final readonly class FixedProjectDirectoryProvider implements ProjectDirectoryPr
      */
     public function __construct(
         public ?string $projectDirectory,
-    ) {
-    }
+    ) {}
 
     public function provide(): ?string
     {

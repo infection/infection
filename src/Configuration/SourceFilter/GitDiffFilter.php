@@ -49,6 +49,5 @@ final readonly class GitDiffFilter implements SourceFileFilter
     public function __construct(
         public string $value,
         public string $base,
-    ) {
-    }
+    ) {}
 }

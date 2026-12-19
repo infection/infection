@@ -51,8 +51,7 @@ class MutantFactory
         private readonly string $tmpDir,
         private readonly Differ $differ,
         private readonly MutantCodeFactory $mutantCodeFactory,
-    ) {
-    }
+    ) {}
 
     public function create(Mutation $mutation): Mutant
     {

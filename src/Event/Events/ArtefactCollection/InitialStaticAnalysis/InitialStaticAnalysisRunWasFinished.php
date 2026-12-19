@@ -42,6 +42,5 @@ final readonly class InitialStaticAnalysisRunWasFinished
 {
     public function __construct(
         public string $outputText,
-    ) {
-    }
+    ) {}
 }

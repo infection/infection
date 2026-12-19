@@ -35,6 +35,4 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Architecture\PHPat\Selector\Support\Analyser\DetectConcreteClassMeaningfulImplementationVisitor\Fixture;
 
-trait NoOpTrait
-{
-}
+trait NoOpTrait {}

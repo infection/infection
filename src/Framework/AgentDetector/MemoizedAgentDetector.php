@@ -46,9 +46,7 @@ class MemoizedAgentDetector
 {
     private bool $detectionResult;
 
-    public function __construct(private readonly Detector $detector = new EnvironmentDetector())
-    {
-    }
+    public function __construct(private readonly Detector $detector = new EnvironmentDetector()) {}
 
     public function isRunningInAgent(): bool
     {

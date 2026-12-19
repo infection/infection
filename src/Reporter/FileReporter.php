@@ -59,8 +59,7 @@ final class FileReporter implements Reporter
         private readonly Filesystem $fileSystem,
         private readonly LineMutationTestingResultsReporter $lineReporter,
         private readonly LoggerInterface $logger,
-    ) {
-    }
+    ) {}
 
     public function report(): void
     {

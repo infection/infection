@@ -37,9 +37,7 @@ namespace Infection\Tests\Architecture\PHPat\Selector\Support\Fixtures;
 
 use function Safe\file_get_contents;
 
-final class ClassWithIoParent extends ParentClassWithIo
-{
-}
+final class ClassWithIoParent extends ParentClassWithIo {}
 
 abstract class ParentClassWithIo
 {

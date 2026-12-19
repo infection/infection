@@ -42,6 +42,5 @@ final readonly class InitialTestSuiteWasFinished
 {
     public function __construct(
         public string $outputText,
-    ) {
-    }
+    ) {}
 }

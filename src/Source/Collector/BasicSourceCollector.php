@@ -53,8 +53,7 @@ final readonly class BasicSourceCollector implements SourceCollector
     public function __construct(
         private ResolvedSource $source,
         private ?PlainFilter $filter,
-    ) {
-    }
+    ) {}
 
     public function collect(): array
     {

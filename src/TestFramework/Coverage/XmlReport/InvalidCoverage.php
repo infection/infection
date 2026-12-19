@@ -40,6 +40,4 @@ use InvalidArgumentException;
 /**
  * @internal
  */
-final class InvalidCoverage extends InvalidArgumentException
-{
-}
+final class InvalidCoverage extends InvalidArgumentException {}

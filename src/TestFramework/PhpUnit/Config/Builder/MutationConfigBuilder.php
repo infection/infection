@@ -67,8 +67,7 @@ final class MutationConfigBuilder
         private readonly string $projectDir,
         private readonly TestRunOrderResolver $testRunOrderResolver,
         private readonly Filesystem $filesystem,
-    ) {
-    }
+    ) {}
 
     /**
      * @param TestLocation[] $tests

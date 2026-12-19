@@ -68,8 +68,7 @@ final class DryRunProcessBuilder
         private ?float $timeout,
         private ?float $idleTimeout,
         private string $status,
-    ) {
-    }
+    ) {}
 
     public static function withMinimalTestData(): self
     {

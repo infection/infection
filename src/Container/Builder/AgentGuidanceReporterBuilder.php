@@ -49,8 +49,7 @@ final readonly class AgentGuidanceReporterBuilder
         private OutputInterface $output,
         private MetricsCalculator $metricsCalculator,
         private MemoizedAgentDetector $agentDetector,
-    ) {
-    }
+    ) {}
 
     public function build(): ?AgentGuidanceReporter
     {

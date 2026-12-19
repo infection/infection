@@ -71,8 +71,7 @@ class TestFrameworkFinder
     public function __construct(
         private readonly ComposerExecutableFinder $executableFinder,
         private readonly ShellCommandRunner $shellCommandRunner,
-    ) {
-    }
+    ) {}
 
     public function find(string $testFrameworkName, string $customPath = ''): string
     {

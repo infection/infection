@@ -52,8 +52,7 @@ final class EventCollectingEventDispatcher implements EventDispatcher
 
     public function __construct(
         private readonly EventDispatcher $dispatcher,
-    ) {
-    }
+    ) {}
 
     #[Override]
     public function dispatch(object $event): void

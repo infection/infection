@@ -58,8 +58,7 @@ final class DebugCommandLine
 
     public function __construct(
         private readonly PhpExecutableFinder $phpExecutableFinder,
-    ) {
-    }
+    ) {}
 
     /**
      * @param string[] $phpArguments

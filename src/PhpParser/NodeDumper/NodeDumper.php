@@ -142,8 +142,7 @@ final class NodeDumper
         private bool $onlyVisitedNodes = true,
         private bool $decorateNodes = false,
         private bool $showLineNumbers = false,
-    ) {
-    }
+    ) {}
 
     /**
      * Dumps a node or array.

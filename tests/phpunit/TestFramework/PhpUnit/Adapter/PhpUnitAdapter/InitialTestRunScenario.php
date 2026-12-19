@@ -58,8 +58,7 @@ final class InitialTestRunScenario
         public string $pcovDirectory,
         public string $turbocovCollectPaths,
         public array $expected,
-    ) {
-    }
+    ) {}
 
     public function withTestFrameworkConfigContent(string $testFrameworkConfigContent): self
     {

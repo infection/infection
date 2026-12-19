@@ -57,8 +57,7 @@ final readonly class ResolvedSource
         public array $directories,
         public array $excludes,
         public string $basePath,
-    ) {
-    }
+    ) {}
 
     public static function create(
         Source $source,

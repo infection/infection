@@ -37,7 +37,5 @@ namespace Infection\Tests\Architecture\PHPat\Selector\Support\Analyser\DetectCon
 
 final class EmptyMethod
 {
-    public function doNothing(): void
-    {
-    }
+    public function doNothing(): void {}
 }

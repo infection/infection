@@ -50,8 +50,7 @@ final readonly class SingleEventSubscriberWithoutExpectedMethod implements Selec
 {
     public function __construct(
         private EventArchitecture $eventArchitecture,
-    ) {
-    }
+    ) {}
 
     public function getName(): string
     {

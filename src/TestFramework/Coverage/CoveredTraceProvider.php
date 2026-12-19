@@ -48,8 +48,7 @@ final readonly class CoveredTraceProvider implements TraceProvider
     public function __construct(
         private TraceProvider $primaryTraceProvider,
         private JUnitTestExecutionInfoAdder $testFileDataAdder,
-    ) {
-    }
+    ) {}
 
     public function provideTraces(): iterable
     {

@@ -55,8 +55,7 @@ final class SchemaConfigurationFile
      */
     public function __construct(
         private readonly string $pathname,
-    ) {
-    }
+    ) {}
 
     /**
      * @return non-empty-string

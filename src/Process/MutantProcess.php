@@ -61,8 +61,7 @@ class MutantProcess
         private readonly string $testFrameworkName,
         private readonly MutantProcessDetectionStatusResolver $detectionStatusResolver,
         private readonly bool $includeErrorOutput,
-    ) {
-    }
+    ) {}
 
     public function getProcess(): Process
     {

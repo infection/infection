@@ -44,9 +44,7 @@ use Override;
  */
 final readonly class FixedMutantProcessDetectionStatusResolver implements MutantProcessDetectionStatusResolver
 {
-    public function __construct(private DetectionStatus $detectionStatus)
-    {
-    }
+    public function __construct(private DetectionStatus $detectionStatus) {}
 
     #[Override]
     public function resolve(string $stdout, ?int $exitCode, bool $timedOut): DetectionStatus

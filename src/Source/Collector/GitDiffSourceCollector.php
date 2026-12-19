@@ -50,8 +50,7 @@ final readonly class GitDiffSourceCollector implements SourceCollector
     public function __construct(
         private SourceCollector $innerCollector,
         private GitDiffFilter $filter,
-    ) {
-    }
+    ) {}
 
     /**
      * @throws GitDiffFailed

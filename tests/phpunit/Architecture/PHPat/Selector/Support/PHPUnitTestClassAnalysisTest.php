@@ -199,9 +199,7 @@ final class PHPUnitTestClassAnalysisTest extends SelectorTestCase
     }
 }
 
-abstract class AbstractPHPUnitTest extends TestCase
-{
-}
+abstract class AbstractPHPUnitTest extends TestCase {}
 
 #[WithEnvironmentVariable('FOO')]
 #[WithEnvironmentVariable('BAR', 'value')]

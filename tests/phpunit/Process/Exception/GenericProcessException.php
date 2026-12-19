@@ -38,6 +38,4 @@ namespace Infection\Tests\Process\Exception;
 use Exception;
 use Symfony\Component\Process\Exception\ExceptionInterface;
 
-final class GenericProcessException extends Exception implements ExceptionInterface
-{
-}
+final class GenericProcessException extends Exception implements ExceptionInterface {}

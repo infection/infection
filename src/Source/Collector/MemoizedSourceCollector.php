@@ -49,8 +49,7 @@ final class MemoizedSourceCollector implements SourceCollector
 
     public function __construct(
         private readonly SourceCollector $decoratedCollector,
-    ) {
-    }
+    ) {}
 
     public function collect(): array
     {

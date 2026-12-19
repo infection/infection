@@ -49,8 +49,7 @@ final readonly class TestLocator
 {
     public function __construct(
         private TestLocations $testLocations,
-    ) {
-    }
+    ) {}
 
     public function hasTests(): bool
     {

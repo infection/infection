@@ -57,8 +57,7 @@ final readonly class CiAwareGit implements Git
         private Git $decoratedGit,
         private FileSystem $fileSystem,
         private LoggerInterface $logger = new NullLogger(),
-    ) {
-    }
+    ) {}
 
     #[Override]
     public function getDefaultBase(): string

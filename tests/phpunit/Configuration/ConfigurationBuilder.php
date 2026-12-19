@@ -111,8 +111,7 @@ final class ConfigurationBuilder
         private array $mutantIds,
         private string $configPathname,
         private string $debugTestFrameworkLogFile,
-    ) {
-    }
+    ) {}
 
     public static function from(Configuration $configuration): self
     {

@@ -50,8 +50,7 @@ final readonly class FileParser
     public function __construct(
         private Parser $parser,
         private FileStore $fileStore,
-    ) {
-    }
+    ) {}
 
     /**
      * @throws UnparsableFile

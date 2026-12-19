@@ -64,8 +64,7 @@ final class YieldOnceIterator implements Iterator
      */
     public function __construct(
         private readonly Iterator $decoratedIterator,
-    ) {
-    }
+    ) {}
 
     public function current(): mixed
     {

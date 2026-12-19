@@ -48,8 +48,7 @@ final readonly class TextLogFileProvider
     public function __construct(
         private ConsoleHelper $consoleHelper,
         private QuestionHelper $questionHelper,
-    ) {
-    }
+    ) {}
 
     /**
      * @param string[] $dirsInCurrentDir

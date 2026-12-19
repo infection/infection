@@ -43,7 +43,5 @@ abstract class ClassWithAbstractMethod
 
     abstract public function abstractMethod(mixed $param): void;
 
-    public function concreteMethod(mixed $param): void
-    {
-    }
+    public function concreteMethod(mixed $param): void {}
 }

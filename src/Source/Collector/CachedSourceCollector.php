@@ -49,8 +49,7 @@ final class CachedSourceCollector implements SourceCollector
 
     public function __construct(
         private readonly SourceCollector $decoratedCollector,
-    ) {
-    }
+    ) {}
 
     public function collect(): array
     {

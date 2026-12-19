@@ -50,8 +50,7 @@ final class JUnitTestFileDataProvider implements TestFileDataProvider
 
     public function __construct(
         private readonly ReportLocator $jUnitLocator,
-    ) {
-    }
+    ) {}
 
     public function getTestFileInfo(string $testId): TestFileTimeData
     {

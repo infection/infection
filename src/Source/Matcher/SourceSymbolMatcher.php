@@ -57,8 +57,7 @@ final readonly class SourceSymbolMatcher
      */
     public function __construct(
         private array $selectors,
-    ) {
-    }
+    ) {}
 
     /**
      * The caller supplies the class and method context because $node alone does not

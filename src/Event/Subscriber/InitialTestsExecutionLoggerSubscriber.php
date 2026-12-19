@@ -50,8 +50,7 @@ final readonly class InitialTestsExecutionLoggerSubscriber implements InitialTes
 {
     public function __construct(
         private InitialTestsExecutionLogger $logger,
-    ) {
-    }
+    ) {}
 
     public function onInitialTestSuiteWasStarted(InitialTestSuiteWasStarted $event): void
     {

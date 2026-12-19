@@ -54,8 +54,7 @@ final readonly class MutationAnalysisLoggerFactory
         private TeamCity $teamCity,
         private string $configurationPathname,
         private Terminal $terminal,
-    ) {
-    }
+    ) {}
 
     /**
      * @param positive-int $dotsPerRow

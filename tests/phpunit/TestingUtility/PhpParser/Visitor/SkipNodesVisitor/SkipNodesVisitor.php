@@ -55,8 +55,7 @@ final class SkipNodesVisitor extends NodeVisitorAbstract
     public function __construct(
         private readonly array $nodeIds,
         private readonly int $stopTraverseType = self::DEFAULT_STOP_TRAVERSE_TYPE,
-    ) {
-    }
+    ) {}
 
     public function enterNode(Node $node): ?int
     {

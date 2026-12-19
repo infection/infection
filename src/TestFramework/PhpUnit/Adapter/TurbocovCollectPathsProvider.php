@@ -74,8 +74,7 @@ readonly class TurbocovCollectPathsProvider
         private array $sourceDirectoryPaths,
         private string $initialTestsPhpOptions,
         private ?string $collectPathsIniValue,
-    ) {
-    }
+    ) {}
 
     /**
      * @param non-empty-array<string> $sourceDirectoryPaths

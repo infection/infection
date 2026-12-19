@@ -61,8 +61,7 @@ class SourceFileInfoProvider
         private readonly string $relativeCoverageFilePath,
         private readonly string $projectSource,
         private readonly FileSystem $fileSystem,
-    ) {
-    }
+    ) {}
 
     /**
      * @throws InvalidCoverage

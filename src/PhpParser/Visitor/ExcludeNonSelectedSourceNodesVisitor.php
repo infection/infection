@@ -48,8 +48,7 @@ final class ExcludeNonSelectedSourceNodesVisitor extends NodeVisitorAbstract
     public function __construct(
         private readonly SourceSymbolMatcher $matcher,
         private readonly CollectSourceSymbolsVisitor $symbols,
-    ) {
-    }
+    ) {}
 
     #[Override]
     public function enterNode(Node $node): null

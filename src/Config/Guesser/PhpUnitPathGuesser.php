@@ -48,8 +48,7 @@ final readonly class PhpUnitPathGuesser
 
     public function __construct(
         private stdClass $composerJsonContent,
-    ) {
-    }
+    ) {}
 
     public function guess(): string
     {

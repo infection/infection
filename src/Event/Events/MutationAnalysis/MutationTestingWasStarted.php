@@ -49,6 +49,5 @@ final readonly class MutationTestingWasStarted
     public function __construct(
         public int $mutationCount,
         public ProcessRunner $processRunner,
-    ) {
-    }
+    ) {}
 }

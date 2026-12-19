@@ -51,8 +51,7 @@ final readonly class PathReplacer
     public function __construct(
         private Filesystem $filesystem,
         private string $phpUnitConfigDir = '',
-    ) {
-    }
+    ) {}
 
     public function replaceInNode(DOMNameSpaceNode|DOMNode $domElement): void
     {

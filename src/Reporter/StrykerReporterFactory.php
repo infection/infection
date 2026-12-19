@@ -55,8 +55,7 @@ final readonly class StrykerReporterFactory
         private StrykerHtmlReportBuilder $strykerHtmlReportBuilder,
         private CiDetector $ciDetector,
         private LoggerInterface $logger,
-    ) {
-    }
+    ) {}
 
     public function createFromLogEntries(Logs $logConfig): ?Reporter
     {

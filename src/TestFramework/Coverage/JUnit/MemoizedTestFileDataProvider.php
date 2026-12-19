@@ -49,8 +49,7 @@ final class MemoizedTestFileDataProvider implements TestFileDataProvider
 
     public function __construct(
         private readonly TestFileDataProvider $provider,
-    ) {
-    }
+    ) {}
 
     public function getTestFileInfo(string $testId): TestFileTimeData
     {

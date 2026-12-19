@@ -67,8 +67,7 @@ final class InMemoryFileSystem extends FileSystem
     public function __construct(
         // Beware of not do any write operations with this instance.
         private readonly FileSystem $fileSystem = new FileSystem(),
-    ) {
-    }
+    ) {}
 
     #[Override]
     public function dumpFile(string $filename, $content = ''): void

@@ -47,8 +47,7 @@ final readonly class SummaryFileReporter implements LineMutationTestingResultsRe
 {
     public function __construct(
         private MetricsCalculator $metricsCalculator,
-    ) {
-    }
+    ) {}
 
     public function getLines(): array
     {

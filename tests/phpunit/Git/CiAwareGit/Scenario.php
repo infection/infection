@@ -51,8 +51,7 @@ final class Scenario
         public ?string $event,
         public string $expected,
         public array $expectedRecords,
-    ) {
-    }
+    ) {}
 
     /**
      * @param array<string, string> $environment

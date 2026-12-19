@@ -39,6 +39,5 @@ final class PromotedPropertyConstructor
 {
     public function __construct(
         private readonly string $value,
-    ) {
-    }
+    ) {}
 }

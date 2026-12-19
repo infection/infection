@@ -49,8 +49,7 @@ final readonly class GitLabCodeQualityReporter implements LineMutationTestingRes
     public function __construct(
         private ResultsCollector $resultsCollector,
         private string $projectDirectory,
-    ) {
-    }
+    ) {}
 
     public function getLines(): array
     {

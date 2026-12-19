@@ -47,8 +47,7 @@ final readonly class IdNodeIgnorer implements NodeIgnorer
      */
     public function __construct(
         private array $ignoredNodeIds,
-    ) {
-    }
+    ) {}
 
     public function ignores(Node $node): bool
     {

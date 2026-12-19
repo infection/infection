@@ -55,8 +55,7 @@ final class Scenario
         public array $existingFiles,
         public array $existingDirectories,
         public ClassifiedPositionalArguments|Exception $expected,
-    ) {
-    }
+    ) {}
 
     public static function empty(): self
     {

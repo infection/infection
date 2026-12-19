@@ -53,8 +53,7 @@ final class MutantCommandLineScenario
         public string $mutationOriginalFilePath,
         public string $extraOptions,
         public array $expected,
-    ) {
-    }
+    ) {}
 
     public function withVersion(string $version): self
     {

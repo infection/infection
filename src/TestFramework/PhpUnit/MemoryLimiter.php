@@ -56,8 +56,7 @@ final class MemoryLimiter
 
     public function __construct(
         private readonly MemoryLimiterEnvironment $environment,
-    ) {
-    }
+    ) {}
 
     /**
      * @param float|null $memoryUsage Memory usage in megabytes.

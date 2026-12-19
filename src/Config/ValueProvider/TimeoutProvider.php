@@ -63,8 +63,7 @@ final readonly class TimeoutProvider
         private ConsoleHelper $consoleHelper,
         private QuestionHelper $questionHelper,
         private LoggerInterface $logger,
-    ) {
-    }
+    ) {}
 
     public function get(IO $io): float
     {

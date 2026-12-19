@@ -59,8 +59,7 @@ final readonly class DebugEventsDataProducer implements DataProducer
 {
     public function __construct(
         private EventCollectingEventDispatcher $dispatcher,
-    ) {
-    }
+    ) {}
 
     /**
      * @return iterable<string>

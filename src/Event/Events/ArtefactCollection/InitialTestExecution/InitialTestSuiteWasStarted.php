@@ -42,6 +42,5 @@ final readonly class InitialTestSuiteWasStarted
 {
     public function __construct(
         public string $commandLine,
-    ) {
-    }
+    ) {}
 }

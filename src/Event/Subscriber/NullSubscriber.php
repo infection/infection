@@ -38,6 +38,4 @@ namespace Infection\Event\Subscriber;
 /**
  * @internal
  */
-final class NullSubscriber implements EventSubscriber
-{
-}
+final class NullSubscriber implements EventSubscriber {}

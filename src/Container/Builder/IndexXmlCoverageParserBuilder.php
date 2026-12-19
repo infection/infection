@@ -49,8 +49,7 @@ final readonly class IndexXmlCoverageParserBuilder implements Builder
     public function __construct(
         private Configuration $configuration,
         private FileSystem $fileSystem,
-    ) {
-    }
+    ) {}
 
     public function build(): IndexXmlCoverageParser
     {

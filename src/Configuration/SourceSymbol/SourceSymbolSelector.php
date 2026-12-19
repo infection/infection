@@ -52,6 +52,5 @@ final readonly class SourceSymbolSelector
         public string $className,
         public ?string $methodName = null,
         public ?int $line = null,
-    ) {
-    }
+    ) {}
 }

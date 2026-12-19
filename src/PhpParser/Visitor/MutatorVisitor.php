@@ -47,8 +47,7 @@ final class MutatorVisitor extends NodeVisitorAbstract
 {
     public function __construct(
         private readonly Mutation $mutation,
-    ) {
-    }
+    ) {}
 
     public function leaveNode(Node $node)
     {

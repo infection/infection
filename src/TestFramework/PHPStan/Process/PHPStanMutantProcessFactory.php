@@ -65,8 +65,7 @@ final readonly class PHPStanMutantProcessFactory implements LazyMutantProcessFac
         private float $timeout,
         private string $tmpDir,
         private array $staticAnalysisToolOptions,
-    ) {
-    }
+    ) {}
 
     public function create(Mutant $mutant): MutantProcess
     {

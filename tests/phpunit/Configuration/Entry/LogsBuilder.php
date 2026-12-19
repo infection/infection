@@ -52,8 +52,7 @@ final class LogsBuilder
         private ?StrykerConfig $strykerConfig,
         private ?string $summaryJsonLogFilePath,
         private ?string $debugEventsLogFilePath,
-    ) {
-    }
+    ) {}
 
     public static function from(Logs $logs): self
     {

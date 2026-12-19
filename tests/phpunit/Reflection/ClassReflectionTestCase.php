@@ -103,14 +103,10 @@ abstract class ClassReflectionTestCase extends TestCase
 
 class ProtParent
 {
-    protected function foo(): void
-    {
-    }
+    protected function foo(): void {}
 }
 
 class ProtChild extends ProtParent
 {
-    protected function foo(): void
-    {
-    }
+    protected function foo(): void {}
 }

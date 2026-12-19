@@ -58,8 +58,7 @@ final class AddIdToTraversedNodesVisitor extends NodeVisitorAbstract
 
     public function __construct(
         private readonly Sequence $sequence = new Sequence(),
-    ) {
-    }
+    ) {}
 
     /**
      * @return positive-int|0|null

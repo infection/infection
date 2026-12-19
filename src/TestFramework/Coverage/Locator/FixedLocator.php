@@ -43,8 +43,7 @@ final readonly class FixedLocator implements ReportLocator
     public function __construct(
         private string $location,
         private ?string $defaultLocation = null,
-    ) {
-    }
+    ) {}
 
     public function locate(): string
     {

@@ -57,8 +57,7 @@ final readonly class StaticAnalysisConfigLocator implements TestFrameworkConfigL
     public function __construct(
         private string $configDir,
         private FileSystem $fileSystem,
-    ) {
-    }
+    ) {}
 
     public function locate(string $cliTool, ?string $customDir = null): string
     {

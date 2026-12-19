@@ -46,8 +46,7 @@ final readonly class ReportAfterMutationTestingFinishedSubscriber implements Mut
 {
     public function __construct(
         private Reporter $reporter,
-    ) {
-    }
+    ) {}
 
     public function onMutationTestingWasFinished(MutationTestingWasFinished $event): void
     {

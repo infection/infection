@@ -37,7 +37,5 @@ namespace Infection\Tests\Architecture\PHPat\Selector\ClassWithNoArgumentPrivate
 
 final class ClassWithNoArgumentPrivateConstructor
 {
-    private function __construct()
-    {
-    }
+    private function __construct() {}
 }

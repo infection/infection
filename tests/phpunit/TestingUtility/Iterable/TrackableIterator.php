@@ -88,8 +88,7 @@ final class TrackableIterator implements Iterator
      */
     public function __construct(
         private readonly Iterator $decoratedIterator,
-    ) {
-    }
+    ) {}
 
     public function hasYieldedAnyValue(): bool
     {

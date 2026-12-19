@@ -57,8 +57,7 @@ final readonly class AdapterInstaller
     public function __construct(
         private ComposerExecutableFinder $composerExecutableFinder,
         private ShellCommandRunner $shellCommandRunner,
-    ) {
-    }
+    ) {}
 
     public function install(string $adapterName): void
     {

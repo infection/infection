@@ -44,8 +44,7 @@ final readonly class PHPUnitTestsRequiringIoShouldBelongToIntegrationGroupTest
 {
     public function __construct(
         private ReflectionProvider $reflectionProvider,
-    ) {
-    }
+    ) {}
 
     public function testPHPUnitTestsRequiringIoBelongToIntegrationGroup(): Rule
     {

@@ -35,6 +35,4 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Architecture\PHPat\Selector\HasDocBlock;
 
-final class ClassWithoutDocBlockOrComment
-{
-}
+final class ClassWithoutDocBlockOrComment {}

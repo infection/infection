@@ -64,8 +64,7 @@ class FileMutationGenerator
         private readonly NodeTraverserFactory $traverserFactory,
         private readonly Tracer $tracer,
         private readonly FileStore $fileStore,
-    ) {
-    }
+    ) {}
 
     /**
      * @param array<string, Mutator<Node>> $mutatorsByName Mutators keyed by their names.

@@ -43,8 +43,7 @@ class SchemaConfigurationFileLoader
     public function __construct(
         private readonly SchemaValidator $schemaValidator,
         private readonly SchemaConfigurationFactory $factory,
-    ) {
-    }
+    ) {}
 
     /**
      * @param non-empty-string $pathname

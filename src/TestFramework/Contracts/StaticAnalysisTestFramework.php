@@ -43,6 +43,4 @@ namespace Infection\TestFramework\Contracts;
  *
  * @deprecated Remove once CombinedTestFramework composes static analysis with the test suite.
  */
-interface StaticAnalysisTestFramework extends TestFramework
-{
-}
+interface StaticAnalysisTestFramework extends TestFramework {}

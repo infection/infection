@@ -61,8 +61,7 @@ abstract class BaseReportLocator implements ReportLocator
         private readonly FileSystem $filesystem,
         private readonly string $sourceDirectory,
         private readonly string $defaultPathname,
-    ) {
-    }
+    ) {}
 
     final public function locate(): string
     {

@@ -44,8 +44,7 @@ final readonly class SingleEventSubscriberWithoutCorrespondingEvent implements S
 {
     public function __construct(
         private EventArchitecture $eventArchitecture,
-    ) {
-    }
+    ) {}
 
     public function getName(): string
     {

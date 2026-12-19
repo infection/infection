@@ -61,8 +61,7 @@ final readonly class PositionalArgumentsClassifier
     public function __construct(
         private FileSystem $fileSystem,
         private SourceSymbolSelectorParser $sourceSymbolSelectorParser,
-    ) {
-    }
+    ) {}
 
     /**
      * @param list<non-empty-string> $paths

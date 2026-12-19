@@ -55,8 +55,7 @@ final readonly class AdapterInstallationDecider
 
     public function __construct(
         private QuestionHelper $questionHelper,
-    ) {
-    }
+    ) {}
 
     public function shouldBeInstalled(string $adapterName, IO $io): bool
     {

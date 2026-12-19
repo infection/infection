@@ -46,8 +46,7 @@ final readonly class ConfigurationFactoryGit implements Git
      */
     public function __construct(
         private string $defaultBaseBranch,
-    ) {
-    }
+    ) {}
 
     public function getDefaultBase(): string
     {

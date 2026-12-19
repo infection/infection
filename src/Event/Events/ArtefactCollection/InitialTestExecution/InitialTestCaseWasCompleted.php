@@ -38,6 +38,4 @@ namespace Infection\Event\Events\ArtefactCollection\InitialTestExecution;
 /**
  * @internal
  */
-final readonly class InitialTestCaseWasCompleted
-{
-}
+final readonly class InitialTestCaseWasCompleted {}

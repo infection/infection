@@ -45,6 +45,5 @@ final readonly class MutationGenerationWasStarted
      */
     public function __construct(
         public int $mutableFilesCount,
-    ) {
-    }
+    ) {}
 }

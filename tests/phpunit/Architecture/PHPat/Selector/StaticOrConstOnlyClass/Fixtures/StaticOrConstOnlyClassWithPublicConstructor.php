@@ -37,9 +37,7 @@ namespace Infection\Tests\Architecture\PHPat\Selector\StaticOrConstOnlyClass\Fix
 
 final class StaticOrConstOnlyClassWithPublicConstructor
 {
-    public function __construct()
-    {
-    }
+    public function __construct() {}
 
     public static function create(): self
     {

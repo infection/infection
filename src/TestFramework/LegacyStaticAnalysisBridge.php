@@ -56,8 +56,7 @@ final readonly class LegacyStaticAnalysisBridge implements StaticAnalysisTestFra
     public function __construct(
         private InitialStaticAnalysisRunner $initialStaticAnalysisRunner,
         private StaticAnalysisToolAdapter $staticAnalysisToolAdapter,
-    ) {
-    }
+    ) {}
 
     public function getName(): string
     {

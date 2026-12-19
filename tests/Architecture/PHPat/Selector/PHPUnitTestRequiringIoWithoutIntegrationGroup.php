@@ -45,8 +45,7 @@ final readonly class PHPUnitTestRequiringIoWithoutIntegrationGroup implements Se
     public function __construct(
         private IoCodeDetector $ioCodeDetector,
         private Analyser $analyser,
-    ) {
-    }
+    ) {}
 
     public function getName(): string
     {

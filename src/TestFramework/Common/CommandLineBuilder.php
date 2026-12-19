@@ -58,8 +58,7 @@ class CommandLineBuilder
 
     public function __construct(
         private readonly PhpExecutableFinder $phpExecutableFinder,
-    ) {
-    }
+    ) {}
 
     /**
      * @param string[] $frameworkArgs

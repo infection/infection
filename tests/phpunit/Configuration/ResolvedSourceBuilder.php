@@ -49,8 +49,7 @@ final class ResolvedSourceBuilder
         private array $directories,
         private array $excludes,
         private string $basePath,
-    ) {
-    }
+    ) {}
 
     public static function from(ResolvedSource $source): self
     {

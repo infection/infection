@@ -54,8 +54,7 @@ final readonly class MutationAnalysisLoggerSubscriber implements MutableFileWasP
 {
     public function __construct(
         private MutationAnalysisLogger $logger,
-    ) {
-    }
+    ) {}
 
     public function onMutationTestingWasStarted(MutationTestingWasStarted $event): void
     {

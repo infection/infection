@@ -39,6 +39,5 @@ final class PublicNonReadonlyPromotedProperties
 {
     public function __construct(
         public string $value,
-    ) {
-    }
+    ) {}
 }

@@ -53,8 +53,7 @@ final class AddTestsVisitor extends NodeVisitorAbstract
     public function __construct(
         private readonly Trace $trace,
         private readonly LineRangeCalculator $lineRangeCalculator,
-    ) {
-    }
+    ) {}
 
     public function enterNode(Node $node): null
     {

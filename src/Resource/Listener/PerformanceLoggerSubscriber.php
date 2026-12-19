@@ -57,8 +57,7 @@ final readonly class PerformanceLoggerSubscriber implements ApplicationExecution
         private MemoryFormatter $memoryFormatter,
         private int $threadCount,
         private OutputInterface $output,
-    ) {
-    }
+    ) {}
 
     public function onApplicationExecutionWasStarted(ApplicationExecutionWasStarted $event): void
     {

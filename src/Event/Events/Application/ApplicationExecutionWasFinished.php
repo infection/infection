@@ -38,6 +38,4 @@ namespace Infection\Event\Events\Application;
 /**
  * @internal
  */
-final readonly class ApplicationExecutionWasFinished
-{
-}
+final readonly class ApplicationExecutionWasFinished {}

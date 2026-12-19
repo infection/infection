@@ -54,8 +54,7 @@ final readonly class Mutant
         private Deferred $mutatedCode,
         private Deferred $diff,
         private string $prettyPrintedOriginalCode,
-    ) {
-    }
+    ) {}
 
     public function getFilePath(): string
     {

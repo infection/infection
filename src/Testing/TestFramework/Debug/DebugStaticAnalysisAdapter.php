@@ -50,8 +50,7 @@ final readonly class DebugStaticAnalysisAdapter implements StaticAnalysisToolAda
         private string $logFile,
         private float $timeout,
         private DebugCommandLine $commandLine,
-    ) {
-    }
+    ) {}
 
     public function getName(): string
     {

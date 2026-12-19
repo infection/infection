@@ -50,8 +50,7 @@ final readonly class AggregateReporterFactory implements ReporterFactory
      */
     public function __construct(
         private array $factories,
-    ) {
-    }
+    ) {}
 
     public function create(Logs $logConfig): Reporter
     {

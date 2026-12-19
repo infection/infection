@@ -44,8 +44,7 @@ final readonly class AnonymousClassReflection implements ClassReflection
 {
     private function __construct(
         private ReflectionClass $reflectionClass,
-    ) {
-    }
+    ) {}
 
     /**
      * @param class-string $className

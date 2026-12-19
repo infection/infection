@@ -45,6 +45,5 @@ final class IndexedMutantProcessContainer
     public function __construct(
         public int $threadIndex,
         public MutantProcessContainer $mutantProcessContainer,
-    ) {
-    }
+    ) {}
 }

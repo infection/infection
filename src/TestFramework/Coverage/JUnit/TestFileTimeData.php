@@ -47,6 +47,5 @@ final class TestFileTimeData
     public function __construct(
         public string $path,
         public float $time,
-    ) {
-    }
+    ) {}
 }

@@ -48,8 +48,7 @@ class MutantCodeFactory
 {
     public function __construct(
         private readonly MutantCodePrinter $mutatedCodePrinter,
-    ) {
-    }
+    ) {}
 
     public function createCode(Mutation $mutation): string
     {

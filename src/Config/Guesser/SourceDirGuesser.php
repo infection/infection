@@ -51,8 +51,7 @@ class SourceDirGuesser
 {
     public function __construct(
         private readonly stdClass $composerJsonContent,
-    ) {
-    }
+    ) {}
 
     /**
      * @return string[]|null

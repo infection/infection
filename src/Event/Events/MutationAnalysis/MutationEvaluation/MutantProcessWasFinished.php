@@ -44,6 +44,5 @@ final readonly class MutantProcessWasFinished
 {
     public function __construct(
         public MutantExecutionResult $executionResult,
-    ) {
-    }
+    ) {}
 }

@@ -52,8 +52,7 @@ class ConsoleOutput
 
     public function __construct(
         private readonly LoggerInterface $logger,
-    ) {
-    }
+    ) {}
 
     public function logVerbosityDeprecationNotice(string $valueToUse): void
     {

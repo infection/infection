@@ -35,6 +35,4 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Architecture\PHPat\Selector\Support\EventArchitectureTest\Fixtures;
 
-final readonly class InvalidReturnTypeEvent
-{
-}
+final readonly class InvalidReturnTypeEvent {}

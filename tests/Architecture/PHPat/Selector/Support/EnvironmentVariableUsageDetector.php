@@ -48,8 +48,7 @@ final readonly class EnvironmentVariableUsageDetector
     public function __construct(
         private Analyser $analyser,
         private ReflectionProvider $reflectionProvider,
-    ) {
-    }
+    ) {}
 
     /**
      * @return list<string>

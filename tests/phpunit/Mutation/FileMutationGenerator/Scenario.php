@@ -42,8 +42,7 @@ final class Scenario
         public bool $hasTrace,
         public bool $traceHasTests,
         public bool $expected,
-    ) {
-    }
+    ) {}
 
     public function withOnlyCovered(bool $onlyCovered): self
     {

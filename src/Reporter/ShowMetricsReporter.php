@@ -69,8 +69,7 @@ final readonly class ShowMetricsReporter implements Reporter
         private bool $ignoreMsiWithNoMutations,
         private ?float $minMsi,
         private ?float $minCoveredMsi,
-    ) {
-    }
+    ) {}
 
     public function report(): void
     {

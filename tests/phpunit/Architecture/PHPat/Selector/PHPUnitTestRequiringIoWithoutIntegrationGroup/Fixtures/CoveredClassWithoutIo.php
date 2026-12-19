@@ -40,7 +40,5 @@ final class CoveredClassWithoutIo
     /**
      * @phpstan-ignore shipmonk.deadMethod
      */
-    public function coveredMethod(): void
-    {
-    }
+    public function coveredMethod(): void {}
 }

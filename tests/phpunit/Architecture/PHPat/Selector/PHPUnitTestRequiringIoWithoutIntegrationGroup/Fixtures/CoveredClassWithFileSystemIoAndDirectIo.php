@@ -42,8 +42,7 @@ final readonly class CoveredClassWithFileSystemIoAndDirectIo
 {
     public function __construct(
         private Filesystem $fileSystem,
-    ) {
-    }
+    ) {}
 
     public function readIfExists(string $path): string
     {

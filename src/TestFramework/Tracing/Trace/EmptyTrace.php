@@ -42,9 +42,7 @@ use SplFileInfo;
  */
 final readonly class EmptyTrace implements Trace
 {
-    public function __construct(private SplFileInfo $sourceFileInfo)
-    {
-    }
+    public function __construct(private SplFileInfo $sourceFileInfo) {}
 
     public function getSourceFileInfo(): SplFileInfo
     {

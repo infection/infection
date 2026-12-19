@@ -72,8 +72,7 @@ class MutantProcessContainer
     private function __construct(
         private readonly Mutant $mutant,
         private array $factories,
-    ) {
-    }
+    ) {}
 
     /**
      * @param MutantProcessFactory $factory

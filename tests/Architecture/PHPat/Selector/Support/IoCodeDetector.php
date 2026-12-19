@@ -50,8 +50,7 @@ final class IoCodeDetector
     public function __construct(
         private readonly Analyser $analyser,
         private readonly ReflectionProvider $reflectionProvider,
-    ) {
-    }
+    ) {}
 
     /**
      * Checks whether the class or related tested code uses I/O.

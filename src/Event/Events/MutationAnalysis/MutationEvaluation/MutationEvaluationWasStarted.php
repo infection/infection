@@ -44,6 +44,5 @@ final readonly class MutationEvaluationWasStarted
 {
     public function __construct(
         public Mutation $mutation,
-    ) {
-    }
+    ) {}
 }

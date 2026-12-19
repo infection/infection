@@ -70,8 +70,7 @@ final readonly class TeamCity
     public function __construct(
         private bool $timeoutsAsEscaped,
         private Differ $differ,
-    ) {
-    }
+    ) {}
 
     /**
      * @param positive-int $count

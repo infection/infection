@@ -43,7 +43,5 @@ namespace Infection;
  */
 trait CannotBeInstantiated
 {
-    private function __construct()
-    {
-    }
+    private function __construct() {}
 }

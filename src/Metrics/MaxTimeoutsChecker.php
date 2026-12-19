@@ -43,8 +43,7 @@ readonly class MaxTimeoutsChecker
 {
     public function __construct(
         private ?int $maxTimeouts,
-    ) {
-    }
+    ) {}
 
     /**
      * @throws MaxTimeoutCountReached

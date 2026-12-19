@@ -60,8 +60,7 @@ final readonly class SchemaConfigurationLoader
     public function __construct(
         private Locator $locator,
         private SchemaConfigurationFileLoader $fileLoader,
-    ) {
-    }
+    ) {}
 
     /**
      * @param non-empty-string[] $potentialFileNames

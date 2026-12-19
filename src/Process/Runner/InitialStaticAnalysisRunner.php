@@ -58,8 +58,7 @@ readonly class InitialStaticAnalysisRunner
         private ShellCommandRunner $shellCommandRunner,
         private EventDispatcher $eventDispatcher,
         private StaticAnalysisToolAdapter $staticAnalysisToolAdapter,
-    ) {
-    }
+    ) {}
 
     /**
      * @throws InitialTestsFailed

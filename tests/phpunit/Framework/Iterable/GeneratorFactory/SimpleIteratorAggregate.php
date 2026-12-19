@@ -51,8 +51,7 @@ final readonly class SimpleIteratorAggregate implements IteratorAggregate
      */
     public function __construct(
         private Traversable $traversable,
-    ) {
-    }
+    ) {}
 
     public function getIterator(): Traversable
     {

@@ -50,8 +50,7 @@ class MinMsiChecker
         private readonly bool $ignoreMsiWithNoMutations,
         private readonly float $minMsi,
         private readonly float $minCoveredCodeMsi,
-    ) {
-    }
+    ) {}
 
     /**
      * @throws MinMsiCheckFailed

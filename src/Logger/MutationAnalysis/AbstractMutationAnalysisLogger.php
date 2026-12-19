@@ -69,7 +69,5 @@ abstract class AbstractMutationAnalysisLogger implements MutationAnalysisLogger
         ++$this->callsCount;
     }
 
-    public function finishAnalysis(): void
-    {
-    }
+    public function finishAnalysis(): void {}
 }

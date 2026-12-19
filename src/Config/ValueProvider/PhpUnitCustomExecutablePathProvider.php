@@ -60,8 +60,7 @@ final readonly class PhpUnitCustomExecutablePathProvider
         private ConsoleHelper $consoleHelper,
         private QuestionHelper $questionHelper,
         private FileSystem $fileSystem,
-    ) {
-    }
+    ) {}
 
     public function get(IO $io): ?string
     {

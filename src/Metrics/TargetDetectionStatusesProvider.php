@@ -54,8 +54,7 @@ class TargetDetectionStatusesProvider
         private readonly bool $onlyCoveredMode,
         private readonly ?int $numberOfShownMutations,
         private readonly bool $withTimeouts = false,
-    ) {
-    }
+    ) {}
 
     /**
      * Implementation follows the logic in LoggerFactory, TextFileLogger, etc.

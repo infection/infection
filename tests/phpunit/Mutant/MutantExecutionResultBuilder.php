@@ -70,8 +70,7 @@ final class MutantExecutionResultBuilder
         private Deferred $mutatedCode,
         private array $tests,
         private array $evaluationHistory,
-    ) {
-    }
+    ) {}
 
     public static function from(MutantExecutionResult $result): self
     {

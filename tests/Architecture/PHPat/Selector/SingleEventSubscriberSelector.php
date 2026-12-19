@@ -43,8 +43,7 @@ final readonly class SingleEventSubscriberSelector implements SelectorInterface
 {
     public function __construct(
         private EventArchitecture $eventArchitecture,
-    ) {
-    }
+    ) {}
 
     public function getName(): string
     {

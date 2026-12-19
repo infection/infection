@@ -54,8 +54,7 @@ final readonly class SyntheticTrace implements Trace
         public string $realPath,
         public bool $hasTest,
         public TestLocations $tests,
-    ) {
-    }
+    ) {}
 
     public static function forSource(
         string $realPath,

@@ -57,8 +57,7 @@ final readonly class TestFrameworkConfigLocator implements TestFrameworkConfigLo
     public function __construct(
         private string $configDir,
         private FileSystem $fileSystem,
-    ) {
-    }
+    ) {}
 
     public function locate(string $cliTool, ?string $customDir = null): string
     {

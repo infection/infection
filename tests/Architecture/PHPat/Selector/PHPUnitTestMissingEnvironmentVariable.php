@@ -45,8 +45,7 @@ final readonly class PHPUnitTestMissingEnvironmentVariable implements SelectorIn
 {
     public function __construct(
         private EnvironmentVariableUsageDetector $environmentVariableUsageDetector,
-    ) {
-    }
+    ) {}
 
     public function getName(): string
     {

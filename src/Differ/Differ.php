@@ -49,8 +49,7 @@ class Differ
 {
     public function __construct(
         private readonly BaseDiffer $differ,
-    ) {
-    }
+    ) {}
 
     /**
      * Returns the diff between two arrays or strings as string.

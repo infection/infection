@@ -72,8 +72,7 @@ final readonly class DirectTimeFunctionRule implements Rule
     public function __construct(
         private string $sourceDirectory,
         private ReflectionProvider $reflectionProvider,
-    ) {
-    }
+    ) {}
 
     #[Override]
     public function getNodeType(): string

@@ -70,8 +70,7 @@ final readonly class StaticAnalysisToolFactory
         private PhpExecutableFinder $phpExecutableFinder,
         private FileSystem $fileSystem,
         private EventDispatcher $eventDispatcher,
-    ) {
-    }
+    ) {}
 
     public function create(?string $adapterName, float $timeout): StaticAnalysisTestFramework
     {

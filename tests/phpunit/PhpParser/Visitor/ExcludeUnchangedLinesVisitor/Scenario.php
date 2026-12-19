@@ -51,8 +51,7 @@ final class Scenario
         public ?array $ineligibleNodeIds,
         public array $changedLineRanges,
         public string $expected,
-    ) {
-    }
+    ) {}
 
     public static function create(): self
     {

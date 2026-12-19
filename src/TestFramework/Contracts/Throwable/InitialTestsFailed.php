@@ -40,6 +40,4 @@ use Throwable;
 /**
  * @internal
  */
-interface InitialTestsFailed extends Throwable
-{
-}
+interface InitialTestsFailed extends Throwable {}

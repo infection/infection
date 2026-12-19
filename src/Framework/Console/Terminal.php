@@ -55,8 +55,7 @@ final class Terminal
 
     public function __construct(
         private readonly SymfonyTerminal $terminal,
-    ) {
-    }
+    ) {}
 
     /**
      * @return positive-int

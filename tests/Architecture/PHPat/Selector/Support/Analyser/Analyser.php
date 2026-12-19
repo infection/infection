@@ -61,8 +61,7 @@ final class Analyser
     public function __construct(
         private readonly Parser $parser,
         private readonly FileSystem $fileSystem,
-    ) {
-    }
+    ) {}
 
     public function analyse(
         ClassReflection $classReflection,

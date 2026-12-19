@@ -51,8 +51,7 @@ final readonly class ChangedLinesRange
     private function __construct(
         public int $startLine,
         public int $endLine,
-    ) {
-    }
+    ) {}
 
     /**
      * @param positive-int|0 $startLine

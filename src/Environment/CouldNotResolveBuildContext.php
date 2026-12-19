@@ -40,6 +40,4 @@ use RuntimeException;
 /**
  * @internal
  */
-final class CouldNotResolveBuildContext extends RuntimeException
-{
-}
+final class CouldNotResolveBuildContext extends RuntimeException {}

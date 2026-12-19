@@ -50,8 +50,7 @@ final readonly class PhpUnitXmlCoverageTraceProvider implements TraceProvider
         private ReportLocator $indexLocator,
         private IndexXmlCoverageParser $indexParser,
         private XmlCoverageParser $parser,
-    ) {
-    }
+    ) {}
 
     public function provideTraces(): iterable
     {

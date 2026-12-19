@@ -39,7 +39,5 @@ abstract class ParentWithDeclaredMembers
 {
     public string $value = '';
 
-    public function execute(): void
-    {
-    }
+    public function execute(): void {}
 }

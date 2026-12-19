@@ -51,8 +51,7 @@ final class LazySourceCollector implements SourceCollector
      */
     public function __construct(
         private readonly SourceCollector|Closure $collectorOrFactory,
-    ) {
-    }
+    ) {}
 
     public function collect(): array
     {

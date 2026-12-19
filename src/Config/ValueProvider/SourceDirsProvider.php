@@ -57,8 +57,7 @@ final readonly class SourceDirsProvider
         private ConsoleHelper $consoleHelper,
         private QuestionHelper $questionHelper,
         private SourceDirGuesser $sourceDirGuesser,
-    ) {
-    }
+    ) {}
 
     /**
      * @param string[] $dirsInCurrentDir

@@ -90,8 +90,7 @@ final class ConsoleLogger extends AbstractLogger
 
     public function __construct(
         private readonly IO $io,
-    ) {
-    }
+    ) {}
 
     /**
      * @param string $level

@@ -54,8 +54,7 @@ final readonly class InvalidArgumentExceptionRule implements Rule
 {
     public function __construct(
         private string $sourceDirectory,
-    ) {
-    }
+    ) {}
 
     #[Override]
     public function getNodeType(): string

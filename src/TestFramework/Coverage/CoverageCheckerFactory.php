@@ -49,8 +49,7 @@ final readonly class CoverageCheckerFactory
         private Configuration $configuration,
         private JUnitReportLocator $jUnitReportLocator,
         private IndexXmlCoverageLocator $indexXmlCoverageLocator,
-    ) {
-    }
+    ) {}
 
     public function create(TestFrameworkAdapter $adapter): CoverageChecker
     {

@@ -69,8 +69,7 @@ final readonly class PerMutatorReporter implements LineMutationTestingResultsRep
         private MetricsCalculator $metricsCalculator,
         private ResultsCollector $resultsCollector,
         private float $processTimeout,
-    ) {
-    }
+    ) {}
 
     public function getLines(): array
     {

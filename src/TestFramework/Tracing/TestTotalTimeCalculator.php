@@ -52,8 +52,7 @@ final readonly class TestTotalTimeCalculator
      */
     public function __construct(
         private array $tests,
-    ) {
-    }
+    ) {}
 
     public function getTotalTestTime(): float
     {

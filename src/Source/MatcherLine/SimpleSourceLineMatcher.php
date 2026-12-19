@@ -52,8 +52,7 @@ final readonly class SimpleSourceLineMatcher implements SourceLineMatcher
      */
     public function __construct(
         private array $changedLinesRanges,
-    ) {
-    }
+    ) {}
 
     public function touches(string $fileRealPath, int $startLine, int $endLine): bool
     {

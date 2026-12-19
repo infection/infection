@@ -43,8 +43,7 @@ final readonly class PHPUnitTestWithCoversNothing implements SelectorInterface
 {
     public function __construct(
         private Analyser $analyser,
-    ) {
-    }
+    ) {}
 
     public function getName(): string
     {

@@ -91,8 +91,7 @@ final readonly class Factory
         private InitialTestsRunner $initialTestsRunner,
         private MutantProcessContainerFactory $containerFactory,
         private TestFrameworkExtraOptionsFilter $extraOptionsFilter,
-    ) {
-    }
+    ) {}
 
     public function create(string $adapterName, bool $skipCoverage): TestFramework
     {

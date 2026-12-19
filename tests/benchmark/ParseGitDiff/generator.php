@@ -97,8 +97,7 @@ final readonly class Configuration
         public array $fileExtensions,
         public int $maxHunkSize,
         public float $modifiedFileAddRatio,
-    ) {
-    }
+    ) {}
 
     /**
      * Create and validate a new Configuration instance.
@@ -218,8 +217,7 @@ final readonly class IO
     public function __construct(
         private Closure $write,
         private Closure $writeError,
-    ) {
-    }
+    ) {}
 
     public static function writeToStdErr(string $content): void
     {

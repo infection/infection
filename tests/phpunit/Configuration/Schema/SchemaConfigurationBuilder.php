@@ -80,8 +80,7 @@ final class SchemaConfigurationBuilder
         private string|int|null $dotsPerRow,
         private ?string $staticAnalysisTool,
         private ?string $debugTestFrameworkLogFile,
-    ) {
-    }
+    ) {}
 
     public static function from(SchemaConfiguration $schema): self
     {

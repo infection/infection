@@ -65,8 +65,7 @@ final readonly class LegacyTestFrameworkBridge implements TestFramework
         private Configuration $config,
         private MutantProcessContainerFactory $processFactory,
         private TestFrameworkExtraOptionsFilter $testFrameworkExtraOptionsFilter,
-    ) {
-    }
+    ) {}
 
     public function getName(): string
     {

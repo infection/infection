@@ -72,8 +72,7 @@ if (!class_exists(NodeCountingVisitor::class, false)) {
          */
         public function __construct(
             private readonly int $maxCount,
-        ) {
-        }
+        ) {}
 
         public function enterNode(Node $node): ?int
         {

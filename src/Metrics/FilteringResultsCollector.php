@@ -51,8 +51,7 @@ final readonly class FilteringResultsCollector implements Collector
     public function __construct(
         private Collector $targetCollector,
         private array $targetDetectionStatuses,
-    ) {
-    }
+    ) {}
 
     public function collect(MutantExecutionResult ...$executionResults): void
     {

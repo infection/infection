@@ -46,8 +46,7 @@ final readonly class CleanUpAfterMutationTestingFinishedSubscriberFactory implem
         private bool $debug,
         private Filesystem $fileSystem,
         private string $tmpDir,
-    ) {
-    }
+    ) {}
 
     public function create(): EventSubscriber
     {

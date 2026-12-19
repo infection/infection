@@ -35,6 +35,4 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Architecture\PHPat\Selector\Support\Analyser\PublicPropertyAnalysisTest\Fixtures;
 
-final class ChildWithInheritedPublicProperty extends ParentWithPublicProperty
-{
-}
+final class ChildWithInheritedPublicProperty extends ParentWithPublicProperty {}

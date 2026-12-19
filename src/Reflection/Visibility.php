@@ -46,8 +46,7 @@ final readonly class Visibility
 
     private function __construct(
         private string $variant,
-    ) {
-    }
+    ) {}
 
     public static function asPublic(): self
     {

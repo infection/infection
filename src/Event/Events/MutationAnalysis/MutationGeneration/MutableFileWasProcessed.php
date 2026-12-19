@@ -46,6 +46,5 @@ final readonly class MutableFileWasProcessed
     public function __construct(
         public string $sourceFilePath,
         public array $mutationHashes,
-    ) {
-    }
+    ) {}
 }

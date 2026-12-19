@@ -38,6 +38,4 @@ namespace Infection\Tests\Architecture\PHPat\Selector\HasInternalDocBlock;
 /**
  * Fixture docblock.
  */
-final class HasInternalDocBlockTestFixtureWithoutInternalDocBlock
-{
-}
+final class HasInternalDocBlockTestFixtureWithoutInternalDocBlock {}

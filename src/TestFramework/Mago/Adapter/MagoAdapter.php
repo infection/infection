@@ -71,8 +71,7 @@ final class MagoAdapter implements StaticAnalysisToolAdapter
         private readonly array $staticAnalysisToolOptions,
         private readonly ShellCommandRunner $shellCommandRunner,
         private ?string $version = null,
-    ) {
-    }
+    ) {}
 
     public function getName(): string
     {

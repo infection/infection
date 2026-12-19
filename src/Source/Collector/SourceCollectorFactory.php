@@ -53,8 +53,7 @@ final readonly class SourceCollectorFactory
 {
     public function __construct(
         private Git $git,
-    ) {
-    }
+    ) {}
 
     /**
      * @throws GitDiffFailed

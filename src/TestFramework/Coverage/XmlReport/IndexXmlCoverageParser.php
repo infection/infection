@@ -51,8 +51,7 @@ class IndexXmlCoverageParser
     public function __construct(
         private readonly bool $isSourceFiltered,
         private readonly FileSystem $fileSystem,
-    ) {
-    }
+    ) {}
 
     /**
      * Parses the given PHPUnit XML coverage index report (index.xml) to collect the information

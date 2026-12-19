@@ -47,8 +47,7 @@ final readonly class AggregateReporter implements Reporter
      */
     public function __construct(
         private array $reporters,
-    ) {
-    }
+    ) {}
 
     public function report(): void
     {

@@ -74,8 +74,7 @@ final readonly class Engine
         private MetricsCalculator $metricsCalculator,
         private PreloadedSourceChecker $preloadedSourceChecker,
         private StaticAnalysisTestFramework $staticAnalysisTestFramework,
-    ) {
-    }
+    ) {}
 
     /**
      * @throws InitialTestsFailed

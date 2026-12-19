@@ -37,6 +37,4 @@ namespace Infection\Tests\Architecture\PHPat\Selector\Support\Fixtures;
 
 use PHPUnit\Framework\TestCase;
 
-final class FixturePHPUnitTestCase extends TestCase
-{
-}
+final class FixturePHPUnitTestCase extends TestCase {}

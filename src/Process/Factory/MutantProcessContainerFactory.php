@@ -57,8 +57,7 @@ class MutantProcessContainerFactory
     public function __construct(
         private readonly float $timeout,
         private readonly ProcessFactory $processFactory,
-    ) {
-    }
+    ) {}
 
     public function create(
         TestFrameworkAdapter $testFrameworkAdapter,

@@ -64,8 +64,7 @@ final readonly class IgnoreMutator implements Mutator
     public function __construct(
         private IgnoreConfig $config,
         private Mutator $mutator,
-    ) {
-    }
+    ) {}
 
     public static function getDefinition(): Definition
     {

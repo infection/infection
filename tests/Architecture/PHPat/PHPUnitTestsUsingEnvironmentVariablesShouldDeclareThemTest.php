@@ -44,8 +44,7 @@ final readonly class PHPUnitTestsUsingEnvironmentVariablesShouldDeclareThemTest
 {
     public function __construct(
         private ReflectionProvider $reflectionProvider,
-    ) {
-    }
+    ) {}
 
     public function testPHPUnitTestsUsingEnvironmentVariablesDeclareThem(): Rule
     {

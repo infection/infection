@@ -47,8 +47,7 @@ final readonly class ClassNamedAny implements SelectorInterface
      */
     public function __construct(
         private array $classNames,
-    ) {
-    }
+    ) {}
 
     public function getName(): string
     {

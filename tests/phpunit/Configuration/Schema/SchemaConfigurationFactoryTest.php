@@ -2817,8 +2817,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
         $validationTarget = new class($decodedJson) {
             public function __construct(
                 public mixed $value,
-            ) {
-            }
+            ) {}
         };
 
         $validator->validate($validationTarget->value, (object) ['$ref' => self::SCHEMA_FILE]);

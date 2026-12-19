@@ -46,8 +46,7 @@ final readonly class MutationGenerationLoggerFactory
         private bool $skipProgressBar,
         private OutputInterface $output,
         private MutationGenerationDiagnosticLogger $diagnosticLogger,
-    ) {
-    }
+    ) {}
 
     public function create(): MutationGenerationLogger
     {

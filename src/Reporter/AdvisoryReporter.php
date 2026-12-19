@@ -44,8 +44,7 @@ final readonly class AdvisoryReporter implements Reporter
 {
     public function __construct(
         private OutputInterface $output,
-    ) {
-    }
+    ) {}
 
     public function report(): void
     {

@@ -53,8 +53,7 @@ final class MutationCollectorVisitor extends NodeVisitorAbstract
 
     public function __construct(
         private readonly NodeMutationGenerator $mutationGenerator,
-    ) {
-    }
+    ) {}
 
     public function beforeTraverse(array $nodes): ?array
     {

@@ -318,8 +318,7 @@ final class IoCodeDetectorVisitor extends NodeVisitorAbstract
         private readonly array $fileSystemClasses,
         private readonly array $ioStaticClasses,
         private readonly array $ioStaticMethods,
-    ) {
-    }
+    ) {}
 
     public static function create(): self
     {

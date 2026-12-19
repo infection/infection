@@ -38,6 +38,4 @@ namespace Infection\Event\Subscriber;
 /**
  * @internal
  */
-interface EventSubscriber
-{
-}
+interface EventSubscriber {}

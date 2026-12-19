@@ -54,8 +54,7 @@ final readonly class StreamWriter implements ReportWriter
 
     public function __construct(
         private OutputInterface $output,
-    ) {
-    }
+    ) {}
 
     /**
      * @param self::STDOUT_STREAM|self::STDERR_STREAM $stream

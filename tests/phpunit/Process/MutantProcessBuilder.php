@@ -51,8 +51,7 @@ final class MutantProcessBuilder
         private string $testFrameworkName,
         private MutantProcessDetectionStatusResolver $detectionStatusResolver,
         private bool $includeErrorOutput,
-    ) {
-    }
+    ) {}
 
     public static function withMinimalTestData(): self
     {

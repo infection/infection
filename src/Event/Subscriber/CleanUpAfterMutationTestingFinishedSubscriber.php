@@ -50,8 +50,7 @@ final readonly class CleanUpAfterMutationTestingFinishedSubscriber implements Mu
     public function __construct(
         private Filesystem $filesystem,
         private string $tmpDir,
-    ) {
-    }
+    ) {}
 
     public function onMutationTestingWasFinished(MutationTestingWasFinished $event): void
     {

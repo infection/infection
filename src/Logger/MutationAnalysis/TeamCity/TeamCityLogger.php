@@ -54,8 +54,7 @@ final readonly class TeamCityLogger implements MutationAnalysisLogger
         private TeamCityLoggerState $state,
         private LoggerInterface $logger,
         private string $configurationDirPathname,
-    ) {
-    }
+    ) {}
 
     public function startAnalysis(int $mutationCount): void
     {

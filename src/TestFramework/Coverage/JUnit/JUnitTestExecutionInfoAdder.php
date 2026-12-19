@@ -56,8 +56,7 @@ class JUnitTestExecutionInfoAdder
     public function __construct(
         private readonly TestFramework $testFramework,
         private readonly TestFileDataProvider $testFileDataProvider,
-    ) {
-    }
+    ) {}
 
     /**
      * @param iterable<Trace> $traces

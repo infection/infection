@@ -53,8 +53,7 @@ final readonly class CombinedTestFramework implements TestFramework
     public function __construct(
         private TestFramework $firstTestFramework,
         private ?TestFramework $followUpTestFramework,
-    ) {
-    }
+    ) {}
 
     public function getName(): string
     {

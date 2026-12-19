@@ -43,8 +43,7 @@ final readonly class SourceClassWithPublicNonReadonlyProperty implements Selecto
 {
     public function __construct(
         private Analyser $analyser,
-    ) {
-    }
+    ) {}
 
     public function getName(): string
     {

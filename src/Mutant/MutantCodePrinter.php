@@ -46,8 +46,7 @@ final readonly class MutantCodePrinter
 {
     public function __construct(
         private PrettyPrinterAbstract $printer,
-    ) {
-    }
+    ) {}
 
     /**
      * @param Node[] $mutatedStatements

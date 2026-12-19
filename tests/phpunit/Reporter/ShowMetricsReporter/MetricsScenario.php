@@ -62,8 +62,7 @@ final class MetricsScenario
         public float $coverageRate,
         public float $coveredCodeMutationScoreIndicator,
         public string $expected,
-    ) {
-    }
+    ) {}
 
     /**
      * @param list<non-empty-string> $mutantIds

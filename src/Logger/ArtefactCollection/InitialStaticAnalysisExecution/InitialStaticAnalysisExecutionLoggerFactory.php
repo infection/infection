@@ -50,8 +50,7 @@ final readonly class InitialStaticAnalysisExecutionLoggerFactory
         private bool $debug,
         private TestFramework $testFramework,
         private OutputInterface $output,
-    ) {
-    }
+    ) {}
 
     public function create(): InitialStaticAnalysisExecutionLogger
     {

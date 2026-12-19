@@ -38,6 +38,4 @@ namespace Infection\Configuration\SourceFilter;
 /**
  * @internal
  */
-final class FakeSourceFilter implements SourceFileFilter
-{
-}
+final class FakeSourceFilter implements SourceFileFilter {}

@@ -49,8 +49,7 @@ final readonly class FileWriter implements ReportWriter
     public function __construct(
         private Filesystem $filesystem,
         private string $filePath,
-    ) {
-    }
+    ) {}
 
     /**
      * @throws IOException

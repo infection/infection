@@ -56,8 +56,7 @@ final readonly class RunCommandHelper
 {
     public function __construct(
         private InputInterface $input,
-    ) {
-    }
+    ) {}
 
     /**
      * @template T of string|null

@@ -182,6 +182,7 @@ return (new Config())
         'phpdoc_separation' => false,
         'heredoc_indentation' => true,
         'self_static_accessor' => true,
+        'single_line_empty_body' => true,
         'single_line_throw' => false,
         'static_lambda' => true,
         'strict_comparison' => true,

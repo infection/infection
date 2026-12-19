@@ -46,8 +46,7 @@ final readonly class SummaryJsonReporter implements LineMutationTestingResultsRe
 {
     public function __construct(
         private MetricsCalculator $metricsCalculator,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array{0: string}

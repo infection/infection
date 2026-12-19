@@ -45,14 +45,10 @@ use Traversable;
 final class DummyFileSystem extends FileSystem
 {
     #[Override]
-    public function copy(string $originFile, string $targetFile, bool $overwriteNewerFiles = false): void
-    {
-    }
+    public function copy(string $originFile, string $targetFile, bool $overwriteNewerFiles = false): void {}
 
     #[Override]
-    public function mkdir($dirs, int $mode = 0777): void
-    {
-    }
+    public function mkdir($dirs, int $mode = 0777): void {}
 
     #[Override]
     public function exists(string|iterable $files): bool
@@ -61,44 +57,28 @@ final class DummyFileSystem extends FileSystem
     }
 
     #[Override]
-    public function touch($files, ?int $time = null, ?int $atime = null): void
-    {
-    }
+    public function touch($files, ?int $time = null, ?int $atime = null): void {}
 
     #[Override]
-    public function remove($files): void
-    {
-    }
+    public function remove($files): void {}
 
     #[Override]
-    public function chmod($files, int $mode, int $umask = 0000, bool $recursive = false): void
-    {
-    }
+    public function chmod($files, int $mode, int $umask = 0000, bool $recursive = false): void {}
 
     #[Override]
-    public function chown($files, $user, bool $recursive = false): void
-    {
-    }
+    public function chown($files, $user, bool $recursive = false): void {}
 
     #[Override]
-    public function chgrp($files, $group, bool $recursive = false): void
-    {
-    }
+    public function chgrp($files, $group, bool $recursive = false): void {}
 
     #[Override]
-    public function rename(string $origin, string $target, bool $overwrite = false): void
-    {
-    }
+    public function rename(string $origin, string $target, bool $overwrite = false): void {}
 
     #[Override]
-    public function symlink(string $originDir, string $targetDir, bool $copyOnWindows = false): void
-    {
-    }
+    public function symlink(string $originDir, string $targetDir, bool $copyOnWindows = false): void {}
 
     #[Override]
-    public function hardlink(string $originFile, $targetFiles): void
-    {
-    }
+    public function hardlink(string $originFile, $targetFiles): void {}
 
     #[Override]
     public function readlink(string $path, bool $canonicalize = false): string
@@ -113,9 +93,7 @@ final class DummyFileSystem extends FileSystem
     }
 
     #[Override]
-    public function mirror(string $originDir, string $targetDir, ?Traversable $iterator = null, array $options = []): void
-    {
-    }
+    public function mirror(string $originDir, string $targetDir, ?Traversable $iterator = null, array $options = []): void {}
 
     #[Override]
     public function isAbsolutePath(string $file): bool
@@ -130,14 +108,10 @@ final class DummyFileSystem extends FileSystem
     }
 
     #[Override]
-    public function dumpFile(string $filename, $content): void
-    {
-    }
+    public function dumpFile(string $filename, $content): void {}
 
     #[Override]
-    public function appendToFile(string $filename, $content, bool $lock = false): void
-    {
-    }
+    public function appendToFile(string $filename, $content, bool $lock = false): void {}
 
     #[Override]
     public function readFile(string $filename): string

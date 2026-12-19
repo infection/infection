@@ -45,8 +45,7 @@ final readonly class CoreClassReflection implements ClassReflection
 {
     private function __construct(
         private ReflectionClass $reflectionClass,
-    ) {
-    }
+    ) {}
 
     /**
      * @param class-string $className

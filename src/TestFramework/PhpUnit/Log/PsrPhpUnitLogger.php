@@ -47,8 +47,7 @@ final readonly class PsrPhpUnitLogger implements PhpUnitLogger
 {
     public function __construct(
         private LoggerInterface $logger,
-    ) {
-    }
+    ) {}
 
     #[Override]
     public function logSkippingInitialTests(): void

@@ -47,8 +47,7 @@ class StrykerDashboardClient
     public function __construct(
         private readonly StrykerCurlClient $client,
         private readonly LoggerInterface $logger,
-    ) {
-    }
+    ) {}
 
     public function sendReport(
         string $repositorySlug,

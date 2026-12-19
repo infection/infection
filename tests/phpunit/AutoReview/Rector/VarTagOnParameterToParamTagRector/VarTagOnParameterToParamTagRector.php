@@ -48,8 +48,7 @@ final class VarTagOnParameterToParamTagRector extends AbstractRector
     public function __construct(
         private readonly PhpDocInfoFactory $phpDocInfoFactory,
         private readonly DocBlockUpdater $docBlockUpdater,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<class-string<Node>>

@@ -46,8 +46,7 @@ final class ConsoleProgressBarLogger extends AbstractMutationAnalysisLogger
 {
     public function __construct(
         private readonly ProgressBar $progressBar,
-    ) {
-    }
+    ) {}
 
     #[Override]
     public function startAnalysis(int $mutationCount): void

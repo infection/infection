@@ -39,6 +39,5 @@ final readonly class ReadonlyClassWithPublicPromotedProperties
 {
     public function __construct(
         public string $value,
-    ) {
-    }
+    ) {}
 }

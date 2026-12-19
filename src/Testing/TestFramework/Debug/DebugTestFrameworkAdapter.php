@@ -54,8 +54,7 @@ final readonly class DebugTestFrameworkAdapter implements MemoryUsageAware, Test
         private string $runtime,
         private string $logFile,
         private DebugCommandLine $commandLine,
-    ) {
-    }
+    ) {}
 
     public function getName(): string
     {

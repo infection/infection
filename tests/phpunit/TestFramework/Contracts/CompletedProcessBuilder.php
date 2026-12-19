@@ -47,8 +47,7 @@ final class CompletedProcessBuilder
         private int $exitCode,
         private string $stdout,
         private string $stderr,
-    ) {
-    }
+    ) {}
 
     public static function withMinimalTestData(): self
     {

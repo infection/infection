@@ -50,8 +50,7 @@ final readonly class MutationGenerationLoggerSubscriber implements MutableFileWa
 {
     public function __construct(
         private MutationGenerationLogger $logger,
-    ) {
-    }
+    ) {}
 
     public function onMutationGenerationWasStarted(MutationGenerationWasStarted $event): void
     {

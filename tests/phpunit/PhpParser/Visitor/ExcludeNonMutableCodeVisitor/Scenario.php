@@ -42,8 +42,7 @@ final class Scenario
         public ?bool $isOnFunctionSignature,
         public ?bool $isInsideFunctionSignature,
         public bool $expected,
-    ) {
-    }
+    ) {}
 
     public function withIsEligible(?bool $isEligible): self
     {

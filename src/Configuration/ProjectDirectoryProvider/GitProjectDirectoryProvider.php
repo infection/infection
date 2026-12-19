@@ -47,8 +47,7 @@ final readonly class GitProjectDirectoryProvider implements ProjectDirectoryProv
     public function __construct(
         private Git $git,
         private LoggerInterface $logger,
-    ) {
-    }
+    ) {}
 
     public function provide(): ?string
     {

@@ -72,8 +72,7 @@ class StaticAnalysisToolExecutableFinder
         private readonly ComposerExecutableFinder $executableFinder,
         private readonly ShellCommandRunner $shellCommandRunner,
         private readonly FileSystem $fileSystem,
-    ) {
-    }
+    ) {}
 
     public function find(string $staticAnalysisTool, string $customPath = ''): string
     {

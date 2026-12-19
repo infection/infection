@@ -45,8 +45,7 @@ final readonly class HtmlFileReporter implements LineMutationTestingResultsRepor
 {
     public function __construct(
         private StrykerHtmlReportBuilder $strykerHtmlReportBuilder,
-    ) {
-    }
+    ) {}
 
     public function getLines(): array
     {

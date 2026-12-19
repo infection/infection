@@ -181,8 +181,7 @@ final class RunCommandTest extends TestCase
         ];
 
         yield 'custom framework initial run failed' => [
-            'failure' => new class('Custom initial run failed.') extends RuntimeException implements InitialTestsFailedContract {
-            },
+            'failure' => new class('Custom initial run failed.') extends RuntimeException implements InitialTestsFailedContract {},
         ];
 
         yield 'minimum MSI not reached' => [

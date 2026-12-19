@@ -68,8 +68,7 @@ final class MutationBuilder
         private array $tests,
         private array $originalFileTokens,
         private string $originalFileContent,
-    ) {
-    }
+    ) {}
 
     public static function from(Mutation $mutation): self
     {

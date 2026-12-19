@@ -70,8 +70,7 @@ final class ConsoleDotLogger extends AbstractMutationAnalysisLogger
         private readonly OutputInterface $output,
         private readonly int $maxDotsPerRow,
         private readonly Terminal $terminal,
-    ) {
-    }
+    ) {}
 
     #[Override]
     public function startAnalysis(int $mutationCount): void

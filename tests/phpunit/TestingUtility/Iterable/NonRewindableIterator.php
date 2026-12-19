@@ -57,8 +57,7 @@ final readonly class NonRewindableIterator implements Iterator
      */
     public function __construct(
         private Iterator $iterator,
-    ) {
-    }
+    ) {}
 
     public function rewind(): void
     {

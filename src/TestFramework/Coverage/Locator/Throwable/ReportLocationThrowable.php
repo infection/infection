@@ -40,6 +40,4 @@ use Throwable;
 /**
  * @internal
  */
-interface ReportLocationThrowable extends Throwable
-{
-}
+interface ReportLocationThrowable extends Throwable {}

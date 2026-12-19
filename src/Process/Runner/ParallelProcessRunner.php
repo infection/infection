@@ -77,8 +77,7 @@ class ParallelProcessRunner implements ProcessRunner
         private readonly int $poll = self::POLL_WAIT_IN_MS,
         private readonly DuoClock $clock = new DuoClock(),
         private readonly ProcessQueue $queue = new ProcessQueue(),
-    ) {
-    }
+    ) {}
 
     public function stop(): void
     {

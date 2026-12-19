@@ -60,8 +60,7 @@ final readonly class TestFrameworkConfigPathProvider
         private ConsoleHelper $consoleHelper,
         private QuestionHelper $questionHelper,
         private FileSystem $fileSystem,
-    ) {
-    }
+    ) {}
 
     /**
      * @param string[] $dirsInCurrentDir

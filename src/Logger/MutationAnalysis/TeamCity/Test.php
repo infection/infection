@@ -55,8 +55,7 @@ final readonly class Test
         public string $locationHint,
         public string $nodeId,
         public string $parentNodeId,
-    ) {
-    }
+    ) {}
 
     public static function create(
         Mutation $mutation,

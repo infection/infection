@@ -47,6 +47,5 @@ final readonly class Source
     public function __construct(
         public array $directories = [],
         public array $excludes = [],
-    ) {
-    }
+    ) {}
 }

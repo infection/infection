@@ -48,8 +48,7 @@ final readonly class DirectTimeFunctionCallableRule implements Rule
 {
     public function __construct(
         private DirectTimeFunctionRule $directTimeFunctionRule,
-    ) {
-    }
+    ) {}
 
     #[Override]
     public function getNodeType(): string

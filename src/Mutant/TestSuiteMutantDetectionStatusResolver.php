@@ -49,8 +49,7 @@ final readonly class TestSuiteMutantDetectionStatusResolver implements MutantPro
         private MutantProcessDetectionStatusResolver $resolver,
         private Mutant $mutant,
         private ?float $timeout,
-    ) {
-    }
+    ) {}
 
     #[Override]
     public function resolve(

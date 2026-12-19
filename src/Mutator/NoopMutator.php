@@ -52,8 +52,7 @@ final readonly class NoopMutator implements Mutator
      */
     public function __construct(
         private Mutator $mutator,
-    ) {
-    }
+    ) {}
 
     public static function getDefinition(): Definition
     {

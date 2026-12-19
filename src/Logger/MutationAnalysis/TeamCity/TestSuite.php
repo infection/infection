@@ -51,8 +51,7 @@ final readonly class TestSuite
         public string $sourceFilePath,
         public string $name,
         public string $nodeId,
-    ) {
-    }
+    ) {}
 
     public static function create(
         string $sourceFilePath,

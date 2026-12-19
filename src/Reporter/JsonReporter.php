@@ -51,8 +51,7 @@ final readonly class JsonReporter implements LineMutationTestingResultsReporter
         private MetricsCalculator $metricsCalculator,
         private ResultsCollector $resultsCollector,
         private bool $onlyCoveredMode,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array{0: string}

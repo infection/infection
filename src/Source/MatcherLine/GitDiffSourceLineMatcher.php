@@ -62,8 +62,7 @@ final class GitDiffSourceLineMatcher implements SourceLineMatcher
         private readonly string $gitDiffFilter,
         private readonly array $sourceDirectories,
         private readonly string $workingDirectory,
-    ) {
-    }
+    ) {}
 
     /**
      * @throws GitDiffFailed

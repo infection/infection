@@ -54,8 +54,7 @@ final readonly class FileLocationReporter implements Reporter
         private Reporter $decoratedReporter,
         private OutputInterface $output,
         private ?int $numberOfShownMutations,
-    ) {
-    }
+    ) {}
 
     public function report(): void
     {

@@ -50,8 +50,7 @@ final readonly class ConsoleNoProgressLogger implements InitialStaticAnalysisExe
     public function __construct(
         private TestFramework $testFramework,
         private OutputInterface $output,
-    ) {
-    }
+    ) {}
 
     public function start(): void
     {

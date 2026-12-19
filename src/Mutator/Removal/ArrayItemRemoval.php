@@ -59,8 +59,7 @@ final readonly class ArrayItemRemoval implements ConfigurableMutator
 
     public function __construct(
         private ArrayItemRemovalConfig $config,
-    ) {
-    }
+    ) {}
 
     public static function getDefinition(): Definition
     {

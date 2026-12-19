@@ -59,8 +59,7 @@ abstract readonly class BaseTextFileReporter implements LineMutationTestingResul
         private bool $debugVerbosity,
         private bool $onlyCoveredMode,
         private bool $debugMode,
-    ) {
-    }
+    ) {}
 
     public function getLines(): array
     {

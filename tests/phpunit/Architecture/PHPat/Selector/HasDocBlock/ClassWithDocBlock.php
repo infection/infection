@@ -38,6 +38,4 @@ namespace Infection\Tests\Architecture\PHPat\Selector\HasDocBlock;
 /**
  * PHPDoc block.
  */
-final class ClassWithDocBlock
-{
-}
+final class ClassWithDocBlock {}

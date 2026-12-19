@@ -50,7 +50,5 @@ class ConcreteClass
         }
     }
 
-    public function abstractMethod(mixed $param): void
-    {
-    }
+    public function abstractMethod(mixed $param): void {}
 }

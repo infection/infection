@@ -55,8 +55,7 @@ final class MutantBuilder
         private Deferred|string $mutatedCode,
         private Deferred|string $diff,
         private string $prettyPrintedOriginalCode,
-    ) {
-    }
+    ) {}
 
     public static function from(Mutant $mutant): self
     {

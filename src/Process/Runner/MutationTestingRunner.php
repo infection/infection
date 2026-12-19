@@ -74,8 +74,7 @@ class MutationTestingRunner
         private readonly float $timeout,
         private readonly array $ignoreSourceCodeMutatorsMap,
         private readonly array $mutantIds = [],
-    ) {
-    }
+    ) {}
 
     /**
      * @param iterable<Mutation> $mutations

@@ -51,8 +51,7 @@ final class FileStore
 
     public function __construct(
         private readonly FileSystem $fileSystem,
-    ) {
-    }
+    ) {}
 
     /**
      * @throws IOException

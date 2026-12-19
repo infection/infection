@@ -51,8 +51,7 @@ final readonly class SourceFilter
     public function __construct(
         public ?SourceFileFilter $fileFilter,
         public array $symbolSelectors,
-    ) {
-    }
+    ) {}
 
     public function filtersFiles(): bool
     {

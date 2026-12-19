@@ -49,8 +49,7 @@ final readonly class EventArchitecture
     public function __construct(
         private string $projectRoot,
         private string $eventDirectory,
-    ) {
-    }
+    ) {}
 
     public static function createDefault(): self
     {

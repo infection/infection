@@ -47,8 +47,7 @@ final readonly class DummyShellCommandRunner implements ShellCommandRunner
     public function __construct(
         public string $executeResult,
         public string $workingDirectory,
-    ) {
-    }
+    ) {}
 
     public function mustRun(
         array $command,

@@ -57,8 +57,7 @@ final readonly class CpuCoresCountProvider
     public function __construct(
         private CpuCoreCounter $cpuCoreCounter,
         private LoggerInterface $logger,
-    ) {
-    }
+    ) {}
 
     /**
      * Uses a share of the available cores to leave some CPU cores for other things.

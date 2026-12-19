@@ -56,8 +56,7 @@ final readonly class DebugFileReporter implements LineMutationTestingResultsRepo
         private MetricsCalculator $metricsCalculator,
         private ResultsCollector $resultsCollector,
         private bool $onlyCoveredMode,
-    ) {
-    }
+    ) {}
 
     public function getLines(): array
     {

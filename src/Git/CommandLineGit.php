@@ -65,8 +65,7 @@ final readonly class CommandLineGit implements Git
     public function __construct(
         private ShellCommandRunner $shellCommandRunner,
         private LoggerInterface $logger = new NullLogger(),
-    ) {
-    }
+    ) {}
 
     public function getDefaultBase(): string
     {

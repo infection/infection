@@ -50,8 +50,7 @@ final class SkipIgnoredNodesVisitor extends NodeVisitorAbstract
      */
     public function __construct(
         private readonly array $nodeIgnorers,
-    ) {
-    }
+    ) {}
 
     public function enterNode(Node $node): ?int
     {

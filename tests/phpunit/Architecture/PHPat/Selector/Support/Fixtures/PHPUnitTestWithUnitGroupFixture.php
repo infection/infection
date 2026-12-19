@@ -39,6 +39,4 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 #[Group('unit')]
-final class PHPUnitTestWithUnitGroupFixture extends TestCase
-{
-}
+final class PHPUnitTestWithUnitGroupFixture extends TestCase {}
