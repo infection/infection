@@ -36,7 +36,6 @@ declare(strict_types=1);
 namespace Infection\Process\Runner;
 
 use Infection\AbstractTestFramework\InvalidVersion;
-use Infection\Process\SymfonyProcessShellCommandRunner;
 use Infection\TestFramework\Common\Throwable\InitialTestsFailed;
 use Infection\TestFramework\Contracts\InitialRunResults;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
@@ -67,14 +66,11 @@ readonly class InitialStaticAnalysisRunner
      */
     public function run(TestFramework $testFramework, array $command): InitialRunResults
     {
-        $commandLine = SymfonyProcessShellCommandRunner::formatCommandLine($command);
-
         $testFrameworkName = $testFramework->getName();
 
         $this->testFrameworkLogger->initialRunStarted(
             $testFrameworkName,
             $this->getVersion($testFramework),
-            $commandLine,
         );
 
         $process = $this->shellCommandRunner->run(
@@ -83,7 +79,11 @@ readonly class InitialStaticAnalysisRunner
             timeout: null,
         );
 
-        $this->testFrameworkLogger->initialRunFinished($testFrameworkName, $process->stdout);
+        $this->testFrameworkLogger->initialRunFinished(
+            $testFrameworkName,
+            $process->command,
+            $process->stdout,
+        );
 
         if (!$process->isSuccessful()) {
             throw InitialTestsFailed::fromCompletedProcess(
