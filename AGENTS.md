@@ -397,7 +397,7 @@ lazily loads its per-file XML; test-location extraction defers again behind `lat
 coverage XPath queries need the `p:` namespace prefix and go through `SafeDOMXPath`
 (`src/TestFramework/XML/`), which converts libxml false-returns into `InvalidXml`. Format
 tolerance is ordered fallback ladders with version comments (PHPUnit <6 percentage strings,
-trait vs class methods, four junit XPath shapes for PHPUnit/Codeception/PhpSpec/Behat) - the
+trait vs class methods, five junit XPath shapes for PHPUnit/Codeception/PhpSpec/Behat) - the
 comments citing versions are what keep the next cleanup from deleting a live branch.
 JUnit enrichment rebuilds `TestLocation`s in place
 via the by-ref accessor. Function-signature mutations resolve tests by method line-range, not
