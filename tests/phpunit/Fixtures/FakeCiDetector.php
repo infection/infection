@@ -8,22 +8,23 @@ use Infection\Tests\UnsupportedMethod;
 use OndraM\CiDetector\Ci\CiInterface;
 use OndraM\CiDetector\CiDetector;
 use OndraM\CiDetector\Env;
+use Override;
 
 final class FakeCiDetector extends CiDetector
 {
-    #[\Override]
+    #[Override]
     public static function fromEnvironment(Env $environment): CiDetector
     {
         throw UnsupportedMethod::method(self::class, __FUNCTION__);
     }
 
-    #[\Override]
+    #[Override]
     public function isCiDetected(): bool
     {
         throw UnsupportedMethod::method(self::class, __FUNCTION__);
     }
 
-    #[\Override]
+    #[Override]
     public function detect(): CiInterface
     {
         throw UnsupportedMethod::method(self::class, __FUNCTION__);

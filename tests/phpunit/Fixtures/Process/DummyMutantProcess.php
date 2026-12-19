@@ -7,6 +7,7 @@ namespace Infection\Tests\Fixtures\Process;
 use Infection\Mutant\Mutant;
 use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
 use Infection\Process\MutantProcess;
+use Override;
 use PHPUnit\Framework\Assert;
 use Symfony\Component\Process\Process;
 
@@ -27,13 +28,13 @@ final class DummyMutantProcess extends MutantProcess
         );
     }
 
-    #[\Override]
+    #[Override]
     public function getProcess(): Process
     {
         return $this->process;
     }
 
-    #[\Override]
+    #[Override]
     public function markAsTimedOut(): void
     {
         if (!$this->expectTimeOut) {
