@@ -47,8 +47,9 @@ final readonly class MutatedNode
     /**
      * @param int|Node|Node[] $value
      */
-    private function __construct(private int|Node|array $value)
-    {
+    private function __construct(
+        private int|Node|array $value,
+    ) {
         if (is_array($value)) {
             Assert::allIsInstanceOf($value, Node::class);
         }
