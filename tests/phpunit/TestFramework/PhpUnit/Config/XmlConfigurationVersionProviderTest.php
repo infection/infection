@@ -55,6 +55,24 @@ final class XmlConfigurationVersionProviderTest extends TestCase
 
     public static function configurationsProvider(): iterable
     {
+        // TODO: Read the schema version regardless of its prefix.
+        yield 'alternate prefix for the XML Schema instance namespace' => [
+            SafeDOMXPath::fromString(<<<'XML'
+                <phpunit xmlns:schema="http://www.w3.org/2001/XMLSchema-instance"
+                         schema:noNamespaceSchemaLocation="https://schema.phpunit.de/9.3/phpunit.xsd"/>
+                XML),
+            false,
+        ];
+
+        // TODO: Ignore xsi bound to a different namespace.
+        yield 'xsi prefix for an unrelated namespace' => [
+            SafeDOMXPath::fromString(<<<'XML'
+                <phpunit xmlns:xsi="urn:example"
+                         xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/9.3/phpunit.xsd"/>
+                XML),
+            true,
+        ];
+
         yield from take(self::legacyConfigurationsProvider())
             ->map(static function (string $xml): iterable {
                 yield $xml => [
