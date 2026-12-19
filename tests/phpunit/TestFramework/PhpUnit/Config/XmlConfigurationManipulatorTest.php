@@ -334,6 +334,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
                 XML,
         ];
 
+        // TODO: Skip printerFile once removeExistingPrinters removes it.
         yield 'PHPUnit 9 printer' => [
             <<<'XML'
                 <phpunit printerClass="Printer" printerFile="tests/Printer.php"/>
@@ -1402,41 +1403,55 @@ final class XmlConfigurationManipulatorTest extends TestCase
         ];
     }
 
-    public function test_it_removes_existing_printers(): void
+    #[DataProvider('existingPrintersProvider')]
+    public function test_it_removes_existing_printers(string $inputXml, string $expectedXml): void
     {
-        $this->assertItChangesXML(<<<'XML'
-            <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit
-                backupGlobals="false"
-                backupStaticAttributes="false"
-                bootstrap="app/autoload2.php"
-                convertErrorsToExceptions="true"
-                convertNoticesToExceptions="true"
-                convertWarningsToExceptions="true"
-                printerClass="Fake\Printer\Class"
-                processIsolation="false"
-                stopOnFailure="false"
-                syntaxCheck="false"
-            >
-            </phpunit>
-            XML,
+        $this->assertItChangesXML(
+            $inputXml,
             $this->configManipulator->removeExistingPrinters(...),
-            <<<'XML'
-                <?xml version="1.0" encoding="UTF-8"?>
-                <phpunit
-                    backupGlobals="false"
-                    backupStaticAttributes="false"
-                    bootstrap="app/autoload2.php"
-                    convertErrorsToExceptions="true"
-                    convertNoticesToExceptions="true"
-                    convertWarningsToExceptions="true"
-                    processIsolation="false"
-                    stopOnFailure="false"
-                    syntaxCheck="false"
-                >
-                </phpunit>
-                XML,
+            $expectedXml,
         );
+    }
+
+    public static function existingPrintersProvider(): iterable
+    {
+        // TODO: Remove printerFile along with printerClass.
+        yield 'PHPUnit 9 custom printer' => [
+            <<<'XML'
+                <phpunit bootstrap="autoload.php" printerClass="Printer" printerFile="tests/Printer.php"/>
+                XML,
+            <<<'XML'
+                <phpunit bootstrap="autoload.php" printerFile="tests/Printer.php"/>
+                XML,
+        ];
+
+        $testDoxWithPrinterFile = <<<'XML'
+            <phpunit testdox="true" printerFile="tests/Printer.php"/>
+            XML;
+
+        // TODO: TestDox can still load printerFile.
+        yield 'PHPUnit 9 TestDox with a printer file' => [$testDoxWithPrinterFile, $testDoxWithPrinterFile];
+
+        $testDoxWithExtension = <<<'XML'
+            <phpunit testdox="true" testdoxSummary="true">
+                <extensions>
+                    <bootstrap class="CustomPrinterExtension"/>
+                </extensions>
+            </phpunit>
+            XML;
+
+        // TODO: Remove testdox and testdoxSummary without touching extensions.
+        yield 'TestDox with a summary and a printer extension' => [$testDoxWithExtension, $testDoxWithExtension];
+
+        $logging = <<<'XML'
+            <phpunit>
+                <logging>
+                    <testdoxText outputFile="testdox.txt"/>
+                </logging>
+            </phpunit>
+            XML;
+
+        yield 'TestDox log files are left for removeExistingLoggers' => [$logging, $logging];
     }
 
     #[DataProvider('rootValidationVersionProvider')]
