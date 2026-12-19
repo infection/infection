@@ -2701,36 +2701,6 @@ message = 'Potentially unhandled exception `Infection\TestFramework\XML\InvalidX
 count = 1
 
 [[issues]]
-file = "src/TestFramework/PhpUnit/Config/Path/PathReplacer.php"
-code = "invalid-property-write"
-message = 'Cannot initialize readonly property `DOMNameSpaceNode::$nodeValue` from within `Infection\TestFramework\PhpUnit\Config\Path\PathReplacer`.'
-count = 1
-
-[[issues]]
-file = "src/TestFramework/PhpUnit/Config/XmlConfigurationManipulator.php"
-code = "falsable-return-statement"
-message = '''Function `Infection\TestFramework\PhpUnit\Config\XmlConfigurationManipulator::createNode` is declared to return `DOMElement` but possibly returns 'false' (inferred as `DOMElement|false`).'''
-count = 1
-
-[[issues]]
-file = "src/TestFramework/PhpUnit/Config/XmlConfigurationManipulator.php"
-code = "invalid-method-access"
-message = "Attempting to call method `appendChild()` on type `DOMElement|false`, which can be `false`."
-count = 2
-
-[[issues]]
-file = "src/TestFramework/PhpUnit/Config/XmlConfigurationManipulator.php"
-code = "invalid-return-statement"
-message = 'Invalid return type for function `Infection\TestFramework\PhpUnit\Config\XmlConfigurationManipulator::createNode`: expected `DOMElement`, but found `DOMElement|false`.'
-count = 1
-
-[[issues]]
-file = "src/TestFramework/PhpUnit/Config/XmlConfigurationManipulator.php"
-code = "possibly-false-argument"
-message = "Argument #1 of method `DOMNode::appendChild` is possibly `false`, but parameter type `DOMNode` does not accept it."
-count = 4
-
-[[issues]]
 file = "src/TestFramework/PhpUnit/Config/XmlConfigurationVersionProvider.php"
 code = "invalid-return-statement"
 message = 'Invalid return type for function `Infection\TestFramework\PhpUnit\Config\XmlConfigurationVersionProvider::provide`: expected `string`, but found `null|string`.'
