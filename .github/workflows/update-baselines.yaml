@@ -8,7 +8,7 @@ name: Update baselines
 # A push with GITHUB_TOKEN does not start the PR checks: close and reopen the PR to run them.
 
 on:
-  issue_comment: # zizmor: ignore[dangerous-triggers] Only collaborators can trigger it, only for same-repo branches, and the PR code runs without write credentials.
+  issue_comment: # zizmor: ignore[dangerous-triggers] Only collaborators can trigger it, the PR code runs without write credentials, and the push only reaches the PR head repository.
     types: [created]
   workflow_dispatch:
     inputs:
@@ -16,9 +16,6 @@ on:
         description: 'Pull request number'
         required: true
         type: number
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.issue.number || inputs.pr }}
 
 permissions: {}
 
@@ -60,7 +57,6 @@ jobs:
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.3'
-          tools: composer
           coverage: none
 
       - name: Install dependencies
@@ -103,8 +99,11 @@ jobs:
           path: devTools
 
       - name: Commit and push
-        uses: EndBug/add-and-commit@cc9c08ba6c8df3b93a8f2db63e89b98368ae2ae8 # v11.1.1
-        with:
-          add: devTools/phpstan-baseline.neon devTools/mago-baseline.toml
-          message: Update static analysis baselines
-          push: https://github.com/${{ needs.regenerate.outputs.repo }}.git HEAD:refs/heads/${{ needs.regenerate.outputs.branch }}
+        env:
+          REPO: ${{ needs.regenerate.outputs.repo }}
+          BRANCH: ${{ needs.regenerate.outputs.branch }}
+        run: |
+          git add devTools/phpstan-baseline.neon devTools/mago-baseline.toml
+          git diff --cached --quiet && exit 0
+          git -c user.name="$GITHUB_ACTOR" -c user.email="$GITHUB_ACTOR@users.noreply.github.com" commit --message 'Update static analysis baselines'
+          git push "https://github.com/$REPO.git" "HEAD:refs/heads/$BRANCH"
