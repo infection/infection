@@ -39,6 +39,7 @@ use Infection\Config\ConsoleHelper;
 use Infection\Config\ValueProvider\TimeoutProvider;
 use Infection\Configuration\ConfigurationFactory;
 use Infection\Console\IO;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -58,6 +59,7 @@ final class TimeoutProviderTest extends BaseProviderTestCase
 
     private TimeoutProvider $provider;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->logger = new TestLogger();

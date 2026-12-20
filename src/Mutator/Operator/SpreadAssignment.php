@@ -40,6 +40,7 @@ use Infection\Mutator\Definition;
 use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorCategory;
+use Override;
 use PhpParser\Node;
 use Webmozart\Assert\Assert;
 
@@ -52,6 +53,7 @@ final class SpreadAssignment implements Mutator
 {
     use GetMutatorName;
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -82,6 +84,7 @@ final class SpreadAssignment implements Mutator
      *
      * @return iterable<Node\Expr>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         Assert::allNotNull($node->items);
@@ -89,6 +92,7 @@ final class SpreadAssignment implements Mutator
         yield $node->items[0]->value;
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         if (!$node instanceof Node\Expr\Array_) {

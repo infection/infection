@@ -35,6 +35,8 @@ declare(strict_types=1);
 
 namespace Infection\TestFramework\Coverage\Locator;
 
+use Override;
+
 /**
  * @internal
  */
@@ -46,11 +48,13 @@ final readonly class FixedLocator implements ReportLocator
     ) {
     }
 
+    #[Override]
     public function locate(): string
     {
         return $this->location;
     }
 
+    #[Override]
     public function getDefaultLocation(): string
     {
         return $this->defaultLocation ?? $this->location;

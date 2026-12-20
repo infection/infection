@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\PhpParser\Visitor;
 
 use Infection\Source\MatcherLine\SourceLineMatcher;
+use Override;
 use PhpParser\Node;
 use PhpParser\NodeVisitorAbstract;
 
@@ -50,6 +51,7 @@ final class ExcludeUnchangedLinesVisitor extends NodeVisitorAbstract
     ) {
     }
 
+    #[Override]
     public function enterNode(Node $node): null
     {
         if (LabelNodesAsEligibleVisitor::isEligible($node)) {

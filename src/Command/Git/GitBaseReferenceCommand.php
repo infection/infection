@@ -38,6 +38,7 @@ namespace Infection\Command\Git;
 use Infection\Command\BaseCommand;
 use Infection\Command\Git\Option\BaseOption;
 use Infection\Console\IO;
+use Override;
 use function sprintf;
 
 /**
@@ -50,6 +51,7 @@ final class GitBaseReferenceCommand extends BaseCommand
         parent::__construct('git:base-reference');
     }
 
+    #[Override]
     protected function configure(): void
     {
         $this->setDescription(
@@ -59,6 +61,7 @@ final class GitBaseReferenceCommand extends BaseCommand
         BaseOption::addOption($this);
     }
 
+    #[Override]
     protected function executeCommand(IO $io): bool
     {
         $logger = LoggerFactory::create($io->getOutput());

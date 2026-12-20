@@ -44,6 +44,7 @@ use Infection\TestFramework\Common\VersionParser;
 use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
 use Infection\TestFramework\Mago\Process\MagoMutantProcessFactory;
+use Override;
 use RuntimeException;
 use Safe\Exceptions\PcreException;
 use function sprintf;
@@ -74,6 +75,7 @@ final class MagoAdapter implements StaticAnalysisToolAdapter
     ) {
     }
 
+    #[Override]
     public function getName(): string
     {
         return 'Mago';
@@ -82,10 +84,11 @@ final class MagoAdapter implements StaticAnalysisToolAdapter
     /**
      * @return string[]
      */
+    #[Override]
     public function getInitialRunCommandLine(): array
     {
         $options = array_merge([
-            "--config=$this->staticAnalysisConfigPath",
+            "--config={$this->staticAnalysisConfigPath}",
             'analyze',
         ], $this->staticAnalysisToolOptions);
 
@@ -96,6 +99,7 @@ final class MagoAdapter implements StaticAnalysisToolAdapter
         );
     }
 
+    #[Override]
     public function createMutantProcessFactory(): LazyMutantProcessFactory
     {
         return new MagoMutantProcessFactory(
@@ -111,6 +115,7 @@ final class MagoAdapter implements StaticAnalysisToolAdapter
     /**
      * @throws PcreException|ProcessTimedOutException|RuntimeException|ProcessSignaledException|ProcessFailedException
      */
+    #[Override]
     public function getVersion(): string
     {
         return $this->version ??= $this->retrieveVersion();
@@ -119,6 +124,7 @@ final class MagoAdapter implements StaticAnalysisToolAdapter
     /**
      * @throws RuntimeException|PcreException
      */
+    #[Override]
     public function assertMinimumVersionSatisfied(): void
     {
         $version = $this->getVersion();

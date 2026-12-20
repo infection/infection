@@ -38,6 +38,7 @@ namespace Infection\Mutator\Number;
 use Infection\Mutator\Definition;
 use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\MutatorCategory;
+use Override;
 use PhpParser\Node;
 
 /**
@@ -49,6 +50,7 @@ final class OneZeroFloat extends AbstractNumberMutator
 {
     use GetMutatorName;
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -69,6 +71,7 @@ final class OneZeroFloat extends AbstractNumberMutator
      *
      * @return iterable<Node\Scalar\DNumber>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         if ($node->value === 0.0) {
@@ -80,6 +83,7 @@ final class OneZeroFloat extends AbstractNumberMutator
         yield new Node\Scalar\DNumber(0.0);
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         return

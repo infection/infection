@@ -42,6 +42,7 @@ use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolve
 use Infection\TestFramework\Contracts\ShellCommandRunner;
 use Infection\TestFramework\Mago\Adapter\MagoAdapter;
 use Infection\TestFramework\Mago\Process\MagoMutantProcessFactory;
+use Override;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -60,6 +61,7 @@ final class MagoAdapterTest extends TestCase
 
     private ShellCommandRunner $shellCommandRunner;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->commandLineBuilder = $this->createMock(CommandLineBuilder::class);

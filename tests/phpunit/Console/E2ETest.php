@@ -51,6 +51,7 @@ use Infection\Framework\OperatingSystem;
 use Infection\Framework\Str;
 use Infection\Testing\SingletonContainer;
 use function is_readable;
+use Override;
 use const PHP_OS;
 use const PHP_SAPI;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -96,6 +97,7 @@ final class E2ETest extends TestCase
 
     private static int $countFailingComposerInstall = 0;
 
+    #[Override]
     protected function setUp(): void
     {
         if (PHP_SAPI === 'phpdbg') {
@@ -119,6 +121,7 @@ final class E2ETest extends TestCase
         $this->cwd = getcwd();
     }
 
+    #[Override]
     protected function tearDown(): void
     {
         if ($this->previousLoader instanceof ClassLoader) {
@@ -385,7 +388,7 @@ final class E2ETest extends TestCase
             <<<EOF
                 Unexpected exit code. Command output was:
                 ---
-                $outputText
+                {$outputText}
                 --- end of output
 
                 EOF,

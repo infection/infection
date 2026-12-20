@@ -57,6 +57,7 @@ use Infection\Tests\Architecture\PHPat\Selector\Support\Analyser\DetectConcreteC
 use Infection\Tests\Architecture\PHPat\Selector\Support\Analyser\DetectConcreteClassMeaningfulImplementationVisitor\Fixture\UnexpectedCallWithDifferentException;
 use Infection\Tests\Architecture\PHPat\Selector\Support\Analyser\DetectConcreteClassMeaningfulImplementationVisitor\Fixture\UnexpectedCallWithDifferentMessage;
 use Infection\Tests\TestFramework\Tracing\Trace\FakeTrace;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -65,6 +66,7 @@ final class DetectConcreteClassMeaningfulImplementationVisitorTest extends Selec
 {
     private Analyser $analyser;
 
+    #[Override]
     protected function setUp(): void
     {
         $container = SingletonContainer::getContainer();

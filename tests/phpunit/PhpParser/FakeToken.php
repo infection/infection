@@ -41,6 +41,7 @@ use PhpParser\Token;
 
 final class FakeToken extends Token
 {
+    #[Override]
     public function __toString(): string
     {
         throw UnsupportedMethod::method(self::class, __FUNCTION__);
@@ -56,6 +57,7 @@ final class FakeToken extends Token
         );
     }
 
+    #[Override]
     public function getTokenName(): ?string
     {
         throw UnsupportedMethod::method(self::class, __FUNCTION__);
@@ -64,16 +66,19 @@ final class FakeToken extends Token
     /**
      * @param int|string|(int|string)[] $kind
      */
+    #[Override]
     public function is($kind): bool
     {
         throw UnsupportedMethod::method(self::class, __FUNCTION__);
     }
 
+    #[Override]
     public function isIgnorable(): bool
     {
         throw UnsupportedMethod::method(self::class, __FUNCTION__);
     }
 
+    #[Override]
     public static function tokenize(string $code, int $flags = 0): array
     {
         throw UnsupportedMethod::method(self::class, __FUNCTION__);

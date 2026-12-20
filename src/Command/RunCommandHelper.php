@@ -45,6 +45,7 @@ use Infection\Container\Container;
 use function is_numeric;
 use function is_string;
 use function sprintf;
+use function str_replace;
 use Symfony\Component\Console\Input\InputInterface;
 use function trim;
 use Webmozart\Assert\Assert;
@@ -120,8 +121,7 @@ final readonly class RunCommandHelper
             $useGitHubLogger,
             'false',
             sprintf(
-                'Cannot pass "%s" to "--%s": only "true", "false" or no argument is supported',
-                $useGitHubLogger,
+                'Cannot pass %%s to "--%s": only "true", "false" or no argument is supported',
                 RunCommand::OPTION_LOGGER_GITHUB,
             ),
         );
@@ -140,7 +140,7 @@ final readonly class RunCommandHelper
             return null;
         }
 
-        $error = sprintf('The value of option `--dots-per-row` must be a positive integer or string "max". "%s" provided.', $dotsPerRow);
+        $error = sprintf('The value of option `--dots-per-row` must be a positive integer or string "max". "%s" provided.', str_replace('%', '%%', (string) $dotsPerRow));
 
         if (is_string($dotsPerRow) && ctype_digit($dotsPerRow)) {
             $value = (int) $dotsPerRow;
@@ -170,7 +170,7 @@ final readonly class RunCommandHelper
         }
 
         // user passed `--show-mutations=max` option
-        Assert::same($shownMutations, 'max', sprintf('The value of option `--show-mutations` must be of type integer or string "max". String "%s" provided.', $shownMutations));
+        Assert::same($shownMutations, 'max', 'The value of option `--show-mutations` must be of type integer or string "max". String %s provided.');
 
         return null; // unlimited mutations
     }
@@ -197,6 +197,12 @@ final readonly class RunCommandHelper
         /** @var string|null $maxTimeoutsInput */
         $maxTimeoutsInput = $this->input->getOption(RunCommand::OPTION_MAX_TIMEOUTS);
 
-        return $maxTimeoutsInput !== null ? (int) $maxTimeoutsInput : null;
+        if ($maxTimeoutsInput === null) {
+            return null;
+        }
+
+        Assert::digits($maxTimeoutsInput, 'The value of option `--max-timeouts` must be a non-negative integer. %s provided.');
+
+        return (int) $maxTimeoutsInput;
     }
 }

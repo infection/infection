@@ -121,5 +121,59 @@ final class EnvironmentVariableBasedProjectDirectoryProviderTest extends TestCas
                 'Expected the path "/non-readable/path" to point to a readable directory.',
             ),
         ];
+
+        yield 'relative path with a percent sign (sprintf message corruption)' => [
+            'directory' => '80%',
+            'absolute' => false,
+            'readableDirectory' => true,
+            'expected' => new InvalidArgumentException(
+                'Expected the path "80%" to be an absolute path.',
+            ),
+        ];
+
+        yield 'relative path with a conversion specification (sprintf message corruption)' => [
+            'directory' => '80%s',
+            'absolute' => false,
+            'readableDirectory' => true,
+            'expected' => new InvalidArgumentException(
+                'Expected the path "80%s" to be an absolute path.',
+            ),
+        ];
+
+        yield 'relative path with an escaped percent sign (sprintf message corruption)' => [
+            'directory' => '80%%',
+            'absolute' => false,
+            'readableDirectory' => true,
+            'expected' => new InvalidArgumentException(
+                'Expected the path "80%%" to be an absolute path.',
+            ),
+        ];
+
+        yield 'absolute path that is not a readable directory with a percent sign (sprintf message corruption)' => [
+            'directory' => '/path/to/80%',
+            'absolute' => true,
+            'readableDirectory' => false,
+            'expected' => new InvalidArgumentException(
+                'Expected the path "/path/to/80%" to point to a readable directory.',
+            ),
+        ];
+
+        yield 'absolute path that is not a readable directory with a conversion specification (sprintf message corruption)' => [
+            'directory' => '/path/to/80%s',
+            'absolute' => true,
+            'readableDirectory' => false,
+            'expected' => new InvalidArgumentException(
+                'Expected the path "/path/to/80%s" to point to a readable directory.',
+            ),
+        ];
+
+        yield 'absolute path that is not a readable directory with an escaped percent sign (sprintf message corruption)' => [
+            'directory' => '/path/to/80%%',
+            'absolute' => true,
+            'readableDirectory' => false,
+            'expected' => new InvalidArgumentException(
+                'Expected the path "/path/to/80%%" to point to a readable directory.',
+            ),
+        ];
     }
 }

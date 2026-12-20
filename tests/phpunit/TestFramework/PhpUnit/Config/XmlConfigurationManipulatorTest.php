@@ -50,6 +50,7 @@ use InvalidArgumentException;
 use function libxml_clear_errors;
 use function libxml_get_errors;
 use function libxml_use_internal_errors;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -69,6 +70,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
     private XmlConfigurationManipulator $configManipulator;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->configManipulator = new XmlConfigurationManipulator(
@@ -995,7 +997,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
         $xPath = $this->createXPath(<<<XML
             <?xml version="1.0" encoding="UTF-8"?>
             <phpunit
-                xsi:noNamespaceSchemaLocation="$xsdSchema"
+                xsi:noNamespaceSchemaLocation="{$xsdSchema}"
                 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                 foo="bar"
             >
@@ -1057,7 +1059,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
         $xPath = $this->createXPath(<<<XML
             <?xml version="1.0" encoding="UTF-8"?>
             <phpunit
-                xsi:noNamespaceSchemaLocation="$xsdSchema"
+                xsi:noNamespaceSchemaLocation="{$xsdSchema}"
                 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                 foo="bar"
             >
@@ -1111,7 +1113,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
         $xPath = $this->createXPath(<<<XML
             <?xml version="1.0" encoding="UTF-8"?>
             <phpunit
-                xsi:noNamespaceSchemaLocation="$xsdSchema"
+                xsi:noNamespaceSchemaLocation="{$xsdSchema}"
                 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
             >
             </phpunit>
@@ -1174,7 +1176,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
         $schema = __DIR__ . '/../../../../../vendor/phpunit/phpunit/phpunit.xsd';
         $xPath = $this->createXPath(<<<XML
             <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                     xsi:noNamespaceSchemaLocation="$schema"
+                     xsi:noNamespaceSchemaLocation="{$schema}"
                      foo="bar"/>
             XML
         );
@@ -1217,7 +1219,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             false,
             <<<XML
                 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                         xsi:noNamespaceSchemaLocation="$schema"/>
+                         xsi:noNamespaceSchemaLocation="{$schema}"/>
                 XML,
             'expectedException' => null,
         ];
@@ -1226,7 +1228,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             true,
             <<<XML
                 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                         xsi:noNamespaceSchemaLocation="$schema"/>
+                         xsi:noNamespaceSchemaLocation="{$schema}"/>
                 XML,
             'expectedException' => null,
         ];
@@ -1235,7 +1237,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             false,
             <<<XML
                 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                         xsi:noNamespaceSchemaLocation="$schema"
+                         xsi:noNamespaceSchemaLocation="{$schema}"
                          foo="bar"/>
                 XML,
             'expectedException' => InvalidPhpUnitConfiguration::class,
@@ -1245,7 +1247,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             true,
             <<<XML
                 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                         xsi:noNamespaceSchemaLocation="$schema"
+                         xsi:noNamespaceSchemaLocation="{$schema}"
                          foo="bar"/>
                 XML,
             'expectedException' => InvalidPhpUnitConfiguration::class,

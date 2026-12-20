@@ -40,6 +40,7 @@ use Infection\Command\BaseCommand;
 use Infection\FileSystem\FileSystem;
 use Infection\Mutator\Mutator;
 use Infection\Tests\Architecture\PHPat\Selector\SelectorTestCase;
+use Override;
 use PhpParser\ErrorHandler\Throwing;
 use PhpParser\Node;
 use PhpParser\Parser;
@@ -60,6 +61,7 @@ final class AnalyserTest extends SelectorTestCase
 
     private Analyser $analyser;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->classReflection = $this->createClassReflection(self::class);

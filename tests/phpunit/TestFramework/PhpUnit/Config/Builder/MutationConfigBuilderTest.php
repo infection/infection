@@ -44,6 +44,7 @@ use Infection\TestFramework\PhpUnit\Config\Builder\MutationConfigBuilder;
 use Infection\TestFramework\PhpUnit\Config\Path\PathReplacer;
 use Infection\TestFramework\PhpUnit\Config\XmlConfigurationManipulator;
 use Infection\TestFramework\Tracing\TestRunOrderResolver;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -72,6 +73,7 @@ final class MutationConfigBuilderTest extends TestCase
 
     private FileSystem $filesystem;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->projectPath = Path::canonicalize(self::FIXTURES . '/project-path');
@@ -180,13 +182,13 @@ final class MutationConfigBuilderTest extends TestCase
                 proc_nice(1);
             }
 
-            require_once '$interceptorPath';
+            require_once '{$interceptorPath}';
 
             use Infection\StreamWrapper\IncludeInterceptor;
 
             IncludeInterceptor::intercept('/original/file/path', '/mutated/file/path');
             IncludeInterceptor::enable();
-            require_once '$originalBootstrap';
+            require_once '{$originalBootstrap}';
 
             PHP;
 
@@ -208,7 +210,7 @@ final class MutationConfigBuilderTest extends TestCase
 
         $createConfiguration = static fn (string $attributes): string => <<<XML
             <?xml version="1.0" encoding="UTF-8"?>
-            <phpunit $attributes>
+            <phpunit {$attributes}>
               <testsuites>
                 <testsuite name="Infection testsuite with filtered tests"/>
               </testsuites>
@@ -227,13 +229,13 @@ final class MutationConfigBuilderTest extends TestCase
                   ~
                   ~ License: https://opensource.org/licenses/BSD-3-Clause New BSD License
                   -->
-                <phpunit backupGlobals="false" backupStaticAttributes="false" bootstrap="$tmp/interceptor.autoload.a1b2c3.infection.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" failOnRisky="true" failOnWarning="true" stopOnFailure="true" stderr="false">
+                <phpunit backupGlobals="false" backupStaticAttributes="false" bootstrap="{$tmp}/interceptor.autoload.a1b2c3.infection.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" failOnRisky="true" failOnWarning="true" stopOnFailure="true" stderr="false">
                   <testsuites>
                     <testsuite name="Infection testsuite with filtered tests"/>
                   </testsuites>
                   <filter>
                     <whitelist>
-                      <directory>$projectPath/src/</directory>
+                      <directory>{$projectPath}/src/</directory>
                       <!--<exclude>-->
                       <!--<directory>src/*Bundle/Resources</directory>-->
                       <!--<directory>src/*/*Bundle/Resources</directory>-->
@@ -252,7 +254,7 @@ final class MutationConfigBuilderTest extends TestCase
             '7.1',
             <<<XML
                 <?xml version="1.0" encoding="UTF-8"?>
-                <phpunit failOnRisky="true" failOnWarning="true" stopOnFailure="true" colors="false" stderr="false" bootstrap="$tmp/interceptor.autoload.a1b2c3.infection.php">
+                <phpunit failOnRisky="true" failOnWarning="true" stopOnFailure="true" colors="false" stderr="false" bootstrap="{$tmp}/interceptor.autoload.a1b2c3.infection.php">
                   <testsuites>
                     <testsuite name="Infection testsuite with filtered tests"/>
                   </testsuites>
@@ -272,10 +274,10 @@ final class MutationConfigBuilderTest extends TestCase
                   ~
                   ~ License: https://opensource.org/licenses/BSD-3-Clause New BSD License
                   -->
-                <phpunit backupGlobals="false" backupStaticAttributes="false" bootstrap="$tmp/interceptor.autoload.a1b2c3.infection.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" failOnRisky="true" failOnWarning="true" stopOnFailure="true" stderr="false">
+                <phpunit backupGlobals="false" backupStaticAttributes="false" bootstrap="{$tmp}/interceptor.autoload.a1b2c3.infection.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" failOnRisky="true" failOnWarning="true" stopOnFailure="true" stderr="false">
                   <filter>
                     <whitelist>
-                      <directory>$projectPath/src/</directory>
+                      <directory>{$projectPath}/src/</directory>
                       <!--<exclude>-->
                       <!--<directory>src/*Bundle/Resources</directory>-->
                       <!--<directory>src/*/*Bundle/Resources</directory>-->
@@ -298,7 +300,7 @@ final class MutationConfigBuilderTest extends TestCase
             '7.1',
             <<<XML
                 <?xml version="1.0" encoding="UTF-8"?>
-                <phpunit backupGlobals="false" backupStaticAttributes="false" bootstrap="$tmp/interceptor.autoload.a1b2c3.infection.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" failOnRisky="true" failOnWarning="true" stopOnFailure="true" stderr="false">
+                <phpunit backupGlobals="false" backupStaticAttributes="false" bootstrap="{$tmp}/interceptor.autoload.a1b2c3.infection.php" colors="false" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" syntaxCheck="false" failOnRisky="true" failOnWarning="true" stopOnFailure="true" stderr="false">
                   <testsuites>
                     <testsuite name="Infection testsuite with filtered tests">
                       <file>/path/to/B.php</file>
@@ -390,13 +392,13 @@ final class MutationConfigBuilderTest extends TestCase
                 proc_nice(1);
             }
 
-            require_once '$interceptorPath';
+            require_once '{$interceptorPath}';
 
             use Infection\StreamWrapper\IncludeInterceptor;
 
             IncludeInterceptor::intercept('/original/file/path', '/mutated/file/path');
             IncludeInterceptor::enable();
-            require_once '$originalAutoload';
+            require_once '{$originalAutoload}';
 
             PHP;
 

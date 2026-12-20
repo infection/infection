@@ -43,6 +43,7 @@ use Infection\Reporter\FileReporter;
 use Infection\Tests\FileSystem\FileSystemTestCase;
 use Infection\Tests\Fixtures\Reporter\DummyLineMutationTestingResultsReporter;
 use Infection\Tests\Logger\DummyLogger;
+use Override;
 use const PHP_EOL;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -68,6 +69,7 @@ final class FileReporterTest extends FileSystemTestCase
 
     private DummyLogger $logger;
 
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

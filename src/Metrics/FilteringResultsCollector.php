@@ -39,6 +39,7 @@ use function array_filter;
 use function in_array;
 use Infection\Mutant\DetectionStatus;
 use Infection\Mutant\MutantExecutionResult;
+use Override;
 
 /**
  * @internal
@@ -54,6 +55,7 @@ final readonly class FilteringResultsCollector implements Collector
     ) {
     }
 
+    #[Override]
     public function collect(MutantExecutionResult ...$executionResults): void
     {
         $filteredExecutionResults = array_filter(

@@ -38,6 +38,7 @@ namespace Infection\Tests\Logger\MutationGeneration;
 use Infection\Framework\Str;
 use Infection\Logger\MutationGeneration\ConsoleNoProgressLogger;
 use Infection\Logger\MutationGeneration\MutationGenerationLogger;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Output\BufferedOutput;
@@ -49,6 +50,7 @@ final class ConsoleNoProgressLoggerTest extends TestCase
 
     private MutationGenerationLogger $logger;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->output = new BufferedOutput();

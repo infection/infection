@@ -37,12 +37,14 @@ namespace Infection\TestFramework\Contracts;
 
 use Closure;
 use DomainException;
+use Override;
 
 /**
  * @internal
  */
 final readonly class FakeShellCommandRunner implements ShellCommandRunner
 {
+    #[Override]
     public function mustRun(
         array $command,
         ?Closure $callback = null,
@@ -55,6 +57,7 @@ final readonly class FakeShellCommandRunner implements ShellCommandRunner
         throw new DomainException('Unexpected call.');
     }
 
+    #[Override]
     public function run(
         array $command,
         ?Closure $callback = null,

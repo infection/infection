@@ -44,6 +44,7 @@ use Infection\Environment\StrykerApiKeyResolver;
 use Infection\Metrics\MetricsCalculator;
 use Infection\Reporter\Html\StrykerHtmlReportBuilder;
 use Infection\Reporter\Http\StrykerDashboardClient;
+use Override;
 use Psr\Log\LoggerInterface;
 use function Safe\json_encode;
 use function sprintf;
@@ -64,6 +65,7 @@ final readonly class StrykerReporter implements Reporter
     ) {
     }
 
+    #[Override]
     public function report(): void
     {
         try {

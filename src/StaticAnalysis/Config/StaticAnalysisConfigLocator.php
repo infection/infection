@@ -38,6 +38,7 @@ namespace Infection\StaticAnalysis\Config;
 use Infection\FileSystem\FileSystem;
 use Infection\FileSystem\Locator\FileOrDirectoryNotFound;
 use Infection\TestFramework\Config\TestFrameworkConfigLocatorInterface;
+use Override;
 use function sprintf;
 
 /**
@@ -60,6 +61,7 @@ final readonly class StaticAnalysisConfigLocator implements TestFrameworkConfigL
     ) {
     }
 
+    #[Override]
     public function locate(string $cliTool, ?string $customDir = null): string
     {
         $dir = $customDir ?: $this->configDir;

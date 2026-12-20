@@ -42,6 +42,7 @@ use Infection\Process\MutantProcess;
 use Infection\TestFramework\Common\CommandLineBuilder;
 use Infection\TestFramework\Common\Process\ProcessFactory;
 use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
+use Override;
 use function sprintf;
 use Symfony\Component\Filesystem\Filesystem;
 
@@ -68,6 +69,7 @@ final readonly class PHPStanMutantProcessFactory implements LazyMutantProcessFac
     ) {
     }
 
+    #[Override]
     public function create(Mutant $mutant): MutantProcess
     {
         $process = $this->processFactory->create(
@@ -99,9 +101,9 @@ final readonly class PHPStanMutantProcessFactory implements LazyMutantProcessFac
         string $mutantConfigFile,
     ): array {
         $options = array_merge([
-            "--tmp-file=$mutatedFilePath",
-            "--instead-of=$mutationOriginalFilePath",
-            "--configuration=$mutantConfigFile",
+            "--tmp-file={$mutatedFilePath}",
+            "--instead-of={$mutationOriginalFilePath}",
+            "--configuration={$mutantConfigFile}",
             '--error-format=json',
             '--no-progress',
             '-vv',
@@ -127,7 +129,7 @@ final readonly class PHPStanMutantProcessFactory implements LazyMutantProcessFac
             $mutantConfigPath,
             <<<NEON
                     includes:
-                        - $this->staticAnalysisConfigPath
+                        - {$this->staticAnalysisConfigPath}
                     parameters:
                         reportUnmatchedIgnoredErrors: false
                         parallel:

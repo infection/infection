@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Tests\Logger\Console;
 
 use Infection\Tests\UnsupportedMethod;
+use Override;
 use Symfony\Component\Console\Formatter\OutputFormatterInterface;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Console\Output\ConsoleOutputInterface;
@@ -54,16 +55,19 @@ final class BufferedOutputWithStdErrOutput extends BufferedOutput implements Con
         parent::__construct($verbosity, $decorated, $formatter);
     }
 
+    #[Override]
     public function getErrorOutput(): OutputInterface
     {
         return $this->stderr;
     }
 
+    #[Override]
     public function setErrorOutput(OutputInterface $error): void
     {
         throw UnsupportedMethod::method(self::class, __FUNCTION__);
     }
 
+    #[Override]
     public function section(): ConsoleSectionOutput
     {
         throw UnsupportedMethod::method(self::class, __FUNCTION__);

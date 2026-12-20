@@ -269,6 +269,8 @@ trait CreateMetricsCalculator
         string $echoMutatedMessage,
         ?string $mutantDiff = null,
         ?string $originalFilePath = null,
+        string $originalCode = '<?php $a = 1;',
+        string $mutatedCode = '<?php $a = 2;',
     ): MutantExecutionResult {
         return new MutantExecutionResult(
             'bin/phpunit --configuration infection-tmp-phpunit.xml --filter "tests/Acme/FooTest.php"',
@@ -282,7 +284,7 @@ trait CreateMetricsCalculator
                         @@ @@
 
                         - echo 'original';
-                        + echo '$echoMutatedMessage';
+                        + echo '{$echoMutatedMessage}';
 
                         DIFF,
                 ),
@@ -295,8 +297,8 @@ trait CreateMetricsCalculator
             20 - $i,
             10 - $i,
             20 - $i,
-            '<?php $a = 1;',
-            now('<?php $a = 2;'),
+            $originalCode,
+            now($mutatedCode),
             [],
             [],
             evaluationTimeIncludingQueueTime: null,

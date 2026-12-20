@@ -37,7 +37,9 @@ namespace Infection\Configuration\ProjectDirectoryProvider;
 
 use function getenv;
 use Infection\FileSystem\FileSystem;
+use Override;
 use function sprintf;
+use function str_replace;
 use Webmozart\Assert\Assert;
 
 /**
@@ -51,6 +53,7 @@ final readonly class EnvironmentVariableBasedProjectDirectoryProvider implements
     ) {
     }
 
+    #[Override]
     public function provide(): ?string
     {
         $directory = getenv($this->environmentVariableName);
@@ -63,14 +66,14 @@ final readonly class EnvironmentVariableBasedProjectDirectoryProvider implements
             $this->fileSystem->isAbsolutePath($directory),
             sprintf(
                 'Expected the path "%s" to be an absolute path.',
-                $directory,
+                str_replace('%', '%%', $directory),
             ),
         );
         Assert::true(
             $this->fileSystem->isReadableDirectory($directory),
             sprintf(
                 'Expected the path "%s" to point to a readable directory.',
-                $directory,
+                str_replace('%', '%%', $directory),
             ),
         );
         Assert::stringNotEmpty($directory);

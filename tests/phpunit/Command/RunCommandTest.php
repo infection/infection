@@ -59,7 +59,7 @@ final class RunCommandTest extends TestCase
     public function test_it_fails_when_threads_value_is_string_but_not_max(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('The value of option `--threads` must be of type integer or string "auto" or "max". String "abc" provided.');
+        $this->expectExceptionMessage('The value of option `--threads` must be a positive integer, "auto" or "max". String "abc" provided.');
 
         $app = new Application(SingletonContainer::getContainer());
 
@@ -80,6 +80,21 @@ final class RunCommandTest extends TestCase
 
         $result = $tester->execute(['--show-mutations' => 'abc']);
         $this->assertSame(1, $result);
+    }
+
+    public function test_it_fails_when_formatter_value_is_unknown(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('The value of option `--formatter` must be one of "dot", "progress", "teamcity". "abc" provided.');
+
+        $app = new Application(SingletonContainer::getContainer());
+
+        $tester = new CommandTester($app->find('run'));
+
+        $tester->execute([
+            '--formatter' => 'abc',
+            '--configuration' => 'non-existent.json5',
+        ]);
     }
 
     public function test_it_fails_when_both_test_framework_option_names_are_passed(): void
@@ -156,6 +171,57 @@ final class RunCommandTest extends TestCase
         $tester->execute([
             'paths' => ['src/DefinitelyDoesNotExist.php'],
         ]);
+    }
+
+    #[DataProvider('invalidProjectRootDirectoryProvider')]
+    public function test_it_fails_when_the_logger_project_root_directory_is_invalid(
+        string $directory,
+        string $expectedMessage,
+    ): void {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        $app = new Application(SingletonContainer::getContainer());
+
+        $tester = new CommandTester($app->find('run'));
+
+        $tester->execute([
+            '--configuration' => '/path/to/non-existent/infection.json5',
+            '--logger-project-root-directory' => $directory,
+        ]);
+    }
+
+    public static function invalidProjectRootDirectoryProvider(): iterable
+    {
+        yield 'relative path with a percent sign (sprintf message corruption)' => [
+            'directory' => '80%',
+            'expectedMessage' => 'Expected the path "80%" to be an absolute path.',
+        ];
+
+        yield 'relative path with a conversion specification (sprintf message corruption)' => [
+            'directory' => '80%s',
+            'expectedMessage' => 'Expected the path "80%s" to be an absolute path.',
+        ];
+
+        yield 'relative path with an escaped percent sign (sprintf message corruption)' => [
+            'directory' => '80%%',
+            'expectedMessage' => 'Expected the path "80%%" to be an absolute path.',
+        ];
+
+        yield 'non-existent directory with a percent sign (sprintf message corruption)' => [
+            'directory' => '/path/to/80%',
+            'expectedMessage' => 'Expected the path "/path/to/80%" to point to a readable directory.',
+        ];
+
+        yield 'non-existent directory with a conversion specification (sprintf message corruption)' => [
+            'directory' => '/path/to/80%s',
+            'expectedMessage' => 'Expected the path "/path/to/80%s" to point to a readable directory.',
+        ];
+
+        yield 'non-existent directory with an escaped percent sign (sprintf message corruption)' => [
+            'directory' => '/path/to/80%%',
+            'expectedMessage' => 'Expected the path "/path/to/80%%" to point to a readable directory.',
+        ];
     }
 
     public function test_it_rethrows_when_no_source_to_mutate_was_found_without_a_filter(): void

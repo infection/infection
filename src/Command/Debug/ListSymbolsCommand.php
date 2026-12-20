@@ -41,8 +41,10 @@ use Infection\FileSystem\FileSystem;
 use Infection\PhpParser\NodeTraverserFactory;
 use Infection\PhpParser\UnparsableFile;
 use Infection\PhpParser\Visitor\CollectSourceSymbolsVisitor;
+use Override;
 use SplFileInfo;
 use function sprintf;
+use function str_replace;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Filesystem\Path;
 use function trim;
@@ -64,6 +66,7 @@ final class ListSymbolsCommand extends BaseCommand
     }
 
     // @infection-ignore-all
+    #[Override]
     protected function configure(): void
     {
         $this->setDescription('Lists the symbols Infection tracks in a PHP file.');
@@ -95,6 +98,7 @@ final class ListSymbolsCommand extends BaseCommand
     /**
      * @throws UnparsableFile
      */
+    #[Override]
     protected function executeCommand(IO $io): bool
     {
         $file = $this->getFile($io);
@@ -129,7 +133,7 @@ final class ListSymbolsCommand extends BaseCommand
             $this->fileSystem->isReadableFile($canonicalPath),
             sprintf(
                 'Expected "%s" to be a readable file path.',
-                $path,
+                str_replace('%', '%%', $path),
             ),
         );
 

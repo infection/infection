@@ -48,6 +48,7 @@ use PhpParser\Node;
  */
 final class UnwrapArrayUintersectAssoc extends AbstractFunctionUnwrapMutator
 {
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -91,6 +92,7 @@ final class UnwrapArrayUintersectAssoc extends AbstractFunctionUnwrapMutator
         );
     }
 
+    #[Override]
     protected function getFunctionName(): string
     {
         return 'array_uintersect_assoc';

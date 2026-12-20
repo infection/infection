@@ -38,6 +38,7 @@ namespace Infection\Event\Subscriber;
 use Infection\Event\Events\MutationAnalysis\MutationTestingWasFinished;
 use Infection\Event\Events\MutationAnalysis\MutationTestingWasFinishedSubscriber;
 use Infection\Reporter\Reporter;
+use Override;
 
 /**
  * @internal
@@ -49,6 +50,7 @@ final readonly class ReportAfterMutationTestingFinishedSubscriber implements Mut
     ) {
     }
 
+    #[Override]
     public function onMutationTestingWasFinished(MutationTestingWasFinished $event): void
     {
         $this->reporter->report();

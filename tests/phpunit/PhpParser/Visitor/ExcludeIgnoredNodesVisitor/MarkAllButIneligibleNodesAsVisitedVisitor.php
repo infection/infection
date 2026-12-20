@@ -37,6 +37,7 @@ namespace Infection\Tests\PhpParser\Visitor\ExcludeIgnoredNodesVisitor;
 
 use Infection\PhpParser\Visitor\LabelNodesAsEligibleVisitor;
 use Infection\PhpParser\Visitor\MarkTraversedNodesAsVisitedVisitor;
+use Override;
 use PhpParser\Node;
 use PhpParser\NodeVisitorAbstract;
 
@@ -45,6 +46,7 @@ use PhpParser\NodeVisitorAbstract;
  */
 final class MarkAllButIneligibleNodesAsVisitedVisitor extends NodeVisitorAbstract
 {
+    #[Override]
     public function enterNode(Node $node): null
     {
         if (!LabelNodesAsEligibleVisitor::isExplicitlyIneligible($node)) {

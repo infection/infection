@@ -43,6 +43,7 @@ use Infection\PhpParser\Visitor\LabelNodesAsEligibleVisitor;
 use Infection\PhpParser\Visitor\MarkTraversedNodesAsVisitedVisitor;
 use Infection\Testing\SingletonContainer;
 use Infection\Tests\TestingUtility\PhpParser\Visitor\KeepOnlyDesiredAttributesVisitor\KeepOnlyDesiredAttributesVisitor;
+use Override;
 use PhpParser\Node;
 use PhpParser\NodeTraverser;
 use PhpParser\Parser;
@@ -54,6 +55,7 @@ abstract class VisitorTestCase extends TestCase
 
     protected NodeDumper $dumper;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->parser = $this->createParser();

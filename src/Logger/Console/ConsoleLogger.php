@@ -42,6 +42,7 @@ use Infection\Console\IO;
 use function is_object;
 use function is_scalar;
 use function method_exists;
+use Override;
 use Psr\Log\AbstractLogger;
 use Psr\Log\LogLevel;
 use function sprintf;
@@ -98,6 +99,7 @@ final class ConsoleLogger extends AbstractLogger
      * @param string $message
      * @param mixed[] $context
      */
+    #[Override]
     public function log($level, $message, array $context = []): void
     {
         Assert::keyExists(

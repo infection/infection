@@ -37,6 +37,7 @@ namespace Infection\Tests\TestingUtility\Iterable;
 
 use DomainException;
 use Iterator;
+use Override;
 
 /**
  * This iterator is a utility to enrich an existing Iterator.
@@ -67,6 +68,7 @@ final class YieldOnceIterator implements Iterator
     ) {
     }
 
+    #[Override]
     public function current(): mixed
     {
         if ($this->yieldedValue) {
@@ -79,6 +81,7 @@ final class YieldOnceIterator implements Iterator
         return $current;
     }
 
+    #[Override]
     public function next(): void
     {
         $this->decoratedIterator->next();
@@ -86,6 +89,7 @@ final class YieldOnceIterator implements Iterator
         $this->reset();
     }
 
+    #[Override]
     public function key(): mixed
     {
         if ($this->yieldedKey) {
@@ -98,11 +102,13 @@ final class YieldOnceIterator implements Iterator
         return $key;
     }
 
+    #[Override]
     public function valid(): bool
     {
         return $this->decoratedIterator->valid();
     }
 
+    #[Override]
     public function rewind(): void
     {
         $this->decoratedIterator->rewind();

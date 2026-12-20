@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Tests\FileSystem;
 
 use Infection\Tests\TestingUtility\FS;
+use Override;
 use PHPUnit\Framework\TestCase;
 use function Safe\chdir;
 use function Safe\getcwd;
@@ -52,6 +53,7 @@ abstract class FileSystemTestCase extends TestCase
 
     protected string $tmp = '';
 
+    #[Override]
     protected function setUp(): void
     {
         $this->cwd = getcwd();
@@ -64,6 +66,7 @@ abstract class FileSystemTestCase extends TestCase
         chdir($this->tmp);
     }
 
+    #[Override]
     protected function tearDown(): void
     {
         chdir($this->cwd);

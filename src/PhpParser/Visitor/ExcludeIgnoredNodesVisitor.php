@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\PhpParser\Visitor;
 
+use Override;
 use PhpParser\Comment;
 use PhpParser\Node;
 use PhpParser\NodeVisitorAbstract;
@@ -49,6 +50,7 @@ final class ExcludeIgnoredNodesVisitor extends NodeVisitorAbstract
 
     private ?Node $excludedStartNode = null;
 
+    #[Override]
     public function enterNode(Node $node): ?Node
     {
         if ($this->excludedStartNode !== null) {
@@ -66,6 +68,7 @@ final class ExcludeIgnoredNodesVisitor extends NodeVisitorAbstract
         return null;
     }
 
+    #[Override]
     public function leaveNode(Node $node): ?Node
     {
         if ($node === $this->excludedStartNode) {

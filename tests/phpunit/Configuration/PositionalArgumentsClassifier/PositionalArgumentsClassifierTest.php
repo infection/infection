@@ -44,6 +44,7 @@ use Infection\Configuration\SourceSymbol\SourceSymbolSelector;
 use Infection\Configuration\SourceSymbol\SourceSymbolSelectorParser;
 use Infection\FileSystem\InMemoryFileSystem;
 use InvalidArgumentException;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -56,6 +57,7 @@ final class PositionalArgumentsClassifierTest extends TestCase
 
     private PositionalArgumentsClassifier $classifier;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->fileSystem = new InMemoryFileSystem();
@@ -593,6 +595,36 @@ final class PositionalArgumentsClassifierTest extends TestCase
                 ->withExpected(
                     new InvalidArgumentException(
                         'Invalid positional argument "_mailer.php": expected a readable file or directory, a source path filter or a source symbol selector.',
+                    ),
+                ),
+        ];
+
+        yield 'bare file filter with a percent sign (sprintf message corruption)' => [
+            $baseScenario
+                ->withPaths(['80%.php'])
+                ->withExpected(
+                    new InvalidArgumentException(
+                        'Invalid positional argument "80%.php": expected a readable file or directory, a source path filter or a source symbol selector.',
+                    ),
+                ),
+        ];
+
+        yield 'bare file filter with a conversion specification (sprintf message corruption)' => [
+            $baseScenario
+                ->withPaths(['80%s.php'])
+                ->withExpected(
+                    new InvalidArgumentException(
+                        'Invalid positional argument "80%s.php": expected a readable file or directory, a source path filter or a source symbol selector.',
+                    ),
+                ),
+        ];
+
+        yield 'bare file filter with an escaped percent sign (sprintf message corruption)' => [
+            $baseScenario
+                ->withPaths(['80%%.php'])
+                ->withExpected(
+                    new InvalidArgumentException(
+                        'Invalid positional argument "80%%.php": expected a readable file or directory, a source path filter or a source symbol selector.',
                     ),
                 ),
         ];

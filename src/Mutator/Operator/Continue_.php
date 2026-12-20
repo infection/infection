@@ -40,6 +40,7 @@ use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorCategory;
 use Infection\PhpParser\Visitor\ParentConnector;
+use Override;
 use PhpParser\Node;
 
 /**
@@ -51,6 +52,7 @@ final class Continue_ implements Mutator
 {
     use GetMutatorName;
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -75,11 +77,13 @@ final class Continue_ implements Mutator
      *
      * @return iterable<Node\Stmt\Break_>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         yield new Node\Stmt\Break_();
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         if (!$node instanceof Node\Stmt\Continue_) {

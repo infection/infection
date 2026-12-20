@@ -44,6 +44,7 @@ use Infection\Mutator\Definition;
 use Infection\Mutator\GetConfigClassName;
 use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\MutatorCategory;
+use Override;
 use PhpParser\Node;
 
 /**
@@ -66,6 +67,7 @@ final readonly class BCMath implements ConfigurableMutator
         $this->converters = self::createConverters($config->getAllowedFunctions());
     }
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -96,6 +98,7 @@ final readonly class BCMath implements ConfigurableMutator
      *
      * @return iterable<Node\Expr>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         /** @var Node\Name $name */
@@ -104,6 +107,7 @@ final readonly class BCMath implements ConfigurableMutator
         yield from $this->converters[$name->toLowerString()]($node);
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         if (!$node instanceof Node\Expr\FuncCall || !$node->name instanceof Node\Name) {

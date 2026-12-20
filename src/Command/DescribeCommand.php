@@ -41,6 +41,7 @@ use Infection\Console\IO;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorResolver;
 use Infection\Mutator\ProfileList;
+use Override;
 use function sprintf;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputArgument;
@@ -53,6 +54,7 @@ use Webmozart\Assert\Assert;
 #[AsCommand(name: 'describe', description: 'Describes a mutator')]
 final class DescribeCommand extends BaseCommand
 {
+    #[Override]
     protected function configure(): void
     {
         $this
@@ -60,6 +62,7 @@ final class DescribeCommand extends BaseCommand
         ;
     }
 
+    #[Override]
     protected function executeCommand(IO $io): bool
     {
         $mutator = $io->getInput()->getArgument('Mutator name');

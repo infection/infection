@@ -38,6 +38,7 @@ namespace Infection\Tests\PhpParser\Visitor\SkipIgnoredNodesVisitor;
 use function in_array;
 use Infection\PhpParser\Visitor\AddIdToTraversedNodesVisitor\AddIdToTraversedNodesVisitor;
 use Infection\PhpParser\Visitor\IgnoreNode\NodeIgnorer;
+use Override;
 use PhpParser\Node;
 
 final readonly class IdNodeIgnorer implements NodeIgnorer
@@ -50,6 +51,7 @@ final readonly class IdNodeIgnorer implements NodeIgnorer
     ) {
     }
 
+    #[Override]
     public function ignores(Node $node): bool
     {
         $id = AddIdToTraversedNodesVisitor::getNodeId($node);

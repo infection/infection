@@ -71,6 +71,7 @@ use Infection\TestFramework\Tracing\TestRunOrderResolver;
 use Infection\Tests\Configuration\ConfigurationBuilder;
 use Infection\Tests\Mutant\MutantBuilder;
 use Infection\Tests\TestingUtility\PHPUnit\ExpectsThrowables;
+use Override;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversMethod;
@@ -104,6 +105,7 @@ final class PhpUnitAdapterTest extends TestCase
 
     private MockObject&PhpExecutableFinder $phpExecutableFinderMock;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->pcovDirectoryProvider = $this->createMock(PCOVDirectoryProvider::class);
@@ -536,6 +538,7 @@ final class PhpUnitAdapterTest extends TestCase
             filteredSourceFilesToMutate: $scenario->filteredSourceFilesToMutate,
             executeOnlyCoveringTestCases: $scenario->executeOnlyCoveringTestCases,
             mapSourceClassToTestStrategy: $scenario->mapSourceClassToTestStrategy,
+            tmpDir: $scenario->tmpDir,
         );
 
         $actual = $adapter->getInitialTestRunCommandLine(
@@ -716,6 +719,7 @@ final class PhpUnitAdapterTest extends TestCase
             skipCoverage: false,
             pcovDirectory: '',
             turbocovCollectPaths: '',
+            tmpDir: '/tmp',
             expected: [
                 self::PHP_EXECUTABLE,
                 '/path/to/phpunit',
@@ -1451,6 +1455,32 @@ final class PhpUnitAdapterTest extends TestCase
                 ]),
         ];
 
+        yield 'with temporary directory containing spaces' => [
+            $default
+                ->withTmpDir('/path with spaces/tmp')
+                ->withExpected([
+                    self::PHP_EXECUTABLE,
+                    '/path/to/phpunit',
+                    '--configuration',
+                    '/path with spaces/tmp/phpunitConfiguration.initial.infection.xml',
+                    '--coverage-xml=/path with spaces/tmp/coverage-xml',
+                    '--log-junit=/path with spaces/tmp/infection/junit.xml',
+                ]),
+        ];
+
+        yield 'with temporary directory containing spaces and an apostrophe' => [
+            $default
+                ->withTmpDir("/it's a path/tmp")
+                ->withExpected([
+                    self::PHP_EXECUTABLE,
+                    '/path/to/phpunit',
+                    '--configuration',
+                    "/it's a path/tmp/phpunitConfiguration.initial.infection.xml",
+                    "--coverage-xml=/it's a path/tmp/coverage-xml",
+                    "--log-junit=/it's a path/tmp/infection/junit.xml",
+                ]),
+        ];
+
         yield 'with path option containing spaces' => [
             $default
                 ->withExtraOptions('--path=/a path/with spaces')
@@ -1988,9 +2018,9 @@ final class PhpUnitAdapterTest extends TestCase
         ?InitialTestsRunner $initialTestsRunner = null,
         ?MutantProcessContainerFactory $processFactory = null,
         ?PhpUnitLogger $logger = null,
+        string $tmpDir = '/tmp',
     ): PhpUnitAdapter {
         $configuration ??= ConfigurationBuilder::withMinimalTestData()->build();
-        $tmpDir = '/tmp';
         $projectDir = '/path/to/project';
         $testFrameworkConfigDir = '/path/to/project/tools/phpunit';
         $filteredSourceFilePathsToMutate = array_map(
@@ -2009,7 +2039,7 @@ final class PhpUnitAdapterTest extends TestCase
         return new PhpUnitAdapter(
             '/path/to/phpunit',
             $tmpDir,
-            '/tmp/infection/junit.xml',
+            $tmpDir . '/infection/junit.xml',
             $this->pcovDirectoryProvider,
             $this->turbocovCollectPathsProvider,
             new InitialConfigBuilder(

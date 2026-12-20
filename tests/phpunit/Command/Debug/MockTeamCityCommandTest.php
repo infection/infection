@@ -63,6 +63,16 @@ final class MockTeamCityCommandTest extends FileSystemTestCase
         ##teamcity[testSuiteFinished name='MySuite']
         TEAMCITY;
 
+    public function test_it_shows_usage_examples_in_help(): void
+    {
+        $command = new MockTeamCityCommand(new FileSystem());
+
+        $this->assertStringContainsString(
+            'cat teamcity.log | infection debug:mock-teamcity',
+            $command->getHelp(),
+        );
+    }
+
     public function test_it_outputs_log_lines_from_file(): void
     {
         $teamCityLog = $this->createTeamCityLog();
@@ -165,6 +175,21 @@ final class MockTeamCityCommandTest extends FileSystemTestCase
         yield 'non-numeric string' => [
             'timeValue' => 'abc',
             'expectedMessage' => 'Expected a natural value for the option "--time". Got "abc".',
+        ];
+
+        yield 'non-numeric string with a percent sign (sprintf message corruption)' => [
+            'timeValue' => '80%',
+            'expectedMessage' => 'Expected a natural value for the option "--time". Got "80%".',
+        ];
+
+        yield 'non-numeric string with a conversion specification (sprintf message corruption)' => [
+            'timeValue' => '80%s',
+            'expectedMessage' => 'Expected a natural value for the option "--time". Got "80%s".',
+        ];
+
+        yield 'non-numeric string with an escaped percent sign (sprintf message corruption)' => [
+            'timeValue' => '80%%',
+            'expectedMessage' => 'Expected a natural value for the option "--time". Got "80%%".',
         ];
 
         yield 'negative value' => [

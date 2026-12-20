@@ -42,6 +42,7 @@ use function max;
 use const PHP_ROUND_HALF_UP;
 use function round;
 use function sprintf;
+use function str_replace;
 use function strlen;
 use function trim;
 use Webmozart\Assert\Assert;
@@ -90,7 +91,7 @@ final class MsiParser
 
         Assert::numeric(
             $value,
-            sprintf('Expected %s to be a float. Got "%s"', $optionName, $value),
+            sprintf('Expected %s to be a float. Got "%s"', $optionName, str_replace('%', '%%', $value)),
         );
 
         $roundedValue = round((float) $value, $precision, PHP_ROUND_HALF_UP);

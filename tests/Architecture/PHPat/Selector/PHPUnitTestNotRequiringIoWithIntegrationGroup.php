@@ -37,6 +37,7 @@ namespace Infection\Tests\Architecture\PHPat\Selector;
 
 use Infection\Tests\Architecture\PHPat\Selector\Support\IoCodeDetector;
 use Infection\Tests\Architecture\PHPat\Selector\Support\PHPUnitTestClassAnalysis;
+use Override;
 use PHPat\Selector\SelectorInterface;
 use PHPStan\Reflection\ClassReflection;
 
@@ -47,11 +48,13 @@ final readonly class PHPUnitTestNotRequiringIoWithIntegrationGroup implements Se
     ) {
     }
 
+    #[Override]
     public function getName(): string
     {
         return 'PHPUnit test not requiring I/O with integration group';
     }
 
+    #[Override]
     public function matches(ClassReflection $classReflection): bool
     {
         return InfectionSelector::phpunitTestCode()->matches($classReflection)

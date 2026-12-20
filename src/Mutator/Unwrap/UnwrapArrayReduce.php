@@ -45,6 +45,7 @@ use PhpParser\Node;
  */
 final class UnwrapArrayReduce extends AbstractFunctionUnwrapMutator
 {
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -82,6 +83,7 @@ final class UnwrapArrayReduce extends AbstractFunctionUnwrapMutator
         );
     }
 
+    #[Override]
     protected function getFunctionName(): string
     {
         return 'array_reduce';

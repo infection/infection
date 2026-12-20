@@ -43,6 +43,7 @@ use Infection\Tests\Architecture\PHPat\Selector\Support\EventArchitectureTest\Fi
 use Infection\Tests\Architecture\PHPat\Selector\Support\EventArchitectureTest\Fixtures\CompleteEventSubscriber;
 use Infection\Tests\Architecture\PHPat\Selector\Support\EventArchitectureTest\Fixtures\NotAnEventSubscriber;
 use function interface_exists;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use function sprintf;
@@ -56,6 +57,7 @@ final class EventArchitectureTest extends SelectorTestCase
 
     private EventArchitecture $eventArchitecture;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->eventArchitecture = new EventArchitecture(

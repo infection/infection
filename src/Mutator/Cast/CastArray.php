@@ -37,6 +37,7 @@ namespace Infection\Mutator\Cast;
 
 use Infection\Mutator\Definition;
 use Infection\Mutator\MutatorCategory;
+use Override;
 use PhpParser\Node;
 
 /**
@@ -44,6 +45,7 @@ use PhpParser\Node;
  */
 final class CastArray extends AbstractCastMutator
 {
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -57,6 +59,7 @@ final class CastArray extends AbstractCastMutator
         );
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         if (!$node instanceof Node\Expr\Cast\Array_) {

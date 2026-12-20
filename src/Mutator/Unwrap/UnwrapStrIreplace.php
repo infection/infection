@@ -45,6 +45,7 @@ use PhpParser\Node;
  */
 final class UnwrapStrIreplace extends AbstractFunctionUnwrapMutator
 {
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -70,6 +71,7 @@ final class UnwrapStrIreplace extends AbstractFunctionUnwrapMutator
         );
     }
 
+    #[Override]
     protected function getFunctionName(): string
     {
         return 'str_ireplace';

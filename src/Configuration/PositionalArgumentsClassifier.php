@@ -42,6 +42,7 @@ use Infection\FileSystem\FileSystem;
 use function sprintf;
 use function str_contains;
 use function str_ends_with;
+use function str_replace;
 use function str_starts_with;
 use Symfony\Component\Filesystem\Path;
 use Webmozart\Assert\Assert;
@@ -173,7 +174,7 @@ final readonly class PositionalArgumentsClassifier
             self::looksLikePathFilter($path),
             sprintf(
                 'Invalid positional argument "%s": expected a readable file or directory, a source path filter or a source symbol selector.',
-                $path,
+                str_replace('%', '%%', $path),
             ),
         );
 

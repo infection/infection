@@ -45,6 +45,7 @@ use Infection\Reflection\CoreClassReflection;
 use Infection\Testing\MutatorName;
 use Infection\Tests\WithConsecutive;
 use function iterator_to_array;
+use Override;
 use PhpParser\Node;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -60,6 +61,7 @@ final class IgnoreMutatorTest extends TestCase
 
     private MockObject&Node $nodeMock;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->mutatorMock = $this->createMock(Mutator::class);

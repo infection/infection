@@ -37,6 +37,7 @@ namespace Infection\Reporter;
 
 use function implode;
 use function in_array;
+use Override;
 use const PHP_EOL;
 use Psr\Log\LoggerInterface;
 use function Safe\file_put_contents;
@@ -62,6 +63,7 @@ final class FileReporter implements Reporter
     ) {
     }
 
+    #[Override]
     public function report(): void
     {
         $this->fileWritten = false;

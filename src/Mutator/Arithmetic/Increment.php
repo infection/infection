@@ -41,6 +41,7 @@ use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorCategory;
 use Infection\Mutator\NodeAttributes;
 use Infection\PhpParser\Visitor\ParentConnector;
+use Override;
 use PhpParser\Node;
 
 /**
@@ -52,6 +53,7 @@ final class Increment implements Mutator
 {
     use GetMutatorName;
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -73,6 +75,7 @@ final class Increment implements Mutator
      *
      * @return iterable<Node\Expr\PreDec|Node\Expr\PostDec>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         if ($node instanceof Node\Expr\PreInc) {
@@ -84,6 +87,7 @@ final class Increment implements Mutator
         yield new Node\Expr\PostDec($node->var, NodeAttributes::getAllExceptOriginalNode($node));
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         if (!$node instanceof Node\Expr\PreInc && !$node instanceof Node\Expr\PostInc) {

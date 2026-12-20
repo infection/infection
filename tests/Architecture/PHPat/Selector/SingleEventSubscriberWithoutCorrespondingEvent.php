@@ -37,6 +37,7 @@ namespace Infection\Tests\Architecture\PHPat\Selector;
 
 use function class_exists;
 use Infection\Tests\Architecture\PHPat\Selector\Support\EventArchitecture;
+use Override;
 use PHPat\Selector\SelectorInterface;
 use PHPStan\Reflection\ClassReflection;
 
@@ -47,11 +48,13 @@ final readonly class SingleEventSubscriberWithoutCorrespondingEvent implements S
     ) {
     }
 
+    #[Override]
     public function getName(): string
     {
         return 'single-event subscriber without corresponding event';
     }
 
+    #[Override]
     public function matches(ClassReflection $classReflection): bool
     {
         return $this->eventArchitecture->isSingleEventSubscriber($classReflection)

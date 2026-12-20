@@ -41,6 +41,7 @@ use Infection\TestFramework\Contracts\ShellCommandRunner;
 use Infection\TestFramework\TestFrameworkTypes;
 use Infection\Tests\TestFramework\Contracts\CompletedProcessBuilder;
 use InvalidArgumentException;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -55,6 +56,7 @@ final class AdapterInstallerTest extends TestCase
 
     private AdapterInstaller $adapterInstaller;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->composerExecutableFinder = $this->createMock(ComposerExecutableFinder::class);

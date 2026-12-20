@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\Reflection;
 
+use Override;
 use ReflectionClass;
 
 /**
@@ -55,6 +56,7 @@ final readonly class AnonymousClassReflection implements ClassReflection
         return new self(new ReflectionClass($className));
     }
 
+    #[Override]
     public function hasParentMethodWithVisibility(string $methodName, Visibility $visibility): bool
     {
         if (self::hasMethodRecursively($this->reflectionClass, $methodName, $visibility)) {
@@ -74,11 +76,13 @@ final readonly class AnonymousClassReflection implements ClassReflection
         return false;
     }
 
+    #[Override]
     public function getName(): string
     {
         return '';
     }
 
+    #[Override]
     public function isFinal(): bool
     {
         return $this->reflectionClass->isFinal();

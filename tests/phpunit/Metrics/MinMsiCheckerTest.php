@@ -41,6 +41,7 @@ use Infection\Framework\Str;
 use Infection\Logger\Console\ConsoleLogger;
 use Infection\Metrics\MinMsiChecker;
 use Infection\Metrics\MinMsiCheckFailed;
+use Override;
 use const PHP_EOL;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -57,6 +58,7 @@ final class MinMsiCheckerTest extends TestCase
 
     private ConsoleOutput $consoleOutput;
 
+    #[Override]
     protected function setUp(): void
     {
         if ((new Terminal())->getWidth() !== 100 || PHP_EOL === "\r\n") {

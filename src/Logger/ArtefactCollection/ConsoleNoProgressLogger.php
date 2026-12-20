@@ -39,6 +39,7 @@ use Infection\Logger\ArtefactCollection\InitialStaticAnalysisExecution\InitialSt
 use Infection\Logger\ArtefactCollection\InitialTestsExecution\InitialTestsExecutionLogger;
 use Infection\TestFramework\Contracts\TestFramework;
 use InvalidArgumentException;
+use Override;
 use function sprintf;
 use Symfony\Component\Console\Output\OutputInterface;
 
@@ -53,6 +54,7 @@ final readonly class ConsoleNoProgressLogger implements InitialStaticAnalysisExe
     ) {
     }
 
+    #[Override]
     public function start(): void
     {
         try {
@@ -71,11 +73,13 @@ final readonly class ConsoleNoProgressLogger implements InitialStaticAnalysisExe
         ]);
     }
 
+    #[Override]
     public function advance(): void
     {
         // Do nothing.
     }
 
+    #[Override]
     public function finish(string $executionOutput): void
     {
         // Do nothing.

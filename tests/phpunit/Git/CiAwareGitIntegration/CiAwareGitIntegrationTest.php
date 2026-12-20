@@ -45,6 +45,7 @@ use Infection\Process\SymfonyProcessShellCommandRunner;
 use Infection\Tests\FileSystem\FileSystemTestCase;
 use Infection\Tests\TestingUtility\FS;
 use Infection\Tests\TestingUtility\GitRepositorySetup;
+use Override;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -78,6 +79,7 @@ final class CiAwareGitIntegrationTest extends FileSystemTestCase
 
     private Git $git;
 
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

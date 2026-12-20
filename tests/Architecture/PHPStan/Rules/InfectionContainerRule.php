@@ -39,6 +39,7 @@ use function array_map;
 use function in_array;
 use Infection\Container\Container;
 use Infection\Testing\SingletonContainer;
+use Override;
 use PhpParser\Node;
 use PHPStan\Analyser\Scope;
 use PHPStan\Rules\Rule;
@@ -56,11 +57,13 @@ final class InfectionContainerRule implements Rule
      */
     private static $containerFiles;
 
+    #[Override]
     public function getNodeType(): string
     {
         return Node\Expr\New_::class;
     }
 
+    #[Override]
     public function processNode(Node $node, Scope $scope): array
     {
         if (

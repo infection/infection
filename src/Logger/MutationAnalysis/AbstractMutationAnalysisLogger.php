@@ -37,6 +37,7 @@ namespace Infection\Logger\MutationAnalysis;
 
 use Infection\Mutant\MutantExecutionResult;
 use Infection\Mutation\Mutation;
+use Override;
 
 /**
  * @internal
@@ -47,11 +48,13 @@ abstract class AbstractMutationAnalysisLogger implements MutationAnalysisLogger
 {
     protected int $callsCount = 0;
 
+    #[Override]
     public function startAnalysis(int $mutationCount): void
     {
         $this->callsCount = 0;
     }
 
+    #[Override]
     public function finishMutationGenerationForFile(
         string $sourceFilePath,
         array $mutationIds,
@@ -59,16 +62,19 @@ abstract class AbstractMutationAnalysisLogger implements MutationAnalysisLogger
         // Do nothing.
     }
 
+    #[Override]
     public function startEvaluation(Mutation $mutation): void
     {
         // Do nothing.
     }
 
+    #[Override]
     public function finishEvaluation(MutantExecutionResult $executionResult): void
     {
         ++$this->callsCount;
     }
 
+    #[Override]
     public function finishAnalysis(): void
     {
     }

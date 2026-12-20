@@ -41,6 +41,7 @@ use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorCategory;
 use Infection\Mutator\NodeAttributes;
 use Infection\PhpParser\Visitor\ParentConnector;
+use Override;
 use PhpParser\Node;
 
 /**
@@ -52,6 +53,7 @@ final class NotIdentical implements Mutator
 {
     use GetMutatorName;
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -74,11 +76,13 @@ final class NotIdentical implements Mutator
      *
      * @return iterable<Node\Expr\BinaryOp\Identical>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         yield new Node\Expr\BinaryOp\Identical($node->left, $node->right, NodeAttributes::getAllExceptOriginalNode($node));
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         $parentNode = ParentConnector::findParent($node);

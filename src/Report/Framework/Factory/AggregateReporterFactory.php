@@ -39,6 +39,7 @@ use function array_map;
 use Infection\Configuration\Entry\Logs;
 use Infection\Report\AggregateReporter;
 use Infection\Reporter\Reporter;
+use Override;
 
 /**
  * @internal
@@ -53,6 +54,7 @@ final readonly class AggregateReporterFactory implements ReporterFactory
     ) {
     }
 
+    #[Override]
     public function create(Logs $logConfig): Reporter
     {
         return new AggregateReporter(

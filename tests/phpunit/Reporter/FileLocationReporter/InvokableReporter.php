@@ -37,6 +37,7 @@ namespace Infection\Tests\Reporter\FileLocationReporter;
 
 use Closure;
 use Infection\Reporter\Reporter;
+use Override;
 
 final readonly class InvokableReporter implements Reporter
 {
@@ -51,6 +52,7 @@ final readonly class InvokableReporter implements Reporter
         $this->report = $report ?? static fn (): null => null;
     }
 
+    #[Override]
     public function report(): void
     {
         ($this->report)();

@@ -334,5 +334,235 @@ final class IncrementIntegerTest extends BaseMutatorTestCase
                     PHP,
             ),
         ];
+
+        yield 'It does not increment the level of break above the number of enclosing structures' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    foreach ($foo as $bar) {
+                        while ($bar) {
+                            break 2;
+                        }
+                    }
+                    PHP,
+            ),
+        ];
+
+        yield 'It does not increment the level of continue above the number of enclosing structures' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    foreach ($foo as $bar) {
+                        while ($bar) {
+                            continue 2;
+                        }
+                    }
+                    PHP,
+            ),
+        ];
+
+        yield 'It increments the level of break when there is another enclosing structure' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    foreach ($foo as $bar) {
+                        while ($bar) {
+                            break 1;
+                        }
+                    }
+                    PHP,
+            ),
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    foreach ($foo as $bar) {
+                        while ($bar) {
+                            break 2;
+                        }
+                    }
+                    PHP,
+            ),
+        ];
+
+        yield 'It increments the level of continue when there is another enclosing structure' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    foreach ($foo as $bar) {
+                        while ($bar) {
+                            continue 1;
+                        }
+                    }
+                    PHP,
+            ),
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    foreach ($foo as $bar) {
+                        while ($bar) {
+                            continue 2;
+                        }
+                    }
+                    PHP,
+            ),
+        ];
+
+        yield 'It counts switch as an enclosing structure when it increments the level of break' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    for (;;) {
+                        do {
+                            switch ($foo) {
+                                case 'bar':
+                                    break 2;
+                            }
+                        } while ($baz);
+                    }
+                    PHP,
+            ),
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    for (;;) {
+                        do {
+                            switch ($foo) {
+                                case 'bar':
+                                    break 3;
+                            }
+                        } while ($baz);
+                    }
+                    PHP,
+            ),
+        ];
+
+        yield 'It does not increment the level of break above the number of enclosing structures with switch' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    for (;;) {
+                        do {
+                            switch ($foo) {
+                                case 'bar':
+                                    break 3;
+                            }
+                        } while ($baz);
+                    }
+                    PHP,
+            ),
+        ];
+
+        yield 'It does not increment the level of break beyond the enclosing function' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    foreach ($foo as $bar) {
+                        $baz = function () use ($bar) {
+                            while ($bar) {
+                                break 1;
+                            }
+                        };
+                    }
+                    PHP,
+            ),
+        ];
+
+        yield 'It does not increment the level of break beyond the enclosing finally block' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    foreach ($foo as $bar) {
+                        try {
+                            bar();
+                        } finally {
+                            while ($bar) {
+                                break 1;
+                            }
+                        }
+                    }
+                    PHP,
+            ),
+        ];
+
+        yield 'It increments the level of break from a switch to the enclosing loop' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    foreach ($items as $item) {
+                        switch ($item) {
+                            case 'foo':
+                                break 1;
+                        }
+                    }
+                    PHP,
+            ),
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    foreach ($items as $item) {
+                        switch ($item) {
+                            case 'foo':
+                                break 2;
+                        }
+                    }
+                    PHP,
+            ),
+        ];
+
+        yield 'It increments the level of break when it then targets a switch' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    foreach ($foo as $items) {
+                        switch ($items) {
+                            default:
+                                foreach ($items as $item) {
+                                    break 1;
+                                }
+                        }
+                    }
+                    PHP,
+            ),
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    foreach ($foo as $items) {
+                        switch ($items) {
+                            default:
+                                foreach ($items as $item) {
+                                    break 2;
+                                }
+                        }
+                    }
+                    PHP,
+            ),
+        ];
+
+        yield 'It does not increment the level of continue when it then targets a switch' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    foreach ($foo as $items) {
+                        switch ($items) {
+                            default:
+                                foreach ($items as $item) {
+                                    continue 1;
+                                }
+                        }
+                    }
+                    PHP,
+            ),
+        ];
+
+        yield 'It increments the level of continue from a switch to the enclosing loop' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    foreach ($foo as $items) {
+                        switch ($items) {
+                            default:
+                                foreach ($items as $item) {
+                                    continue 2;
+                                }
+                        }
+                    }
+                    PHP,
+            ),
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    foreach ($foo as $items) {
+                        switch ($items) {
+                            default:
+                                foreach ($items as $item) {
+                                    continue 3;
+                                }
+                        }
+                    }
+                    PHP,
+            ),
+        ];
     }
 }

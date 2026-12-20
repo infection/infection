@@ -50,6 +50,7 @@ final class UnwrapArrayUintersectUassoc extends AbstractFunctionUnwrapMutator
 {
     private const int NON_MUTABLE_ARGS_COUNT = 2;
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -95,6 +96,7 @@ final class UnwrapArrayUintersectUassoc extends AbstractFunctionUnwrapMutator
         );
     }
 
+    #[Override]
     protected function getFunctionName(): string
     {
         return 'array_uintersect_uassoc';
