@@ -205,11 +205,17 @@ final class GitChangedLinesCommand extends BaseCommand
 
             $base = BaseOption::get($io);
 
-            return new IncompleteGitDiffFilter(FilterOption::get($io), $base);
+            return new IncompleteGitDiffFilter(
+                FilterOption::get($io),
+                $base,
+            );
         }
 
         Assert::false(
-            $input->hasParameterOption(['--' . BaseOption::NAME, '--' . FilterOption::NAME], onlyParams: true),
+            $input->hasParameterOption(
+                ['--' . BaseOption::NAME, '--' . FilterOption::NAME],
+                onlyParams: true,
+            ),
             sprintf(
                 'The diff file argument cannot be combined with "--%s" or "--%s".',
                 BaseOption::NAME,
