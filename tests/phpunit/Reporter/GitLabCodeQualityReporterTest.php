@@ -41,6 +41,7 @@ use Infection\Mutant\DetectionStatus;
 use Infection\Mutator\Loop\For_;
 use Infection\Reporter\GitLabCodeQualityReporter;
 use const JSON_THROW_ON_ERROR;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -54,6 +55,7 @@ final class GitLabCodeQualityReporterTest extends TestCase
 {
     use CreateMetricsCalculator;
 
+    #[Override]
     protected function tearDown(): void
     {
         parent::tearDown();

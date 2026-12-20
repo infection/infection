@@ -41,6 +41,7 @@ use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\MutatorCategory;
 use Infection\PhpParser\Visitor\ParentConnector;
 use function is_string;
+use Override;
 use const PHP_INT_MAX;
 use PhpParser\Node;
 use function stripos;
@@ -72,6 +73,7 @@ final class DecrementInteger extends AbstractNumberMutator
         'preg_match_all',
     ];
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -90,6 +92,7 @@ final class DecrementInteger extends AbstractNumberMutator
      *
      * @return iterable<Node\Scalar\Int_>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         $parentNode = ParentConnector::getParent($node);
@@ -111,6 +114,7 @@ final class DecrementInteger extends AbstractNumberMutator
         yield new Node\Scalar\Int_($value);
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         if (!$node instanceof Node\Scalar\Int_) {
@@ -132,6 +136,10 @@ final class DecrementInteger extends AbstractNumberMutator
         }
 
         if ($parentNode instanceof Node\Expr\Assign && $this->isCountOrLengthExpression($parentNode->var)) {
+            return false;
+        }
+
+        if ($this->isBreakOrContinueLevel($node) && !$this->isValidBreakOrContinueLevel($node, $node->value - 1)) {
             return false;
         }
 

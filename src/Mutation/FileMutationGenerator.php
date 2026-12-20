@@ -49,7 +49,6 @@ use Infection\TestFramework\Tracing\Trace\EmptyTrace;
 use Infection\TestFramework\Tracing\Trace\Trace;
 use Infection\TestFramework\Tracing\Tracer;
 use PhpParser\Node;
-use PhpParser\Node\Stmt;
 use PhpParser\Token;
 use SplFileInfo;
 use Webmozart\Assert\Assert;
@@ -69,7 +68,7 @@ class FileMutationGenerator
     }
 
     /**
-     * @param Mutator<Node>[] $mutators
+     * @param array<string, Mutator<Node>> $mutatorsByName Mutators keyed by their names.
      *
      * @throws NoSourceFound
      * @throws UnparsableFile
@@ -79,9 +78,9 @@ class FileMutationGenerator
     public function generate(
         SplFileInfo $sourceFile,
         bool $onlyCovered,
-        array $mutators,
+        array $mutatorsByName,
     ): iterable {
-        Assert::allIsInstanceOf($mutators, Mutator::class);
+        Assert::allIsInstanceOf($mutatorsByName, Mutator::class);
 
         $trace = $this->trace($sourceFile);
 
@@ -95,7 +94,7 @@ class FileMutationGenerator
         );
 
         yield from $this->generateMutations(
-            $mutators,
+            $mutatorsByName,
             $sourceFile,
             $initialStatements,
             $originalFileTokens,
@@ -103,21 +102,21 @@ class FileMutationGenerator
     }
 
     /**
-     * @param Mutator<Node>[] $mutators
-     * @param Stmt[] $initialStatements
+     * @param array<string, Mutator<Node>> $mutatorsByName
+     * @param Node\Stmt[] $initialStatements
      * @param Token[] $originalFileTokens
      *
      * @return iterable<Mutation>
      */
     private function generateMutations(
-        array $mutators,
+        array $mutatorsByName,
         SplFileInfo $sourceFile,
         mixed $initialStatements,
         mixed $originalFileTokens,
     ): iterable {
         $mutationCollectorVisitor = new MutationCollectorVisitor(
             new NodeMutationGenerator(
-                mutators: $mutators,
+                mutatorsByName: $mutatorsByName,
                 filePath: $sourceFile->getRealPath(),
                 fileNodes: $initialStatements,
                 originalFileTokens: $originalFileTokens,
@@ -138,7 +137,7 @@ class FileMutationGenerator
      *
      * @throws UnparsableFile
      *
-     * @return array{Stmt[], Token[]}
+     * @return array{Node\Stmt[], Token[]}
      */
     private function createAst(
         SplFileInfo $sourceFile,

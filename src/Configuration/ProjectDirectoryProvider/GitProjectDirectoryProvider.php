@@ -36,7 +36,8 @@ declare(strict_types=1);
 namespace Infection\Configuration\ProjectDirectoryProvider;
 
 use Infection\Git\Git;
-use Infection\Git\NoGitProjectFound;
+use Infection\Git\Throwable\NoGitProjectFound;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -50,6 +51,7 @@ final readonly class GitProjectDirectoryProvider implements ProjectDirectoryProv
     ) {
     }
 
+    #[Override]
     public function provide(): ?string
     {
         try {

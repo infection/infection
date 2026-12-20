@@ -36,11 +36,17 @@ declare(strict_types=1);
 namespace Infection\Reporter;
 
 use function array_map;
+use function array_merge;
+use function array_push;
+use function count;
 use function explode;
 use function implode;
 use Infection\Framework\Str;
 use Infection\Metrics\ResultsCollector;
 use Infection\Mutant\MutantExecutionResult;
+use Infection\Process\MutantProcess;
+use Infection\Resource\Time\TimeFormatter;
+use Override;
 use const PHP_EOL;
 use function sprintf;
 
@@ -57,6 +63,7 @@ abstract readonly class BaseTextFileReporter implements LineMutationTestingResul
     ) {
     }
 
+    #[Override]
     public function getLines(): array
     {
         $separateSections = false;
@@ -168,18 +175,7 @@ abstract readonly class BaseTextFileReporter implements LineMutationTestingResul
             $lines[] = '';
             $lines[] = Str::cleanForDisplay($executionResult->getMutantDiff());
 
-            if ($this->debugMode) {
-                $lines[] = '';
-                $lines[] = '$ ' . $executionResult->getProcessCommandLine();
-            }
-
-            if ($this->debugVerbosity) {
-                if (!$this->debugMode) {
-                    $lines[] = '';
-                }
-
-                $lines[] = self::getProcessOutputLine($executionResult->getProcessOutput());
-            }
+            array_push($lines, ...$this->getEvaluationLines($executionResult));
 
             $separateSections = true;
         }
@@ -189,9 +185,74 @@ abstract readonly class BaseTextFileReporter implements LineMutationTestingResul
 
     abstract protected function getHeadlineLines(string $headlinePrefix): string;
 
-    private static function getMutatorLine(int $index, MutantExecutionResult $mutantProcess): string
+    /**
+     * @return list<string>
+     */
+    private function getEvaluationLines(MutantExecutionResult $result): array
+    {
+        if (!$this->shouldShowEvaluationDetails()) {
+            return [];
+        }
+
+        $history = $result->getEvaluationHistory();
+
+        if (count($history) <= 1) {
+            return $this->getProcessLines(
+                $result->getProcessCommandLine(),
+                $result->getProcessOutput(),
+            );
+        }
+
+        $linesByMutantProcessAttempt = [];
+
+        foreach ($history as $process) {
+            $linesByMutantProcessAttempt[] = $this->getProcessLines(
+                $process->getProcess()->getCommandLine(),
+                $process->getResultOutput(),
+                self::getProcessLinesHeading($process),
+            );
+        }
+
+        return array_merge(...$linesByMutantProcessAttempt);
+    }
+
+    private static function getProcessLinesHeading(MutantProcess $process): string
     {
         return sprintf(
+            '%s (%s):',
+            Str::cleanForDisplay($process->getTestFrameworkName()),
+            TimeFormatter::formatWithSubsecondPrecision($process->getWallTimeInSeconds()),
+        );
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function getProcessLines(
+        string $commandLine,
+        string $output,
+        ?string $heading = null,
+    ): array {
+        $lines = [''];
+
+        if ($heading !== null) {
+            $lines[] = $heading;
+        }
+
+        if ($this->debugMode) {
+            $lines[] = '$ ' . $commandLine;
+        }
+
+        if ($this->debugVerbosity) {
+            $lines[] = self::getProcessOutputLine($output);
+        }
+
+        return $lines;
+    }
+
+    private static function getMutatorLine(int $index, MutantExecutionResult $mutantProcess): string
+    {
+        $line = sprintf(
             '%d) %s:%d    [M] %s [ID] %s',
             $index + 1,
             $mutantProcess->getOriginalFilePath(),
@@ -199,6 +260,14 @@ abstract readonly class BaseTextFileReporter implements LineMutationTestingResul
             $mutantProcess->getMutatorName(),
             $mutantProcess->getMutantHash(),
         );
+
+        return $mutantProcess->getEvaluationHistory() === []
+            ? $line
+            : sprintf(
+                '%s [Evaluation wall time] %s',
+                $line,
+                TimeFormatter::formatWithSubsecondPrecision($mutantProcess->getEvaluationTimeExcludingQueueTimeInSeconds()),
+            );
     }
 
     private static function getProcessOutputLine(string $value): string
@@ -210,5 +279,10 @@ abstract readonly class BaseTextFileReporter implements LineMutationTestingResul
                 explode("\n", Str::cleanForDisplay($value)),
             ),
         );
+    }
+
+    private function shouldShowEvaluationDetails(): bool
+    {
+        return $this->debugMode || $this->debugVerbosity;
     }
 }

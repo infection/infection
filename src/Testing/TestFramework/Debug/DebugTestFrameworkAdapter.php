@@ -41,6 +41,7 @@ use const FILTER_VALIDATE_FLOAT;
 use function filter_var;
 use Infection\AbstractTestFramework\MemoryUsageAware;
 use Infection\AbstractTestFramework\TestFrameworkAdapter;
+use Override;
 use function Safe\preg_match;
 
 /**
@@ -57,21 +58,25 @@ final readonly class DebugTestFrameworkAdapter implements MemoryUsageAware, Test
     ) {
     }
 
+    #[Override]
     public function getName(): string
     {
         return 'Debug';
     }
 
+    #[Override]
     public function testsPass(string $output): bool
     {
         return preg_match('/DEBUG_TEST_FRAMEWORK_PASSED/', $output) === 1;
     }
 
+    #[Override]
     public function hasJUnitReport(): bool
     {
         return false;
     }
 
+    #[Override]
     public function getInitialTestRunCommandLine(
         string $extraOptions,
         array $phpExtraArgs,
@@ -87,6 +92,7 @@ final readonly class DebugTestFrameworkAdapter implements MemoryUsageAware, Test
         );
     }
 
+    #[Override]
     public function getMutantCommandLine(
         array $coverageTests,
         string $mutatedFilePath,
@@ -105,16 +111,19 @@ final readonly class DebugTestFrameworkAdapter implements MemoryUsageAware, Test
         );
     }
 
+    #[Override]
     public function getVersion(): string
     {
         return '1.0.0';
     }
 
+    #[Override]
     public function getInitialTestsFailRecommendations(string $commandLine): string
     {
         return '';
     }
 
+    #[Override]
     public function getMemoryUsed(string $output): float
     {
         $parts = explode('Memory: ', $output, self::MEMORY_OUTPUT_PARTS_LIMIT);

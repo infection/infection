@@ -54,7 +54,7 @@ final class LazySourceCollectorTest extends TestCase
         $exception = new LogicException();
 
         $collector = new LazySourceCollector(
-            static fn () => throw $exception,
+            static fn (): never => throw $exception,
         );
 
         $this->expectExceptionObject($exception);
@@ -68,7 +68,7 @@ final class LazySourceCollectorTest extends TestCase
         $decoratedCollector = new FakeSourceCollector();
 
         $collector = new LazySourceCollector(
-            static fn () => $decoratedCollector,
+            static fn (): FakeSourceCollector => $decoratedCollector,
         );
 
         $this->assertSame($decoratedCollector, $collector->getCollector());

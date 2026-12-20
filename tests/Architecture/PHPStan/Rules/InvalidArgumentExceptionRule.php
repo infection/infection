@@ -38,7 +38,6 @@ namespace Infection\Tests\Architecture\PHPStan\Rules;
 use InvalidArgumentException;
 use Override;
 use PhpParser\Node;
-use PhpParser\Node\Expr\New_;
 use PHPStan\Analyser\Scope;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
@@ -49,7 +48,7 @@ use Symfony\Component\Filesystem\Path;
  * of the base InvalidArgumentException within the configured source directory.
  * Excludes subclasses to preserve domain-specific exception contracts.
  *
- * @implements Rule<New_>
+ * @implements Rule<Node\Expr\New_>
  */
 final readonly class InvalidArgumentExceptionRule implements Rule
 {
@@ -61,7 +60,7 @@ final readonly class InvalidArgumentExceptionRule implements Rule
     #[Override]
     public function getNodeType(): string
     {
-        return New_::class;
+        return Node\Expr\New_::class;
     }
 
     #[Override]

@@ -47,16 +47,6 @@ use Infection\PhpParser\Visitor\ParentConnector;
 use Infection\PhpParser\Visitor\ReflectionVisitor;
 use function is_string;
 use PhpParser\Node;
-use PhpParser\Node\Arg;
-use PhpParser\Node\ArrayItem;
-use PhpParser\Node\Expr\Array_;
-use PhpParser\Node\Expr\ArrowFunction;
-use PhpParser\Node\Expr\Assign;
-use PhpParser\Node\Expr\FuncCall;
-use PhpParser\Node\Expr\Variable;
-use PhpParser\Node\Name;
-use PhpParser\Node\Name\FullyQualified;
-use PhpParser\Node\Scalar\String_;
 use PhpParser\ParserFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -215,27 +205,27 @@ final class NodeDumperTest extends TestCase
         yield 'tree with only some nodes marked as visited' => NodeDumperScenario::forNode(
             [
                 MarkTraversedNodesAsVisitedVisitor::markAsVisited(
-                    new FuncCall(
-                        MarkTraversedNodesAsVisitedVisitor::markAsVisited(new Name('salute')),
+                    new Node\Expr\FuncCall(
+                        MarkTraversedNodesAsVisitedVisitor::markAsVisited(new Node\Name('salute')),
                         [
                             MarkTraversedNodesAsVisitedVisitor::markAsVisited(
-                                new Arg(
+                                new Node\Arg(
                                     MarkTraversedNodesAsVisitedVisitor::markAsVisited(
-                                        new ArrowFunction([
+                                        new Node\Expr\ArrowFunction([
                                             'expr' => MarkTraversedNodesAsVisitedVisitor::markAsVisited(
-                                                new String_('first'),
+                                                new Node\Scalar\String_('first'),
                                             ),
                                         ]),
                                     ),
                                 ),
                             ),
                             MarkTraversedNodesAsVisitedVisitor::markAsVisited(
-                                new Arg(
-                                    new ArrowFunction(['expr' => new String_('second')]),
+                                new Node\Arg(
+                                    new Node\Expr\ArrowFunction(['expr' => new Node\Scalar\String_('second')]),
                                 ),
                             ),
-                            new Arg(
-                                new String_('Hello world!'),
+                            new Node\Arg(
+                                new Node\Scalar\String_('Hello world!'),
                             ),
                         ],
                     ),
@@ -267,9 +257,9 @@ final class NodeDumperTest extends TestCase
 
         yield 'variable other attributes' => NodeDumperScenario::forNode(
             [
-                new Assign(
-                    new Variable('x'),
-                    new String_(
+                new Node\Expr\Assign(
+                    new Node\Expr\Variable('x'),
+                    new Node\Scalar\String_(
                         'Hello World!',
                         ['unspecifiedAttribute' => 'Hi'],
                     ),
@@ -328,7 +318,7 @@ final class NodeDumperTest extends TestCase
         ;
 
         yield 'name' => NodeDumperScenario::forNode(
-            new Name(['Hallo', 'World']),
+            new Node\Name(['Hallo', 'World']),
         )
             ->withShowAllNodes()
             ->withExpected(
@@ -340,7 +330,7 @@ final class NodeDumperTest extends TestCase
         ;
 
         yield 'name with extra properties' => NodeDumperScenario::forNode(
-            new Name(['Hallo', 'World']),
+            new Node\Name(['Hallo', 'World']),
         )
             ->withDumpProperties()
             ->withShowAllNodes()
@@ -355,8 +345,8 @@ final class NodeDumperTest extends TestCase
         ;
 
         yield 'array expression' => NodeDumperScenario::forNode(
-            new Array_([
-                new ArrayItem(new String_('Foo')),
+            new Node\Expr\Array_([
+                new Node\ArrayItem(new Node\Scalar\String_('Foo')),
             ]),
         )
             ->withShowAllNodes()
@@ -375,8 +365,8 @@ final class NodeDumperTest extends TestCase
         ;
 
         yield 'array expression with extra properties' => NodeDumperScenario::forNode(
-            new Array_([
-                new ArrayItem(new String_('Foo')),
+            new Node\Expr\Array_([
+                new Node\ArrayItem(new Node\Scalar\String_('Foo')),
             ]),
         )
             ->withDumpProperties()
@@ -420,10 +410,10 @@ final class NodeDumperTest extends TestCase
 
     public static function decoratedNodesProvider(): iterable
     {
-        yield 'eligible nodes are not decorated by default' => (static function () {
-            $node = new Assign(
-                new Variable('x'),
-                new String_('value'),
+        yield 'eligible nodes are not decorated by default' => (static function (): array {
+            $node = new Node\Expr\Assign(
+                new Node\Expr\Variable('x'),
+                new Node\Scalar\String_('value'),
             );
             LabelNodesAsEligibleVisitor::markAsEligible($node);
 
@@ -443,14 +433,14 @@ final class NodeDumperTest extends TestCase
             ;
         })();
 
-        yield 'eligible nodes can be decorated' => (static function () {
-            $node = new Assign(
-                new Variable('x'),
-                new String_('value'),
+        yield 'eligible nodes can be decorated' => (static function (): array {
+            $node = new Node\Expr\Assign(
+                new Node\Expr\Variable('x'),
+                new Node\Scalar\String_('value'),
             );
-            $eligibleNode = new Assign(
-                new Variable('x'),
-                new String_('value'),
+            $eligibleNode = new Node\Expr\Assign(
+                new Node\Expr\Variable('x'),
+                new Node\Scalar\String_('value'),
             );
 
             LabelNodesAsEligibleVisitor::markAsEligible($eligibleNode);
@@ -479,17 +469,17 @@ final class NodeDumperTest extends TestCase
 
     public static function nodesWithAttributesWhichMayCauseCircularDependenciesProvider(): iterable
     {
-        yield 'next attribute' => (static function () {
+        yield 'next attribute' => (static function (): array {
             $node1 = new Node\Stmt\Expression(
-                new Assign(
-                    new Variable('x1'),
-                    new String_('value1'),
+                new Node\Expr\Assign(
+                    new Node\Expr\Variable('x1'),
+                    new Node\Scalar\String_('value1'),
                 ),
             );
             $node2 = new Node\Stmt\Expression(
-                new Assign(
-                    new Variable('x1'),
-                    new String_('value1'),
+                new Node\Expr\Assign(
+                    new Node\Expr\Variable('x1'),
+                    new Node\Scalar\String_('value1'),
                 ),
             );
 
@@ -515,17 +505,17 @@ final class NodeDumperTest extends TestCase
             ;
         })();
 
-        yield 'next attribute with ID' => (static function () {
+        yield 'next attribute with ID' => (static function (): array {
             $node1 = new Node\Stmt\Expression(
-                new Assign(
-                    new Variable('x1'),
-                    new String_('value1'),
+                new Node\Expr\Assign(
+                    new Node\Expr\Variable('x1'),
+                    new Node\Scalar\String_('value1'),
                 ),
             );
             $node2 = new Node\Stmt\Expression(
-                new Assign(
-                    new Variable('x1'),
-                    new String_('value1'),
+                new Node\Expr\Assign(
+                    new Node\Expr\Variable('x1'),
+                    new Node\Scalar\String_('value1'),
                 ),
             );
 
@@ -574,17 +564,17 @@ final class NodeDumperTest extends TestCase
             ;
         })();
 
-        yield 'parent attribute' => (static function () {
+        yield 'parent attribute' => (static function (): array {
             $parent = new Node\Stmt\Expression(
-                new Assign(
-                    new Variable('x1'),
-                    new String_('value1'),
+                new Node\Expr\Assign(
+                    new Node\Expr\Variable('x1'),
+                    new Node\Scalar\String_('value1'),
                 ),
             );
             $child = new Node\Stmt\Expression(
-                new Assign(
-                    new Variable('x1'),
-                    new String_('value1'),
+                new Node\Expr\Assign(
+                    new Node\Expr\Variable('x1'),
+                    new Node\Scalar\String_('value1'),
                 ),
             );
 
@@ -604,17 +594,17 @@ final class NodeDumperTest extends TestCase
             ;
         })();
 
-        yield 'parent attribute with ID' => (static function () {
+        yield 'parent attribute with ID' => (static function (): array {
             $parent = new Node\Stmt\Expression(
-                new Assign(
-                    new Variable('x1'),
-                    new String_('value1'),
+                new Node\Expr\Assign(
+                    new Node\Expr\Variable('x1'),
+                    new Node\Scalar\String_('value1'),
                 ),
             );
             $child = new Node\Stmt\Expression(
-                new Assign(
-                    new Variable('x1'),
-                    new String_('value1'),
+                new Node\Expr\Assign(
+                    new Node\Expr\Variable('x1'),
+                    new Node\Scalar\String_('value1'),
                 ),
             );
 
@@ -660,11 +650,11 @@ final class NodeDumperTest extends TestCase
             ;
         })();
 
-        yield 'functionScope' => (static function () {
+        yield 'functionScope' => (static function (): array {
             $node = new Node\Stmt\Expression(
-                new Assign(
-                    new Variable('x1'),
-                    new String_('value1'),
+                new Node\Expr\Assign(
+                    new Node\Expr\Variable('x1'),
+                    new Node\Scalar\String_('value1'),
                 ),
             );
 
@@ -687,11 +677,11 @@ final class NodeDumperTest extends TestCase
             ;
         })();
 
-        yield 'functionScope with ID' => (static function () {
+        yield 'functionScope with ID' => (static function (): array {
             $node = new Node\Stmt\Expression(
-                new Assign(
-                    new Variable('x1'),
-                    new String_('value1'),
+                new Node\Expr\Assign(
+                    new Node\Expr\Variable('x1'),
+                    new Node\Scalar\String_('value1'),
                 ),
             );
 
@@ -733,9 +723,9 @@ final class NodeDumperTest extends TestCase
 
     public static function resolvedNameAttributeProvider(): iterable
     {
-        yield 'resolvedName with FullyQualified name' => (static function () {
-            $node = new Name('Foo');
-            $node->setAttribute(FullyQualifiedClassNameManipulator::RESOLVED_NAME, new FullyQualified('App\\Foo'));
+        yield 'resolvedName with FullyQualified name' => (static function (): array {
+            $node = new Node\Name('Foo');
+            $node->setAttribute(FullyQualifiedClassNameManipulator::RESOLVED_NAME, new Node\Name\FullyQualified('App\\Foo'));
 
             return NodeDumperScenario::forNode([$node])
                 ->withShowAllNodes()
@@ -753,9 +743,9 @@ final class NodeDumperTest extends TestCase
             ;
         })();
 
-        yield 'resolvedName with identified FullyQualified name' => (static function () {
-            $node = new Name('Foo');
-            $node->setAttribute(FullyQualifiedClassNameManipulator::RESOLVED_NAME, new FullyQualified('App\\Foo'));
+        yield 'resolvedName with identified FullyQualified name' => (static function (): array {
+            $node = new Node\Name('Foo');
+            $node->setAttribute(FullyQualifiedClassNameManipulator::RESOLVED_NAME, new Node\Name\FullyQualified('App\\Foo'));
             $node->setAttribute(AddIdToTraversedNodesVisitor::NODE_ID_ATTRIBUTE, 10);
 
             return NodeDumperScenario::forNode([$node])
@@ -775,9 +765,9 @@ final class NodeDumperTest extends TestCase
             ;
         })();
 
-        yield 'resolvedName with plain Name' => (static function () {
-            $node = new Name('Bar');
-            $node->setAttribute(FullyQualifiedClassNameManipulator::RESOLVED_NAME, new Name('Bar'));
+        yield 'resolvedName with plain Name' => (static function (): array {
+            $node = new Node\Name('Bar');
+            $node->setAttribute(FullyQualifiedClassNameManipulator::RESOLVED_NAME, new Node\Name('Bar'));
 
             return NodeDumperScenario::forNode([$node])
                 ->withShowAllNodes()
@@ -795,9 +785,9 @@ final class NodeDumperTest extends TestCase
             ;
         })();
 
-        yield 'resolvedName with plain identified Name' => (static function () {
-            $node = new Name('Bar');
-            $node->setAttribute(FullyQualifiedClassNameManipulator::RESOLVED_NAME, new Name('Bar'));
+        yield 'resolvedName with plain identified Name' => (static function (): array {
+            $node = new Node\Name('Bar');
+            $node->setAttribute(FullyQualifiedClassNameManipulator::RESOLVED_NAME, new Node\Name('Bar'));
             $node->setAttribute(AddIdToTraversedNodesVisitor::NODE_ID_ATTRIBUTE, 10);
 
             return NodeDumperScenario::forNode([$node])
@@ -817,9 +807,9 @@ final class NodeDumperTest extends TestCase
             ;
         })();
 
-        yield 'resolvedName is not shown without dumpOtherAttributes' => (static function () {
-            $node = new Name('Foo');
-            $node->setAttribute(FullyQualifiedClassNameManipulator::RESOLVED_NAME, new FullyQualified('App\\Foo'));
+        yield 'resolvedName is not shown without dumpOtherAttributes' => (static function (): array {
+            $node = new Node\Name('Foo');
+            $node->setAttribute(FullyQualifiedClassNameManipulator::RESOLVED_NAME, new Node\Name\FullyQualified('App\\Foo'));
 
             return NodeDumperScenario::forNode([$node])
                 ->withShowAllNodes()
@@ -834,9 +824,9 @@ final class NodeDumperTest extends TestCase
             ;
         })();
 
-        yield 'namespacedName with FullyQualified name' => (static function () {
+        yield 'namespacedName with FullyQualified name' => (static function (): array {
             $node = new Node\Stmt\Class_('Foo');
-            $node->setAttribute(FullyQualifiedClassNameManipulator::RESOLVED_NAMESPACE_NAME, new FullyQualified('App\\Foo'));
+            $node->setAttribute(FullyQualifiedClassNameManipulator::RESOLVED_NAMESPACE_NAME, new Node\Name\FullyQualified('App\\Foo'));
 
             return NodeDumperScenario::forNode([$node])
                 ->withShowAllNodes()
@@ -855,9 +845,9 @@ final class NodeDumperTest extends TestCase
             ;
         })();
 
-        yield 'namespacedName with identified FullyQualified name' => (static function () {
+        yield 'namespacedName with identified FullyQualified name' => (static function (): array {
             $node = new Node\Stmt\Class_('Foo');
-            $node->setAttribute(FullyQualifiedClassNameManipulator::RESOLVED_NAMESPACE_NAME, new FullyQualified('App\\Foo'));
+            $node->setAttribute(FullyQualifiedClassNameManipulator::RESOLVED_NAMESPACE_NAME, new Node\Name\FullyQualified('App\\Foo'));
             $node->setAttribute(AddIdToTraversedNodesVisitor::NODE_ID_ATTRIBUTE, 10);
 
             return NodeDumperScenario::forNode([$node])
@@ -878,9 +868,9 @@ final class NodeDumperTest extends TestCase
             ;
         })();
 
-        yield 'namespacedName with plain Name' => (static function () {
+        yield 'namespacedName with plain Name' => (static function (): array {
             $node = new Node\Stmt\Function_('bar');
-            $node->setAttribute(FullyQualifiedClassNameManipulator::RESOLVED_NAMESPACE_NAME, new Name('bar'));
+            $node->setAttribute(FullyQualifiedClassNameManipulator::RESOLVED_NAMESPACE_NAME, new Node\Name('bar'));
 
             return NodeDumperScenario::forNode([$node])
                 ->withShowAllNodes()
@@ -899,9 +889,9 @@ final class NodeDumperTest extends TestCase
             ;
         })();
 
-        yield 'namespacedName with plain identified Name' => (static function () {
+        yield 'namespacedName with plain identified Name' => (static function (): array {
             $node = new Node\Stmt\Function_('bar');
-            $node->setAttribute(FullyQualifiedClassNameManipulator::RESOLVED_NAMESPACE_NAME, new Name('bar'));
+            $node->setAttribute(FullyQualifiedClassNameManipulator::RESOLVED_NAMESPACE_NAME, new Node\Name('bar'));
             $node->setAttribute(AddIdToTraversedNodesVisitor::NODE_ID_ATTRIBUTE, 10);
 
             return NodeDumperScenario::forNode([$node])
@@ -922,9 +912,9 @@ final class NodeDumperTest extends TestCase
             ;
         })();
 
-        yield 'namespacedName is not shown without dumpOtherAttributes' => (static function () {
+        yield 'namespacedName is not shown without dumpOtherAttributes' => (static function (): array {
             $node = new Node\Stmt\Class_('Foo');
-            $node->setAttribute(FullyQualifiedClassNameManipulator::RESOLVED_NAMESPACE_NAME, new FullyQualified('App\\Foo'));
+            $node->setAttribute(FullyQualifiedClassNameManipulator::RESOLVED_NAMESPACE_NAME, new Node\Name\FullyQualified('App\\Foo'));
 
             return NodeDumperScenario::forNode([$node])
                 ->withShowAllNodes()

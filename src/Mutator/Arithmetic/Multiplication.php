@@ -43,6 +43,7 @@ use Infection\Mutator\NodeAttributes;
 use Infection\PhpParser\Visitor\ParentConnector;
 use Infection\PhpParser\Visitor\ReflectionVisitor;
 use function is_string;
+use Override;
 use PhpParser\Node;
 
 /**
@@ -54,6 +55,7 @@ final class Multiplication implements Mutator
 {
     use GetMutatorName;
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -74,11 +76,13 @@ final class Multiplication implements Mutator
      *
      * @return iterable<Node\Expr\BinaryOp\Div>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         yield new Node\Expr\BinaryOp\Div($node->left, $node->right, NodeAttributes::getAllExceptOriginalNode($node));
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         if (!$node instanceof Node\Expr\BinaryOp\Mul) {
@@ -115,7 +119,7 @@ final class Multiplication implements Mutator
             $returnType = $returnType->name;
         }
 
-        return !(is_string($returnType) && $returnType === 'int');
+        return !is_string($returnType) || $returnType !== 'int';
     }
 
     private function isNumericOne(Node $node): bool

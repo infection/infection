@@ -37,7 +37,6 @@ namespace Infection\Tests\Mutator;
 
 use Infection\Mutator\NodeAttributes;
 use PhpParser\Node;
-use PhpParser\Node\Scalar\Int_;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -60,7 +59,7 @@ final class NodeAttributesTest extends TestCase
 
     public static function nodeProvider(): iterable
     {
-        yield 'nominal' => (static function () {
+        yield 'nominal' => (static function (): array {
             $attributes = [
                 'startLine' => 1,
                 'endLine' => 2,
@@ -69,20 +68,23 @@ final class NodeAttributesTest extends TestCase
                 'customAttribute' => 'value',
             ];
 
-            $node = new Int_(42);
+            $node = new Node\Scalar\Int_(42);
             $node->setAttributes($attributes);
             $node->setAttribute('origNode', $node);
 
-            return [$node, $attributes];
+            return [
+                $node,
+                $attributes,
+            ];
         })();
 
         yield 'no attributes' => [
-            new Int_(42),
+            new Node\Scalar\Int_(42),
             [],
         ];
 
         yield 'all attributes when original node is not present' => [
-            new Int_(
+            new Node\Scalar\Int_(
                 42,
                 [
                     'startLine' => 1,

@@ -39,6 +39,7 @@ use Infection\Command\RunCommand;
 use Infection\Command\RunCommandHelper;
 use Infection\Container\Container;
 use InvalidArgumentException;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -50,13 +51,14 @@ final class RunCommandHelperTest extends TestCase
 {
     private InputInterface&MockObject $inputMock;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->inputMock = $this->createMock(InputInterface::class);
     }
 
     #[DataProvider('providesUsesGitHubLogger')]
-    public function test_it_uses_github_logger(?bool $expected, mixed $optionValue): void
+    public function test_it_uses_github_logger(bool|InvalidArgumentException|null $expected, mixed $optionValue): void
     {
         $this->inputMock->expects($this->once())
             ->method('getOption')
@@ -65,7 +67,16 @@ final class RunCommandHelperTest extends TestCase
         ;
 
         $commandHelper = new RunCommandHelper($this->inputMock);
-        $this->assertSame($expected, $commandHelper->getUseGitHubLogger());
+
+        if ($expected instanceof InvalidArgumentException) {
+            $this->expectExceptionObject($expected);
+        }
+
+        $actual = $commandHelper->getUseGitHubLogger();
+
+        if (!$expected instanceof InvalidArgumentException) {
+            $this->assertSame($expected, $actual);
+        }
     }
 
     public static function providesUsesGitHubLogger(): iterable
@@ -77,6 +88,21 @@ final class RunCommandHelperTest extends TestCase
         yield [true, 'true'];
 
         yield [false, 'false'];
+
+        yield 'invalid value with a percent sign (sprintf message corruption)' => [
+            new InvalidArgumentException('Cannot pass "80%" to "--logger-github": only "true", "false" or no argument is supported'),
+            '80%',
+        ];
+
+        yield 'invalid value with a conversion specification (sprintf message corruption)' => [
+            new InvalidArgumentException('Cannot pass "80%s" to "--logger-github": only "true", "false" or no argument is supported'),
+            '80%s',
+        ];
+
+        yield 'invalid value with an escaped percent sign (sprintf message corruption)' => [
+            new InvalidArgumentException('Cannot pass "80%%" to "--logger-github": only "true", "false" or no argument is supported'),
+            '80%%',
+        ];
     }
 
     #[DataProvider('providesDotsPerRow')]
@@ -124,6 +150,21 @@ final class RunCommandHelperTest extends TestCase
             'foo',
         ];
 
+        yield 'invalid value with a percent sign (sprintf message corruption)' => [
+            new InvalidArgumentException('The value of option `--dots-per-row` must be a positive integer or string "max". "80%" provided.'),
+            '80%',
+        ];
+
+        yield 'invalid value with a conversion specification (sprintf message corruption)' => [
+            new InvalidArgumentException('The value of option `--dots-per-row` must be a positive integer or string "max". "80%s" provided.'),
+            '80%s',
+        ];
+
+        yield 'invalid value with an escaped percent sign (sprintf message corruption)' => [
+            new InvalidArgumentException('The value of option `--dots-per-row` must be a positive integer or string "max". "80%%" provided.'),
+            '80%%',
+        ];
+
         yield 'provided as empty string' => [
             new InvalidArgumentException('The value of option `--dots-per-row` must be a positive integer or string "max". "" provided.'),
             '',
@@ -131,7 +172,7 @@ final class RunCommandHelperTest extends TestCase
     }
 
     #[DataProvider('providesNumberOfShownMutations')]
-    public function test_it_returns_number_of_shown_mutations(?int $expected, mixed $optionValue): void
+    public function test_it_returns_number_of_shown_mutations(int|InvalidArgumentException|null $expected, mixed $optionValue): void
     {
         $this->inputMock->expects($this->once())
             ->method('getOption')
@@ -140,7 +181,16 @@ final class RunCommandHelperTest extends TestCase
         ;
 
         $commandHelper = new RunCommandHelper($this->inputMock);
-        $this->assertSame($expected, $commandHelper->getNumberOfShownMutations());
+
+        if ($expected instanceof InvalidArgumentException) {
+            $this->expectExceptionObject($expected);
+        }
+
+        $actual = $commandHelper->getNumberOfShownMutations();
+
+        if (!$expected instanceof InvalidArgumentException) {
+            $this->assertSame($expected, $actual);
+        }
     }
 
     public static function providesNumberOfShownMutations(): iterable
@@ -150,6 +200,21 @@ final class RunCommandHelperTest extends TestCase
         yield [5, '5'];
 
         yield [null, 'max'];
+
+        yield 'invalid value with a percent sign (sprintf message corruption)' => [
+            new InvalidArgumentException('The value of option `--show-mutations` must be of type integer or string "max". String "80%" provided.'),
+            '80%',
+        ];
+
+        yield 'invalid value with a conversion specification (sprintf message corruption)' => [
+            new InvalidArgumentException('The value of option `--show-mutations` must be of type integer or string "max". String "80%s" provided.'),
+            '80%s',
+        ];
+
+        yield 'invalid value with an escaped percent sign (sprintf message corruption)' => [
+            new InvalidArgumentException('The value of option `--show-mutations` must be of type integer or string "max". String "80%%" provided.'),
+            '80%%',
+        ];
     }
 
     #[DataProvider('providesIgnoreMsiWithNoMutations')]
@@ -197,7 +262,7 @@ final class RunCommandHelperTest extends TestCase
     }
 
     #[DataProvider('providesMaxTimeouts')]
-    public function test_it_returns_max_timeouts(?int $expected, mixed $optionValue): void
+    public function test_it_returns_max_timeouts(int|InvalidArgumentException|null $expected, mixed $optionValue): void
     {
         $this->inputMock->expects($this->once())
             ->method('getOption')
@@ -206,7 +271,16 @@ final class RunCommandHelperTest extends TestCase
         ;
 
         $commandHelper = new RunCommandHelper($this->inputMock);
-        $this->assertSame($expected, $commandHelper->getMaxTimeouts());
+
+        if ($expected instanceof InvalidArgumentException) {
+            $this->expectExceptionObject($expected);
+        }
+
+        $actual = $commandHelper->getMaxTimeouts();
+
+        if (!$expected instanceof InvalidArgumentException) {
+            $this->assertSame($expected, $actual);
+        }
     }
 
     public static function providesMaxTimeouts(): iterable
@@ -218,6 +292,36 @@ final class RunCommandHelperTest extends TestCase
         yield 'provided as string 0' => [0, '0'];
 
         yield 'provided as string 100' => [100, '100'];
+
+        yield 'provided as negative integer string' => [
+            new InvalidArgumentException('The value of option `--max-timeouts` must be a non-negative integer. "-5" provided.'),
+            '-5',
+        ];
+
+        yield 'provided as float string' => [
+            new InvalidArgumentException('The value of option `--max-timeouts` must be a non-negative integer. "1.9" provided.'),
+            '1.9',
+        ];
+
+        yield 'provided as random string' => [
+            new InvalidArgumentException('The value of option `--max-timeouts` must be a non-negative integer. "foo" provided.'),
+            'foo',
+        ];
+
+        yield 'provided as empty string' => [
+            new InvalidArgumentException('The value of option `--max-timeouts` must be a non-negative integer. "" provided.'),
+            '',
+        ];
+
+        yield 'provided as string with a percent sign' => [
+            new InvalidArgumentException('The value of option `--max-timeouts` must be a non-negative integer. "5%" provided.'),
+            '5%',
+        ];
+
+        yield 'provided as number with a unit' => [
+            new InvalidArgumentException('The value of option `--max-timeouts` must be a non-negative integer. "10s" provided.'),
+            '10s',
+        ];
     }
 
     #[DataProvider('providesGetStringOption')]
@@ -250,5 +354,39 @@ final class RunCommandHelperTest extends TestCase
         yield 'null with default returns default' => ['default.json', null, 'default.json'];
 
         yield 'value with default returns value' => ['custom.json', 'custom.json', 'default.json'];
+    }
+
+    /**
+     * @param list<non-empty-string> $expected
+     */
+    #[DataProvider('providesGetStringListOption')]
+    public function test_it_returns_string_list_option(mixed $optionValue, array $expected): void
+    {
+        $this->inputMock
+            ->expects($this->once())
+            ->method('getOption')
+            ->with('test-option')
+            ->willReturn($optionValue)
+        ;
+
+        $commandHelper = new RunCommandHelper($this->inputMock);
+        $this->assertSame($expected, $commandHelper->getStringListOption('test-option'));
+    }
+
+    public static function providesGetStringListOption(): iterable
+    {
+        yield 'empty array' => [[], []];
+
+        yield 'single value' => [['abc'], ['abc']];
+
+        yield 'several values' => [['abc', 'def'], ['abc', 'def']];
+
+        yield 'values are trimmed' => [['  abc ', 'def  '], ['abc', 'def']];
+
+        yield 'blank values are dropped' => [['', '   ', 'abc'], ['abc']];
+
+        yield 'zero is kept' => [['0'], ['0']];
+
+        yield 'duplicates are dropped and keys are reindexed' => [['abc', 'abc', 'def'], ['abc', 'def']];
     }
 }

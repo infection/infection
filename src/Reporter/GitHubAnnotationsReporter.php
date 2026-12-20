@@ -38,6 +38,7 @@ namespace Infection\Reporter;
 use function array_map;
 use Infection\Metrics\ResultsCollector;
 use Infection\Mutant\MutantExecutionResult;
+use Override;
 use function sprintf;
 use function str_replace;
 use Symfony\Component\Filesystem\Path;
@@ -55,6 +56,7 @@ final readonly class GitHubAnnotationsReporter implements LineMutationTestingRes
     ) {
     }
 
+    #[Override]
     public function getLines(): array
     {
         return array_map(

@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\Source\Collector;
 
+use Override;
 use SplFileInfo;
 
 /**
@@ -50,6 +51,7 @@ final readonly class FixedSourceCollector implements SourceCollector
     ) {
     }
 
+    #[Override]
     public function collect(): array
     {
         return $this->files;

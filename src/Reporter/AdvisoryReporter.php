@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\Reporter;
 
+use Override;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
@@ -47,6 +48,7 @@ final readonly class AdvisoryReporter implements Reporter
     ) {
     }
 
+    #[Override]
     public function report(): void
     {
         $this->output->writeln(['', 'Please note that some mutants will inevitably be harmless (i.e. false positives).']);

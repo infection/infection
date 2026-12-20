@@ -42,12 +42,17 @@ use Infection\Logger\MutationAnalysis\TeamCity\TestSuite;
 use Infection\Mutant\DetectionStatus;
 use Infection\Mutant\MutantExecutionResult;
 use Infection\Mutator\Boolean\LogicalAnd as LogicalAndMutator;
+use Infection\Process\MutantProcess;
 use Infection\Testing\MutatorName;
 use Infection\Testing\SingletonContainer;
+use Infection\Tests\Mutant\MutantBuilder;
 use Infection\Tests\Mutant\MutantExecutionResultBuilder;
+use Infection\Tests\Mutation\MutationBuilder;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Process\Process;
 
 #[CoversClass(TeamCity::class)]
 #[CoversClass(TestSuite::class)]
@@ -56,6 +61,7 @@ final class TeamCityTest extends TestCase
 {
     private TeamCity $teamcity;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->teamcity = new TeamCity(
@@ -219,7 +225,7 @@ final class TeamCityTest extends TestCase
             ->withMutantHash('mutantHash')
             ->withDetectionStatus(DetectionStatus::KILLED_BY_TESTS)
             ->withMutantDiff($mutationDiff)
-            ->withProcessRuntime(3.)
+            ->withEvaluationHistory([self::createAttemptWithWallTime(3.0)])
         ;
 
         $expectedMessage = 'Mutator: LogicalAnd|nMutation ID: mutantHash|nMutation result: killed by tests';
@@ -258,7 +264,7 @@ final class TeamCityTest extends TestCase
             false,
             $nominalTest,
             $nominalExecutionResultBuilder
-                ->withProcessRuntime(5.772644996643066)
+                ->withEvaluationHistory([self::createAttemptWithWallTime(5.772644996643066)])
                 ->build(),
             self::createFinishedTestLogs($expectedMessage, '5773'),
         ];
@@ -267,16 +273,16 @@ final class TeamCityTest extends TestCase
             false,
             $nominalTest,
             $nominalExecutionResultBuilder
-                ->withProcessRuntime(5.7725)
+                ->withEvaluationHistory([self::createAttemptWithWallTime(5.7725)])
                 ->build(),
             self::createFinishedTestLogs($expectedMessage, '5773'),
         ];
 
-        yield 'with an evaluation process that did not take any time (e.g. killed by an heuristic)' => [
+        yield 'with an attempt taking zero wall time' => [
             false,
             $nominalTest,
             $nominalExecutionResultBuilder
-                ->withProcessRuntime(0.)
+                ->withEvaluationHistory([self::createAttemptWithWallTime(0.0)])
                 ->build(),
             self::createFinishedTestLogs($expectedMessage, '0'),
         ];
@@ -285,7 +291,7 @@ final class TeamCityTest extends TestCase
             false,
             $nominalTest,
             $nominalExecutionResultBuilder
-                ->withProcessRuntime(5.7721)
+                ->withEvaluationHistory([self::createAttemptWithWallTime(5.7721)])
                 ->build(),
             self::createFinishedTestLogs($expectedMessage, '5772'),
         ];
@@ -295,7 +301,6 @@ final class TeamCityTest extends TestCase
             $nominalTest,
             $nominalExecutionResultBuilder
                 ->withDetectionStatus(DetectionStatus::KILLED_BY_STATIC_ANALYSIS)
-                ->withProcessRuntime(3.)
                 ->build(),
             self::createFinishedTestLogs(
                 'Mutator: LogicalAnd|nMutation ID: mutantHash|nMutation result: killed by SA',
@@ -308,7 +313,6 @@ final class TeamCityTest extends TestCase
             $nominalTest,
             $nominalExecutionResultBuilder
                 ->withDetectionStatus(DetectionStatus::ERROR)
-                ->withProcessRuntime(3.)
                 ->build(),
             self::createFinishedTestLogs(
                 'Mutator: LogicalAnd|nMutation ID: mutantHash|nMutation result: error',
@@ -321,7 +325,6 @@ final class TeamCityTest extends TestCase
             $nominalTest,
             $nominalExecutionResultBuilder
                 ->withDetectionStatus(DetectionStatus::SYNTAX_ERROR)
-                ->withProcessRuntime(3.)
                 ->build(),
             self::createFinishedTestLogs(
                 'Mutator: LogicalAnd|nMutation ID: mutantHash|nMutation result: syntax error',
@@ -334,7 +337,6 @@ final class TeamCityTest extends TestCase
             $nominalTest,
             $nominalExecutionResultBuilder
                 ->withDetectionStatus(DetectionStatus::ESCAPED)
-                ->withProcessRuntime(3.)
                 ->build(),
             [
                 "##teamcity[testFailed name='Infection\\Mutator\\Boolean\\LogicalAnd (mutantHash)' nodeId='1A' message='Mutator: LogicalAnd|nMutation ID: mutantHash|nMutation result: escaped' duration='3000' type='comparisonFailure' actual='<?php \$a = 1;' expected='<?php \$a = 2;']\n",
@@ -346,10 +348,10 @@ final class TeamCityTest extends TestCase
             $nominalTest,
             $nominalExecutionResultBuilder
                 ->withDetectionStatus(DetectionStatus::SKIPPED)
-                ->withProcessRuntime(3.)
+                ->withEvaluationHistory([])
                 ->build(),
             [
-                "##teamcity[testIgnored name='Infection\\Mutator\\Boolean\\LogicalAnd (mutantHash)' nodeId='1A' message='Mutator: LogicalAnd|nMutation ID: mutantHash|nMutation result: skipped' duration='3000']\n",
+                "##teamcity[testIgnored name='Infection\\Mutator\\Boolean\\LogicalAnd (mutantHash)' nodeId='1A' message='Mutator: LogicalAnd|nMutation ID: mutantHash|nMutation result: skipped' duration='0']\n",
             ],
         ];
 
@@ -358,10 +360,10 @@ final class TeamCityTest extends TestCase
             $nominalTest,
             $nominalExecutionResultBuilder
                 ->withDetectionStatus(DetectionStatus::NOT_COVERED)
-                ->withProcessRuntime(3.)
+                ->withEvaluationHistory([])
                 ->build(),
             [
-                "##teamcity[testIgnored name='Infection\\Mutator\\Boolean\\LogicalAnd (mutantHash)' nodeId='1A' message='Mutator: LogicalAnd|nMutation ID: mutantHash|nMutation result: not covered' duration='3000']\n",
+                "##teamcity[testIgnored name='Infection\\Mutator\\Boolean\\LogicalAnd (mutantHash)' nodeId='1A' message='Mutator: LogicalAnd|nMutation ID: mutantHash|nMutation result: not covered' duration='0']\n",
             ],
         ];
 
@@ -370,12 +372,89 @@ final class TeamCityTest extends TestCase
             $nominalTest,
             $nominalExecutionResultBuilder
                 ->withDetectionStatus(DetectionStatus::IGNORED)
-                ->withProcessRuntime(3.)
+                ->withEvaluationHistory([])
                 ->build(),
             [
-                "##teamcity[testIgnored name='Infection\\Mutator\\Boolean\\LogicalAnd (mutantHash)' nodeId='1A' message='Mutator: LogicalAnd|nMutation ID: mutantHash|nMutation result: ignored' duration='3000']\n",
+                "##teamcity[testIgnored name='Infection\\Mutator\\Boolean\\LogicalAnd (mutantHash)' nodeId='1A' message='Mutator: LogicalAnd|nMutation ID: mutantHash|nMutation result: ignored' duration='0']\n",
             ],
         ];
+    }
+
+    /**
+     * @param list<string> $expected
+     */
+    #[DataProvider('combinedEvaluationResultProvider')]
+    public function test_it_reports_the_combined_wall_time_of_all_evaluation_processes(
+        DetectionStatus $status,
+        array $expected,
+    ): void {
+        $test = new Test(
+            id: 'mutantHash',
+            name: 'For_ mutant',
+            locationHint: 'infection:///path/to/source.php::2-4',
+            nodeId: '1A',
+            parentNodeId: 'A',
+        );
+
+        $mutation = MutationBuilder::withMinimalTestData()
+            ->withHash($test->id)
+            ->build()
+        ;
+        $mutant = MutantBuilder::withMinimalTestData()
+            ->withMutation($mutation)
+            ->build()
+        ;
+
+        $phpUnit = $this->createConfiguredStub(
+            MutantProcess::class,
+            [
+                'getWallTimeInSeconds' => 0.8,
+                'getFinishedAt' => 10.8,
+            ],
+        );
+        $phpStan = $this->createConfiguredStub(
+            MutantProcess::class,
+            [
+                'getProcess' => new Process(['phpstan']),
+                'getResultOutput' => '',
+                'getWallTimeInSeconds' => 0.2,
+                'getFinishedAt' => 11.3,
+            ],
+        );
+
+        $result = MutantExecutionResult::createFromEvaluation(
+            $mutant,
+            $status,
+            [$phpUnit, $phpStan],
+            scheduledAt: 10.0,
+        );
+
+        $actual = $this->teamcity->testFinished($test, $result);
+
+        $this->assertSame($expected, $actual);
+    }
+
+    public static function combinedEvaluationResultProvider(): iterable
+    {
+        yield 'killed by static analysis' => [
+            DetectionStatus::KILLED_BY_STATIC_ANALYSIS,
+            [
+                "##teamcity[testStdOut name='For_ mutant' out='Mutator: For_|nMutation ID: mutantHash|nMutation result: killed by SA']\n",
+                "##teamcity[testFinished name='For_ mutant' nodeId='1A' duration='1000']\n",
+            ],
+        ];
+
+        yield 'escaped both evaluators' => [
+            DetectionStatus::ESCAPED,
+            [
+                "##teamcity[testFailed name='For_ mutant' nodeId='1A' message='Mutator: For_|nMutation ID: mutantHash|nMutation result: escaped' duration='1000' type='comparisonFailure' actual='<?php \$a = 1;' expected='<?php \$a = 2;']\n",
+            ],
+        ];
+    }
+
+    private static function createAttemptWithWallTime(float $wallTimeInSeconds): MutantProcess
+    {
+        return self::createConfiguredStub(MutantProcess::class, ['getWallTimeInSeconds' => $wallTimeInSeconds]);
     }
 
     /**

@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Mutator\Boolean;
 
 use Infection\Mutator\MutatorConfig;
+use Override;
 use function sprintf;
 use Webmozart\Assert\Assert;
 
@@ -57,6 +58,9 @@ final class TrueValueConfig implements MutatorConfig
     /**
      * @param array<string, bool> $settings
      */
+    // PHP accepts #[Override] because MutatorConfig declares the constructor.
+    // @mago-expect analysis:invalid-override-attribute
+    #[Override]
     public function __construct(array $settings)
     {
         foreach ($settings as $functionName => $enabled) {

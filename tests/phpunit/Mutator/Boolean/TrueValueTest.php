@@ -37,8 +37,7 @@ namespace Infection\Tests\Mutator\Boolean;
 
 use Infection\Mutator\Boolean\TrueValue;
 use Infection\Testing\BaseMutatorTestCase;
-use PhpParser\Node\Expr\ConstFetch;
-use PhpParser\Node\Name;
+use PhpParser\Node;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -306,14 +305,14 @@ final class TrueValueTest extends BaseMutatorTestCase
 
     public function test_mutates_true_value(): void
     {
-        $falseValue = new ConstFetch(new Name('true'));
+        $falseValue = new Node\Expr\ConstFetch(new Node\Name('true'));
 
         $this->assertTrue($this->mutator->canMutate($falseValue));
     }
 
     public function test_does_not_mutate_false_value(): void
     {
-        $trueValue = new ConstFetch(new Name('false'));
+        $trueValue = new Node\Expr\ConstFetch(new Node\Name('false'));
 
         $this->assertFalse($this->mutator->canMutate($trueValue));
     }

@@ -37,14 +37,14 @@ namespace Infection\TestFramework\PHPStan\Process;
 
 use function array_merge;
 use Infection\Mutant\Mutant;
-use Infection\Mutant\MutantExecutionResultFactory;
 use Infection\Process\Factory\LazyMutantProcessFactory;
 use Infection\Process\MutantProcess;
 use Infection\TestFramework\Common\CommandLineBuilder;
-use Infection\TestFramework\Contracts\ShellCommandRunner;
+use Infection\TestFramework\Common\Process\ProcessFactory;
+use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
+use Override;
 use function sprintf;
 use Symfony\Component\Filesystem\Filesystem;
-use Symfony\Component\Process\Process;
 
 /**
  * @internal
@@ -57,8 +57,9 @@ final readonly class PHPStanMutantProcessFactory implements LazyMutantProcessFac
      * @param list<string> $staticAnalysisToolOptions
      */
     public function __construct(
+        private ProcessFactory $processFactory,
         private Filesystem $fileSystem,
-        private MutantExecutionResultFactory $mutantExecutionResultFactory,
+        private MutantProcessDetectionStatusResolver $detectionStatusResolver,
         private string $staticAnalysisConfigPath,
         private string $staticAnalysisToolExecutable,
         private CommandLineBuilder $commandLineBuilder,
@@ -68,9 +69,10 @@ final readonly class PHPStanMutantProcessFactory implements LazyMutantProcessFac
     ) {
     }
 
+    #[Override]
     public function create(Mutant $mutant): MutantProcess
     {
-        $process = new Process(
+        $process = $this->processFactory->create(
             command: $this->getMutantCommandLine(
                 $mutant->getFilePath(),
                 $mutant->getMutation()->getOriginalFilePath(),
@@ -78,14 +80,15 @@ final readonly class PHPStanMutantProcessFactory implements LazyMutantProcessFac
                     $mutant->getMutation()->getHash(),
                 ),
             ),
-            env: ['SHELL_VERBOSITY' => ShellCommandRunner::DEFAULT_SHELL_VERBOSITY],
             timeout: $this->timeout,
         );
 
         return new MutantProcess(
             $process,
             $mutant,
-            $this->mutantExecutionResultFactory,
+            'PHPStan',
+            $this->detectionStatusResolver,
+            includeErrorOutput: true,
         );
     }
 
@@ -98,9 +101,9 @@ final readonly class PHPStanMutantProcessFactory implements LazyMutantProcessFac
         string $mutantConfigFile,
     ): array {
         $options = array_merge([
-            "--tmp-file=$mutatedFilePath",
-            "--instead-of=$mutationOriginalFilePath",
-            "--configuration=$mutantConfigFile",
+            "--tmp-file={$mutatedFilePath}",
+            "--instead-of={$mutationOriginalFilePath}",
+            "--configuration={$mutantConfigFile}",
             '--error-format=json',
             '--no-progress',
             '-vv',
@@ -126,7 +129,7 @@ final readonly class PHPStanMutantProcessFactory implements LazyMutantProcessFac
             $mutantConfigPath,
             <<<NEON
                     includes:
-                        - $this->staticAnalysisConfigPath
+                        - {$this->staticAnalysisConfigPath}
                     parameters:
                         reportUnmatchedIgnoredErrors: false
                         parallel:

@@ -43,6 +43,7 @@ use Infection\TestFramework\Tracing\Trace\TestLocations;
 use Infection\TestFramework\XML\SafeDOMXPath;
 use Infection\Testing\FileSystem\MockSplFileInfo;
 use Infection\Tests\TestingUtility\PHPUnit\DataProviderFactory;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -54,6 +55,7 @@ final class XmlCoverageParserTest extends TestCase
 {
     private XmlCoverageParser $parser;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->parser = new XmlCoverageParser(

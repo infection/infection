@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Reporter;
 
 use Generator;
+use Override;
 use function sprintf;
 use function str_repeat;
 use function str_starts_with;
@@ -57,20 +58,28 @@ final readonly class FileLocationReporter implements Reporter
     ) {
     }
 
+    #[Override]
     public function report(): void
     {
         $this->decoratedReporter->report();
 
         $hasReporters = false;
+        $hasWrittenFiles = false;
 
         foreach ($this->getFileReporters($this->decoratedReporter) as $fileReporter) {
-            if (!$hasReporters) {
+            $hasReporters = true;
+
+            if (!$fileReporter->hasWrittenFile()) {
+                continue;
+            }
+
+            if (!$hasWrittenFiles) {
                 $this->output->writeln(['', 'Generated Reports:']);
             }
             $this->output->writeln(
                 $this->addIndentation(sprintf('- %s', $fileReporter->getFilePath())),
             );
-            $hasReporters = true;
+            $hasWrittenFiles = true;
         }
 
         if ($hasReporters) {

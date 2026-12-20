@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\Command;
 
+use function array_column;
 use function extension_loaded;
 use function implode;
 use Infection\Command\InitialTest\Option\InitialTestsPhpOptionsOption;
@@ -62,14 +63,17 @@ use Infection\Logger\Console\ConsoleLogger;
 use Infection\Logger\MutationAnalysis\MutationAnalysisLoggerName;
 use Infection\Metrics\MaxTimeoutCountReached;
 use Infection\Metrics\MinMsiCheckFailed;
-use Infection\Process\Runner\InitialTestsFailed;
 use Infection\Source\Exception\NoSourceFound;
 use Infection\StaticAnalysis\StaticAnalysisToolTypes;
 use Infection\TestFramework\AdapterInstaller;
+use Infection\TestFramework\Contracts\Throwable\InitialTestsFailed;
 use Infection\TestFramework\TestFrameworkTypes;
+use Override;
 use const PHP_SAPI;
 use Psr\Log\LoggerInterface;
 use function sprintf;
+use function str_replace;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Filesystem\Path;
@@ -81,6 +85,7 @@ use Webmozart\Assert\Assert;
 /**
  * @internal
  */
+#[AsCommand(name: 'run', description: 'Runs the mutation testing.')]
 final class RunCommand extends BaseCommand
 {
     public const string OPTION_DOTS_PER_ROW = 'dots-per-row';
@@ -130,6 +135,8 @@ final class RunCommand extends BaseCommand
 
     private const string OPTION_LOGGER_TEXT = 'logger-text';
 
+    private const string OPTION_LOGGER_JSON = 'logger-json';
+
     private const string OPTION_USE_NOOP_MUTATORS = 'noop';
 
     private const string OPTION_EXECUTE_ONLY_COVERING_TEST_CASES = 'only-covering-test-cases';
@@ -146,14 +153,21 @@ final class RunCommand extends BaseCommand
 
     private const string OPTION_TEAMCITY = 'teamcity';
 
+    #[Override]
     protected function configure(): void
     {
-        $this
-            ->setName('run')
-            ->setDescription('Runs the mutation testing.')
-        ;
+        PathsArgument::addArgument(
+            $this,
+            description: <<<'HELP'
+                Source and test paths, e.g. `src/A.php src/B.php tests/ATest.php`.
+                Existing paths inside the configured source directories select source files; other existing paths select tests.
 
-        PathsArgument::addArgument($this);
+                Source code can also be selected by class or method, e.g. 'App\Differ', 'Differ::diff' or 'Differ::diff::32'. Line numbers are counted from the start of the source file.
+                Existing paths take precedence over symbol selectors.
+                An unresolved bare name such as `Differ` selects classes named Differ in files whose paths contain Differ.
+                `Differ/` selects paths only, 'Differ\' selects classes under that namespace prefix and '\Differ' selects the global class. Quotes preserve backslashes in shell arguments.
+                HELP,
+        );
 
         TestFrameworkOption::addOption($this)
             ->addOption(
@@ -186,7 +200,7 @@ final class RunCommand extends BaseCommand
                 self::OPTION_DOTS_PER_ROW,
                 null,
                 InputOption::VALUE_REQUIRED,
-                'Number of dots per row in the dot progress formatter. Use "max" to fit the terminal width.',
+                'Maximum number of dots per row in the dot progress formatter (default 50). Use "max" to fill the available width.',
                 Container::DEFAULT_DOTS_PER_ROW,
             )
             ->addOption(
@@ -254,9 +268,9 @@ final class RunCommand extends BaseCommand
             ->addOption(
                 self::OPTION_MUTANT_ID,
                 null,
-                InputOption::VALUE_REQUIRED,
-                'Run only one Mutant by its ID. Can be used multiple times. If source code is changed, can be invalidated. Pass all previous options with this one.',
-                Container::DEFAULT_MUTANT_ID,
+                InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY,
+                'Run only one Mutant by its ID. Repeat the option to run several Mutants. If source code is changed, can be invalidated. Pass all previous options with this one.',
+                Container::DEFAULT_MUTANT_IDS,
             )
         ;
 
@@ -284,6 +298,12 @@ final class RunCommand extends BaseCommand
                 null,
                 InputOption::VALUE_REQUIRED,
                 'Path to text report file.',
+            )
+            ->addOption(
+                self::OPTION_LOGGER_JSON,
+                null,
+                InputOption::VALUE_REQUIRED,
+                'Path to JSON report file, with all mutants, source and mutated code, and test framework output.',
             )
             ->addOption(
                 self::OPTION_LOGGER_SUMMARY_JSON,
@@ -373,6 +393,7 @@ final class RunCommand extends BaseCommand
         ;
     }
 
+    #[Override]
     protected function executeCommand(IO $io): bool
     {
         $logger = new ConsoleLogger($io);
@@ -490,12 +511,13 @@ final class RunCommand extends BaseCommand
             htmlLogFilePath: $commandHelper->getStringOption(self::OPTION_LOGGER_HTML, Container::DEFAULT_HTML_LOGGER_PATH),
             textLogFilePath: $commandHelper->getStringOption(self::OPTION_LOGGER_TEXT, Container::DEFAULT_TEXT_LOGGER_PATH),
             summaryJsonLogFilePath: $commandHelper->getStringOption(self::OPTION_LOGGER_SUMMARY_JSON, Container::DEFAULT_SUMMARY_JSON_LOGGER_PATH),
+            jsonLogFilePath: $commandHelper->getStringOption(self::OPTION_LOGGER_JSON, Container::DEFAULT_JSON_LOGGER_PATH),
             useNoopMutators: (bool) $input->getOption(self::OPTION_USE_NOOP_MUTATORS),
             executeOnlyCoveringTestCases: (bool) $input->getOption(self::OPTION_EXECUTE_ONLY_COVERING_TEST_CASES),
             mapSourceClassToTestStrategy: MapSourceClassToTestOption::get($io),
             projectDirectory: $this->getProjectDirectory($io),
             staticAnalysisTool: $commandHelper->getStringOption(self::OPTION_STATIC_ANALYSIS_TOOL, Container::DEFAULT_STATIC_ANALYSIS_TOOL),
-            mutantId: $commandHelper->getStringOption(self::OPTION_MUTANT_ID, Container::DEFAULT_MUTANT_ID),
+            mutantIds: $commandHelper->getStringListOption(self::OPTION_MUTANT_ID),
         );
     }
 
@@ -618,6 +640,8 @@ final class RunCommand extends BaseCommand
             $consoleOutput->logRunningWithDebugger('Xdebug');
         } elseif (extension_loaded('pcov')) {
             $consoleOutput->logRunningWithDebugger('PCOV');
+        } elseif (extension_loaded('turbocov')) {
+            $consoleOutput->logRunningWithDebugger('turbocov');
         }
     }
 
@@ -625,14 +649,23 @@ final class RunCommand extends BaseCommand
         RunCommandHelper $commandHelper,
         bool $teamcity,
     ): MutationAnalysisLoggerName {
-        return $teamcity
-            ? MutationAnalysisLoggerName::TEAMCITY
-            : MutationAnalysisLoggerName::from(
-                $commandHelper->getStringOption(
-                    self::OPTION_FORMATTER,
-                    Container::DEFAULT_FORMATTER_NAME->value,
-                ),
+        $formatter = $teamcity
+            ? MutationAnalysisLoggerName::TEAMCITY->value
+            : $commandHelper->getStringOption(
+                self::OPTION_FORMATTER,
+                Container::DEFAULT_FORMATTER_NAME->value,
             );
+
+        Assert::oneOf(
+            $formatter,
+            array_column(MutationAnalysisLoggerName::cases(), 'value'),
+            sprintf(
+                'The value of option `--formatter` must be one of %s. %%s provided.',
+                MutationAnalysisLoggerName::quotedCommaSeparatedList(),
+            ),
+        );
+
+        return MutationAnalysisLoggerName::from($formatter);
     }
 
     /**
@@ -653,14 +686,14 @@ final class RunCommand extends BaseCommand
             $fileSystem->isAbsolutePath($canonicalDirectory),
             sprintf(
                 'Expected the path "%s" to be an absolute path.',
-                $canonicalDirectory,
+                str_replace('%', '%%', $canonicalDirectory),
             ),
         );
         Assert::true(
             $fileSystem->isReadableDirectory($canonicalDirectory),
             sprintf(
                 'Expected the path "%s" to point to a readable directory.',
-                $canonicalDirectory,
+                str_replace('%', '%%', $canonicalDirectory),
             ),
         );
         Assert::stringNotEmpty($canonicalDirectory);

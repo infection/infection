@@ -90,5 +90,33 @@ final class NotIdenticalTest extends BaseMutatorTestCase
                     PHP,
             ),
         ];
+
+        yield 'It keeps the parentheses of compared comparisons' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    (null === $a) !== (null === $b);
+                    PHP,
+            ),
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    (null === $a) === (null === $b);
+                    PHP,
+            ),
+        ];
+
+        yield 'It keeps the parentheses of a compared assignment' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    while (($row = $result->fetch()) !== false) {
+                    }
+                    PHP,
+            ),
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    while (($row = $result->fetch()) === false) {
+                    }
+                    PHP,
+            ),
+        ];
     }
 }

@@ -961,5 +961,26 @@ final class LogicalOrTest extends BaseMutatorTestCase
                     PHP,
             ),
         ];
+
+        // https://github.com/nikic/PHP-Parser/issues/1119
+        yield 'It DOES NOT keep the operand grouping of a chained disjunction due to a PHP-Parser bug' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    $a || $b || $c;
+                    PHP,
+            ),
+            [
+                self::wrapCodeInMethod( // Should be: ($a && $b) || $c;
+                    <<<'PHP'
+                        $a && $b || $c;
+                        PHP,
+                ),
+                self::wrapCodeInMethod( // Should be: ($a || $b) && $c;
+                    <<<'PHP'
+                        $a || $b && $c;
+                        PHP,
+                ),
+            ],
+        ];
     }
 }

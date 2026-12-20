@@ -37,6 +37,7 @@ namespace Infection\Tests\Command\Option;
 
 use Infection\Command\Option\PathsArgument;
 use Infection\Console\IO;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -60,6 +61,24 @@ final class PathsArgumentTest extends TestCase
         $argument = $command->getDefinition()->getArgument(PathsArgument::NAME);
         $this->assertFalse($argument->isRequired());
         $this->assertTrue($argument->isArray());
+    }
+
+    public function test_it_adds_the_argument_with_a_custom_description(): void
+    {
+        $command = new Command('test');
+
+        PathsArgument::addArgument(
+            $command,
+            'Custom argument description.',
+        );
+
+        $argument = $command->getDefinition()->getArgument(PathsArgument::NAME);
+
+        $this->assertSame(
+            'Custom argument description.',
+            $argument->getDescription(),
+            'The supplied description should replace the default paths description.',
+        );
     }
 
     /**
@@ -106,6 +125,7 @@ final class PathsArgumentTest extends TestCase
     {
         $io = new IO($input, new NullOutput());
         $command = new class extends Command {
+            #[Override]
             protected function configure(): void
             {
                 PathsArgument::addArgument($this);

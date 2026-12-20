@@ -37,6 +37,7 @@ namespace Infection\Tests\Reflection;
 
 use Infection\Reflection\AnonymousClassReflection;
 use Infection\Reflection\ClassReflection;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(AnonymousClassReflection::class)]
@@ -48,6 +49,7 @@ final class AnonymousClassReflectionTest extends ClassReflectionTestCase
         $this->assertSame('', $reflection->getName());
     }
 
+    #[Override]
     protected static function createFromName(string $name): ClassReflection
     {
         return AnonymousClassReflection::fromClassName($name);

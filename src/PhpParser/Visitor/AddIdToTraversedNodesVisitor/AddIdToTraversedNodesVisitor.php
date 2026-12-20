@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\PhpParser\Visitor\AddIdToTraversedNodesVisitor;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\NodeVisitorAbstract;
 
@@ -69,6 +70,7 @@ final class AddIdToTraversedNodesVisitor extends NodeVisitorAbstract
         return $node->getAttribute(self::NODE_ID_ATTRIBUTE);
     }
 
+    #[Override]
     public function enterNode(Node $node): null
     {
         $nodeId = $this->sequence->next();

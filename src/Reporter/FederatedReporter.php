@@ -35,6 +35,8 @@ declare(strict_types=1);
 
 namespace Infection\Reporter;
 
+use Override;
+
 /**
  * @internal
  */
@@ -50,6 +52,7 @@ final readonly class FederatedReporter implements Reporter
         $this->reporters = $loggers;
     }
 
+    #[Override]
     public function report(): void
     {
         foreach ($this->reporters as $logger) {

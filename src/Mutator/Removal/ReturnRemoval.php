@@ -41,6 +41,7 @@ use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorCategory;
 use Infection\Mutator\Util\ReturnTypeHelper;
 use Infection\PhpParser\Visitor\NextConnectingVisitor;
+use Override;
 use PhpParser\Node;
 
 /**
@@ -52,6 +53,7 @@ final class ReturnRemoval implements Mutator
 {
     use GetMutatorName;
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -69,11 +71,13 @@ final class ReturnRemoval implements Mutator
      *
      * @return iterable<Node\Stmt\Nop>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         yield new Node\Stmt\Nop();
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         if (!$node instanceof Node\Stmt\Return_) {

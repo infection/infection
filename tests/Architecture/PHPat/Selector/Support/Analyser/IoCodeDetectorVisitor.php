@@ -41,15 +41,8 @@ use function count;
 use function implode;
 use Infection\FileSystem\FileSystem;
 use Infection\Tests\TestingUtility\FS;
+use Override;
 use PhpParser\Node;
-use PhpParser\Node\Expr\FuncCall;
-use PhpParser\Node\Expr\New_;
-use PhpParser\Node\Expr\StaticCall;
-use PhpParser\Node\Identifier;
-use PhpParser\Node\Name;
-use PhpParser\Node\Stmt\GroupUse;
-use PhpParser\Node\Stmt\Use_;
-use PhpParser\Node\UseItem;
 use PhpParser\NodeVisitorAbstract;
 use function strtolower;
 use Symfony\Component\Filesystem\Filesystem as SymfonyFilesystem;
@@ -311,9 +304,9 @@ final class IoCodeDetectorVisitor extends NodeVisitorAbstract
 
     private bool $hasIoOperations = false;
 
-    private int $currentUseDefaultType = Use_::TYPE_UNKNOWN;
+    private int $currentUseDefaultType = Node\Stmt\Use_::TYPE_UNKNOWN;
 
-    private ?Name $currentUsePrefix = null;
+    private ?Node\Name $currentUsePrefix = null;
 
     /**
      * @param array<string, true> $nativeFunctions
@@ -367,43 +360,45 @@ final class IoCodeDetectorVisitor extends NodeVisitorAbstract
         );
     }
 
+    #[Override]
     public function enterNode(Node $node): ?int
     {
-        if ($node instanceof Use_) {
+        if ($node instanceof Node\Stmt\Use_) {
             $this->enterUseStatement($node->type, null);
 
             return null;
         }
 
-        if ($node instanceof GroupUse) {
+        if ($node instanceof Node\Stmt\GroupUse) {
             $this->enterUseStatement($node->type, $node->prefix);
 
             return null;
         }
 
-        if ($node instanceof UseItem) {
+        if ($node instanceof Node\UseItem) {
             $this->detectUseItem($node);
         }
 
-        if ($node instanceof FuncCall && $this->isIoFunctionCall($node)) {
+        if ($node instanceof Node\Expr\FuncCall && $this->isIoFunctionCall($node)) {
             $this->hasIoOperations = true;
         }
 
-        if ($node instanceof StaticCall && $this->isIoStaticCall($node)) {
+        if ($node instanceof Node\Expr\StaticCall && $this->isIoStaticCall($node)) {
             $this->hasIoOperations = true;
         }
 
-        if ($node instanceof New_ && $this->isFileSystemInstantiation($node)) {
+        if ($node instanceof Node\Expr\New_ && $this->isFileSystemInstantiation($node)) {
             $this->hasIoOperations = true;
         }
 
         return null;
     }
 
+    #[Override]
     public function leaveNode(Node $node): null
     {
-        if ($node instanceof Use_ || $node instanceof GroupUse) {
-            $this->currentUseDefaultType = Use_::TYPE_UNKNOWN;
+        if ($node instanceof Node\Stmt\Use_ || $node instanceof Node\Stmt\GroupUse) {
+            $this->currentUseDefaultType = Node\Stmt\Use_::TYPE_UNKNOWN;
             $this->currentUsePrefix = null;
         }
 
@@ -415,31 +410,31 @@ final class IoCodeDetectorVisitor extends NodeVisitorAbstract
         return $this->hasIoOperations;
     }
 
-    private function enterUseStatement(int $defaultType, ?Name $prefix): void
+    private function enterUseStatement(int $defaultType, ?Node\Name $prefix): void
     {
         $this->currentUseDefaultType = $defaultType;
         $this->currentUsePrefix = $prefix;
     }
 
-    private function detectUseItem(UseItem $useItem): void
+    private function detectUseItem(Node\UseItem $useItem): void
     {
-        $type = $useItem->type === Use_::TYPE_UNKNOWN ? $this->currentUseDefaultType : $useItem->type;
+        $type = $useItem->type === Node\Stmt\Use_::TYPE_UNKNOWN ? $this->currentUseDefaultType : $useItem->type;
         $usedName = $this->getUsedName($useItem, $this->currentUsePrefix);
 
-        if ($type === Use_::TYPE_FUNCTION && $this->isIoFunctionName($usedName)) {
+        if ($type === Node\Stmt\Use_::TYPE_FUNCTION && $this->isIoFunctionName($usedName)) {
             $this->hasIoOperations = true;
 
             return;
         }
 
-        if ($type === Use_::TYPE_NORMAL) {
+        if ($type === Node\Stmt\Use_::TYPE_NORMAL) {
             $this->classImports[$useItem->getAlias()->toString()] = $usedName;
         }
     }
 
-    private function isIoFunctionCall(FuncCall $funcCall): bool
+    private function isIoFunctionCall(Node\Expr\FuncCall $funcCall): bool
     {
-        return $funcCall->name instanceof Name
+        return $funcCall->name instanceof Node\Name
             && $funcCall->name->isFullyQualified()
             && $this->isIoFunctionName($funcCall->name->toString());
     }
@@ -452,9 +447,9 @@ final class IoCodeDetectorVisitor extends NodeVisitorAbstract
         );
     }
 
-    private function isFileSystemInstantiation(New_ $new): bool
+    private function isFileSystemInstantiation(Node\Expr\New_ $new): bool
     {
-        if (!$new->class instanceof Name) {
+        if (!$new->class instanceof Node\Name) {
             return false;
         }
 
@@ -467,9 +462,9 @@ final class IoCodeDetectorVisitor extends NodeVisitorAbstract
             );
     }
 
-    private function isIoStaticCall(StaticCall $staticCall): bool
+    private function isIoStaticCall(Node\Expr\StaticCall $staticCall): bool
     {
-        if (!$staticCall->class instanceof Name) {
+        if (!$staticCall->class instanceof Node\Name) {
             return false;
         }
 
@@ -483,7 +478,7 @@ final class IoCodeDetectorVisitor extends NodeVisitorAbstract
             return true;
         }
 
-        if (!$staticCall->name instanceof Identifier) {
+        if (!$staticCall->name instanceof Node\Identifier) {
             return false;
         }
 
@@ -499,7 +494,7 @@ final class IoCodeDetectorVisitor extends NodeVisitorAbstract
         );
     }
 
-    private function resolveClassName(Name $className): ?string
+    private function resolveClassName(Node\Name $className): ?string
     {
         if ($className->isFullyQualified()) {
             return $className->toString();
@@ -517,7 +512,7 @@ final class IoCodeDetectorVisitor extends NodeVisitorAbstract
             : $importedClassName . '\\' . implode('\\', array_slice($classNameParts, 1));
     }
 
-    private function getUsedName(UseItem $useItem, ?Name $prefix): string
+    private function getUsedName(Node\UseItem $useItem, ?Node\Name $prefix): string
     {
         if ($prefix === null) {
             return $useItem->name->toString();

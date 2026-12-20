@@ -53,11 +53,12 @@ use Infection\Configuration\Schema\SchemaConfiguration;
 use Infection\Configuration\SourceFilter\GitDiffFilter;
 use Infection\Configuration\SourceFilter\IncompleteGitDiffFilter;
 use Infection\Configuration\SourceFilter\PlainFilter;
-use Infection\Configuration\SourceFilter\PositionalPathsFilter;
-use Infection\Configuration\SourceFilter\SourceFileFilter;
+use Infection\Configuration\SourceFilter\PositionalArgumentsFilter;
+use Infection\Configuration\SourceFilter\SourceFilter;
 use Infection\FileSystem\FileSystem;
 use Infection\FileSystem\Locator\FileOrDirectoryNotFound;
 use Infection\FileSystem\TmpDirProvider;
+use Infection\Framework\Console\Terminal;
 use Infection\Git\Git;
 use Infection\Mutator\ConfigurableMutator;
 use Infection\Mutator\Mutator;
@@ -80,9 +81,8 @@ use Webmozart\Assert\Assert;
 
 /**
  * @internal
- * @final
  */
-class ConfigurationFactory
+final readonly class ConfigurationFactory
 {
     /**
      * Default allowed timeout (on a test basis) in seconds
@@ -92,16 +92,17 @@ class ConfigurationFactory
     private const int DEFAULT_DOTS_PER_ROW = 50;
 
     public function __construct(
-        private readonly TmpDirProvider $tmpDirProvider,
-        private readonly MutatorResolver $mutatorResolver,
-        private readonly MutatorFactory $mutatorFactory,
-        private readonly MutatorParser $mutatorParser,
-        private readonly CiDetectorInterface $ciDetector,
-        private readonly Git $git,
-        private readonly ProjectDirectoryProvider $projectDirectoryProvider,
-        private readonly CpuCoresCountProvider $cpuCoresCountProvider,
-        private readonly PositionalPathsClassifier $positionalPathsClassifier,
-        private readonly FileSystem $fileSystem,
+        private TmpDirProvider $tmpDirProvider,
+        private MutatorResolver $mutatorResolver,
+        private MutatorFactory $mutatorFactory,
+        private MutatorParser $mutatorParser,
+        private CiDetectorInterface $ciDetector,
+        private Git $git,
+        private ProjectDirectoryProvider $projectDirectoryProvider,
+        private CpuCoresCountProvider $cpuCoresCountProvider,
+        private PositionalArgumentsClassifier $positionalArgumentsClassifier,
+        private FileSystem $fileSystem,
+        private Terminal $terminal,
     ) {
     }
 
@@ -109,6 +110,7 @@ class ConfigurationFactory
      * @param non-empty-string|null $projectDirectory Absolute path.
      * @param positive-int|'auto'|'max'|null $threadCount
      * @param positive-int|'max'|null $dotsPerRow
+     * @param list<non-empty-string> $mutantIds
      *
      * @throws FileOrDirectoryNotFound
      * @throws NoSourceFound
@@ -122,6 +124,7 @@ class ConfigurationFactory
         bool $debug,
         bool $withUncovered,
         bool $noProgress,
+        bool $forceProgress,
         ?bool $ignoreMsiWithNoMutations,
         ?float $minMsi,
         ?int $numberOfShownMutations,
@@ -134,7 +137,7 @@ class ConfigurationFactory
         ?string $testFrameworkExtraOptions,
         ?string $testFrameworkExtraArgs,
         ?string $staticAnalysisToolOptions,
-        PlainFilter|IncompleteGitDiffFilter|PositionalPathsFilter|null $sourceFilter,
+        PlainFilter|IncompleteGitDiffFilter|PositionalArgumentsFilter|null $sourceFilter,
         int|string|null $threadCount,
         string|int|null $dotsPerRow,
         bool $dryRun,
@@ -143,12 +146,13 @@ class ConfigurationFactory
         ?string $htmlLogFilePath,
         ?string $textLogFilePath,
         ?string $summaryJsonLogFilePath,
+        ?string $jsonLogFilePath,
         bool $useNoopMutators,
         bool $executeOnlyCoveringTestCases,
         ?string $mapSourceClassToTestStrategy,
         ?string $projectDirectory,
         ?string $staticAnalysisTool,
-        ?string $mutantId,
+        array $mutantIds,
     ): Configuration {
         $configDir = dirname($schema->pathname);
 
@@ -172,17 +176,23 @@ class ConfigurationFactory
         $mutators = $this->mutatorFactory->create($resolvedMutatorsArray, $useNoopMutators);
         $ignoreSourceCodeMutatorsMap = $this->retrieveIgnoreSourceCodeMutatorsMap($resolvedMutatorsArray);
 
-        [$sourceFilter, $testFrameworkExtraArgs] = $this->refineFilterIfNecessary(
+        $source = ResolvedSource::create(
+            $schema->source,
+            $configDir,
+        );
+
+        [$sourceFilter, $testFrameworkExtraArgs, $classifiedPositionalArguments] = $this->refineFilterIfNecessary(
             $sourceFilter,
-            $schema,
+            $source,
             $testFrameworkExtraArgs,
         );
 
         return new Configuration(
             processTimeout: $schema->timeout ?? self::DEFAULT_TIMEOUT,
-            source: $schema->source,
+            source: $source,
             sourceFilter: $sourceFilter,
-            logs: $this->retrieveLogs($schema->logs, $configDir, $useGitHubLogger, $gitlabLogFilePath, $htmlLogFilePath, $textLogFilePath, $summaryJsonLogFilePath),
+            classifiedPositionalArguments: $classifiedPositionalArguments,
+            logs: $this->retrieveLogs($schema->logs, $configDir, $useGitHubLogger, $gitlabLogFilePath, $htmlLogFilePath, $textLogFilePath, $summaryJsonLogFilePath, $jsonLogFilePath),
             logVerbosity: $logVerbosity,
             tmpDir: $namespacedTmpDir,
             phpUnit: $this->retrievePhpUnit($schema, $configDir),
@@ -204,7 +214,7 @@ class ConfigurationFactory
             skipInitialTests: $skipInitialTests,
             isDebugEnabled: $debug,
             withUncovered: $withUncovered,
-            noProgress: $this->retrieveNoProgress($noProgress),
+            noProgress: $this->retrieveNoProgress($noProgress, $forceProgress),
             ignoreMsiWithNoMutations: self::retrieveIgnoreMsiWithNoMutations($ignoreMsiWithNoMutations, $schema),
             minMsi: self::retrieveMinMsi($minMsi, $schema),
             numberOfShownMutations: $numberOfShownMutations,
@@ -213,14 +223,14 @@ class ConfigurationFactory
             maxTimeouts: self::retrieveMaxTimeouts($maxTimeouts, $schema),
             msiPrecision: $msiPrecision,
             threadCount: $this->retrieveThreadCount($threadCount, $schema),
-            dotsPerRow: self::retrieveDotsPerRow($dotsPerRow, $schema),
+            dotsPerRow: $this->resolveDotsPerRow($dotsPerRow, $schema),
             isDryRun: $dryRun,
             ignoreSourceCodeMutatorsMap: $ignoreSourceCodeMutatorsMap,
             executeOnlyCoveringTestCases: $executeOnlyCoveringTestCases,
             mapSourceClassToTestStrategy: $mapSourceClassToTestStrategy,
             projectDirectory: $this->retrieveProjectDirectory($projectDirectory),
             staticAnalysisTool: $resultStaticAnalysisTool,
-            mutantId: $mutantId,
+            mutantIds: $mutantIds,
             configurationPathname: $schema->pathname,
             debugTestFrameworkLogFile: self::retrieveDebugTestFrameworkLogFile(
                 $schema->debugTestFrameworkLogFile,
@@ -358,7 +368,7 @@ class ConfigurationFactory
         return implode(
             ' ',
             array_map(
-                static fn ($option): string => '--' . $option,
+                static fn (string $option): string => '--' . $option,
                 explode(' --', ltrim($extraOptions, '-')),
             ),
         );
@@ -371,9 +381,9 @@ class ConfigurationFactory
         return $staticAnalysisToolOptions ?? $schema->staticAnalysisToolOptions;
     }
 
-    private function retrieveNoProgress(bool $noProgress): bool
+    private function retrieveNoProgress(bool $noProgress, bool $forceProgress): bool
     {
-        return $noProgress || $this->ciDetector->isCiDetected();
+        return $noProgress || (!$forceProgress && $this->ciDetector->isCiDetected());
     }
 
     private static function retrieveIgnoreMsiWithNoMutations(
@@ -426,21 +436,19 @@ class ConfigurationFactory
     }
 
     /**
-     * @return array{0: PlainFilter|null, 1: string|null}
+     * @return array{0: PlainFilter|null, 1: string|null, 2: ClassifiedPositionalArguments}
      */
-    private function resolvePositionalPathsFilter(
-        PositionalPathsFilter $sourceFilter,
-        SchemaConfiguration $schema,
+    private function resolvePositionalArgumentsFilter(
+        PositionalArgumentsFilter $sourceFilter,
+        ResolvedSource $source,
         ?string $testFrameworkExtraArgs,
     ): array {
-        $classified = $this->positionalPathsClassifier->classify(
-            $sourceFilter->paths,
-            $schema,
+        $classified = $this->positionalArgumentsClassifier->classify(
+            $sourceFilter->arguments,
+            $source,
         );
 
-        $resolvedFilter = $classified->sourcePaths !== []
-            ? new PlainFilter(array_values(array_unique($classified->sourcePaths)))
-            : null;
+        $resolvedFilter = PlainFilter::tryToCreate($classified->sourcePaths);
 
         if ($classified->testPaths !== []) {
             Assert::null(
@@ -451,21 +459,27 @@ class ConfigurationFactory
             $testFrameworkExtraArgs = implode(' ', $classified->testPaths);
         }
 
-        return [$resolvedFilter, $testFrameworkExtraArgs];
+        return [
+            $resolvedFilter,
+            $testFrameworkExtraArgs,
+            $classified,
+        ];
     }
 
     /**
-     * @return array{0: SourceFileFilter|null, 1: string|null}
+     * @return array{0: SourceFilter, 1: string|null, 2: ClassifiedPositionalArguments}
      */
     private function refineFilterIfNecessary(
-        PlainFilter|IncompleteGitDiffFilter|PositionalPathsFilter|null $sourceFilter,
-        SchemaConfiguration $schema,
+        PlainFilter|IncompleteGitDiffFilter|PositionalArgumentsFilter|null $sourceFilter,
+        ResolvedSource $source,
         ?string $testFrameworkExtraArgs,
     ): array {
-        if ($sourceFilter instanceof PositionalPathsFilter) {
-            [$sourceFilter, $testFrameworkExtraArgs] = $this->resolvePositionalPathsFilter(
+        $classified = new ClassifiedPositionalArguments([], [], []);
+
+        if ($sourceFilter instanceof PositionalArgumentsFilter) {
+            [$sourceFilter, $testFrameworkExtraArgs, $classified] = $this->resolvePositionalArgumentsFilter(
                 $sourceFilter,
-                $schema,
+                $source,
                 $testFrameworkExtraArgs,
             );
         }
@@ -477,15 +491,19 @@ class ConfigurationFactory
             );
         }
 
-        return [$sourceFilter, $testFrameworkExtraArgs];
+        return [
+            new SourceFilter($sourceFilter, $classified->sourceSelectors),
+            $testFrameworkExtraArgs,
+            $classified,
+        ];
     }
 
-    private function retrieveLogs(Logs $logs, string $configDir, ?bool $useGitHubLogger, ?string $gitlabLogFilePath, ?string $htmlLogFilePath, ?string $textLogFilePath, ?string $summaryJsonLogFilePath): Logs
+    private function retrieveLogs(Logs $logs, string $configDir, ?bool $useGitHubLogger, ?string $gitlabLogFilePath, ?string $htmlLogFilePath, ?string $textLogFilePath, ?string $summaryJsonLogFilePath, ?string $jsonLogFilePath): Logs
     {
-        $useGitHubLogger ??= $this->detectCiGithubActions();
-
-        if ($useGitHubLogger) {
+        if ($useGitHubLogger !== null) {
             $logs->setUseGitHubAnnotationsLogger($useGitHubLogger);
+        } elseif ($this->detectCiGithubActions()) {
+            $logs->setUseGitHubAnnotationsLogger(true);
         }
 
         if ($gitlabLogFilePath !== null) {
@@ -502,6 +520,10 @@ class ConfigurationFactory
 
         if ($summaryJsonLogFilePath !== null) {
             $logs->setSummaryJsonLogFilePath($summaryJsonLogFilePath);
+        }
+
+        if ($jsonLogFilePath !== null) {
+            $logs->setJsonLogFilePath($jsonLogFilePath);
         }
 
         return new Logs(
@@ -571,11 +593,15 @@ class ConfigurationFactory
     /**
      * @param positive-int|'max'|null $dotsPerRow
      *
-     * @return positive-int|'max'
+     * @return positive-int
      */
-    private static function retrieveDotsPerRow(string|int|null $dotsPerRow, SchemaConfiguration $schema): int|string
+    private function resolveDotsPerRow(string|int|null $dotsPerRow, SchemaConfiguration $schema): int
     {
-        return $dotsPerRow ?? $schema->dotsPerRow ?? self::DEFAULT_DOTS_PER_ROW;
+        $dotsPerRow ??= $schema->dotsPerRow ?? self::DEFAULT_DOTS_PER_ROW;
+
+        return $dotsPerRow === 'max'
+            ? $this->terminal->getWidth()
+            : $dotsPerRow;
     }
 
     /**

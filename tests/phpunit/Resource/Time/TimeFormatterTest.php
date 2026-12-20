@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Tests\Resource\Time;
 
 use Infection\Resource\Time\TimeFormatter;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -45,9 +46,31 @@ final class TimeFormatterTest extends TestCase
 {
     private TimeFormatter $timeFormatter;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->timeFormatter = new TimeFormatter();
+    }
+
+    #[DataProvider('secondsOrMillisecondsProvider')]
+    public function test_it_formats_durations_in_seconds_or_milliseconds(float $seconds, string $expected): void
+    {
+        $formatted = TimeFormatter::formatWithSubsecondPrecision($seconds);
+
+        $this->assertSame($expected, $formatted);
+    }
+
+    public static function secondsOrMillisecondsProvider(): iterable
+    {
+        yield 'zero milliseconds' => [0.0, '0ms'];
+
+        yield 'fractional milliseconds are rounded' => [0.7506, '751ms'];
+
+        yield 'just under one second' => [0.999, '999ms'];
+
+        yield 'exactly one second' => [1.0, '1.00s'];
+
+        yield 'fractional seconds' => [1.254, '1.25s'];
     }
 
     #[DataProvider('timeProvider')]

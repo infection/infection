@@ -35,12 +35,13 @@ declare(strict_types=1);
 
 namespace Infection\Source\Collector;
 
-use function dirname;
+use Infection\Configuration\ResolvedSource;
 use Infection\Configuration\SourceFilter\GitDiffFilter;
 use Infection\Configuration\SourceFilter\PlainFilter;
 use Infection\Git\Git;
+use Infection\Git\Throwable\GitDiffFailed;
 use Infection\Source\Exception\NoSourceFound;
-use Webmozart\Assert\Assert;
+use Override;
 
 /**
  * @internal
@@ -54,33 +55,27 @@ final readonly class GitDiffSourceCollector implements SourceCollector
     }
 
     /**
-     * @param non-empty-string $configurationPathname
-     * @param non-empty-string[] $sourceDirectories
-     * @param non-empty-string[] $excludedFilesOrDirectories
+     * @throws GitDiffFailed
      */
     public static function create(
         Git $git,
-        string $configurationPathname,
-        array $sourceDirectories,
-        array $excludedFilesOrDirectories,
+        ResolvedSource $source,
         GitDiffFilter $filter,
     ): self {
         return new self(
-            BasicSourceCollector::create(
-                $configurationPathname,
-                $sourceDirectories,
-                $excludedFilesOrDirectories,
+            new BasicSourceCollector(
+                $source,
                 self::convertToPlainFilter(
                     $git,
                     $filter,
-                    $sourceDirectories,
-                    $configurationPathname,
+                    $source,
                 ),
             ),
             $filter,
         );
     }
 
+    #[Override]
     public function collect(): array
     {
         try {
@@ -95,25 +90,20 @@ final readonly class GitDiffSourceCollector implements SourceCollector
     }
 
     /**
-     * @param non-empty-string[] $sourceDirectories
-     *
+     * @throws GitDiffFailed
      * @throws NoSourceFound
      */
     private static function convertToPlainFilter(
         Git $git,
         GitDiffFilter $sourceFilter,
-        array $sourceDirectories,
-        string $configurationPathname,
+        ResolvedSource $source,
     ): PlainFilter {
-        $workingDirectory = dirname($configurationPathname);
-        Assert::stringNotEmpty($workingDirectory);
-
         return new PlainFilter(
             $git->getChangedFilePaths(
                 $sourceFilter->value,
                 $sourceFilter->base,
-                $sourceDirectories,
-                $workingDirectory,
+                $source->directories,
+                $source->basePath,
             ),
         );
     }

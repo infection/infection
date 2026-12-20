@@ -38,11 +38,12 @@ namespace Infection\Command;
 use function array_key_exists;
 use function array_keys;
 use Infection\Console\IO;
-use Infection\Mutator\Definition;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorResolver;
 use Infection\Mutator\ProfileList;
+use Override;
 use function sprintf;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Question\Question;
 use Webmozart\Assert\Assert;
@@ -50,17 +51,18 @@ use Webmozart\Assert\Assert;
 /**
  * @internal
  */
+#[AsCommand(name: 'describe', description: 'Describes a mutator')]
 final class DescribeCommand extends BaseCommand
 {
+    #[Override]
     protected function configure(): void
     {
         $this
-            ->setName('describe')
-            ->setDescription('Describes a mutator')
             ->addArgument('Mutator name', InputArgument::OPTIONAL)
         ;
     }
 
+    #[Override]
     protected function executeCommand(IO $io): bool
     {
         $mutator = $io->getInput()->getArgument('Mutator name');
@@ -88,17 +90,7 @@ final class DescribeCommand extends BaseCommand
 
         Assert::subclassOf($mutatorClass, Mutator::class);
 
-        /** @var Definition $definition */
         $definition = $mutatorClass::getDefinition();
-
-        if ($definition === null) {
-            $io->error(sprintf(
-                'Mutator "%s" does not have a definition',
-                $mutator,
-            ));
-
-            return false;
-        }
 
         $io->writeln('Mutator Category: ' . $definition->getCategory());
         $io->writeln(['', 'Description:']);

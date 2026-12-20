@@ -42,6 +42,7 @@ use Infection\Event\Events\ArtefactCollection\InitialStaticAnalysis\InitialStati
 use Infection\Event\Events\ArtefactCollection\InitialStaticAnalysis\InitialStaticAnalysisSubStepWasCompleted;
 use Infection\Event\Events\ArtefactCollection\InitialStaticAnalysis\InitialStaticAnalysisSubStepWasCompletedSubscriber;
 use Infection\Logger\ArtefactCollection\InitialStaticAnalysisExecution\InitialStaticAnalysisExecutionLogger;
+use Override;
 
 /**
  * @internal
@@ -53,16 +54,19 @@ final readonly class InitialStaticAnalysisExecutionLoggerSubscriber implements I
     ) {
     }
 
+    #[Override]
     public function onInitialStaticAnalysisRunWasStarted(InitialStaticAnalysisRunWasStarted $event): void
     {
         $this->logger->start();
     }
 
+    #[Override]
     public function onInitialStaticAnalysisSubStepWasCompleted(InitialStaticAnalysisSubStepWasCompleted $event): void
     {
         $this->logger->advance();
     }
 
+    #[Override]
     public function onInitialStaticAnalysisRunWasFinished(InitialStaticAnalysisRunWasFinished $event): void
     {
         $this->logger->finish($event->outputText);

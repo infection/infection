@@ -4,28 +4,28 @@ Killed mutants:
 ===============
 
 Mutator: PublicVisibility
-Line 7
+Line 9
 
 Mutator: Plus
-Line 9
+Line 11
 
 Mutator: ReturnRemoval
-Line 9
+Line 11
 
 Mutator: TrueValue
-Line 12
-
-Mutator: PublicVisibility
-Line 12
-
-Mutator: NotIdentical
 Line 14
 
+Mutator: PublicVisibility
+Line 14
+
+Mutator: NotIdentical
+Line 16
+
 Mutator: TrueValue
-Line 15
+Line 17
 
 Mutator: ReturnRemoval
-Line 15
+Line 17
 
 
 Killed by Static Analysis mutants:
@@ -53,7 +53,7 @@ Not Covered mutants:
 ====================
 
 Mutator: FalseValue
-Line 17
+Line 19
 
 Mutator: ReturnRemoval
-Line 17
+Line 19

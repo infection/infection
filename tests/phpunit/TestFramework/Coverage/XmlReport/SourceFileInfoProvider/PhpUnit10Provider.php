@@ -52,7 +52,7 @@ final class PhpUnit10Provider
         $createPhpUnit10Scenario = static fn (
             string $relativeCoverageFilePath,
             string $expected,
-        ) => [
+        ): array => [
             $phpunit10IndexPath,
             dirname($phpunit10IndexPath),
             $relativeCoverageFilePath,

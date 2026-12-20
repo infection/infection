@@ -50,6 +50,7 @@ use Infection\Process\Factory\InitialTestsRunProcessFactory;
 use Infection\Process\Runner\InitialTestsRunner;
 use Infection\Tests\Fixtures\Event\EventDispatcherCollector;
 use Infection\Tests\TestingUtility\Process\TestPhpExecutableFinder;
+use Override;
 use const PHP_SAPI;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -70,6 +71,7 @@ final class InitialTestsRunnerTest extends TestCase
 
     private TestFrameworkAdapter $testFrameworkAdapter;
 
+    #[Override]
     protected function setUp(): void
     {
         if (PHP_SAPI === 'phpdbg') {
@@ -160,7 +162,7 @@ final class InitialTestsRunnerTest extends TestCase
         // Maximum 4: the test script has 4 writes total
         $completedCount = count(array_filter(
             $events,
-            static fn ($e) => $e instanceof InitialTestCaseWasCompleted,
+            static fn ($e): bool => $e instanceof InitialTestCaseWasCompleted,
         ));
         $this->assertGreaterThanOrEqual(1, $completedCount, 'Should process at least one output');
         $this->assertLessThanOrEqual(4, $completedCount, 'Should stop after error, max 4 outputs');

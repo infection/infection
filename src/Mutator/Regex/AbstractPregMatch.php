@@ -39,8 +39,8 @@ use Generator;
 use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\NodeAttributes;
+use Override;
 use PhpParser\Node;
-use PhpParser\Node\Expr\FuncCall;
 use function strtolower;
 
 /**
@@ -57,8 +57,9 @@ abstract class AbstractPregMatch implements Mutator
      *
      * @psalm-mutation-free
      *
-     * @return iterable<FuncCall>
+     * @return iterable<Node\Expr\FuncCall>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         $regexArgument = $node->args[0];
@@ -72,13 +73,14 @@ abstract class AbstractPregMatch implements Mutator
         foreach ($this->mutateRegex($originalRegex) as $mutatedRegex) {
             $newArgument = $this->getNewRegexArgument($mutatedRegex, $regexArgument);
 
-            yield new FuncCall($node->name, [$newArgument] + $node->args, NodeAttributes::getAllExceptOriginalNode($node));
+            yield new Node\Expr\FuncCall($node->name, [$newArgument] + $node->args, NodeAttributes::getAllExceptOriginalNode($node));
         }
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
-        return $node instanceof FuncCall
+        return $node instanceof Node\Expr\FuncCall
             && $node->name instanceof Node\Name
             && strtolower((string) $node->name) === 'preg_match'
             && $node->args[0] instanceof Node\Arg

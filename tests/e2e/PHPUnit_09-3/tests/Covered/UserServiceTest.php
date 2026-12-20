@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Infection\E2ETests\PHPUnit_09_3\Tests\Covered;
 
 use Infection\E2ETests\PHPUnit_09_3\Covered\LoggerTrait;
@@ -10,7 +12,7 @@ use PHPUnit\Framework\TestCase;
  * @covers Infection\E2ETests\PHPUnit_09_3\Covered\LoggerTrait
  * @covers Infection\E2ETests\PHPUnit_09_3\Covered\UserService
  */
-class UserServiceTest extends TestCase
+final class UserServiceTest extends TestCase
 {
     private UserService $service;
 

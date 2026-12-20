@@ -227,17 +227,17 @@ final class ReturnRemovalTest extends BaseMutatorTestCase
     private static function mutatesWithReturnType(string $type, string $returnValue = ''): iterable
     {
         $displayType = $type === '' ? 'missing' : $type;
-        $methodReturnType = $type === '' ? '' : ": $type";
+        $methodReturnType = $type === '' ? '' : ": {$type}";
 
-        yield "It mutates return statements in methods with return type $displayType, value '$returnValue'" => [
+        yield "It mutates return statements in methods with return type {$displayType}, value '{$returnValue}'" => [
             <<<"PHP"
                 <?php
 
                 class Bar
                 {
-                    function foo()$methodReturnType
+                    function foo(){$methodReturnType}
                     {
-                        return $returnValue;
+                        return {$returnValue};
                     }
                 }
                 PHP,
@@ -246,7 +246,7 @@ final class ReturnRemovalTest extends BaseMutatorTestCase
 
                 class Bar
                 {
-                    function foo()$methodReturnType
+                    function foo(){$methodReturnType}
                     {
 
                     }
@@ -257,13 +257,13 @@ final class ReturnRemovalTest extends BaseMutatorTestCase
 
     private static function doesNotMutateWithReturnType(string $type): iterable
     {
-        yield "It does not mutate essential return statements with return type $type" => [
+        yield "It does not mutate essential return statements with return type {$type}" => [
             <<<"PHP"
                 <?php
 
                 class Bar
                 {
-                    function foo(): $type
+                    function foo(): {$type}
                     {
                         return ThatClass::get();
                     }

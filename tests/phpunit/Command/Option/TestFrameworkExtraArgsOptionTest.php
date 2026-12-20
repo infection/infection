@@ -37,12 +37,14 @@ namespace Infection\Tests\Command\Option;
 
 use Infection\Command\Option\TestFrameworkExtraArgsOption;
 use Infection\Tests\Command\CommandOptionTestCase;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\Console\Input\StringInput;
 
 #[CoversClass(TestFrameworkExtraArgsOption::class)]
 final class TestFrameworkExtraArgsOptionTest extends CommandOptionTestCase
 {
+    #[Override]
     public static function optionProvider(): iterable
     {
         yield 'no option' => [
@@ -71,6 +73,7 @@ final class TestFrameworkExtraArgsOptionTest extends CommandOptionTestCase
         ];
     }
 
+    #[Override]
     protected function getOptionClassName(): string
     {
         return TestFrameworkExtraArgsOption::class;

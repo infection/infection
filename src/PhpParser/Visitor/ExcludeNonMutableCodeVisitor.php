@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\PhpParser\Visitor;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\NodeVisitorAbstract;
 
@@ -43,6 +44,7 @@ use PhpParser\NodeVisitorAbstract;
  */
 final class ExcludeNonMutableCodeVisitor extends NodeVisitorAbstract
 {
+    #[Override]
     public function enterNode(Node $node): null
     {
         if (!$this->isOnFunctionSignature($node)

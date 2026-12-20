@@ -38,7 +38,7 @@ namespace Infection\Tests\Configuration\ConfigurationFactory;
 use Infection\Configuration\Schema\SchemaConfiguration;
 use Infection\Configuration\SourceFilter\IncompleteGitDiffFilter;
 use Infection\Configuration\SourceFilter\PlainFilter;
-use Infection\Configuration\SourceFilter\PositionalPathsFilter;
+use Infection\Configuration\SourceFilter\PositionalArgumentsFilter;
 
 final class ConfigurationFactoryInputBuilder
 {
@@ -46,6 +46,7 @@ final class ConfigurationFactoryInputBuilder
      * @param non-empty-string|null $projectDirectory
      * @param positive-int|'auto'|'max'|null $threadCount
      * @param positive-int|'max'|null $dotsPerRow
+     * @param list<non-empty-string> $mutantIds
      */
     public function __construct(
         private ?string $existingCoveragePath,
@@ -55,6 +56,7 @@ final class ConfigurationFactoryInputBuilder
         private bool $debug,
         private bool $withUncovered,
         private bool $noProgress,
+        private bool $forceProgress,
         private ?bool $ignoreMsiWithNoMutations,
         private ?float $minMsi,
         private ?int $numberOfShownMutations,
@@ -67,7 +69,7 @@ final class ConfigurationFactoryInputBuilder
         private ?string $testFrameworkExtraOptions,
         private ?string $testFrameworkExtraArgs,
         private ?string $staticAnalysisToolOptions,
-        private PlainFilter|IncompleteGitDiffFilter|PositionalPathsFilter|null $sourceFilter,
+        private PlainFilter|IncompleteGitDiffFilter|PositionalArgumentsFilter|null $sourceFilter,
         private int|string|null $threadCount,
         private string|int|null $dotsPerRow,
         private bool $dryRun,
@@ -76,12 +78,13 @@ final class ConfigurationFactoryInputBuilder
         private ?string $htmlLogFilePath,
         private ?string $textLogFilePath,
         private ?string $summaryJsonLogFilePath,
+        private ?string $jsonLogFilePath,
         private bool $useNoopMutators,
         private bool $executeOnlyCoveringTestCases,
         private ?string $mapSourceClassToTestStrategy,
         private ?string $projectDirectory,
         private ?string $staticAnalysisTool,
-        private ?string $mutantId,
+        private array $mutantIds,
     ) {
     }
 
@@ -137,6 +140,14 @@ final class ConfigurationFactoryInputBuilder
     {
         $clone = clone $this;
         $clone->noProgress = $noProgress;
+
+        return $clone;
+    }
+
+    public function withForceProgress(bool $forceProgress): self
+    {
+        $clone = clone $this;
+        $clone->forceProgress = $forceProgress;
 
         return $clone;
     }
@@ -237,7 +248,7 @@ final class ConfigurationFactoryInputBuilder
         return $clone;
     }
 
-    public function withSourceFilter(PlainFilter|IncompleteGitDiffFilter|PositionalPathsFilter|null $sourceFilter): self
+    public function withSourceFilter(PlainFilter|IncompleteGitDiffFilter|PositionalArgumentsFilter|null $sourceFilter): self
     {
         $clone = clone $this;
         $clone->sourceFilter = $sourceFilter;
@@ -315,6 +326,14 @@ final class ConfigurationFactoryInputBuilder
         return $clone;
     }
 
+    public function withJsonLogFilePath(?string $jsonLogFilePath): self
+    {
+        $clone = clone $this;
+        $clone->jsonLogFilePath = $jsonLogFilePath;
+
+        return $clone;
+    }
+
     public function withUseNoopMutators(bool $useNoopMutators): self
     {
         $clone = clone $this;
@@ -358,10 +377,13 @@ final class ConfigurationFactoryInputBuilder
         return $clone;
     }
 
-    public function withMutantId(?string $mutantId): self
+    /**
+     * @param list<non-empty-string> $mutantIds
+     */
+    public function withMutantIds(array $mutantIds): self
     {
         $clone = clone $this;
-        $clone->mutantId = $mutantId;
+        $clone->mutantIds = $mutantIds;
 
         return $clone;
     }
@@ -376,33 +398,35 @@ final class ConfigurationFactoryInputBuilder
      *     5: bool,
      *     6: bool,
      *     7: bool,
-     *     8: bool|null,
-     *     9: float|null,
-     *     10: int|null,
-     *     11: float|null,
-     *     12: bool,
-     *     13: int|null,
-     *     14: int,
-     *     15: string,
-     *     16: string|null,
+     *     8: bool,
+     *     9: bool|null,
+     *     10: float|null,
+     *     11: int|null,
+     *     12: float|null,
+     *     13: bool,
+     *     14: int|null,
+     *     15: int,
+     *     16: string,
      *     17: string|null,
      *     18: string|null,
      *     19: string|null,
-     *     20: PlainFilter|IncompleteGitDiffFilter|PositionalPathsFilter|null,
-     *     21: positive-int|'auto'|'max'|null,
-     *     22: positive-int|'max'|null,
-     *     23: bool,
-     *     24: bool|null,
-     *     25: string|null,
+     *     20: string|null,
+     *     21: PlainFilter|IncompleteGitDiffFilter|PositionalArgumentsFilter|null,
+     *     22: positive-int|'auto'|'max'|null,
+     *     23: positive-int|'max'|null,
+     *     24: bool,
+     *     25: bool|null,
      *     26: string|null,
      *     27: string|null,
      *     28: string|null,
-     *     29: bool,
-     *     30: bool,
-     *     31: string|null,
-     *     32: non-empty-string|null,
+     *     29: string|null,
+     *     30: string|null,
+     *     31: bool,
+     *     32: bool,
      *     33: string|null,
-     *     34: string|null,
+     *     34: non-empty-string|null,
+     *     35: string|null,
+     *     36: list<non-empty-string>,
      * }
      */
     public function build(SchemaConfiguration $schema): array
@@ -416,6 +440,7 @@ final class ConfigurationFactoryInputBuilder
             $this->debug,
             $this->withUncovered,
             $this->noProgress,
+            $this->forceProgress,
             $this->ignoreMsiWithNoMutations,
             $this->minMsi,
             $this->numberOfShownMutations,
@@ -437,12 +462,13 @@ final class ConfigurationFactoryInputBuilder
             $this->htmlLogFilePath,
             $this->textLogFilePath,
             $this->summaryJsonLogFilePath,
+            $this->jsonLogFilePath,
             $this->useNoopMutators,
             $this->executeOnlyCoveringTestCases,
             $this->mapSourceClassToTestStrategy,
             $this->projectDirectory,
             $this->staticAnalysisTool,
-            $this->mutantId,
+            $this->mutantIds,
         ];
     }
 }

@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Tests\TestingUtility\Iterable;
 
 use Iterator;
+use Override;
 
 /**
  * This iterator is a utility to enrich an existing by providing tracking capabilities.
@@ -120,6 +121,7 @@ final class TrackableIterator implements Iterator
         return $this->lastYieldedValue;
     }
 
+    #[Override]
     public function current(): mixed
     {
         $current = $this->decoratedIterator->current();
@@ -129,6 +131,7 @@ final class TrackableIterator implements Iterator
         return $current;
     }
 
+    #[Override]
     public function next(): void
     {
         $this->decoratedIterator->next();
@@ -136,6 +139,7 @@ final class TrackableIterator implements Iterator
         ++$this->index;
     }
 
+    #[Override]
     public function key(): mixed
     {
         $key = $this->decoratedIterator->key();
@@ -146,11 +150,13 @@ final class TrackableIterator implements Iterator
         return $key;
     }
 
+    #[Override]
     public function valid(): bool
     {
         return $this->decoratedIterator->valid();
     }
 
+    #[Override]
     public function rewind(): void
     {
         $this->decoratedIterator->rewind();

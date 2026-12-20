@@ -43,11 +43,13 @@ use Infection\Console\ConsoleOutput;
 use Infection\Mutant\Mutant;
 use Infection\Process\Factory\MutantProcessContainerFactory;
 use Infection\Process\MutantProcessContainer;
-use Infection\Process\Runner\InitialTestsFailed;
 use Infection\Process\Runner\InitialTestsRunner;
+use Infection\TestFramework\Common\Throwable\InitialTestsFailed;
 use Infection\TestFramework\Contracts\InitialRunResults;
 use Infection\TestFramework\Contracts\TestFramework;
 use Infection\TestFramework\Coverage\CoverageChecker;
+use Infection\TestFramework\Legacy\LegacyMutantDetectionStatusResolver;
+use Override;
 
 /**
  * @internal
@@ -67,16 +69,19 @@ final readonly class LegacyTestFrameworkBridge implements TestFramework
     ) {
     }
 
+    #[Override]
     public function getName(): string
     {
         return $this->adapter->getName();
     }
 
+    #[Override]
     public function getVersion(): string
     {
         return $this->adapter->getVersion();
     }
 
+    #[Override]
     public function checkRequirements(): void
     {
         // TODO: check supported version
@@ -89,6 +94,7 @@ final readonly class LegacyTestFrameworkBridge implements TestFramework
         }
     }
 
+    #[Override]
     public function executeInitialRun(): InitialRunResults
     {
         $initialTestSuiteProcess = $this->initialTestsRunner->run(
@@ -99,9 +105,13 @@ final readonly class LegacyTestFrameworkBridge implements TestFramework
         );
 
         if (!$initialTestSuiteProcess->isSuccessful()) {
-            throw InitialTestsFailed::fromProcessAndAdapter(
+            throw InitialTestsFailed::fromProcess(
                 $initialTestSuiteProcess,
-                $this->adapter,
+                $this->getName(),
+                'tests',
+                $this->adapter->getInitialTestsFailRecommendations(
+                    $initialTestSuiteProcess->getCommandLine(),
+                ),
             );
         }
 
@@ -122,15 +132,18 @@ final readonly class LegacyTestFrameworkBridge implements TestFramework
         );
     }
 
+    #[Override]
     public function test(Mutant $mutant): MutantProcessContainer
     {
         return $this->processFactory->create(
             $this->adapter,
             $mutant,
+            new LegacyMutantDetectionStatusResolver($this->adapter),
             $this->getFilteredExtraOptionsForMutant(),
         );
     }
 
+    #[Override]
     public function hasJUnitReport(): bool
     {
         return $this->adapter->hasJUnitReport();

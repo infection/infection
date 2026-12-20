@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Tests\Architecture\PHPat\Selector;
 
 use Infection\Tests\Architecture\PHPat\Selector\Support\ClassReflectionPredicates;
+use Override;
 use PHPat\Selector\SelectorInterface;
 use PHPStan\Reflection\ClassReflection;
 use function Safe\preg_match;
@@ -44,11 +45,13 @@ final readonly class HasInheritDoc implements SelectorInterface
 {
     private const string INHERIT_DOC_PATTERN = '/(?:\{\s*)?@inheritdoc\b(?:\s*\})?/i';
 
+    #[Override]
     public function getName(): string
     {
         return 'has an inheritdoc PHPDoc tag';
     }
 
+    #[Override]
     public function matches(ClassReflection $classReflection): bool
     {
         $nativeReflection = $classReflection->getNativeReflection();

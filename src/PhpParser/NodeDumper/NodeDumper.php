@@ -109,7 +109,7 @@ use Webmozart\Assert\Assert;
  */
 final class NodeDumper
 {
-    private const IGNORE_ATTRIBUTES = [
+    private const array IGNORE_ATTRIBUTES = [
         'comments' => true,
         'startLine' => true,
         'endLine' => true,
@@ -238,7 +238,7 @@ final class NodeDumper
         return $result;
     }
 
-    protected function dumpFlags(int $flags): string
+    private function dumpFlags(int $flags): string
     {
         $strs = [];
 
@@ -296,7 +296,7 @@ final class NodeDumper
      *
      * @return string|null Dump of position, or null if position information not available
      */
-    protected function dumpPosition(Node $node, ?string $code): ?string
+    private function dumpPosition(Node $node, ?string $code): ?string
     {
         if (!$node->hasAttribute('startLine') || !$node->hasAttribute('endLine')) {
             return null;
@@ -312,7 +312,7 @@ final class NodeDumper
             $end .= ':' . $this->toColumn($code, $node->getEndFilePos());
         }
 
-        return "[$start - $end]";
+        return "[{$start} - {$end}]";
     }
 
     /**
@@ -368,7 +368,7 @@ final class NodeDumper
                 }
 
                 $hasDetails = true;
-                $nodeDetails .= "$newLine    " . $key . ': ';
+                $nodeDetails .= "{$newLine}    " . $key . ': ';
 
                 if (is_int($value)) {
                     if ($key === 'flags' || $key === 'newModifier') {
@@ -396,7 +396,7 @@ final class NodeDumper
 
             if ($this->dumpComments && $comments = $node->getComments()) {
                 $hasDetails = true;
-                $nodeDetails .= "$newLine    comments: ";
+                $nodeDetails .= "{$newLine}    comments: ";
 
                 $this->dumpRecursive($comments, $code, $nodeDetails, $newLine);
             }
@@ -411,7 +411,7 @@ final class NodeDumper
                     }
 
                     $hasDetails = true;
-                    $nodeDetails .= "$newLine    $key: ";
+                    $nodeDetails .= "{$newLine}    {$key}: ";
 
                     if (is_int($value)) {
                         if ($key === 'kind') {
@@ -472,7 +472,7 @@ final class NodeDumper
                 }
             }
 
-            $nodeDetails .= "$newLine)";
+            $nodeDetails .= "{$newLine})";
 
             if ($hasDetails) {
                 $result .= $nodeDetails;
@@ -481,12 +481,12 @@ final class NodeDumper
             $result .= 'array(';
 
             foreach ($node as $key => $value) {
-                $result .= "$newLine    " . $key . ': ';
+                $result .= "{$newLine}    " . $key . ': ';
 
                 $this->dumpRecursive($value, $code, $result, $newLine);
             }
 
-            $result .= "$newLine)";
+            $result .= "{$newLine})";
         } elseif ($node instanceof Comment) {
             $result .= str_replace("\n", $newLine, $node->getReformattedText());
         } elseif (is_string($node)) {
@@ -513,12 +513,12 @@ final class NodeDumper
                 $result .= 'array(';
 
                 foreach ($deferredValue as $key => $value) {
-                    $result .= "$newLine    " . $key . ': ';
+                    $result .= "{$newLine}    " . $key . ': ';
 
                     $this->dumpRecursive($value, $code, $result, $newLine);
                 }
 
-                $result .= "$newLine))";
+                $result .= "{$newLine}))";
             }
         } else {
             Assert::object($node,

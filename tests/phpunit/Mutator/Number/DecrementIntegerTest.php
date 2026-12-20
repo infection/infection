@@ -397,7 +397,7 @@ final class DecrementIntegerTest extends BaseMutatorTestCase
         ];
 
         foreach (DecrementInteger::NON_NEGATIVE_INT_RETURNING_FUNCTIONS as $name) {
-            yield "It does not decrement zero when it is being compared as identical with result of $name" => [sprintf('<?php if (%s() === 0) {}', $name)];
+            yield "It does not decrement zero when it is being compared as identical with result of {$name}" => [sprintf('<?php if (%s() === 0) {}', $name)];
         }
 
         yield 'It does not decrement when it is accessed zero index of an array' => [
@@ -655,6 +655,114 @@ final class DecrementIntegerTest extends BaseMutatorTestCase
             self::wrapCodeInMethod(
                 <<<'PHP'
                     $this->callsLength = 0;
+                    PHP,
+            ),
+        ];
+
+        yield 'It does not decrement the level of break to zero' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    foreach ($foo as $bar) {
+                        foreach ($bar as $baz) {
+                            break 1;
+                        }
+                    }
+                    PHP,
+            ),
+        ];
+
+        yield 'It does not decrement the level of continue to zero' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    foreach ($foo as $bar) {
+                        foreach ($bar as $baz) {
+                            continue 1;
+                        }
+                    }
+                    PHP,
+            ),
+        ];
+
+        yield 'It decrements the level of break when it is greater than one' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    foreach ($foo as $bar) {
+                        foreach ($bar as $baz) {
+                            break 2;
+                        }
+                    }
+                    PHP,
+            ),
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    foreach ($foo as $bar) {
+                        foreach ($bar as $baz) {
+                            break 1;
+                        }
+                    }
+                    PHP,
+            ),
+        ];
+
+        yield 'It decrements the level of break when it then targets a switch' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    foreach ($items as $item) {
+                        switch ($item) {
+                            case 'foo':
+                                break 2;
+                        }
+                    }
+                    PHP,
+            ),
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    foreach ($items as $item) {
+                        switch ($item) {
+                            case 'foo':
+                                break 1;
+                        }
+                    }
+                    PHP,
+            ),
+        ];
+
+        yield 'It does not decrement the level of continue when it then targets a switch' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    foreach ($items as $item) {
+                        switch ($item) {
+                            case 'foo':
+                                continue 2;
+                        }
+                    }
+                    PHP,
+            ),
+        ];
+
+        yield 'It decrements the level of continue when it then targets a loop' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    foreach ($foo as $bar) {
+                        foreach ($bar as $baz) {
+                            switch ($baz) {
+                                default:
+                                    continue 3;
+                            }
+                        }
+                    }
+                    PHP,
+            ),
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    foreach ($foo as $bar) {
+                        foreach ($bar as $baz) {
+                            switch ($baz) {
+                                default:
+                                    continue 2;
+                            }
+                        }
+                    }
                     PHP,
             ),
         ];

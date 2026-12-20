@@ -81,21 +81,21 @@ final class BCMathTest extends BaseMutatorTestCase
 
     private static function mutationsProviderForBinaryOperator(string $bcFunc, string $op, string $expression): iterable
     {
-        yield "It converts $bcFunc to $expression expression" => [
-            self::wrapCodeInMethod("\\$bcFunc('3', \$b);"),
-            self::wrapCodeInMethod("(string) ('3' $op \$b);"),
+        yield "It converts {$bcFunc} to {$expression} expression" => [
+            self::wrapCodeInMethod("\\{$bcFunc}('3', \$b);"),
+            self::wrapCodeInMethod("(string) ('3' {$op} \$b);"),
         ];
 
         $ranmizelyCasedFunction = self::randomizeCase($bcFunc);
 
-        yield "It converts correctly when $bcFunc is wrongly capitalized" => [
+        yield "It converts correctly when {$bcFunc} is wrongly capitalized" => [
             self::wrapCodeInMethod("\\{$ranmizelyCasedFunction}(func(), \$b->test());"),
-            self::wrapCodeInMethod("(string) (func() $op \$b->test());"),
+            self::wrapCodeInMethod("(string) (func() {$op} \$b->test());"),
         ];
 
-        yield "It converts $bcFunc with scale to $expression expression" => [
-            self::wrapCodeInMethod("$bcFunc(CONSTANT, \$b, 2);"),
-            self::wrapCodeInMethod("(string) (CONSTANT $op \$b);"),
+        yield "It converts {$bcFunc} with scale to {$expression} expression" => [
+            self::wrapCodeInMethod("{$bcFunc}(CONSTANT, \$b, 2);"),
+            self::wrapCodeInMethod("(string) (CONSTANT {$op} \$b);"),
         ];
 
         yield from self::provideCasesWhereMutatorShouldNotApply($bcFunc);
@@ -186,16 +186,16 @@ final class BCMathTest extends BaseMutatorTestCase
         $invalidArgumentsExpression = self::generateArgumentsExpression($requiredArgumentsCount - 1);
         $validArgumentsExpression = self::generateArgumentsExpression($requiredArgumentsCount);
 
-        yield "It does not convert $bcFunc when no enough arguments" => [
-            self::wrapCodeInMethod("$bcFunc($invalidArgumentsExpression);"),
+        yield "It does not convert {$bcFunc} when no enough arguments" => [
+            self::wrapCodeInMethod("{$bcFunc}({$invalidArgumentsExpression});"),
         ];
 
-        yield "It does not mutate $bcFunc called via variable" => [
-            self::wrapCodeInMethod("\$a = '$bcFunc'; \$a($validArgumentsExpression);"),
+        yield "It does not mutate {$bcFunc} called via variable" => [
+            self::wrapCodeInMethod("\$a = '{$bcFunc}'; \$a({$validArgumentsExpression});"),
         ];
 
-        yield "It does not convert $bcFunc when disabled" => [
-            self::wrapCodeInMethod("$bcFunc($validArgumentsExpression);"),
+        yield "It does not convert {$bcFunc} when disabled" => [
+            self::wrapCodeInMethod("{$bcFunc}({$validArgumentsExpression});"),
             null,
             [$bcFunc => false],
         ];
@@ -211,6 +211,6 @@ final class BCMathTest extends BaseMutatorTestCase
 
     private static function generateArgumentsExpression(int $numberOfArguments): string
     {
-        return implode(', ', array_map(static fn (string $argument): string => "'$argument'", $numberOfArguments > 0 ? range(1, $numberOfArguments) : []));
+        return implode(', ', array_map(static fn (int $argument): string => "'{$argument}'", $numberOfArguments > 0 ? range(1, $numberOfArguments) : []));
     }
 }

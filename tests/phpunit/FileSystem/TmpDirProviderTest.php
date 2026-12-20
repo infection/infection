@@ -37,6 +37,7 @@ namespace Infection\Tests\FileSystem;
 
 use Infection\FileSystem\TmpDirProvider;
 use InvalidArgumentException;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -46,6 +47,7 @@ final class TmpDirProviderTest extends TestCase
 {
     private TmpDirProvider $tmpDirProvider;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->tmpDirProvider = new TmpDirProvider();
@@ -134,6 +136,21 @@ final class TmpDirProviderTest extends TestCase
         yield 'relative path' => [
             'relative/path/to/tmp',
             'Expected the temporary directory passed to be an absolute path. Got "relative/path/to/tmp"',
+        ];
+
+        yield 'relative path with a percent sign (sprintf message corruption)' => [
+            '80%',
+            'Expected the temporary directory passed to be an absolute path. Got "80%"',
+        ];
+
+        yield 'relative path with a conversion specification (sprintf message corruption)' => [
+            '80%s',
+            'Expected the temporary directory passed to be an absolute path. Got "80%s"',
+        ];
+
+        yield 'relative path with an escaped percent sign (sprintf message corruption)' => [
+            '80%%',
+            'Expected the temporary directory passed to be an absolute path. Got "80%%"',
         ];
     }
 }

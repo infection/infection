@@ -38,6 +38,7 @@ namespace Infection\Tests\Process\Factory;
 use Infection\AbstractTestFramework\TestFrameworkAdapter;
 use Infection\Process\Factory\InitialTestsRunProcessFactory;
 use Infection\Process\OriginalPhpProcess;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -49,6 +50,7 @@ final class InitialTestsRunProcessFactoryTest extends TestCase
 
     private InitialTestsRunProcessFactory $factory;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->testFrameworkAdapterMock = $this->createMock(TestFrameworkAdapter::class);
@@ -75,7 +77,7 @@ final class InitialTestsRunProcessFactoryTest extends TestCase
         );
 
         $this->assertContains($process->getCommandLine(), [
-            '\'/usr/bin/php\'',
+            "'/usr/bin/php'",
             // Windows variants
             '"/usr/bin/php"',
             '/usr/bin/php',
@@ -105,7 +107,7 @@ final class InitialTestsRunProcessFactoryTest extends TestCase
         );
 
         $this->assertContains($process->getCommandLine(), [
-            '\'/usr/bin/php\'',
+            "'/usr/bin/php'",
             // Windows variants
             '"/usr/bin/php"',
             '/usr/bin/php',

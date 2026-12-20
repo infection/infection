@@ -39,8 +39,8 @@ use function array_map;
 use function in_array;
 use Infection\Container\Container;
 use Infection\Testing\SingletonContainer;
+use Override;
 use PhpParser\Node;
-use PhpParser\Node\Expr\New_;
 use PHPStan\Analyser\Scope;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
@@ -48,7 +48,7 @@ use function sprintf;
 use Symfony\Component\Filesystem\Path;
 
 /**
- * @implements Rule<New_>
+ * @implements Rule<Node\Expr\New_>
  */
 final class InfectionContainerRule implements Rule
 {
@@ -57,11 +57,13 @@ final class InfectionContainerRule implements Rule
      */
     private static $containerFiles;
 
+    #[Override]
     public function getNodeType(): string
     {
-        return New_::class;
+        return Node\Expr\New_::class;
     }
 
+    #[Override]
     public function processNode(Node $node, Scope $scope): array
     {
         if (

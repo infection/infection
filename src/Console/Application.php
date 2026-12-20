@@ -36,8 +36,10 @@ declare(strict_types=1);
 namespace Infection\Console;
 
 use function array_merge;
+use function array_splice;
 use Infection\Command\ConfigureCommand;
 use Infection\Command\Debug\DumpAstCommand;
+use Infection\Command\Debug\ListSymbolsCommand;
 use Infection\Command\Debug\MockTeamCityCommand;
 use Infection\Command\DescribeCommand;
 use Infection\Command\Git\GitBaseReferenceCommand;
@@ -56,7 +58,6 @@ use function sprintf;
 use Symfony\Component\Console\Application as BaseApplication;
 use Symfony\Component\Console\Input\ArgvInput;
 use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\StringInput;
 use Symfony\Component\Console\Output\OutputInterface;
 use function trim;
 
@@ -92,14 +93,7 @@ final class Application extends BaseApplication
     #[Override]
     public function run(?InputInterface $input = null, ?OutputInterface $output = null): int
     {
-        $input ??= new ArgvInput();
-
-        // This allows to run `infection tests/` instead of `infection run tests/`.
-        if ($this->isUnknownCommand($input)) {
-            $input = $this->defaultToRunCommand($input);
-        }
-
-        return parent::run($input, $output);
+        return parent::run($input ?? $this->createInput(), $output);
     }
 
     public function getContainer(): Container
@@ -126,7 +120,7 @@ final class Application extends BaseApplication
     #[Override]
     protected function getDefaultCommands(): array
     {
-        $fileSystem = Container::create()->getFileSystem();
+        $fileSystem = $this->container->getFileSystem();
 
         return array_merge(
             parent::getDefaultCommands(),
@@ -134,6 +128,7 @@ final class Application extends BaseApplication
                 new ConfigureCommand($fileSystem),
                 new MockTeamCityCommand($fileSystem),
                 new DumpAstCommand($fileSystem),
+                new ListSymbolsCommand($fileSystem),
                 new GitBaseReferenceCommand(),
                 new GitChangedFilesCommand(),
                 new GitChangedLinesCommand(),
@@ -152,7 +147,7 @@ final class Application extends BaseApplication
     {
         parent::configureIO($input, $output);
 
-        if ($this->getContainer()->getCiDetector()->isCiDetected()) {
+        if ($this->container->getCiDetector()->isCiDetected()) {
             $input->setInteractive(false);
         }
 
@@ -166,17 +161,19 @@ final class Application extends BaseApplication
         return $firstArgument !== null && !$this->has($firstArgument);
     }
 
-    private function defaultToRunCommand(InputInterface $input): InputInterface
+    private function createInput(): InputInterface
     {
-        $newInput = new StringInput('run ' . $input);
+        $input = new ArgvInput();
 
-        // preserve interactivity that was set programmatically on the input
-        // rather than through a flag (e.g. when the input is built by tests).
-        // Flag- and CI-based interactivity is handled by `configureIO()`.
-        if (!$input->isInteractive()) {
-            $newInput->setInteractive(false);
+        // This allows to run `infection tests/` instead of `infection run tests/`.
+        if ($this->isUnknownCommand($input)) {
+            /** @var list<string> $arguments */
+            $arguments = $_SERVER['argv'];
+            array_splice($arguments, 1, 0, 'run');
+
+            return new ArgvInput($arguments);
         }
 
-        return $newInput;
+        return $input;
     }
 }

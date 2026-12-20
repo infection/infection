@@ -59,10 +59,10 @@ use Infection\TestFramework\PhpUnit\MemoryLimiter;
 use Infection\TestFramework\PhpUnit\MemoryLimiterEnvironment;
 use Infection\TestFramework\TestFrameworkExtraOptionsFilter;
 use Infection\TestFramework\Tracing\TestRunOrderResolver;
+use Override;
 use Psr\Log\LoggerInterface;
 use SplFileInfo;
 use Symfony\Component\Filesystem\Filesystem;
-use Symfony\Component\Filesystem\Path;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Webmozart\Assert\Assert;
 
@@ -73,6 +73,7 @@ final class PhpUnitAdapterFactory implements TestFrameworkFactory
 {
     use CannotBeInstantiated;
 
+    #[Override]
     public static function create(
         string $testFrameworkExecutable,
         string $tmpDir,
@@ -114,10 +115,11 @@ final class PhpUnitAdapterFactory implements TestFrameworkFactory
             $tmpDir,
             $jUnitFilePath,
             new PCOVDirectoryProvider(
-                self::makeSourcePathsAbsolute(
-                    $sourceDirectoryBasePath,
-                    $sourceDirectories,
-                ),
+                array_values($sourceDirectories),
+            ),
+            TurbocovCollectPathsProvider::create(
+                $sourceDirectories,
+                $configuration->initialTestsPhpOptions,
             ),
             new InitialConfigBuilder(
                 $tmpDir,
@@ -167,37 +169,15 @@ final class PhpUnitAdapterFactory implements TestFrameworkFactory
         );
     }
 
+    #[Override]
     public static function getAdapterName(): string
     {
         return 'phpunit';
     }
 
+    #[Override]
     public static function getExecutableName(): string
     {
         return 'phpunit';
-    }
-
-    /**
-     * @param non-empty-array<string> $sourceDirectories
-     *
-     * @return non-empty-list<string>
-     */
-    private static function makeSourcePathsAbsolute(
-        string $sourceDirectoryBasePath,
-        array $sourceDirectories,
-    ): array {
-        $absolutePaths = array_values(
-            array_map(
-                static fn (string $sourceDirectory): string => Path::makeAbsolute(
-                    $sourceDirectory,
-                    $sourceDirectoryBasePath,
-                ),
-                $sourceDirectories,
-            ),
-        );
-
-        Assert::notEmpty($absolutePaths);
-
-        return $absolutePaths;
     }
 }

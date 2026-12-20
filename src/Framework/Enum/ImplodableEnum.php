@@ -51,7 +51,7 @@ trait ImplodableEnum
         return implode(
             $separator,
             array_map(
-                static fn (BackedEnum $enum) => $enum->value,
+                static fn (BackedEnum $enum): int|string => $enum->value,
                 self::cases(),
             ),
         );

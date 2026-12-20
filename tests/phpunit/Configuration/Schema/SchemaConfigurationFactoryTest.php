@@ -71,23 +71,6 @@ final class SchemaConfigurationFactoryTest extends TestCase
 {
     private const string SCHEMA_FILE = 'file://' . __DIR__ . '/../../../../resources/schema.json';
 
-    private const array PROFILES = [
-        '@arithmetic',
-        '@boolean',
-        '@cast',
-        '@conditional_boundary',
-        '@conditional_negotiation',
-        '@function_signature',
-        '@number',
-        '@operator',
-        '@regex',
-        '@removal',
-        '@return_value',
-        '@sort',
-        '@loop',
-        '@default',
-    ];
-
     #[DataProvider('provideRawConfig')]
     public function test_it_can_create_a_config(
         string $json,
@@ -1804,7 +1787,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
                         "mutators": {
                             "BCMath": {
                                 "settings": {
-                                    "$bcMathSetting": false
+                                    "{$bcMathSetting}": false
                                 }
                             }
                         }
@@ -1999,6 +1982,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
             'mb_strstr',
             'mb_strtolower',
             'mb_strtoupper',
+            'mb_str_split',
             'mb_substr_count',
             'mb_substr',
             'mb_convert_case',
@@ -2014,7 +1998,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
                         "mutators": {
                             "MBString": {
                                 "settings": {
-                                    "$mbStringSetting": false
+                                    "{$mbStringSetting}": false
                                 }
                             }
                         }
@@ -2058,6 +2042,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
                                 "mb_strstr": false,
                                 "mb_strtolower": false,
                                 "mb_strtoupper": false,
+                                "mb_str_split": false,
                                 "mb_substr_count": false,
                                 "mb_substr": false,
                                 "mb_convert_case": false
@@ -2087,6 +2072,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
                             'mb_strstr' => false,
                             'mb_strtolower' => false,
                             'mb_strtoupper' => false,
+                            'mb_str_split' => false,
                             'mb_substr_count' => false,
                             'mb_substr' => false,
                             'mb_convert_case' => false,
@@ -2117,7 +2103,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
                             "directories": ["src"]
                         },
                         "mutators": {
-                            "$mutator": true
+                            "{$mutator}": true
                         }
                     }
                     JSON,
@@ -2136,7 +2122,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
                             "directories": ["src"]
                         },
                         "mutators": {
-                            "$mutator": false
+                            "{$mutator}": false
                         }
                     }
                     JSON,
@@ -2155,7 +2141,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
                             "directories": ["src"]
                         },
                         "mutators": {
-                            "$mutator": {
+                            "{$mutator}": {
                                 "ignore": ["fileA", "fileB"]
                             }
                         }
@@ -2178,7 +2164,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
                             "directories": ["src"]
                         },
                         "mutators": {
-                            "$mutator": {
+                            "{$mutator}": {
                                 "ignore": [" file ", ""]
                             }
                         }
@@ -2198,7 +2184,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
             ];
         }
 
-        foreach (self::PROFILES as $profile) {
+        foreach (array_keys(ProfileList::ALL_PROFILES) as $profile) {
             yield '[mutators][profile] ' . $profile . ' false' => (static fn (): array => [
                 <<<JSON
                     {
@@ -2206,7 +2192,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
                             "directories": ["src"]
                         },
                         "mutators": {
-                            "$profile": false
+                            "{$profile}": false
                         }
                     }
                     JSON,
@@ -2225,7 +2211,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
                             "directories": ["src"]
                         },
                         "mutators": {
-                            "$profile": true
+                            "{$profile}": true
                         }
                     }
                     JSON,
@@ -2244,7 +2230,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
                             "directories": ["src"]
                         },
                         "mutators": {
-                            "$profile": {
+                            "{$profile}": {
                                 "ignore": ["fileA", "fileB"]
                             }
                         }
@@ -2267,7 +2253,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
                             "directories": ["src"]
                         },
                         "mutators": {
-                            "$profile": {
+                            "{$profile}": {
                                 "ignore": [" file ", ""]
                             }
                         }
@@ -2397,6 +2383,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
                                 "mb_strstr": false,
                                 "mb_strtolower": false,
                                 "mb_strtoupper": false,
+                                "mb_str_split": false,
                                 "mb_substr_count": false,
                                 "mb_substr": false,
                                 "mb_convert_case": false
@@ -2434,6 +2421,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
                                 "mb_strstr": false,
                                 "mb_strtolower": false,
                                 "mb_strtoupper": false,
+                                "mb_str_split": false,
                                 "mb_substr_count": false,
                                 "mb_substr": false,
                                 "mb_convert_case": false
@@ -2635,6 +2623,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
                             'mb_strstr' => false,
                             'mb_strtolower' => false,
                             'mb_strtoupper' => false,
+                            'mb_str_split' => false,
                             'mb_substr_count' => false,
                             'mb_substr' => false,
                             'mb_convert_case' => false,

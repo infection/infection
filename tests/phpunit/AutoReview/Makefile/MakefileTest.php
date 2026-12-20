@@ -40,10 +40,10 @@ use function array_map;
 use function array_shift;
 use function array_unshift;
 use function array_values;
-use function count;
 use Fidry\Makefile\Rule;
 use Fidry\Makefile\Test\BaseMakefileTestCase;
 use function implode;
+use Override;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -71,7 +71,7 @@ final class MakefileTest extends BaseMakefileTestCase
     public function test_it_declares_test_rules(): void
     {
         $testRuleTargets = array_map(
-            static fn (Rule $rule) => $rule->getTarget(),
+            static fn (Rule $rule): string => $rule->getTarget(),
             self::getTestRules(false),
         );
 
@@ -88,7 +88,7 @@ final class MakefileTest extends BaseMakefileTestCase
     public function test_it_declares_docker_test_rules(): void
     {
         $testRuleTargets = array_map(
-            static fn (Rule $rule) => $rule->getTarget(),
+            static fn (Rule $rule): string => $rule->getTarget(),
             self::getTestRules(true),
         );
 
@@ -244,11 +244,13 @@ final class MakefileTest extends BaseMakefileTestCase
         $this->assertEqualsCanonicalizing($rootTestTargets, $testPrerequisites);
     }
 
+    #[Override]
     protected static function getMakefilePath(): string
     {
         return self::MAKEFILE_PATH;
     }
 
+    #[Override]
     protected function getExpectedHelpOutput(): string
     {
         return <<<'EOF'
@@ -261,10 +263,9 @@ final class MakefileTest extends BaseMakefileTestCase
 
             [33mcompile:[0m	 	 Bundles Infection into a PHAR
             [33mcompile-docker:[0m	 	 Bundles Infection into a PHAR using docker
-            [33msbx-create:[0m	 Drops the existing PHP sbx image and create it anew
+            [33msbx-create:[0m	 Creates the Codex sandbox with the PHP tooling mixin
             [33msbx-kit-validate:[0m	 Validates the sbx kit specs
-            [33msbx-image-build:[0m	 Builds the PHP sbx image
-            [33msbx-image-test:[0m	 Verifies the PHP sbx image contains the expected tooling
+            [33msbx-kit-test:[0m	 Tests the shared kits in a disposable shell sandbox
             [33mupdate-agents-adr-list:[0m	 Updates the generated ADR list in AGENTS.md
             [33mcheck-agents-adr-list:[0m	 Checks the generated ADR list in AGENTS.md
             [33mcs:[0m	  	 	 Runs PHP-CS-Fixer
@@ -297,8 +298,8 @@ final class MakefileTest extends BaseMakefileTestCase
     private static function getTestRules(bool $dockerTargets): array
     {
         $filterDockerTarget = $dockerTargets
-            ? static fn (string $target) => str_ends_with($target, '-docker')
-            : static fn (string $target) => !str_ends_with($target, '-docker');
+            ? static fn (string $target): bool => str_ends_with($target, '-docker')
+            : static fn (string $target): bool => !str_ends_with($target, '-docker');
 
         return array_values(
             array_filter(
@@ -337,7 +338,7 @@ final class MakefileTest extends BaseMakefileTestCase
 
         return array_values(
             array_map(
-                static fn (Rule $rule) => $rule->getTarget(),
+                static fn (Rule $rule): string => $rule->getTarget(),
                 $subTestRules,
             ),
         );
@@ -351,7 +352,7 @@ final class MakefileTest extends BaseMakefileTestCase
     private static function getRootTestTargets(array $testRules, int $dashCount): array
     {
         $testTargets = array_map(
-            static fn (Rule $rule) => $rule->getTarget(),
+            static fn (Rule $rule): string => $rule->getTarget(),
             $testRules,
         );
 
@@ -374,7 +375,7 @@ final class MakefileTest extends BaseMakefileTestCase
         array $array,
         array $items,
     ): void {
-        if (count($items) === 0) {
+        if ($items === []) {
             // @phpstan-ignore method.internal
             $this->addToAssertionCount(1);
 
@@ -396,7 +397,7 @@ final class MakefileTest extends BaseMakefileTestCase
         array $array,
         array $items,
     ): void {
-        if (count($items) === 0) {
+        if ($items === []) {
             $this->expectNotToPerformAssertions();
 
             return;

@@ -45,6 +45,7 @@ use Infection\TestFramework\Coverage\XmlReport\SourceFileInfoProvider;
 use Infection\TestFramework\XML\InvalidXml;
 use Infection\Tests\TestingUtility\FS;
 use Infection\Tests\TestingUtility\PHPUnit\ExpectsThrowables;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -67,11 +68,13 @@ final class IndexXmlCoverageParserTest extends TestCase
 
     private string $generatedIndexXmlPath;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->generatedIndexXmlPath = FS::tmpFile('IndexXmlCoverageParserTest');
     }
 
+    #[Override]
     protected function tearDown(): void
     {
         unlink($this->generatedIndexXmlPath);
@@ -118,7 +121,7 @@ final class IndexXmlCoverageParserTest extends TestCase
         );
 
         $unfilteredNoSourceFound = $this->expectToThrow(
-            fn () => $unfilteredParser->parse(
+            fn (): iterable => $unfilteredParser->parse(
                 $this->generatedIndexXmlPath,
                 __DIR__,
             ),
@@ -133,7 +136,7 @@ final class IndexXmlCoverageParserTest extends TestCase
         );
 
         $filteredNoSourceFound = $this->expectToThrow(
-            fn () => $filteredParser->parse(
+            fn (): iterable => $filteredParser->parse(
                 $this->generatedIndexXmlPath,
                 __DIR__,
             ),
@@ -149,7 +152,7 @@ final class IndexXmlCoverageParserTest extends TestCase
 
         $createPhpUnit9SourceFileInfo = static fn (
             string $relativeCoverageFilePath,
-        ) => new SourceFileInfoProvider(
+        ): SourceFileInfoProvider => new SourceFileInfoProvider(
             coverageIndexPath: $phpunit9IndexPath,
             coverageDir: dirname($phpunit9IndexPath),
             relativeCoverageFilePath: $relativeCoverageFilePath,
@@ -176,7 +179,7 @@ final class IndexXmlCoverageParserTest extends TestCase
 
         $createPhpUnit10SourceFileInfo = static fn (
             string $relativeCoverageFilePath,
-        ) => new SourceFileInfoProvider(
+        ): SourceFileInfoProvider => new SourceFileInfoProvider(
             coverageIndexPath: $phpunit10IndexPath,
             coverageDir: dirname($phpunit10IndexPath),
             relativeCoverageFilePath: $relativeCoverageFilePath,
@@ -203,7 +206,7 @@ final class IndexXmlCoverageParserTest extends TestCase
 
         $createPhpUnit11SourceFileInfo = static fn (
             string $relativeCoverageFilePath,
-        ) => new SourceFileInfoProvider(
+        ): SourceFileInfoProvider => new SourceFileInfoProvider(
             coverageIndexPath: $phpunit11IndexPath,
             coverageDir: dirname($phpunit11IndexPath),
             relativeCoverageFilePath: $relativeCoverageFilePath,
@@ -230,7 +233,7 @@ final class IndexXmlCoverageParserTest extends TestCase
 
         $createPhpUnit12_0SourceFileInfo = static fn (
             string $relativeCoverageFilePath,
-        ) => new SourceFileInfoProvider(
+        ): SourceFileInfoProvider => new SourceFileInfoProvider(
             coverageIndexPath: $phpunit12_0IndexPath,
             coverageDir: dirname($phpunit12_0IndexPath),
             relativeCoverageFilePath: $relativeCoverageFilePath,
@@ -257,7 +260,7 @@ final class IndexXmlCoverageParserTest extends TestCase
 
         $createPhpUnit12_5SourceFileInfo = static fn (
             string $relativeCoverageFilePath,
-        ) => new SourceFileInfoProvider(
+        ): SourceFileInfoProvider => new SourceFileInfoProvider(
             coverageIndexPath: $phpunit12_5IndexPath,
             coverageDir: dirname($phpunit12_5IndexPath),
             relativeCoverageFilePath: $relativeCoverageFilePath,
@@ -284,7 +287,7 @@ final class IndexXmlCoverageParserTest extends TestCase
 
         $createPhpSpecSourceFileInfo = static fn (
             string $relativeCoverageFilePath,
-        ) => new SourceFileInfoProvider(
+        ): SourceFileInfoProvider => new SourceFileInfoProvider(
             coverageIndexPath: $phpspecIndexPath,
             coverageDir: dirname($phpspecIndexPath),
             relativeCoverageFilePath: $relativeCoverageFilePath,
@@ -312,7 +315,7 @@ final class IndexXmlCoverageParserTest extends TestCase
 
         $createCodeceptionSourceFileInfo = static fn (
             string $relativeCoverageFilePath,
-        ) => new SourceFileInfoProvider(
+        ): SourceFileInfoProvider => new SourceFileInfoProvider(
             coverageIndexPath: $codeceptionIndexPath,
             coverageDir: dirname($codeceptionIndexPath),
             relativeCoverageFilePath: $relativeCoverageFilePath,

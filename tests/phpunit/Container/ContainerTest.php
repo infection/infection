@@ -41,32 +41,40 @@ use Infection\Configuration\SourceFilter\PlainFilter;
 use Infection\Container\Container;
 use Infection\Event\EventDispatcher\EventCollectingEventDispatcher;
 use Infection\Event\EventDispatcher\SyncEventDispatcher;
+use Infection\Logger\MutationGeneration\MutationGenerationLogger;
 use Infection\TestFramework\Coverage\Locator\Throwable\ReportLocationThrowable;
 use Infection\Testing\SingletonContainer;
 use Infection\Tests\Configuration\ConfigurationBuilder;
 use Infection\Tests\Configuration\Entry\LogsBuilder;
 use Infection\Tests\Reflection\ContainerReflection;
 use InvalidArgumentException;
-use PHPUnit\Framework\Attributes\CoversNothing;
+use Override;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\WithEnvironmentVariable;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+use Psr\Log\LogLevel;
 use Psr\Log\NullLogger;
+use Psr\Log\Test\TestLogger;
 use function sprintf;
 use Symfony\Component\Console\Output\NullOutput;
 use Webmozart\Assert\InvalidArgumentException as AssertException;
 
-#[CoversNothing]
+#[CoversClass(Container::class)]
 #[Group('integration')]
 final class ContainerTest extends TestCase
 {
     private static ?Container $container = null;
 
+    #[Override]
     public static function setUpBeforeClass(): void
     {
         self::$container = Container::create();
     }
 
+    #[Override]
     public static function tearDownAfterClass(): void
     {
         self::$container = null;
@@ -136,6 +144,18 @@ final class ContainerTest extends TestCase
         }
     }
 
+    #[WithEnvironmentVariable('GITHUB_ACTIONS', 'true')]
+    public function test_it_keeps_automatic_github_annotations_when_progress_is_forced(): void
+    {
+        $configuration = Container::create()
+            ->withValues(new NullLogger(), new NullOutput(), forceProgress: true)
+            ->getConfiguration()
+        ;
+
+        $this->assertFalse($configuration->noProgress);
+        $this->assertTrue($configuration->logs->getUseGitHubAnnotationsLogger());
+    }
+
     public function test_it_provides_a_friendly_error_when_attempting_to_configure_it_with_both_no_progress_and_force_progress(): void
     {
         $container = SingletonContainer::getContainer();
@@ -184,6 +204,68 @@ final class ContainerTest extends TestCase
             EventCollectingEventDispatcher::class,
             $container->getEventDispatcher(),
         );
+    }
+
+    #[DataProvider('provideMutationGenerationProgressModes')]
+    public function test_it_shares_mutation_generation_diagnostics_without_changing_the_default_logger(bool $noProgress): void
+    {
+        $logger = new TestLogger();
+        $configuration = ConfigurationBuilder::withMinimalTestData()
+            ->withNoProgress($noProgress)
+            ->build()
+        ;
+        $container = Container::create()
+            ->cloneWithService(
+                Configuration::class,
+                $configuration,
+            )
+            ->cloneWithService(
+                LoggerInterface::class,
+                $logger,
+            )
+        ;
+
+        $this->assertSame(
+            $logger,
+            $container->getLogger(),
+        );
+
+        // Resolving this service failed when diagnostics were a second PSR logger candidate.
+        $container->getConsoleOutput();
+        $container->getNodeTraverserFactory();
+
+        $progressLogger = $container->get(MutationGenerationLogger::class);
+        $progressLogger->start(1);
+
+        $container->getMutationGenerationDiagnosticLogger()->warning('Unknown mutator.');
+
+        $expected = [
+            [
+                'level' => LogLevel::WARNING,
+                'message' => 'Unknown mutator.',
+                'context' => [],
+            ],
+        ];
+
+        $this->assertSame(
+            $noProgress ? $expected : [],
+            $logger->records,
+        );
+
+        $progressLogger->advance();
+        $progressLogger->finish();
+
+        $this->assertSame(
+            $expected,
+            $logger->records,
+        );
+    }
+
+    public static function provideMutationGenerationProgressModes(): iterable
+    {
+        yield 'progress enabled' => [false];
+
+        yield 'progress disabled' => [true];
     }
 
     public static function provideServicesWithReflection(): iterable
@@ -289,7 +371,7 @@ final class ContainerTest extends TestCase
      * @template T of object
      *
      * @param class-string<T> $id
-     * @phpstan-return ?T
+     * @return ?T
      */
     private static function createService(Container $container, string $id): ?object
     {

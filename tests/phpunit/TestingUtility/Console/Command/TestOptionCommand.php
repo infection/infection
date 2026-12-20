@@ -37,6 +37,7 @@ namespace Infection\Tests\TestingUtility\Console\Command;
 
 use Infection\Command\Option\CommandOption;
 use Infection\Console\IO;
+use Override;
 use Symfony\Component\Console\Command\Command;
 
 /**
@@ -66,6 +67,7 @@ final class TestOptionCommand extends Command
         $io->getInput()->bind($command->getDefinition());
     }
 
+    #[Override]
     protected function configure(): void
     {
         $this->commandOptionClassName::addOption($this);

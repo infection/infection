@@ -62,7 +62,9 @@ enum DetectionStatus: string
             array_udiff(
                 DetectionStatus::cases(),
                 $excluded,
-                static fn (DetectionStatus $left, DetectionStatus $right) => $left->value <=> $right->value,
+                // Equivalent mutation: only equality matters to array_udiff(), not the order.
+                // @infection-ignore Spaceship
+                static fn (DetectionStatus $left, DetectionStatus $right): int => $left->value <=> $right->value,
             ),
         );
     }

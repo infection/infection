@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\Logger\MutationGeneration;
 
+use Override;
 use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Console\Output\OutputInterface;
 
@@ -47,11 +48,13 @@ final readonly class ConsoleProgressBarLogger implements MutationGenerationLogge
 
     public function __construct(
         private OutputInterface $output,
+        private MutationGenerationDiagnosticLogger $diagnosticLogger,
     ) {
         $this->progressBar = new ProgressBar($this->output);
         $this->progressBar->setFormat('Processing source code files: %current%/%max%');
     }
 
+    #[Override]
     public function start(int $sourceFilesCount): void
     {
         $this->output->writeln([
@@ -63,13 +66,22 @@ final readonly class ConsoleProgressBarLogger implements MutationGenerationLogge
         $this->progressBar->start($sourceFilesCount);
     }
 
+    #[Override]
     public function advance(): void
     {
         $this->progressBar->advance();
     }
 
+    #[Override]
     public function finish(): void
     {
         $this->progressBar->finish();
+
+        if ($this->diagnosticLogger->hasPendingMessages()) {
+            // The progress bar leaves the cursor on its last line so we need a line break.
+            $this->output->writeln('');
+
+            $this->diagnosticLogger->flush();
+        }
     }
 }

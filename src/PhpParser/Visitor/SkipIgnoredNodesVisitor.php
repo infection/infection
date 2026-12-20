@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\PhpParser\Visitor;
 
 use Infection\PhpParser\Visitor\IgnoreNode\NodeIgnorer;
+use Override;
 use PhpParser\Node;
 use PhpParser\NodeVisitor;
 use PhpParser\NodeVisitorAbstract;
@@ -53,6 +54,7 @@ final class SkipIgnoredNodesVisitor extends NodeVisitorAbstract
     ) {
     }
 
+    #[Override]
     public function enterNode(Node $node): ?int
     {
         foreach ($this->nodeIgnorers as $nodeIgnorer) {

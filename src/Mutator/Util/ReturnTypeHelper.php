@@ -37,9 +37,6 @@ namespace Infection\Mutator\Util;
 
 use Infection\PhpParser\Visitor\ReflectionVisitor;
 use PhpParser\Node;
-use PhpParser\Node\ComplexType;
-use PhpParser\Node\Identifier;
-use PhpParser\Node\Name;
 
 /**
  * @internal
@@ -50,7 +47,7 @@ final readonly class ReturnTypeHelper
 
     private const string NULL = 'null';
 
-    private Identifier|Name|ComplexType|null $returnType;
+    private Node\Identifier|Node\Name|Node\ComplexType|null $returnType;
 
     public function __construct(
         private Node\Stmt\Return_ $node,
@@ -65,7 +62,7 @@ final readonly class ReturnTypeHelper
             return false;
         }
 
-        if ($this->returnType instanceof ComplexType) {
+        if ($this->returnType instanceof Node\ComplexType) {
             return false;
         }
 
@@ -79,7 +76,7 @@ final readonly class ReturnTypeHelper
         }
 
         // Complex types are specific return types
-        if ($this->returnType instanceof ComplexType) {
+        if ($this->returnType instanceof Node\ComplexType) {
             return true;
         }
 

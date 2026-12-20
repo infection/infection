@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace Infection\Event\Subscriber;
 
-use function count;
 use Infection\Event\Events\MutationAnalysis\MutationEvaluation\MutantProcessWasFinished;
 use Infection\Event\Events\MutationAnalysis\MutationEvaluation\MutantProcessWasFinishedSubscriber;
 use Infection\Event\Events\MutationAnalysis\MutationEvaluation\MutationEvaluationWasStarted;
@@ -47,6 +46,7 @@ use Infection\Event\Events\MutationAnalysis\MutationTestingWasFinishedSubscriber
 use Infection\Event\Events\MutationAnalysis\MutationTestingWasStarted;
 use Infection\Event\Events\MutationAnalysis\MutationTestingWasStartedSubscriber;
 use Infection\Logger\MutationAnalysis\MutationAnalysisLogger;
+use Override;
 
 /**
  * @internal
@@ -58,19 +58,22 @@ final readonly class MutationAnalysisLoggerSubscriber implements MutableFileWasP
     ) {
     }
 
+    #[Override]
     public function onMutationTestingWasStarted(MutationTestingWasStarted $event): void
     {
         $this->logger->startAnalysis($event->mutationCount);
     }
 
+    #[Override]
     public function onMutationEvaluationWasStarted(MutationEvaluationWasStarted $event): void
     {
         $this->logger->startEvaluation($event->mutation);
     }
 
+    #[Override]
     public function onMutableFileWasProcessed(MutableFileWasProcessed $event): void
     {
-        if (count($event->mutationHashes) > 0) {
+        if ($event->mutationHashes !== []) {
             $this->logger->finishMutationGenerationForFile(
                 $event->sourceFilePath,
                 $event->mutationHashes,
@@ -78,6 +81,7 @@ final readonly class MutationAnalysisLoggerSubscriber implements MutableFileWasP
         }
     }
 
+    #[Override]
     public function onMutantProcessWasFinished(MutantProcessWasFinished $event): void
     {
         $executionResult = $event->executionResult;
@@ -85,6 +89,7 @@ final readonly class MutationAnalysisLoggerSubscriber implements MutableFileWasP
         $this->logger->finishEvaluation($executionResult);
     }
 
+    #[Override]
     public function onMutationTestingWasFinished(MutationTestingWasFinished $event): void
     {
         $this->logger->finishAnalysis();

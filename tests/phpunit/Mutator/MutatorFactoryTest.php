@@ -50,6 +50,7 @@ use Infection\Reflection\ClassReflection;
 use Infection\Testing\MutatorName;
 use Infection\Testing\SingletonContainer;
 use InvalidArgumentException;
+use Override;
 use PhpParser\Node;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -63,6 +64,7 @@ final class MutatorFactoryTest extends TestCase
 {
     private MutatorFactory $mutatorFactory;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->mutatorFactory = SingletonContainer::getContainer()->getMutatorFactory();
@@ -174,7 +176,7 @@ final class MutatorFactoryTest extends TestCase
         $this->assertSame('Spaceship', $name);
     }
 
-    private function createBoolNode(string $boolean, string $functionName, ClassReflection $reflectionMock): Node
+    private function createBoolNode(string $boolean, string $functionName, ClassReflection $reflectionMock): Node\Expr\ConstFetch
     {
         return new Node\Expr\ConstFetch(
             new Node\Name($boolean),

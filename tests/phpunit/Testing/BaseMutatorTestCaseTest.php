@@ -120,7 +120,7 @@ final class BaseMutatorTestCaseTest extends TestCase
                 PHP,
         ];
 
-        yield 'multiline code without namespace' => (static function () {
+        yield 'multiline code without namespace' => (static function (): array {
             $secondLineIdent = "\t\x20\x20";
 
             return [

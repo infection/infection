@@ -44,6 +44,8 @@ use Infection\Container\Container;
 use Infection\Git\Git;
 use Infection\Tests\Configuration\Schema\SchemaConfigurationBuilder;
 use InvalidArgumentException;
+use Override;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -56,6 +58,7 @@ use Symfony\Component\Filesystem\Path;
 
 #[Group('integration')]
 #[CoversClass(GitChangedFilesCommand::class)]
+#[AllowMockObjectsWithoutExpectations]
 final class GitChangedFilesCommandTest extends TestCase
 {
     private const string REFERENCE = 'xyz1234';
@@ -68,12 +71,14 @@ final class GitChangedFilesCommandTest extends TestCase
 
     private string $cwd = '';
 
+    #[Override]
     protected function setUp(): void
     {
         $this->cwd = getcwd();
         chdir(self::FIXTURES_DIR);
     }
 
+    #[Override]
     protected function tearDown(): void
     {
         chdir($this->cwd);
@@ -106,7 +111,10 @@ final class GitChangedFilesCommandTest extends TestCase
             ->with(
                 $expectedFilter,
                 self::REFERENCE,
-                ['src', 'lib'],
+                [
+                    Path::canonicalize(self::FIXTURES_DIR . '/src'),
+                    Path::canonicalize(self::FIXTURES_DIR . '/lib'),
+                ],
                 self::FIXTURES_DIR,
             )
             ->willReturn($files)
@@ -285,7 +293,10 @@ final class GitChangedFilesCommandTest extends TestCase
             ->with(
                 Git::DEFAULT_GIT_DIFF_FILTER,
                 self::REFERENCE,
-                self::SOURCE_DIRECTORIES,
+                [
+                    Path::canonicalize(self::FIXTURES_DIR . '/src'),
+                    Path::canonicalize(self::FIXTURES_DIR . '/lib'),
+                ],
                 self::FIXTURES_DIR,
             )
             ->willReturn([self::FIXTURES_DIR . '/src/File1.php'])
@@ -334,7 +345,7 @@ final class GitChangedFilesCommandTest extends TestCase
     private function createCommandTester(Git $git): CommandTester
     {
         $container = Container::create();
-        $container->set(Git::class, static fn () => $git);
+        $container->set(Git::class, static fn (): Git => $git);
         $container->set(SchemaConfiguration::class, self::createSchemaConfiguration(...));
 
         $application = new Application($container);

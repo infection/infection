@@ -37,7 +37,8 @@ namespace Infection\Tests\Configuration\ProjectDirectoryProvider;
 
 use Infection\Configuration\ProjectDirectoryProvider\GitProjectDirectoryProvider;
 use Infection\Git\Git;
-use Infection\Git\NoGitProjectFound;
+use Infection\Git\Throwable\NoGitProjectFound;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -53,6 +54,7 @@ final class GitProjectDirectoryProviderTest extends TestCase
 
     private GitProjectDirectoryProvider $provider;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->gitMock = $this->createMock(Git::class);

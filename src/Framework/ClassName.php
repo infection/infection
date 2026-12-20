@@ -81,6 +81,21 @@ final class ClassName
     }
 
     /**
+     * @return non-empty-string
+     */
+    public static function getNonGlobalNamespace(string $className): string
+    {
+        $namespace = self::getNamespace($className);
+
+        Assert::stringNotEmpty(
+            $namespace,
+            sprintf('Expected the class "%s" to be in a namespace, but it is in the global namespace.', $className),
+        );
+
+        return $namespace;
+    }
+
+    /**
      * Gives canonical test class names of the given source class name. It will not autoload
      * any code, hence no class existence check is done.
      *

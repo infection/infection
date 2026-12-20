@@ -40,14 +40,18 @@ use Infection\Command\Git\LoggerFactory;
 use Infection\Command\Option\ConfigurationOption;
 use Infection\Command\Option\PathsArgument;
 use Infection\Command\Option\SourceFilterOptions;
+use Infection\Configuration\Configuration;
 use Infection\Console\IO;
 use Infection\Source\Collector\SourceCollector;
 use Infection\Source\Exception\NoSourceFound;
+use Override;
 use function Safe\getcwd;
 use function sort;
 use SplFileInfo;
+use function sprintf;
 use Symfony\Component\Console\Output\ConsoleOutputInterface;
 use Symfony\Component\Filesystem\Path;
+use Webmozart\Assert\Assert;
 
 /**
  * @internal
@@ -61,6 +65,7 @@ final class ListSourcesCommand extends BaseCommand
         parent::__construct(self::NAME);
     }
 
+    #[Override]
     protected function configure(): void
     {
         PathsArgument::addArgument($this);
@@ -73,6 +78,7 @@ final class ListSourcesCommand extends BaseCommand
         );
     }
 
+    #[Override]
     protected function executeCommand(IO $io): bool
     {
         $diagnosticIo = self::createDiagnosticIo($io);
@@ -86,6 +92,8 @@ final class ListSourcesCommand extends BaseCommand
                 PathsArgument::get($io),
             ),
         );
+
+        self::assertNoSymbolSelectors($container->getConfiguration());
 
         $filePaths = self::collectPaths(
             getcwd(),
@@ -112,6 +120,24 @@ final class ListSourcesCommand extends BaseCommand
         );
     }
 
+    private static function assertNoSymbolSelectors(Configuration $configuration): void
+    {
+        if (
+            $configuration->sourceFilter->filtersFiles()
+            || $configuration->classifiedPositionalArguments->testPaths !== []
+        ) {
+            return;
+        }
+
+        Assert::isEmpty(
+            $configuration->sourceFilter->symbolSelectors,
+            sprintf(
+                'Source symbol selectors do not affect which source files are listed and cannot be used on their own with %s. They are accepted alongside source or test paths so the same arguments can be reused from the run command.',
+                self::NAME,
+            ),
+        );
+    }
+
     /**
      * @throws NoSourceFound
      *
@@ -122,7 +148,7 @@ final class ListSourcesCommand extends BaseCommand
         SourceCollector $sourceCollector,
     ): array {
         $paths = array_map(
-            static fn (SplFileInfo $fileInfo) => Path::makeRelative(
+            static fn (SplFileInfo $fileInfo): string => Path::makeRelative(
                 $fileInfo->getRealPath(),
                 $cwd,
             ),

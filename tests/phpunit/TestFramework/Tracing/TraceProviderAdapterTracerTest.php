@@ -45,6 +45,7 @@ use Infection\Tests\TestingUtility\Iterable\NonRewindableIterator;
 use Infection\Tests\TestingUtility\Iterable\TrackableIterator;
 use Infection\Tests\TestingUtility\Iterable\YieldOnceIterator;
 use Infection\Tests\TestingUtility\PHPUnit\ExpectsThrowables;
+use Override;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -61,6 +62,7 @@ final class TraceProviderAdapterTracerTest extends TestCase
 
     private TraceProviderAdapterTracer $tracer;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->traceProviderMock = $this->createMock(TraceProvider::class);
@@ -140,10 +142,10 @@ final class TraceProviderAdapterTracerTest extends TestCase
         $this->assertSame(2, $tracesIterator->getIndex());
 
         // We exhaust the remainder of the iterator by looking for a non-existent trace
-        $this->expectToThrow(fn () => $this->tracer->trace($unknownFileInfo));
+        $this->expectToThrow(fn (): Trace => $this->tracer->trace($unknownFileInfo));
         $this->assertSame(4, $tracesIterator->getIndex());
 
-        $this->expectToThrow(fn () => $this->tracer->trace($unknownFileInfo));
+        $this->expectToThrow(fn (): Trace => $this->tracer->trace($unknownFileInfo));
 
         // We still can fetch traces despite the generator being exhausted
         $this->assertSame($trace3, $this->tracer->trace($fileInfo3));

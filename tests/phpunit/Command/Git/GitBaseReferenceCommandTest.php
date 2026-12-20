@@ -40,6 +40,7 @@ use Infection\Console\Application;
 use Infection\Container\Container;
 use Infection\Git\Git;
 use InvalidArgumentException;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -51,6 +52,7 @@ final class GitBaseReferenceCommandTest extends TestCase
 {
     private Git&MockObject $git;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->git = $this->createMock(Git::class);
@@ -143,7 +145,7 @@ final class GitBaseReferenceCommandTest extends TestCase
     private function createCommandTester(): CommandTester
     {
         $container = Container::create();
-        $container->set(Git::class, fn () => $this->git);
+        $container->set(Git::class, fn (): Git => $this->git);
 
         $application = new Application($container);
 

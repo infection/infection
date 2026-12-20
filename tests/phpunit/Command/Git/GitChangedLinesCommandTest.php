@@ -45,6 +45,8 @@ use Infection\Differ\ChangedLinesRange;
 use Infection\Git\Git;
 use Infection\Tests\Configuration\Schema\SchemaConfigurationBuilder;
 use InvalidArgumentException;
+use Override;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -53,9 +55,11 @@ use function Safe\chdir;
 use function Safe\getcwd;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\Filesystem\Path;
 
 #[Group('integration')]
 #[CoversClass(GitChangedLinesCommand::class)]
+#[AllowMockObjectsWithoutExpectations]
 final class GitChangedLinesCommandTest extends TestCase
 {
     private const string REFERENCE = 'xyz1234';
@@ -68,12 +72,14 @@ final class GitChangedLinesCommandTest extends TestCase
 
     private string $cwd = '';
 
+    #[Override]
     protected function setUp(): void
     {
         $this->cwd = getcwd();
         chdir(self::FIXTURES_DIR);
     }
 
+    #[Override]
     protected function tearDown(): void
     {
         chdir($this->cwd);
@@ -106,7 +112,10 @@ final class GitChangedLinesCommandTest extends TestCase
             ->with(
                 $expectedFilter,
                 self::REFERENCE,
-                self::SOURCE_DIRECTORIES,
+                [
+                    Path::canonicalize(self::FIXTURES_DIR . '/src'),
+                    Path::canonicalize(self::FIXTURES_DIR . '/lib'),
+                ],
                 self::FIXTURES_DIR,
             )
             ->willReturn($changedLines)
@@ -274,7 +283,7 @@ final class GitChangedLinesCommandTest extends TestCase
     private function createCommandTester(Git $git): CommandTester
     {
         $container = Container::create();
-        $container->set(Git::class, static fn () => $git);
+        $container->set(Git::class, static fn (): Git => $git);
         $container->set(SchemaConfiguration::class, self::createSchemaConfiguration(...));
 
         $application = new Application($container);

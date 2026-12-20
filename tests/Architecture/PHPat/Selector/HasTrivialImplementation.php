@@ -37,6 +37,7 @@ namespace Infection\Tests\Architecture\PHPat\Selector;
 
 use Infection\Testing\SingletonContainer;
 use Infection\Tests\Architecture\PHPat\Selector\Support\Analyser\Analyser;
+use Override;
 use PHPat\Selector\SelectorInterface;
 use PHPStan\Reflection\ClassReflection;
 
@@ -60,11 +61,13 @@ final class HasTrivialImplementation implements SelectorInterface
         );
     }
 
+    #[Override]
     public function getName(): string
     {
         return 'class with trivial implementation';
     }
 
+    #[Override]
     public function matches(ClassReflection $classReflection): bool
     {
         $analysisResult = $this->analyser->analyse($classReflection);

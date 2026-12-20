@@ -1,6 +1,18 @@
 parameters:
 	ignoreErrors:
 		-
+			rawMessage: 'Inject a clock instead of using usleep().'
+			identifier: infection.directTimeFunction
+			count: 1
+			path: ../src/Command/Debug/MockTeamCityCommand.php
+
+		-
+			rawMessage: 'Inject a clock instead of using microtime().'
+			identifier: infection.directTimeFunction
+			count: 2
+			path: ../src/Resource/Time/Stopwatch.php
+
+		-
 			rawMessage: Infection\Command\ConfigureCommand should not exist
 			identifier: phpat.testConcreteSourceClassesHaveTests
 			count: 1
@@ -109,12 +121,6 @@ parameters:
 			path: ../src/Configuration/Schema/SchemaConfigurationFactory.php
 
 		-
-			rawMessage: 'Call to function array_filter() requires parameter #2 to be passed to avoid loose comparison semantics.'
-			identifier: arrayFilter.strict
-			count: 1
-			path: ../src/Configuration/SourceFilter/PlainFilter.php
-
-		-
 			rawMessage: Fetching deprecated class constant DEBUG_INTEGER of class Infection\Console\LogVerbosity.
 			identifier: classConstant.deprecated
 			count: 1
@@ -155,7 +161,7 @@ parameters:
 
 		-
 			rawMessage: '''
-				Return type of method Infection\Container\Container::getStaticAnalysisTestFramework() has typehint with deprecated interface Infection\TestFramework\Contracts\StaticAnalysisTestFramework:
+				Return type of anonymous function has typehint with deprecated interface Infection\TestFramework\Contracts\StaticAnalysisTestFramework:
 				Remove once CombinedTestFramework composes static analysis with the test suite.
 			'''
 			identifier: return.deprecatedInterface
@@ -163,10 +169,13 @@ parameters:
 			path: ../src/Container/Container.php
 
 		-
-			rawMessage: 'Call to function array_filter() requires parameter #2 to be passed to avoid loose comparison semantics.'
-			identifier: arrayFilter.strict
-			count: 2
-			path: ../src/Differ/DiffColorizer.php
+			rawMessage: '''
+				Return type of method Infection\Container\Container::getStaticAnalysisTestFramework() has typehint with deprecated interface Infection\TestFramework\Contracts\StaticAnalysisTestFramework:
+				Remove once CombinedTestFramework composes static analysis with the test suite.
+			'''
+			identifier: return.deprecatedInterface
+			count: 1
+			path: ../src/Container/Container.php
 
 		-
 			rawMessage: Variable $end might not be defined.
@@ -289,6 +298,12 @@ parameters:
 			path: ../src/FileSystem/Finder/TestFrameworkFinder.php
 
 		-
+			rawMessage: Anonymous function never returns int so it can be removed from the return type.
+			identifier: return.unusedType
+			count: 2
+			path: ../src/Framework/Enum/ImplodableEnum.php
+
+		-
 			rawMessage: Infection\Framework\OperatingSystem should not exist
 			identifier: phpat.testConcreteSourceClassesHaveTests
 			count: 1
@@ -301,10 +316,10 @@ parameters:
 			path: ../src/Git/CommandLineGit.php
 
 		-
-			rawMessage: Infection\Git\NoGitProjectFound should not exist
+			rawMessage: Infection\Git\Throwable\NoGitProjectFound should not exist
 			identifier: phpat.testConcreteSourceClassesHaveTests
 			count: 1
-			path: ../src/Git/NoGitProjectFound.php
+			path: ../src/Git/Throwable/NoGitProjectFound.php
 
 		-
 			rawMessage: Dead catch - InvalidArgumentException is never thrown in the try block.
@@ -385,18 +400,6 @@ parameters:
 			path: ../src/Metrics/TargetDetectionStatusesProvider.php
 
 		-
-			rawMessage: Infection\Mutant\MutantExecutionResult should not exist
-			identifier: phpat.testConcreteSourceClassesHaveTests
-			count: 1
-			path: ../src/Mutant/MutantExecutionResult.php
-
-		-
-			rawMessage: Infection\Mutant\TestFrameworkMutantExecutionResultFactory should not depend on Infection\AbstractTestFramework\TestFrameworkAdapter
-			identifier: phpat.testLegacyTestFrameworkAdaptersAreOnlyUsedInTheLegacyDirectory
-			count: 1
-			path: ../src/Mutant/TestFrameworkMutantExecutionResultFactory.php
-
-		-
 			rawMessage: Do not use magic number as a function argument. Move to constant with a suitable name.
 			count: 8
 			path: ../src/Mutator/Extensions/BCMath.php
@@ -436,7 +439,7 @@ parameters:
 			path: ../src/Mutator/MutatorResolver.php
 
 		-
-			rawMessage: 'Parameter &$mutators by-ref type of method Infection\Mutator\MutatorResolver::registerFromClass() expects array<string, array<string, string>>, array<string, array<string, array<string>|string>> given.'
+			rawMessage: 'Parameter &$mutators by-ref type of method Infection\Mutator\MutatorResolver::registerFromClass() expects array<string, array<string, string>>, array<string, array<string, array<string>>|array<string, string>> given.'
 			identifier: parameterByRef.type
 			count: 1
 			path: ../src/Mutator/MutatorResolver.php
@@ -446,12 +449,6 @@ parameters:
 			identifier: parameterByRef.type
 			count: 1
 			path: ../src/Mutator/MutatorResolver.php
-
-		-
-			rawMessage: Infection\Mutator\NodeMutationGenerator should not exist
-			identifier: phpat.testConcreteSourceClassesHaveTests
-			count: 1
-			path: ../src/Mutator/NodeMutationGenerator.php
 
 		-
 			rawMessage: '''
@@ -505,12 +502,6 @@ parameters:
 			path: ../src/Mutator/Util/AbstractSingleSubExprNegation.php
 
 		-
-			rawMessage: Infection\PhpParser\InfectionPrettyPrinter should not exist
-			identifier: phpat.testConcreteSourceClassesHaveTests
-			count: 1
-			path: ../src/PhpParser/InfectionPrettyPrinter.php
-
-		-
 			rawMessage: 'Method Infection\PhpParser\Visitor\AddTestsVisitor::createAllTestsForNodeLocator() should return Closure(): list<Infection\AbstractTestFramework\Coverage\TestLocation> but returns Closure(): array.'
 			identifier: return.type
 			count: 1
@@ -557,12 +548,6 @@ parameters:
 			identifier: method.childParameterType
 			count: 1
 			path: ../src/Process/OriginalPhpProcess.php
-
-		-
-			rawMessage: Infection\Process\Runner\InitialTestsFailed should not depend on Infection\AbstractTestFramework\TestFrameworkAdapter
-			identifier: phpat.testLegacyTestFrameworkAdaptersAreOnlyUsedInTheLegacyDirectory
-			count: 1
-			path: ../src/Process/Runner/InitialTestsFailed.php
 
 		-
 			rawMessage: Infection\Process\Runner\InitialTestsRunner should not depend on Infection\AbstractTestFramework\TestFrameworkAdapter
@@ -697,6 +682,12 @@ parameters:
 			path: ../src/TestFramework/Contracts/InitialRunResults.php
 
 		-
+			rawMessage: Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver should not depend on Infection\Mutant\DetectionStatus
+			identifier: phpat.testTestFrameworkContractsStayWithinFuturePackageBoundary
+			count: 1
+			path: ../src/TestFramework/Contracts/Mutant/MutantProcessDetectionStatusResolver.php
+
+		-
 			rawMessage: Infection\TestFramework\Contracts\TestFramework should not depend on Infection\Mutant\Mutant
 			identifier: phpat.testTestFrameworkContractsStayWithinFuturePackageBoundary
 			count: 1
@@ -785,6 +776,15 @@ parameters:
 
 		-
 			rawMessage: '''
+				Call to deprecated method getExecutableName() of interface Infection\TestFramework\Contracts\TestFrameworkFactory:
+				It is here only to smoothen the migration, should be removed.
+			'''
+			identifier: staticMethod.deprecated
+			count: 1
+			path: ../src/TestFramework/Factory.php
+
+		-
+			rawMessage: '''
 				Call to method __construct() of deprecated class Infection\TestFramework\LegacyTestFrameworkBridge:
 				This is for the compatibility layer with the old AbstractTestFramework contract. To be removed.
 			'''
@@ -814,10 +814,10 @@ parameters:
 			path: ../src/TestFramework/Factory.php
 
 		-
-			rawMessage: Infection\TestFramework\Mago\Adapter\MagoAdapter should not depend on Infection\Mutant\MutantExecutionResultFactory
-			identifier: phpat.testMagoAdapterStaysWithinFuturePackageBoundary
+			rawMessage: Infection\TestFramework\Legacy\LegacyMutantDetectionStatusResolver should not depend on Infection\AbstractTestFramework\TestFrameworkAdapter
+			identifier: phpat.testLegacyTestFrameworkAdaptersAreOnlyUsedInTheLegacyDirectory
 			count: 1
-			path: ../src/TestFramework/Mago/Adapter/MagoAdapter.php
+			path: ../src/TestFramework/Legacy/LegacyMutantDetectionStatusResolver.php
 
 		-
 			rawMessage: Infection\TestFramework\Mago\Adapter\MagoAdapter should not depend on Infection\Process\Factory\LazyMutantProcessFactory
@@ -844,37 +844,13 @@ parameters:
 			path: ../src/TestFramework/Mago/Adapter/MagoAdapterFactory.php
 
 		-
-			rawMessage: Infection\TestFramework\Mago\Mutant\MagoMutantExecutionResultFactory should not depend on Infection\Mutant\DetectionStatus
+			rawMessage: Infection\TestFramework\Mago\Mutant\MagoMutantDetectionStatusResolver should not depend on Infection\Mutant\DetectionStatus
 			identifier: phpat.testMagoAdapterStaysWithinFuturePackageBoundary
 			count: 5
-			path: ../src/TestFramework/Mago/Mutant/MagoMutantExecutionResultFactory.php
-
-		-
-			rawMessage: Infection\TestFramework\Mago\Mutant\MagoMutantExecutionResultFactory should not depend on Infection\Mutant\MutantExecutionResult
-			identifier: phpat.testMagoAdapterStaysWithinFuturePackageBoundary
-			count: 2
-			path: ../src/TestFramework/Mago/Mutant/MagoMutantExecutionResultFactory.php
-
-		-
-			rawMessage: Infection\TestFramework\Mago\Mutant\MagoMutantExecutionResultFactory should not depend on Infection\Mutant\MutantExecutionResultFactory
-			identifier: phpat.testMagoAdapterStaysWithinFuturePackageBoundary
-			count: 1
-			path: ../src/TestFramework/Mago/Mutant/MagoMutantExecutionResultFactory.php
-
-		-
-			rawMessage: Infection\TestFramework\Mago\Mutant\MagoMutantExecutionResultFactory should not depend on Infection\Process\MutantProcess
-			identifier: phpat.testMagoAdapterStaysWithinFuturePackageBoundary
-			count: 2
-			path: ../src/TestFramework/Mago/Mutant/MagoMutantExecutionResultFactory.php
+			path: ../src/TestFramework/Mago/Mutant/MagoMutantDetectionStatusResolver.php
 
 		-
 			rawMessage: Infection\TestFramework\Mago\Process\MagoMutantProcessFactory should not depend on Infection\Mutant\Mutant
-			identifier: phpat.testMagoAdapterStaysWithinFuturePackageBoundary
-			count: 1
-			path: ../src/TestFramework/Mago/Process/MagoMutantProcessFactory.php
-
-		-
-			rawMessage: Infection\TestFramework\Mago\Process\MagoMutantProcessFactory should not depend on Infection\Mutant\MutantExecutionResultFactory
 			identifier: phpat.testMagoAdapterStaysWithinFuturePackageBoundary
 			count: 1
 			path: ../src/TestFramework/Mago/Process/MagoMutantProcessFactory.php
@@ -923,12 +899,6 @@ parameters:
 
 		-
 			rawMessage: Infection\TestFramework\PhpUnit\Adapter\PhpUnitAdapter should not depend on Infection\Process\MutantProcessContainer
-			identifier: phpat.testPHPUnitAdapterStaysWithinFuturePackageBoundary
-			count: 1
-			path: ../src/TestFramework/PhpUnit/Adapter/PhpUnitAdapter.php
-
-		-
-			rawMessage: Infection\TestFramework\PhpUnit\Adapter\PhpUnitAdapter should not depend on Infection\Process\Runner\InitialTestsFailed
 			identifier: phpat.testPHPUnitAdapterStaysWithinFuturePackageBoundary
 			count: 1
 			path: ../src/TestFramework/PhpUnit/Adapter/PhpUnitAdapter.php
@@ -1050,7 +1020,7 @@ parameters:
 		-
 			rawMessage: Infection\TestFramework\PhpUnit\Config\XmlConfigurationManipulator should not depend on Infection\TestFramework\XML\SafeDOMXPath
 			identifier: phpat.testPHPUnitAdapterStaysWithinFuturePackageBoundary
-			count: 23
+			count: 24
 			path: ../src/TestFramework/PhpUnit/Config/XmlConfigurationManipulator.php
 
 		-
@@ -1064,6 +1034,12 @@ parameters:
 			identifier: phpat.testPHPUnitAdapterStaysWithinFuturePackageBoundary
 			count: 2
 			path: ../src/TestFramework/PhpUnit/Config/XmlConfigurationVersionProvider.php
+
+		-
+			rawMessage: Infection\TestFramework\PhpUnit\Mutant\PHPUnitMutantDetectionStatusResolver should not depend on Infection\Mutant\DetectionStatus
+			identifier: phpat.testPHPUnitAdapterStaysWithinFuturePackageBoundary
+			count: 6
+			path: ../src/TestFramework/PhpUnit/Mutant/PHPUnitMutantDetectionStatusResolver.php
 
 		-
 			rawMessage: Infection\TestFramework\TestFrameworkTypes should not depend on Infection\AbstractTestFramework\TestFrameworkAdapterFactory
@@ -1359,7 +1335,7 @@ parameters:
 			path: ../tests/phpunit/MockedContainer.php
 
 		-
-			rawMessage: 'Parameter #3 $mutators of method Infection\Mutation\FileMutationGenerator::generate() expects array<Infection\Mutator\Mutator<PhpParser\Node>>, array{Infection\Mutator\Arithmetic\Plus} given.'
+			rawMessage: 'Parameter #3 $mutatorsByName of method Infection\Mutation\FileMutationGenerator::generate() expects array<string, Infection\Mutator\Mutator<PhpParser\Node>>, array{Plus: Infection\Mutator\Arithmetic\Plus} given.'
 			identifier: argument.type
 			count: 1
 			path: ../tests/phpunit/Mutation/FileMutationGenerator/FileMutationGeneratorIntegrationTest.php
@@ -1408,12 +1384,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: ../tests/phpunit/Mutator/Extensions/BCMathConfigTest.php
-
-		-
-			rawMessage: 'Parameter #1 $callback of function array_map expects (callable(int<1, max>): mixed)|null, Closure(string): non-falsy-string given.'
-			identifier: argument.type
-			count: 1
-			path: ../tests/phpunit/Mutator/Extensions/BCMathTest.php
 
 		-
 			rawMessage: 'Parameter #1 $settings of class Infection\Mutator\Extensions\MBStringConfig constructor expects array<string, bool>, array<string, string> given.'
@@ -1473,31 +1443,31 @@ parameters:
 			path: ../tests/phpunit/Mutator/MutatorResolverTest.php
 
 		-
-			rawMessage: 'Parameter #1 $mutatorSettings of method Infection\Mutator\MutatorResolver::resolve() expects array<string, bool|stdClass>, array<string, array<int|string, array<int|string, bool|string>|string>|bool> given.'
+			rawMessage: 'Parameter #1 $mutatorSettings of method Infection\Mutator\MutatorResolver::resolve() expects array<string, bool|stdClass>, array<string, array<string, array<string, bool>>|array<string, list<string>>|bool|list<string>> given.'
 			identifier: argument.type
 			count: 1
 			path: ../tests/phpunit/Mutator/MutatorResolverTest.php
 
 		-
-			rawMessage: 'Parameter #1 $mutatorSettings of method Infection\Mutator\MutatorResolver::resolve() expects array<string, bool|stdClass>, array<string, array<int|string, array<string, bool>|string>|bool> given.'
+			rawMessage: 'Parameter #1 $mutatorSettings of method Infection\Mutator\MutatorResolver::resolve() expects array<string, bool|stdClass>, array<string, array<string, array<string, bool>>|bool|list<string>> given.'
 			identifier: argument.type
 			count: 1
 			path: ../tests/phpunit/Mutator/MutatorResolverTest.php
 
 		-
-			rawMessage: 'Parameter #1 $mutatorSettings of method Infection\Mutator\MutatorResolver::resolve() expects array<string, bool|stdClass>, array<string, array<int|string, list<string>|string>> given.'
+			rawMessage: 'Parameter #1 $mutatorSettings of method Infection\Mutator\MutatorResolver::resolve() expects array<string, bool|stdClass>, array<string, array<string, list<string>>> given.'
 			identifier: argument.type
 			count: 1
 			path: ../tests/phpunit/Mutator/MutatorResolverTest.php
 
 		-
-			rawMessage: 'Parameter #1 $mutatorSettings of method Infection\Mutator\MutatorResolver::resolve() expects array<string, bool|stdClass>, array<string, array<int|string, list<string>|string>|bool> given.'
+			rawMessage: 'Parameter #1 $mutatorSettings of method Infection\Mutator\MutatorResolver::resolve() expects array<string, bool|stdClass>, array<string, array<string, list<string>>|bool|list<string>> given.'
 			identifier: argument.type
 			count: 3
 			path: ../tests/phpunit/Mutator/MutatorResolverTest.php
 
 		-
-			rawMessage: 'Parameter #1 $mutatorSettings of method Infection\Mutator\MutatorResolver::resolve() expects array<string, bool|stdClass>, array<string, array<string, list<string>>> given.'
+			rawMessage: 'Parameter #1 $mutatorSettings of method Infection\Mutator\MutatorResolver::resolve() expects array<string, bool|stdClass>, array<string, array<string, list<string>>|list<string>> given.'
 			identifier: argument.type
 			count: 1
 			path: ../tests/phpunit/Mutator/MutatorResolverTest.php
@@ -1543,6 +1513,12 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: ../tests/phpunit/Mutator/MutatorRobustnessTest.php
+
+		-
+			rawMessage: 'Parameter $mutatorsByName of class Infection\Mutator\NodeMutationGenerator constructor expects array<string, Infection\Mutator\Mutator<PhpParser\Node>>, non-empty-array<string, Infection\Mutator\Mutator<PhpParser\Node>|Infection\Mutator\Removal\ArrayItemRemoval> given.'
+			identifier: argument.type
+			count: 1
+			path: ../tests/phpunit/Mutator/NodeMutationGeneratorTest.php
 
 		-
 			rawMessage: 'Method Infection\Tests\Mutator\ProfileListProvider::getProfiles() return type has no value type specified in iterable type array.'
@@ -1609,12 +1585,6 @@ parameters:
 			identifier: variable.unused
 			count: 1
 			path: ../tests/phpunit/Process/Factory/MutantProcessContainerFactoryTest.php
-
-		-
-			rawMessage: Foreach value variable $item is never read.
-			identifier: foreach.unusedValue
-			count: 1
-			path: ../tests/phpunit/Process/Runner/DryProcessRunnerTest.php
 
 		-
 			rawMessage: Foreach value variable $value is never read.
@@ -1717,12 +1687,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: ../tests/phpunit/Reporter/StrykerReporterFactoryTest.php
-
-		-
-			rawMessage: 'Parameter $sourceDirectories of static method Infection\Source\Collector\BasicSourceCollector::create() expects array<non-empty-string>, array{string} given.'
-			identifier: argument.type
-			count: 1
-			path: ../tests/phpunit/Source/Collector/BasicSourceCollector/BasicSourceCollectorTest.php
 
 		-
 			rawMessage: 'Unable to resolve the template type TMapKey in call to method Pipeline\Standard<(int|string),Symfony\Component\Finder\SplFileInfo>::map()'
@@ -1917,36 +1881,6 @@ parameters:
 			path: ../tests/phpunit/TestFramework/LegacyTestFrameworkBridgeTest.php
 
 		-
-			rawMessage: Variable $mutantDiff is never read.
-			identifier: variable.unused
-			count: 1
-			path: ../tests/phpunit/TestFramework/Mago/Mutant/MagoMutantExecutionResultFactoryTest.php
-
-		-
-			rawMessage: Variable $mutatorName is never read.
-			identifier: variable.unused
-			count: 1
-			path: ../tests/phpunit/TestFramework/Mago/Mutant/MagoMutantExecutionResultFactoryTest.php
-
-		-
-			rawMessage: Variable $originalFilePath is never read.
-			identifier: variable.unused
-			count: 1
-			path: ../tests/phpunit/TestFramework/Mago/Mutant/MagoMutantExecutionResultFactoryTest.php
-
-		-
-			rawMessage: Variable $originalStartingLine is never read.
-			identifier: variable.unused
-			count: 1
-			path: ../tests/phpunit/TestFramework/Mago/Mutant/MagoMutantExecutionResultFactoryTest.php
-
-		-
-			rawMessage: Variable $processCommandLine is never read.
-			identifier: variable.unused
-			count: 1
-			path: ../tests/phpunit/TestFramework/Mago/Mutant/MagoMutantExecutionResultFactoryTest.php
-
-		-
 			rawMessage: '''
 				Access to constant on deprecated class Infection\TestFramework\NullStaticAnalysisTestFramework:
 				To be removed: this is only to be able to allow to use StaticAnalysisTestFramework without guarding against `null`.
@@ -1991,12 +1925,6 @@ parameters:
 		-
 			rawMessage: Dead catch - InvalidArgumentException is never thrown in the try block.
 			identifier: catch.neverThrown
-			count: 1
-			path: ../tests/phpunit/TestFramework/PhpUnit/Config/XmlConfigurationManipulatorTest.php
-
-		-
-			rawMessage: 'Parameter #1 $callback of function set_error_handler expects (callable(int, string, string, int): bool)|null, Closure(int, string, string, string): void given.'
-			identifier: argument.type
 			count: 1
 			path: ../tests/phpunit/TestFramework/PhpUnit/Config/XmlConfigurationManipulatorTest.php
 

@@ -48,6 +48,7 @@ use Infection\Tests\Fixtures\Mutator\FakeMutator;
 use Infection\Tests\Fixtures\PhpParser\FakeNode;
 use Infection\Tests\PhpParser\FakeToken;
 use function iterator_to_array;
+use Override;
 use PhpParser\NodeTraverserInterface;
 use PhpParser\Parser;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
@@ -69,6 +70,7 @@ final class FileMutationGeneratorTest extends TestCase
 
     private FileMutationGenerator $mutationGenerator;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->phpParserMock = $this->createMock(Parser::class);
@@ -101,9 +103,9 @@ final class FileMutationGeneratorTest extends TestCase
     {
         $fileInfoMock = new MockSplFileInfo(realPath: '/path/to/file');
 
-        $mutators = [
-            new FakeMutator(),
-            new FakeMutator(),
+        $mutatorsByName = [
+            'First' => new FakeMutator(),
+            'Second' => new FakeMutator(),
         ];
 
         $initialStatements = [
@@ -137,7 +139,7 @@ final class FileMutationGeneratorTest extends TestCase
             ->method('traverse')
             ->with($initialStatements)
             ->willReturnCallback(
-                static function () use (&$preTraverserCalled) {
+                static function () use (&$preTraverserCalled): array {
                     $preTraverserCalled = true;
 
                     // The return value is not used. In practice, we directly mutate the
@@ -154,7 +156,7 @@ final class FileMutationGeneratorTest extends TestCase
             ->method('traverse')
             ->with($initialStatements)
             ->willReturnCallback(
-                static function () use (&$preTraverserCalled) {
+                static function () use (&$preTraverserCalled): array {
                     self::assertTrue($preTraverserCalled);
 
                     // The return value is not used. In practice, we directly mutate the
@@ -186,7 +188,7 @@ final class FileMutationGeneratorTest extends TestCase
         $mutations = $this->mutationGenerator->generate(
             $fileInfoMock,
             false,
-            $mutators,
+            $mutatorsByName,
         );
 
         // We cannot really check more than that here as controlling the mutations yielded
@@ -209,9 +211,9 @@ final class FileMutationGeneratorTest extends TestCase
     ): void {
         $fileInfoMock = new MockSplFileInfo(realPath: '/path/to/file');
 
-        $mutators = [
-            new FakeMutator(),
-            new FakeMutator(),
+        $mutatorsByName = [
+            'First' => new FakeMutator(),
+            'Second' => new FakeMutator(),
         ];
 
         $initialStatements = [
@@ -279,7 +281,7 @@ final class FileMutationGeneratorTest extends TestCase
         $mutations = $this->mutationGenerator->generate(
             $fileInfoMock,
             $scenario->onlyCovered,
-            $mutators,
+            $mutatorsByName,
         );
 
         // See the test description: we do not check the result itself only the mocks

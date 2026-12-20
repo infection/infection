@@ -35,7 +35,9 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Process\Runner;
 
+use function array_filter;
 use function array_map;
+use function array_values;
 use ArrayIterator;
 use function count;
 use function implode;
@@ -46,22 +48,28 @@ use Infection\Event\Events\MutationAnalysis\MutationEvaluation\MutationEvaluatio
 use Infection\Event\Events\MutationAnalysis\MutationTestingWasFinished;
 use Infection\Event\Events\MutationAnalysis\MutationTestingWasStarted;
 use Infection\Mutant\DetectionStatus;
+use Infection\Mutant\Mutant;
 use Infection\Mutant\MutantExecutionResult;
 use Infection\Mutant\MutantFactory;
 use Infection\Mutation\Mutation;
 use Infection\Mutator\Loop\For_;
 use Infection\PhpParser\MutatedNode;
+use Infection\Process\DryRunProcess;
 use Infection\Process\MutantProcess;
 use Infection\Process\MutantProcessContainer;
 use Infection\Process\Runner\MutationTestingRunner;
+use Infection\Process\Runner\ParallelProcessRunner;
 use Infection\Process\Runner\ProcessRunner;
+use Infection\TestFramework\CombinedTestFramework;
 use Infection\TestFramework\Contracts\TestFramework;
 use Infection\Testing\MutatorName;
+use Infection\Testing\TestFramework\Debug\FixedMutantProcessDetectionStatusResolver;
 use Infection\Tests\Fixtures\Event\EventDispatcherCollector;
 use Infection\Tests\Mutant\MutantBuilder;
 use Infection\Tests\Mutant\MutantExecutionResultBuilder;
 use Infection\Tests\WithConsecutive;
-use PhpParser\Node\Stmt\Nop;
+use Override;
+use PhpParser\Node;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Constraint\Callback;
@@ -91,6 +99,7 @@ final class MutationTestingRunnerTest extends TestCase
 
     private MutationTestingRunner $runner;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->testFrameworkMock = $this->createMock(TestFramework::class);
@@ -226,6 +235,89 @@ final class MutationTestingRunnerTest extends TestCase
         );
     }
 
+    public function test_it_skips_only_the_mutations_for_which_every_test_is_over_the_timeout(): void
+    {
+        $mutations = [
+            $mutation0 = $this->createMutation(0, [self::TIMEOUT - 1.0, self::TIMEOUT - 1.0]),
+            $mutation1 = $this->createMutation(1, [self::TIMEOUT + 1.0, self::TIMEOUT - 1.0]),
+            $mutation2 = $this->createMutation(2, [self::TIMEOUT, self::TIMEOUT + 1.0]),
+        ];
+        $this->mutantFactoryMock
+            ->method('create')
+            ->with(...WithConsecutive::create(
+                [$mutation0],
+                [$mutation1],
+                [$mutation2],
+            ))
+            ->willReturnOnConsecutiveCalls(
+                $mutant0 = MutantBuilder::withMinimalTestData()
+                    ->withMutantFilePath('/path/to/mutant0')
+                    ->withMutation($mutation0)
+                    ->withMutatedCode('mutated code 0')
+                    ->build(),
+                $mutant1 = MutantBuilder::withMinimalTestData()
+                    ->withMutantFilePath('/path/to/mutant1')
+                    ->withMutation($mutation1)
+                    ->withMutatedCode('mutated code 1')
+                    ->build(),
+                MutantBuilder::withMinimalTestData()
+                    ->withMutation($mutation2)
+                    ->build(),
+            )
+        ;
+
+        $this->fileSystemMock
+            ->expects($this->exactly(2))
+            ->method('dumpFile')
+            ->with(...WithConsecutive::create(
+                ['/path/to/mutant0', 'mutated code 0'],
+                ['/path/to/mutant1', 'mutated code 1'],
+            ))
+        ;
+
+        $this->testFrameworkMock
+            ->method('test')
+            ->with(...WithConsecutive::create(
+                [$mutant0],
+                [$mutant1],
+            ))
+            ->willReturnOnConsecutiveCalls(
+                $process0 = $this->buildCoveredMutantProcessContainer(),
+                $process1 = $this->buildCoveredMutantProcessContainer(),
+            )
+        ;
+
+        $this->processRunnerMock
+            ->expects($this->once())
+            ->method('run')
+            ->with($this->iterableContaining([$process0, $process1]))
+        ;
+
+        $this->runner->run($mutations);
+
+        $this->assertAreSameEvents(
+            [
+                new MutationTestingWasStarted(3, $this->processRunnerMock),
+                new MutationEvaluationWasStarted($mutation0),
+                new MutationEvaluationWasStarted($mutation1),
+                new MutationEvaluationWasStarted($mutation2),
+                new MutantProcessWasFinished(
+                    MutantExecutionResultBuilder::withMinimalTestData()->build(),
+                ),
+                new MutationTestingWasFinished(),
+            ],
+            $this->eventDispatcher->getEvents(),
+        );
+
+        /** @var MutantProcessWasFinished $skippedEvent */
+        $skippedEvent = $this->eventDispatcher->getEvents()[4];
+
+        $this->assertSame(
+            DetectionStatus::SKIPPED,
+            $skippedEvent->executionResult->getDetectionStatus(),
+        );
+    }
+
     public function test_it_applies_and_run_only_matched_by_id_mutants(): void
     {
         $mutations = [
@@ -283,7 +375,7 @@ final class MutationTestingRunnerTest extends TestCase
             false,
             self::TIMEOUT,
             [],
-            'fd952823181329ed33260b45eb3aa956', // mutation with index 0
+            ['fd952823181329ed33260b45eb3aa956'], // mutation with index 0
         );
 
         $this->runner->run($mutations);
@@ -292,6 +384,97 @@ final class MutationTestingRunnerTest extends TestCase
             [
                 new MutationTestingWasStarted(4, $this->processRunnerMock),
                 new MutationEvaluationWasStarted($mutation0),
+                new MutantProcessWasFinished(
+                    MutantExecutionResultBuilder::withMinimalTestData()->build(),
+                ),
+                new MutationTestingWasFinished(),
+            ],
+            $this->eventDispatcher->getEvents(),
+        );
+    }
+
+    public function test_it_applies_and_run_all_mutations_matched_by_any_of_the_ids(): void
+    {
+        $mutations = [
+            $mutation0 = $this->createMutation(0),
+            $this->createMutation(1),
+            $mutation2 = $this->createMutation(2),
+        ];
+
+        $this->mutantFactoryMock
+            ->method('create')
+            ->with(...WithConsecutive::create(
+                [$mutation0],
+                [$mutation2],
+            ))
+            ->willReturnOnConsecutiveCalls(
+                $mutant0 = MutantBuilder::withMinimalTestData()
+                    ->withMutantFilePath('/path/to/mutant0')
+                    ->withMutation($mutation0)
+                    ->withMutatedCode('mutated code 0')
+                    ->build(),
+                $mutant2 = MutantBuilder::withMinimalTestData()
+                    ->withMutantFilePath('/path/to/mutant2')
+                    ->withMutation($mutation2)
+                    ->withMutatedCode('mutated code 2')
+                    ->build(),
+            )
+        ;
+
+        $this->fileSystemMock
+            ->expects($this->exactly(2))
+            ->method('dumpFile')
+            ->with(...WithConsecutive::create(
+                ['/path/to/mutant0', 'mutated code 0'],
+                ['/path/to/mutant2', 'mutated code 2'],
+            ))
+        ;
+
+        $this->testFrameworkMock
+            ->method('test')
+            ->with(...WithConsecutive::create(
+                [$mutant0],
+                [$mutant2],
+            ))
+            ->willReturnOnConsecutiveCalls(
+                $process0 = $this->buildCoveredMutantProcessContainer(),
+                $process2 = $this->buildCoveredMutantProcessContainer(),
+            )
+        ;
+
+        $this->processRunnerMock
+            ->expects($this->once())
+            ->method('run')
+            ->with($this->iterableContaining([$process0, $process2]))
+            ->willReturn([$process0, $process2])
+        ;
+
+        /** @var list<non-empty-string> $mutantIds */
+        $mutantIds = [$mutation0->getHash(), $mutation2->getHash(), 'unknown-hash'];
+
+        $this->runner = new MutationTestingRunner(
+            $this->testFrameworkMock,
+            $this->mutantFactoryMock,
+            $this->processRunnerMock,
+            $this->eventDispatcher,
+            $this->fileSystemMock,
+            $this->diffSourceCodeMatcher,
+            false,
+            self::TIMEOUT,
+            [],
+            $mutantIds,
+        );
+
+        $this->runner->run($mutations);
+
+        $this->assertAreSameEvents(
+            [
+                new MutationTestingWasStarted(3, $this->processRunnerMock),
+                new MutationEvaluationWasStarted($mutation0),
+                new MutationEvaluationWasStarted($mutation2),
+                new MutantProcessWasFinished(
+                    MutantExecutionResultBuilder::withMinimalTestData()->build(),
+                ),
                 new MutantProcessWasFinished(
                     MutantExecutionResultBuilder::withMinimalTestData()->build(),
                 ),
@@ -495,7 +678,7 @@ final class MutationTestingRunnerTest extends TestCase
             [
                 'For_' => ['Assert::.*'],
             ],
-            'mutant-id-1',
+            ['mutant-id-1'],
         );
 
         $this->runner->run($mutations);
@@ -624,22 +807,115 @@ final class MutationTestingRunnerTest extends TestCase
 
     public function test_container_to_finished_event(): void
     {
-        $result = $this->createStub(MutantExecutionResult::class);
-
-        $process = $this->createMock(MutantProcess::class);
-        $process->expects($this->once())
+        $history = [$this->createStub(MutantProcess::class)];
+        $result = MutantExecutionResultBuilder::withMinimalTestData()
+            ->withDetectionStatus(DetectionStatus::KILLED_BY_STATIC_ANALYSIS)
+            ->withEvaluationHistory($history)
+            ->build()
+        ;
+        $container = $this->createMock(MutantProcessContainer::class);
+        $container
+            ->expects($this->once())
             ->method('getMutantExecutionResult')
             ->willReturn($result)
         ;
+        $container->expects($this->never())->method('getCurrent');
 
-        $container = $this->createMock(MutantProcessContainer::class);
-        $container->expects($this->once())
-            ->method('getCurrent')
-            ->willReturn($process)
+        $event = $this->invokeMethod('containerToFinishedEvent', $container);
+
+        $this->assertInstanceOf(MutantProcessWasFinished::class, $event);
+        $this->assertSame($result, $event->executionResult);
+        $this->assertSame($history, $event->executionResult->getEvaluationHistory());
+    }
+
+    public function test_it_emits_one_final_event_after_all_evaluators_finish(): void
+    {
+        $mutation = $this->createMutation(0);
+
+        $mutant = MutantBuilder::withCompleteTestData()
+            ->withMutation($mutation)
+            ->build()
         ;
 
-        $result = $this->invokeMethod('containerToFinishedEvent', $container);
-        $this->assertInstanceOf(MutantProcessWasFinished::class, $result);
+        $firstMutantProcess = $this->createDryRunMutantProcess($mutant, 'PHPUnit', DetectionStatus::ESCAPED);
+        $lastMutantProcess = $this->createDryRunMutantProcess($mutant, 'PHPStan', DetectionStatus::ERROR);
+
+        $this->mutantFactoryMock
+            ->method('create')
+            ->willReturn($mutant)
+        ;
+
+        $assertNoFinalEvent = function (): void {
+            $finished = array_filter(
+                $this->eventDispatcher->getEvents(),
+                static fn (object $event): bool => $event instanceof MutantProcessWasFinished,
+            );
+            $this->assertSame([], $finished);
+        };
+
+        $this->testFrameworkMock
+            ->expects($this->once())
+            ->method('test')
+            ->willReturnCallback(
+                static function () use ($assertNoFinalEvent, $mutant, $firstMutantProcess): MutantProcessContainer {
+                    $assertNoFinalEvent();
+
+                    return MutantProcessContainer::from($mutant, static fn (): MutantProcess => $firstMutantProcess);
+                },
+            )
+        ;
+
+        $analysis = $this->createMock(TestFramework::class);
+        $analysis
+            ->expects($this->once())
+            ->method('test')->willReturnCallback(
+                static function () use ($assertNoFinalEvent, $mutant, $lastMutantProcess): MutantProcessContainer {
+                    $assertNoFinalEvent();
+
+                    return MutantProcessContainer::from($mutant, static fn (): MutantProcess => $lastMutantProcess);
+                },
+            )
+        ;
+
+        $framework = new CombinedTestFramework($this->testFrameworkMock, $analysis);
+
+        $runner = new MutationTestingRunner(
+            $framework,
+            $this->mutantFactoryMock,
+            new ParallelProcessRunner(1, poll: 0),
+            $this->eventDispatcher,
+            $this->fileSystemMock,
+            $this->diffSourceCodeMatcher,
+            false,
+            self::TIMEOUT,
+            [],
+        );
+
+        $runner->run([$mutation]);
+
+        $finishedEvents = array_values(
+            array_filter(
+                $this->eventDispatcher->getEvents(),
+                static fn (object $event): bool => $event instanceof MutantProcessWasFinished,
+            ),
+        );
+
+        $this->assertCount(1, $finishedEvents);
+        $finishedEvent = $finishedEvents[0];
+
+        $this->assertSame([$firstMutantProcess, $lastMutantProcess], $finishedEvent->executionResult->getEvaluationHistory());
+        $this->assertSame(DetectionStatus::ERROR, $finishedEvent->executionResult->getDetectionStatus());
+    }
+
+    private function createDryRunMutantProcess(Mutant $mutant, string $testFrameworkName, DetectionStatus $status): MutantProcess
+    {
+        return new MutantProcess(
+            new DryRunProcess([$testFrameworkName]),
+            $mutant,
+            $testFrameworkName,
+            new FixedMutantProcessDetectionStatusResolver($status),
+            includeErrorOutput: false,
+        );
     }
 
     private function invokeMethod(string $methodName, mixed ...$args): mixed
@@ -745,7 +1021,7 @@ final class MutationTestingRunnerTest extends TestCase
      */
     private function formatExpectedEvents(array $events): string
     {
-        if (count($events) === 0) {
+        if ($events === []) {
             return ' Ø (no events)';
         }
 
@@ -757,7 +1033,21 @@ final class MutationTestingRunnerTest extends TestCase
 
     private function buildCoveredMutantProcessContainer(): MutantProcessContainer
     {
-        return $this->createMock(MutantProcessContainer::class);
+        $process = $this->createConfiguredStub(
+            MutantProcess::class,
+            [
+                'getResult' => DetectionStatus::ESCAPED,
+                'getFinishedAt' => 1.0,
+            ],
+        );
+
+        $container = MutantProcessContainer::from(
+            MutantBuilder::withMinimalTestData()->build(),
+            static fn (): MutantProcess => $process,
+        );
+        $container->markAsScheduled(0.0);
+
+        return $container;
     }
 
     private function someIterable(?callable $callback = null): Callback
@@ -791,15 +1081,35 @@ final class MutationTestingRunnerTest extends TestCase
             $actual = [];
 
             foreach ($subject as $value) {
-                $actual[] = $value;
+                $actual[] = $value->getCurrent();
             }
 
-            return $expected === $actual;
+            $currents = array_map(
+                static fn (MutantProcessContainer $pipe): MutantProcess => $pipe->getCurrent(),
+                $expected,
+            );
+
+            return $currents === $actual;
         });
     }
 
-    private function createMutation(int $i, float $time = 0.01, bool $coveredByTests = true): Mutation
+    /**
+     * @param float|list<float> $time Execution time of each test class covering the mutation
+     */
+    private function createMutation(int $i, float|array $time = 0.01, bool $coveredByTests = true): Mutation
     {
+        $tests = [];
+
+        if ($coveredByTests) {
+            foreach ((array) $time as $index => $testTime) {
+                $tests[] = new TestLocation(
+                    sprintf('Foo%dTest::test_it_can_instantiate', $index),
+                    sprintf('/path/to/acme/Foo%dTest.php', $index),
+                    $testTime,
+                );
+            }
+        }
+
         return new Mutation(
             'path/to/Foo' . $i . '.php',
             [],
@@ -814,15 +1124,9 @@ final class MutationTestingRunnerTest extends TestCase
                 'endFilePos' => 4,
             ],
             'Unknown',
-            MutatedNode::wrap(new Nop()),
+            MutatedNode::wrap(new Node\Stmt\Nop()),
             0,
-            $coveredByTests ? [
-                new TestLocation(
-                    'FooTest::test_it_can_instantiate',
-                    '/path/to/acme/FooTest.php',
-                    $time,
-                ),
-            ] : [],
+            $tests,
             [],
             '',
         );

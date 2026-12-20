@@ -35,15 +35,17 @@ declare(strict_types=1);
 
 namespace Infection\Tests\TestFramework;
 
+use Infection\Mutant\DetectionStatus;
 use Infection\Process\Factory\LazyMutantProcessFactory;
 use Infection\Process\MutantProcess;
-use Infection\Process\Runner\InitialStaticAnalysisRunFailed;
 use Infection\Process\Runner\InitialStaticAnalysisRunner;
 use Infection\StaticAnalysis\StaticAnalysisToolAdapter;
+use Infection\TestFramework\Common\Throwable\InitialTestsFailed;
 use Infection\TestFramework\Contracts\InitialRunResults;
 use Infection\TestFramework\LegacyStaticAnalysisBridge;
 use Infection\Tests\Mutant\MutantBuilder;
 use Infection\Tests\TestFramework\Contracts\CompletedProcessBuilder;
+use Override;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -59,6 +61,7 @@ final class LegacyStaticAnalysisBridgeTest extends TestCase
 
     private LegacyStaticAnalysisBridge $bridge;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->runner = $this->createMock(InitialStaticAnalysisRunner::class);
@@ -82,7 +85,12 @@ final class LegacyStaticAnalysisBridgeTest extends TestCase
             ->withExitCode(3)
             ->build()
         ;
-        $failure = InitialStaticAnalysisRunFailed::fromCompletedProcessAndAdapter($process, 'PHPStan');
+        $failure = InitialTestsFailed::fromCompletedProcess(
+            $process,
+            'PHPStan',
+            'static analysis',
+            '',
+        );
         $this->runner
             ->expects($this->once())
             ->method('run')
@@ -122,6 +130,7 @@ final class LegacyStaticAnalysisBridgeTest extends TestCase
             ->build()
         ;
         $process = $this->createStub(MutantProcess::class);
+        $process->method('getResult')->willReturn(DetectionStatus::ESCAPED);
         $factory = $this->createMock(LazyMutantProcessFactory::class);
         $factory
             ->expects($this->once())

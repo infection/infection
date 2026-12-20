@@ -36,13 +36,15 @@ declare(strict_types=1);
 namespace Infection\TestFramework\Mago\Adapter;
 
 use function array_merge;
-use Infection\Mutant\MutantExecutionResultFactory;
 use Infection\Process\Factory\LazyMutantProcessFactory;
 use Infection\StaticAnalysis\StaticAnalysisToolAdapter;
 use Infection\TestFramework\Common\CommandLineBuilder;
+use Infection\TestFramework\Common\Process\ProcessFactory;
 use Infection\TestFramework\Common\VersionParser;
+use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
 use Infection\TestFramework\Mago\Process\MagoMutantProcessFactory;
+use Override;
 use RuntimeException;
 use Safe\Exceptions\PcreException;
 use function sprintf;
@@ -60,7 +62,8 @@ final class MagoAdapter implements StaticAnalysisToolAdapter
      * @param list<string> $staticAnalysisToolOptions
      */
     public function __construct(
-        private readonly MutantExecutionResultFactory $mutantExecutionResultFactory,
+        private readonly ProcessFactory $processFactory,
+        private readonly MutantProcessDetectionStatusResolver $detectionStatusResolver,
         private readonly string $staticAnalysisConfigPath,
         private readonly string $staticAnalysisToolExecutable,
         private readonly CommandLineBuilder $commandLineBuilder,
@@ -72,6 +75,7 @@ final class MagoAdapter implements StaticAnalysisToolAdapter
     ) {
     }
 
+    #[Override]
     public function getName(): string
     {
         return 'Mago';
@@ -80,10 +84,11 @@ final class MagoAdapter implements StaticAnalysisToolAdapter
     /**
      * @return string[]
      */
+    #[Override]
     public function getInitialRunCommandLine(): array
     {
         $options = array_merge([
-            "--config=$this->staticAnalysisConfigPath",
+            "--config={$this->staticAnalysisConfigPath}",
             'analyze',
         ], $this->staticAnalysisToolOptions);
 
@@ -94,10 +99,12 @@ final class MagoAdapter implements StaticAnalysisToolAdapter
         );
     }
 
+    #[Override]
     public function createMutantProcessFactory(): LazyMutantProcessFactory
     {
         return new MagoMutantProcessFactory(
-            $this->mutantExecutionResultFactory,
+            $this->processFactory,
+            $this->detectionStatusResolver,
             $this->staticAnalysisToolExecutable,
             $this->commandLineBuilder,
             $this->timeout,
@@ -108,6 +115,7 @@ final class MagoAdapter implements StaticAnalysisToolAdapter
     /**
      * @throws PcreException|ProcessTimedOutException|RuntimeException|ProcessSignaledException|ProcessFailedException
      */
+    #[Override]
     public function getVersion(): string
     {
         return $this->version ??= $this->retrieveVersion();
@@ -116,6 +124,7 @@ final class MagoAdapter implements StaticAnalysisToolAdapter
     /**
      * @throws RuntimeException|PcreException
      */
+    #[Override]
     public function assertMinimumVersionSatisfied(): void
     {
         $version = $this->getVersion();

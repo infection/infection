@@ -136,6 +136,11 @@ final class ArrayItemRemovalTest extends BaseMutatorTestCase
             self::wrapCodeInMethod('foreach ($items as [, $value]) {}'),
         ];
 
+        yield 'It mutates the iterated array in foreach loops' => [
+            self::wrapCodeInMethod('foreach ([1, 2] as $value) {}'),
+            self::wrapCodeInMethod('foreach ([2] as $value) {}'),
+        ];
+
         yield 'It does not mutate in_array to prevent overlap with IfNegation' => [
             self::wrapCodeInMethod('if (in_array($a, [$b])) {}'),
         ];

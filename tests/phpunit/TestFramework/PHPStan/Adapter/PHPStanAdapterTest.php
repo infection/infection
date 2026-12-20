@@ -35,12 +35,14 @@ declare(strict_types=1);
 
 namespace Infection\Tests\TestFramework\PHPStan\Adapter;
 
-use Infection\Mutant\MutantExecutionResultFactory;
 use Infection\TestFramework\Common\CommandLineBuilder;
+use Infection\TestFramework\Common\Process\DryRunAwareProcessFactory;
 use Infection\TestFramework\Common\VersionParser;
+use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
 use Infection\TestFramework\PHPStan\Adapter\PHPStanAdapter;
 use Infection\TestFramework\PHPStan\Process\PHPStanMutantProcessFactory;
+use Override;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -60,14 +62,16 @@ final class PHPStanAdapterTest extends TestCase
 
     private ShellCommandRunner $shellCommandRunner;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->commandLineBuilder = $this->createMock(CommandLineBuilder::class);
         $this->shellCommandRunner = $this->createStub(ShellCommandRunner::class);
 
         $this->adapter = new PHPStanAdapter(
+            new DryRunAwareProcessFactory(false),
             $this->createStub(Filesystem::class),
-            $this->createStub(MutantExecutionResultFactory::class),
+            $this->createStub(MutantProcessDetectionStatusResolver::class),
             '/path/to/phpstan-config-path',
             '/path/to/phpstan',
             $this->commandLineBuilder,
@@ -104,8 +108,9 @@ final class PHPStanAdapterTest extends TestCase
     public function test_it_builds_initial_run_command_line_with_single_option(): void
     {
         $adapter = new PHPStanAdapter(
+            new DryRunAwareProcessFactory(false),
             $this->createStub(Filesystem::class),
-            $this->createStub(MutantExecutionResultFactory::class),
+            $this->createStub(MutantProcessDetectionStatusResolver::class),
             '/path/to/phpstan-config-path',
             '/path/to/phpstan',
             $this->commandLineBuilder,
@@ -138,8 +143,9 @@ final class PHPStanAdapterTest extends TestCase
     public function test_it_builds_initial_run_command_line_with_multiple_options(): void
     {
         $adapter = new PHPStanAdapter(
+            new DryRunAwareProcessFactory(false),
             $this->createStub(Filesystem::class),
-            $this->createStub(MutantExecutionResultFactory::class),
+            $this->createStub(MutantProcessDetectionStatusResolver::class),
             '/path/to/phpstan-config-path',
             '/path/to/phpstan',
             $this->commandLineBuilder,
@@ -174,8 +180,9 @@ final class PHPStanAdapterTest extends TestCase
     public function test_it_builds_initial_run_command_line_with_complex_options(): void
     {
         $adapter = new PHPStanAdapter(
+            new DryRunAwareProcessFactory(false),
             $this->createStub(Filesystem::class),
-            $this->createStub(MutantExecutionResultFactory::class),
+            $this->createStub(MutantProcessDetectionStatusResolver::class),
             '/path/to/phpstan-config-path',
             '/path/to/phpstan',
             $this->commandLineBuilder,
@@ -233,8 +240,9 @@ final class PHPStanAdapterTest extends TestCase
         ;
 
         $adapter = new PHPStanAdapter(
+            new DryRunAwareProcessFactory(false),
             $this->createStub(Filesystem::class),
-            $this->createStub(MutantExecutionResultFactory::class),
+            $this->createStub(MutantProcessDetectionStatusResolver::class),
             '/path/to/phpstan-config-path',
             '/path/to/phpstan',
             $this->commandLineBuilder,
@@ -262,8 +270,9 @@ final class PHPStanAdapterTest extends TestCase
         $this->expectNotToPerformAssertions();
 
         $adapter = new PHPStanAdapter(
+            new DryRunAwareProcessFactory(false),
             $this->createStub(Filesystem::class),
-            $this->createStub(MutantExecutionResultFactory::class),
+            $this->createStub(MutantProcessDetectionStatusResolver::class),
             '/path/to/phpstan-config-path',
             '/path/to/phpstan',
             $this->commandLineBuilder,
@@ -283,8 +292,9 @@ final class PHPStanAdapterTest extends TestCase
     public function test_it_rejects_invalid_versions(string $version): void
     {
         $adapter = new PHPStanAdapter(
+            new DryRunAwareProcessFactory(false),
             $this->createStub(Filesystem::class),
-            $this->createStub(MutantExecutionResultFactory::class),
+            $this->createStub(MutantProcessDetectionStatusResolver::class),
             '/path/to/phpstan-config-path',
             '/path/to/phpstan',
             $this->commandLineBuilder,

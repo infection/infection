@@ -48,6 +48,7 @@ use function Safe\preg_match_all;
 use function sprintf;
 use function str_replace;
 use function str_starts_with;
+use function strlen;
 use function substr;
 use function substr_replace;
 use Webmozart\Assert\Assert;
@@ -60,6 +61,9 @@ class DiffColorizer
 {
     public function colorize(string $diff): string
     {
+        // a backslash right before an inserted style tag would escape it; symfony console prints "\0" back as "\"
+        $diff = str_replace('\\', "\0", $diff);
+
         // escape symfony console style like tags, so they don't mix up infections own output styles
         // see https://symfony.com/doc/current/console/coloring.html
         $diff = str_replace('<', '\<', $diff);
@@ -116,8 +120,8 @@ class DiffColorizer
         $return = $previousLine;
 
         if ($start < $end) {
-            $return = substr_replace($return, $rightAddition, $end, 0);
-            $return = substr_replace($return, $leftAddition, $start, 0);
+            $return = substr_replace($return, $rightAddition, strlen(mb_substr($previousLine, 0, $end)), 0);
+            $return = substr_replace($return, $leftAddition, strlen(mb_substr($previousLine, 0, $start)), 0);
         }
 
         return $return;

@@ -37,7 +37,6 @@ namespace Infection\TestFramework\PhpUnit\CommandLine;
 
 use function array_map;
 use function array_merge;
-use function count;
 use function implode;
 use function in_array;
 use Infection\AbstractTestFramework\Coverage\TestLocation;
@@ -61,11 +60,16 @@ final readonly class ArgumentsAndOptionsBuilder
     }
 
     /**
+     * @param list<string> $generatedOptions
+     *
      * @return list<string>
      */
-    public function buildForInitialTestsRun(string $configPath, string $extraOptions): array
+    public function buildForInitialTestsRun(string $configPath, string $extraOptions, array $generatedOptions = []): array
     {
-        $options = $this->prepareArgumentsAndOptions($configPath, $extraOptions);
+        $options = [
+            ...$this->prepareArgumentsAndOptions($configPath, $extraOptions),
+            ...$generatedOptions,
+        ];
 
         if ($this->filteredSourceFilesToMutate !== []
             && $this->mapSourceClassToTestStrategy !== null
@@ -93,7 +97,7 @@ final readonly class ArgumentsAndOptionsBuilder
     {
         $options = $this->prepareArgumentsAndOptions($configPath, $extraOptions);
 
-        if ($this->executeOnlyCoveringTestCases && count($tests) > 0) {
+        if ($this->executeOnlyCoveringTestCases && $tests !== []) {
             $filter = $this->createFilterString(
                 $tests,
                 $testFrameworkVersion,
@@ -148,7 +152,7 @@ final readonly class ArgumentsAndOptionsBuilder
             useWindowsFilterLimit: $this->useWindowsFilterLimit,
         );
 
-        return count($filters) === 0
+        return $filters === []
             ? null
             : sprintf(
                 '/%s/',

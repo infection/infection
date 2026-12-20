@@ -44,6 +44,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use function Safe\getcwd;
 use Symfony\Component\Console\Tester\CommandTester;
 
 #[Group('integration')]
@@ -52,7 +53,7 @@ final class MakeCustomMutatorCommandTest extends TestCase
 {
     public function test_it_create_custom_mutator_when_name_is_provided(): void
     {
-        $workingDirectory = \Safe\getcwd();
+        $workingDirectory = getcwd();
         $app = new Application($this->createContainer());
 
         $tester = new CommandTester($app->find('make:mutator'));
@@ -165,7 +166,7 @@ final class MakeCustomMutatorCommandTest extends TestCase
     private function createFileSystemMock(): MockObject
     {
         /**
-         * @var FileSystem&MockObject
+         * @var FileSystem&MockObject $fileSystemMock
          */
         $fileSystemMock = $this->createMock(FileSystem::class);
 

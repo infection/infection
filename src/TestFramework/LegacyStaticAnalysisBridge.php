@@ -36,11 +36,13 @@ declare(strict_types=1);
 namespace Infection\TestFramework;
 
 use Infection\Mutant\Mutant;
+use Infection\Process\MutantProcess;
 use Infection\Process\MutantProcessContainer;
 use Infection\Process\Runner\InitialStaticAnalysisRunner;
 use Infection\StaticAnalysis\StaticAnalysisToolAdapter;
 use Infection\TestFramework\Contracts\InitialRunResults;
 use Infection\TestFramework\Contracts\StaticAnalysisTestFramework;
+use Override;
 
 /**
  * Compatibility layer for the built-in static-analysis adapters. No third-party adapter
@@ -58,21 +60,25 @@ final readonly class LegacyStaticAnalysisBridge implements StaticAnalysisTestFra
     ) {
     }
 
+    #[Override]
     public function getName(): string
     {
         return $this->staticAnalysisToolAdapter->getName();
     }
 
+    #[Override]
     public function getVersion(): string
     {
         return $this->staticAnalysisToolAdapter->getVersion();
     }
 
+    #[Override]
     public function checkRequirements(): void
     {
         $this->staticAnalysisToolAdapter->assertMinimumVersionSatisfied();
     }
 
+    #[Override]
     public function executeInitialRun(): InitialRunResults
     {
         $this->initialStaticAnalysisRunner->run();
@@ -80,14 +86,16 @@ final readonly class LegacyStaticAnalysisBridge implements StaticAnalysisTestFra
         return new InitialRunResults('', null);
     }
 
+    #[Override]
     public function test(Mutant $mutant): MutantProcessContainer
     {
-        return new MutantProcessContainer(
-            $this->staticAnalysisToolAdapter->createMutantProcessFactory()->create($mutant),
-            [],
+        return MutantProcessContainer::from(
+            $mutant,
+            fn (): MutantProcess => $this->staticAnalysisToolAdapter->createMutantProcessFactory()->create($mutant),
         );
     }
 
+    #[Override]
     public function hasJUnitReport(): bool
     {
         return false;

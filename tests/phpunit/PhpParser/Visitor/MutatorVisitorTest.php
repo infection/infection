@@ -44,8 +44,6 @@ use Infection\Testing\MutatorName;
 use Infection\Testing\SingletonContainer;
 use LogicException;
 use PhpParser\Node;
-use PhpParser\Node\Stmt\ClassMethod;
-use PhpParser\Node\Stmt\Nop;
 use PhpParser\NodeVisitor\CloningVisitor;
 use PhpParser\ParserFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -124,8 +122,8 @@ final class MutatorVisitorTest extends BaseVisitorTestCase
                         'startFilePos' => -1,
                         'endFilePos' => -1,
                     ],
-                    ClassMethod::class,
-                    MutatedNode::wrap(new Nop()),
+                    Node\Stmt\ClassMethod::class,
+                    MutatedNode::wrap(new Node\Stmt\Nop()),
                     0,
                     [],
                     $tokens,
@@ -181,8 +179,8 @@ final class MutatorVisitorTest extends BaseVisitorTestCase
                         'startFilePos' => -1,
                         'endFilePos' => -1,
                     ],
-                    ClassMethod::class,
-                    MutatedNode::wrap([new Nop(), new Nop()]),
+                    Node\Stmt\ClassMethod::class,
+                    MutatedNode::wrap([new Node\Stmt\Nop(), new Node\Stmt\Nop()]),
                     0,
                     [],
                     $tokens,
@@ -240,8 +238,8 @@ final class MutatorVisitorTest extends BaseVisitorTestCase
                         'startFilePos' => -1,
                         'endFilePos' => -1,
                     ],
-                    ClassMethod::class,
-                    MutatedNode::wrap(new Nop()),
+                    Node\Stmt\ClassMethod::class,
+                    MutatedNode::wrap(new Node\Stmt\Nop()),
                     0,
                     [],
                     $tokens,
@@ -299,7 +297,7 @@ final class MutatorVisitorTest extends BaseVisitorTestCase
                         'endFilePos' => -1,
                     ],
                     MutatorName::getName(PublicVisibility::class),
-                    MutatedNode::wrap(new Nop()),
+                    MutatedNode::wrap(new Node\Stmt\Nop()),
                     0,
                     [],
                     $badParser->getTokens(),

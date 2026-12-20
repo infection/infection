@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Event\EventDispatcher;
 
 use Infection\Event\Subscriber\EventSubscriber;
+use Override;
 use ReflectionClass;
 use ReflectionMethod;
 use ReflectionNamedType;
@@ -51,6 +52,7 @@ final class SyncEventDispatcher implements EventDispatcher
      */
     private array $listeners = [];
 
+    #[Override]
     public function dispatch(object $event): void
     {
         $name = $event::class;
@@ -60,6 +62,7 @@ final class SyncEventDispatcher implements EventDispatcher
         }
     }
 
+    #[Override]
     public function addSubscriber(EventSubscriber $eventSubscriber): void
     {
         foreach ($this->inferSubscribedEvents($eventSubscriber) as $eventName => $listener) {

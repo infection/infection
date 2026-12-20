@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Architecture\PHPat\Selector;
 
+use Override;
 use PHPat\Selector\SelectorInterface;
 use PHPStan\Reflection\ClassReflection;
 use Symfony\Component\Filesystem\Path;
@@ -43,11 +44,13 @@ final class InfectionSourceCode implements SelectorInterface
 {
     private const string PROJECT_ROOT = __DIR__ . '/../../../../';
 
+    #[Override]
     public function getName(): string
     {
         return 'Infection source code';
     }
 
+    #[Override]
     public function matches(ClassReflection $classReflection): bool
     {
         return InfectionSelector::code()->matches($classReflection)

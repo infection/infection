@@ -40,6 +40,7 @@ use Infection\Mutator\Definition;
 use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\MutatorCategory;
 use Infection\PhpParser\Visitor\ParentConnector;
+use Override;
 use const PHP_INT_MAX;
 use PhpParser\Node;
 
@@ -56,6 +57,7 @@ final class IncrementInteger extends AbstractNumberMutator
         'preg_match' => 1,
     ];
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -74,6 +76,7 @@ final class IncrementInteger extends AbstractNumberMutator
      *
      * @return iterable<Node\Scalar\Int_>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         $parentNode = ParentConnector::getParent($node);
@@ -92,6 +95,7 @@ final class IncrementInteger extends AbstractNumberMutator
         yield new Node\Scalar\Int_($value);
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         if (!$node instanceof Node\Scalar\Int_) {
@@ -113,6 +117,10 @@ final class IncrementInteger extends AbstractNumberMutator
         }
 
         if ($this->isPartOfSizeComparison($node)) {
+            return false;
+        }
+
+        if ($this->isBreakOrContinueLevel($node) && !$this->isValidBreakOrContinueLevel($node, $node->value + 1)) {
             return false;
         }
 

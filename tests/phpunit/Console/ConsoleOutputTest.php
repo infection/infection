@@ -39,6 +39,7 @@ use Infection\Console\ConsoleOutput;
 use Infection\Console\IO;
 use Infection\Framework\Str;
 use Infection\Logger\Console\ConsoleLogger;
+use Override;
 use const PHP_EOL;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -54,6 +55,7 @@ final class ConsoleOutputTest extends TestCase
 
     private ConsoleOutput $consoleOutput;
 
+    #[Override]
     protected function setUp(): void
     {
         if ((new Terminal())->getWidth() !== 100 || PHP_EOL === "\r\n") {

@@ -40,6 +40,7 @@ use Infection\Framework\Iterable\IterableCounter;
 use Infection\Logger\MutationAnalysis\MutationAnalysisLogger;
 use Infection\Mutant\MutantExecutionResult;
 use Infection\Mutation\Mutation;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -57,6 +58,7 @@ final readonly class TeamCityLogger implements MutationAnalysisLogger
     ) {
     }
 
+    #[Override]
     public function startAnalysis(int $mutationCount): void
     {
         if ($mutationCount !== IterableCounter::UNKNOWN_COUNT) {
@@ -66,6 +68,7 @@ final readonly class TeamCityLogger implements MutationAnalysisLogger
         }
     }
 
+    #[Override]
     public function startEvaluation(Mutation $mutation): void
     {
         $sourceFilePath = $mutation->getOriginalFilePath();
@@ -75,6 +78,7 @@ final readonly class TeamCityLogger implements MutationAnalysisLogger
         $this->startTest($mutation, $testSuiteNodeId);
     }
 
+    #[Override]
     public function finishEvaluation(MutantExecutionResult $executionResult): void
     {
         $sourceFilePath = $executionResult->getOriginalFilePath();
@@ -86,6 +90,7 @@ final readonly class TeamCityLogger implements MutationAnalysisLogger
         $this->finishTestSuiteIfAllMutationsWereExecuted($sourceFilePath);
     }
 
+    #[Override]
     public function finishMutationGenerationForFile(
         string $sourceFilePath,
         array $mutationIds,
@@ -98,6 +103,7 @@ final readonly class TeamCityLogger implements MutationAnalysisLogger
         $this->finishTestSuiteIfAllMutationsWereExecuted($sourceFilePath);
     }
 
+    #[Override]
     public function finishAnalysis(): void
     {
         $this->state->assertAllTestSuitesAreClosed();

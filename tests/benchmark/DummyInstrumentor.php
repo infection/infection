@@ -37,11 +37,13 @@ namespace Infection\Benchmark;
 
 use Closure;
 use LogicException;
+use Override;
 use function sprintf;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 final class DummyInstrumentor implements Instrumentor
 {
+    #[Override]
     public function profile(Closure $createMain, int $sampleSize, SymfonyStyle $io): int
     {
         $result = null;

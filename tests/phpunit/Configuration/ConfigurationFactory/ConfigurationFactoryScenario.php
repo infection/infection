@@ -45,7 +45,7 @@ use Infection\Configuration\Entry\PhpStan;
 use Infection\Configuration\Entry\PhpUnit;
 use Infection\Configuration\SourceFilter\IncompleteGitDiffFilter;
 use Infection\Configuration\SourceFilter\PlainFilter;
-use Infection\Configuration\SourceFilter\PositionalPathsFilter;
+use Infection\Configuration\SourceFilter\PositionalArgumentsFilter;
 use Infection\Configuration\SourceFilter\SourceFileFilter;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\Removal\MethodCallRemoval;
@@ -60,6 +60,8 @@ use Webmozart\Assert\Assert;
 
 final class ConfigurationFactoryScenario
 {
+    public int $terminalWidth = 100;
+
     public CpuCoresCountProvider $cpuCoresCountProvider;
 
     /**
@@ -177,6 +179,39 @@ final class ConfigurationFactoryScenario
                     ->withLogs(
                         LogsBuilder::from($previousExpected->logs)
                             ->withTextLogFilePath($expectedTextFileLogPath)
+                            ->build(),
+                    )
+                    ->build(),
+            )
+        ;
+    }
+
+    public function forValueForJsonLogFilePath(
+        ?string $jsonFileLogPathInConfig,
+        ?string $jsonFileLogPathFromCliOption,
+        ?string $expectedJsonFileLogPath,
+    ): self {
+        $previousExpected = $this->expected;
+        Assert::isInstanceOf($previousExpected, Configuration::class);
+
+        return $this
+            ->withSchema(
+                $this->schemaBuilder
+                    ->withLogs(
+                        LogsBuilder::withMinimalTestData()
+                            ->withJsonLogFilePath($jsonFileLogPathInConfig)
+                            ->build(),
+                    ),
+            )
+            ->withInput(
+                $this->inputBuilder
+                    ->withJsonLogFilePath($jsonFileLogPathFromCliOption),
+            )
+            ->withExpected(
+                ConfigurationBuilder::from($previousExpected)
+                    ->withLogs(
+                        LogsBuilder::from($previousExpected->logs)
+                            ->withJsonLogFilePath($expectedJsonFileLogPath)
                             ->build(),
                     )
                     ->build(),
@@ -369,6 +404,7 @@ final class ConfigurationFactoryScenario
     public function forValueForNoProgress(
         bool $ciDetected,
         bool $noProgress,
+        bool $forceProgress,
         bool $expectedNoProgress,
     ): self {
         $previousExpected = $this->expected;
@@ -378,7 +414,8 @@ final class ConfigurationFactoryScenario
             ->withCiDetected($ciDetected)
             ->withInput(
                 $this->inputBuilder
-                    ->withNoProgress($noProgress),
+                    ->withNoProgress($noProgress)
+                    ->withForceProgress($forceProgress),
             )
             ->withExpected(
                 ConfigurationBuilder::from($previousExpected)
@@ -391,7 +428,8 @@ final class ConfigurationFactoryScenario
     public function forValueForGithubActionsDetected(
         ?bool $inputUseGitHubAnnotationsLogger,
         bool $githubActionsDetected,
-        bool $useGitHubAnnotationsLogger,
+        bool $useGitHubAnnotationsLoggerFromSchema,
+        bool $expectedUseGitHubAnnotationsLogger,
     ): self {
         $previousExpected = $this->expected;
         Assert::isInstanceOf($previousExpected, Configuration::class);
@@ -400,7 +438,11 @@ final class ConfigurationFactoryScenario
             ->withGithubActionsDetected($githubActionsDetected)
             ->withSchema(
                 SchemaConfigurationBuilder::from($this->schemaBuilder->build())
-                    ->withLogs(Logs::createEmpty()),
+                    ->withLogs(
+                        LogsBuilder::from(Logs::createEmpty())
+                            ->withUseGitHubAnnotationsLogger($useGitHubAnnotationsLoggerFromSchema)
+                            ->build(),
+                    ),
             )
             ->withInput(
                 $this->inputBuilder
@@ -410,7 +452,7 @@ final class ConfigurationFactoryScenario
                 ConfigurationBuilder::from($previousExpected)
                     ->withLogs(
                         LogsBuilder::from($previousExpected->logs)
-                            ->withUseGitHubAnnotationsLogger($useGitHubAnnotationsLogger)
+                            ->withUseGitHubAnnotationsLogger($expectedUseGitHubAnnotationsLogger)
                             ->build(),
                     )
                     ->build(),
@@ -479,17 +521,18 @@ final class ConfigurationFactoryScenario
     /**
      * @param positive-int|'max'|null $dotsPerRowFromSchemaConfiguration
      * @param positive-int|'max'|null $dotsPerRowFromInput
-     * @param positive-int|'max' $expectedDotsPerRow
+     * @param positive-int $expectedDotsPerRow
      */
     public function forValueForDotsPerRow(
         string|int|null $dotsPerRowFromSchemaConfiguration,
         string|int|null $dotsPerRowFromInput,
-        string|int $expectedDotsPerRow,
+        int $terminalWidth,
+        int $expectedDotsPerRow,
     ): self {
         $previousExpected = $this->expected;
         Assert::isInstanceOf($previousExpected, Configuration::class);
 
-        return $this
+        $scenario = $this
             ->withSchema(
                 $this->schemaBuilder
                     ->withDotsPerRow($dotsPerRowFromSchemaConfiguration),
@@ -504,6 +547,9 @@ final class ConfigurationFactoryScenario
                     ->build(),
             )
         ;
+        $scenario->terminalWidth = $terminalWidth;
+
+        return $scenario;
     }
 
     public function forValueForMinCoveredMsi(
@@ -770,7 +816,7 @@ final class ConfigurationFactoryScenario
     }
 
     public function forSourceFilter(
-        PlainFilter|IncompleteGitDiffFilter|PositionalPathsFilter|null $sourceFilter,
+        PlainFilter|IncompleteGitDiffFilter|PositionalArgumentsFilter|null $sourceFilter,
         ?SourceFileFilter $expectedSourceFilter,
     ): self {
         $previousExpected = $this->expected;
@@ -832,14 +878,14 @@ final class ConfigurationFactoryScenario
     /**
      * @param positive-int|'auto'|'max'|null $schemaThreads
      * @param positive-int|'auto'|'max'|null $inputThreadCount
-     * @param positive-int $expectedThreadCount
      * @param positive-int $cpuCoresCount
+     * @param positive-int $expectedThreadCount
      */
     public function forValueForThreadCount(
         string|int|null $schemaThreads,
         int|string|null $inputThreadCount,
+        int $cpuCoresCount,
         int $expectedThreadCount,
-        int $cpuCoresCount = 1,
     ): self {
         $previousExpected = $this->expected;
         Assert::isInstanceOf($previousExpected, Configuration::class);

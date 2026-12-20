@@ -39,8 +39,7 @@ use Infection\PhpParser\Visitor\ParentConnector;
 use Infection\Tests\PhpParser\Visitor\VisitorTestCase\VisitorTestCase;
 use Infection\Tests\TestingUtility\PHPUnit\ExpectsThrowables;
 use LogicException;
-use PhpParser\Node\Identifier;
-use PhpParser\Node\Stmt\Function_;
+use PhpParser\Node;
 use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\ParentConnectingVisitor;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -217,7 +216,7 @@ final class ParentConnectorTest extends VisitorTestCase
         ))->traverse($nodes);
 
         $functionNode = $nodes[0];
-        $this->assertInstanceOf(Function_::class, $functionNode);
+        $this->assertInstanceOf(Node\Stmt\Function_::class, $functionNode);
 
         $this->assertNull(
             ParentConnector::findParent($functionNode),
@@ -225,7 +224,7 @@ final class ParentConnectorTest extends VisitorTestCase
         );
 
         $failure = $this->expectToThrow(
-            static fn () => ParentConnector::getParent($functionNode),
+            static fn (): Node => ParentConnector::getParent($functionNode),
         );
         $this->assertInstanceOf(LogicException::class, $failure);
         $this->assertSame(
@@ -239,7 +238,7 @@ final class ParentConnectorTest extends VisitorTestCase
         );
 
         $functionName = $functionNode->name;
-        $this->assertInstanceOf(Identifier::class, $functionName);
+        $this->assertInstanceOf(Node\Identifier::class, $functionName);
 
         $this->assertSame($functionNode, ParentConnector::getParent($functionName));
         $this->assertSame($functionNode, ParentConnector::findParent($functionName));

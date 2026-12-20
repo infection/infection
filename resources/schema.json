@@ -27,7 +27,7 @@
             ]
         },
         "dotsPerRow": {
-            "description": "Number of dots per row in the dot progress formatter. Use \"max\" to fit the terminal width.",
+            "description": "Maximum number of dots per row in the dot progress formatter (default 50). Use \"max\" to fill the available width.",
             "oneOf": [
                 {
                     "type": "integer",
@@ -252,6 +252,7 @@
                 "@equal": { "$ref": "#/definitions/default-mutator-config" },
                 "@function_signature": { "$ref": "#/definitions/default-mutator-config" },
                 "@identical": { "$ref": "#/definitions/default-mutator-config" },
+                "@nullify": { "$ref": "#/definitions/default-mutator-config" },
                 "@number": { "$ref": "#/definitions/default-mutator-config" },
                 "@operator": { "$ref": "#/definitions/default-mutator-config" },
                 "@regex": { "$ref": "#/definitions/default-mutator-config" },
@@ -644,6 +645,9 @@
                                             "type": "boolean"
                                         },
                                         "mb_strtoupper": {
+                                            "type": "boolean"
+                                        },
+                                        "mb_str_split": {
                                             "type": "boolean"
                                         },
                                         "mb_substr_count": {

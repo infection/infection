@@ -223,13 +223,12 @@ final class FilterBuilder
     }
 
     /**
-     * @return array{string, string}
+     * @return non-empty-list<string>
      */
     private static function splitMethodNameFromProviderKey(
         string $testMethod,
         string $testFrameworkVersion,
     ): array {
-        // @phpstan-ignore return.type
         return self::isPhpUnit10OrHigher($testFrameworkVersion)
             ? explode('#', $testMethod, self::MAX_EXPLODE_PARTS)
             : explode(' with data set ', $testMethod, self::MAX_EXPLODE_PARTS);

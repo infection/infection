@@ -36,7 +36,6 @@ declare(strict_types=1);
 namespace Infection\Command;
 
 use Composer\InstalledVersions;
-use function count;
 use const GLOB_ONLYDIR;
 use function implode;
 use Infection\Config\ConsoleHelper;
@@ -57,6 +56,7 @@ use Infection\TestFramework\TestFrameworkTypes;
 use const JSON_PRETTY_PRINT;
 use const JSON_UNESCAPED_SLASHES;
 use OutOfBoundsException;
+use Override;
 use RuntimeException;
 use function Safe\glob;
 use function Safe\json_decode;
@@ -64,6 +64,7 @@ use function Safe\json_encode;
 use function sprintf;
 use stdClass;
 use function str_starts_with;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Helper\FormatterHelper;
 use Symfony\Component\Console\Helper\QuestionHelper;
 use Symfony\Component\Console\Input\InputOption;
@@ -71,6 +72,7 @@ use Symfony\Component\Console\Input\InputOption;
 /**
  * @internal
  */
+#[AsCommand(name: 'configure', description: 'Create Infection config')]
 final class ConfigureCommand extends BaseCommand
 {
     public const string NONINTERACTIVE_MODE_ERROR = 'Infection config generator requires an interactive mode.';
@@ -83,11 +85,10 @@ final class ConfigureCommand extends BaseCommand
         parent::__construct();
     }
 
+    #[Override]
     protected function configure(): void
     {
         $this
-            ->setName('configure')
-            ->setDescription('Create Infection config')
             ->addOption(
                 self::OPTION_TEST_FRAMEWORK,
                 null,
@@ -101,6 +102,7 @@ final class ConfigureCommand extends BaseCommand
         ;
     }
 
+    #[Override]
     protected function executeCommand(IO $io): bool
     {
         if (!$io->isInteractive()) {
@@ -139,7 +141,7 @@ final class ConfigureCommand extends BaseCommand
         $sourceDirsProvider = new SourceDirsProvider($consoleHelper, $questionHelper, $sourceDirGuesser);
         $sourceDirs = $sourceDirsProvider->get($io, $dirsInCurrentDir);
 
-        if (count($sourceDirs) === 0) {
+        if ($sourceDirs === []) {
             $io->writeln('A source directory was not provided. Unable to generate "infection.json.dist".');
 
             $this->abort();

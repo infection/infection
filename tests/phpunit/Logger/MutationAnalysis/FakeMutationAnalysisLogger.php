@@ -39,14 +39,17 @@ use Infection\Logger\MutationAnalysis\MutationAnalysisLogger;
 use Infection\Mutant\MutantExecutionResult;
 use Infection\Mutation\Mutation;
 use Infection\Tests\UnsupportedMethod;
+use Override;
 
 final class FakeMutationAnalysisLogger implements MutationAnalysisLogger
 {
+    #[Override]
     public function startAnalysis(int $mutationCount): void
     {
         throw UnsupportedMethod::method(self::class, __FUNCTION__);
     }
 
+    #[Override]
     public function finishMutationGenerationForFile(
         string $sourceFilePath,
         array $mutationIds,
@@ -54,16 +57,19 @@ final class FakeMutationAnalysisLogger implements MutationAnalysisLogger
         throw UnsupportedMethod::method(self::class, __FUNCTION__);
     }
 
+    #[Override]
     public function startEvaluation(Mutation $mutation): void
     {
         throw UnsupportedMethod::method(self::class, __FUNCTION__);
     }
 
+    #[Override]
     public function finishEvaluation(MutantExecutionResult $executionResult): void
     {
         throw UnsupportedMethod::method(self::class, __FUNCTION__);
     }
 
+    #[Override]
     public function finishAnalysis(): void
     {
         throw UnsupportedMethod::method(self::class, __FUNCTION__);

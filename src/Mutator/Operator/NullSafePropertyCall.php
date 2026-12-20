@@ -40,6 +40,7 @@ use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorCategory;
 use Infection\Mutator\NodeAttributes;
+use Override;
 use PhpParser\Node;
 
 /**
@@ -51,6 +52,7 @@ final class NullSafePropertyCall implements Mutator
 {
     use GetMutatorName;
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -71,11 +73,13 @@ final class NullSafePropertyCall implements Mutator
      *
      * @return iterable<Node\Expr\PropertyFetch>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         yield new Node\Expr\PropertyFetch($node->var, $node->name, NodeAttributes::getAllExceptOriginalNode($node));
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         return $node instanceof Node\Expr\NullsafePropertyFetch;

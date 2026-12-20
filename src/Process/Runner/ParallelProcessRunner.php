@@ -39,9 +39,11 @@ use function array_shift;
 use function count;
 use DuoClock\DuoClock;
 use Generator;
+use Infection\Process\MutantProcess;
 use Infection\Process\MutantProcessContainer;
 use Iterator;
 use function max;
+use Override;
 use function range;
 use Symfony\Component\Process\Exception\ProcessTimedOutException;
 use Webmozart\Assert\Assert;
@@ -79,6 +81,7 @@ class ParallelProcessRunner implements ProcessRunner
     ) {
     }
 
+    #[Override]
     public function stop(): void
     {
         $this->shouldStop = true;
@@ -86,8 +89,10 @@ class ParallelProcessRunner implements ProcessRunner
 
     /**
      * @param iterable<MutantProcessContainer> $processContainers
+     *
      * @return iterable<MutantProcessContainer>
      */
+    #[Override]
     public function run(iterable $processContainers): iterable
     {
         /*
@@ -118,11 +123,12 @@ class ParallelProcessRunner implements ProcessRunner
 
             if (!$this->queue->isEmpty()) {
                 $mutantProcessContainer = $this->queue->dequeue();
-                $threadIndex = array_shift($this->availableThreadIndexes);
+                $mutantProcessAttempt = $mutantProcessContainer->getCurrent();
 
+                $threadIndex = array_shift($this->availableThreadIndexes);
                 Assert::integer($threadIndex, 'Thread index cannot be null. This indicates a bug - verify the isEmpty() check is present before dequeue().');
 
-                $this->startProcess($mutantProcessContainer, $threadIndex);
+                $this->startProcess($mutantProcessContainer, $mutantProcessAttempt, $threadIndex);
             }
 
             while ($this->hasProcessesThatCouldBeFreed($threadCount)) {
@@ -174,22 +180,28 @@ class ParallelProcessRunner implements ProcessRunner
     private function tryToFreeNotRunningProcess(): iterable
     {
         // remove any finished process from the stack
+        // @infection-ignore-all
         foreach ($this->runningProcessContainers as $index => $indexedMutantProcess) {
             $mutantProcessContainer = $indexedMutantProcess->mutantProcessContainer;
             $mutantProcess = $mutantProcessContainer->getCurrent();
             $process = $mutantProcess->getProcess();
 
+            $isRunning = $process->isRunning();
+
             try {
-                $process->checkTimeout();
+                // Only check if the process has timed out if it was running in the first place.
+                if ($isRunning) {
+                    $process->checkTimeout();
+                }
             } catch (ProcessTimedOutException) {
                 $mutantProcess->markAsTimedOut();
             }
 
-            if ($process->isRunning()) {
+            if ($isRunning) {
                 continue;
             }
 
-            $mutantProcess->markAsFinished();
+            $mutantProcess->markAsFinished($this->clock->microtime());
 
             $this->availableThreadIndexes[] = $indexedMutantProcess->threadIndex;
 
@@ -199,7 +211,7 @@ class ParallelProcessRunner implements ProcessRunner
             if ($mutantProcessContainer->hasNext()) {
                 $mutantProcessContainer->createNext();
 
-                // Enqueue the needed static analysis run
+                // Requeue the next evaluation selected by the pipe.
                 $this->queue->enqueue($mutantProcessContainer);
 
                 return;
@@ -210,9 +222,12 @@ class ParallelProcessRunner implements ProcessRunner
         }
     }
 
-    private function startProcess(MutantProcessContainer $mutantProcessContainer, int $threadIndex): void
-    {
-        $mutantProcessContainer->getCurrent()->getProcess()->start(null, [
+    private function startProcess(
+        MutantProcessContainer $mutantProcessContainer,
+        MutantProcess $mutantProcessAttempt,
+        int $threadIndex,
+    ): void {
+        $mutantProcessAttempt->getProcess()->start(null, [
             'INFECTION' => '1',
             'TEST_TOKEN' => $threadIndex,
         ]);

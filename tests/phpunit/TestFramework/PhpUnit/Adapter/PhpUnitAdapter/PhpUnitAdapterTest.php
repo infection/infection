@@ -43,9 +43,9 @@ use Infection\Configuration\Configuration;
 use Infection\FileSystem\FileSystem;
 use Infection\Process\Factory\MutantProcessContainerFactory;
 use Infection\Process\MutantProcessContainer;
-use Infection\Process\Runner\InitialTestsFailed;
 use Infection\Process\Runner\InitialTestsRunner;
 use Infection\TestFramework\Common\CommandLineBuilder;
+use Infection\TestFramework\Common\Throwable\InitialTestsFailed;
 use Infection\TestFramework\Common\VersionParser;
 use Infection\TestFramework\Contracts\InitialRunResults;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
@@ -54,6 +54,7 @@ use Infection\TestFramework\Coverage\JUnit\JUnitReportLocator;
 use Infection\TestFramework\Coverage\XmlReport\IndexXmlCoverageLocator;
 use Infection\TestFramework\MapSourceClassToTestStrategy;
 use Infection\TestFramework\PhpUnit\Adapter\PhpUnitAdapter;
+use Infection\TestFramework\PhpUnit\Adapter\TurbocovCollectPathsProvider;
 use Infection\TestFramework\PhpUnit\CommandLine\ArgumentsAndOptionsBuilder;
 use Infection\TestFramework\PhpUnit\Config\Builder\InitialConfigBuilder;
 use Infection\TestFramework\PhpUnit\Config\Builder\MutationConfigBuilder;
@@ -64,13 +65,16 @@ use Infection\TestFramework\PhpUnit\Config\XmlConfigurationVersionProvider;
 use Infection\TestFramework\PhpUnit\Log\PhpUnitLogger;
 use Infection\TestFramework\PhpUnit\MemoryLimiter;
 use Infection\TestFramework\PhpUnit\MemoryLimiterEnvironment;
+use Infection\TestFramework\PhpUnit\Mutant\PHPUnitMutantDetectionStatusResolver;
 use Infection\TestFramework\TestFrameworkExtraOptionsFilter;
 use Infection\TestFramework\Tracing\TestRunOrderResolver;
 use Infection\Tests\Configuration\ConfigurationBuilder;
 use Infection\Tests\Mutant\MutantBuilder;
 use Infection\Tests\TestingUtility\PHPUnit\ExpectsThrowables;
+use Override;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -81,6 +85,8 @@ use Symfony\Component\Process\Process;
 
 #[AllowMockObjectsWithoutExpectations]
 #[CoversClass(PhpUnitAdapter::class)]
+#[CoversMethod(PHPUnitMutantDetectionStatusResolver::class, 'testsPass')]
+#[CoversMethod(PHPUnitMutantDetectionStatusResolver::class, 'isSyntaxError')]
 final class PhpUnitAdapterTest extends TestCase
 {
     use ExpectsThrowables;
@@ -93,13 +99,17 @@ final class PhpUnitAdapterTest extends TestCase
 
     private MockObject&PCOVDirectoryProvider $pcovDirectoryProvider;
 
+    private MockObject&TurbocovCollectPathsProvider $turbocovCollectPathsProvider;
+
     private MockObject&FileSystem $fileSystemMock;
 
     private MockObject&PhpExecutableFinder $phpExecutableFinderMock;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->pcovDirectoryProvider = $this->createMock(PCOVDirectoryProvider::class);
+        $this->turbocovCollectPathsProvider = $this->createMock(TurbocovCollectPathsProvider::class);
         $this->fileSystemMock = $this->createMock(FileSystem::class);
         $this->phpExecutableFinderMock = $this->createMock(PhpExecutableFinder::class);
         $this->phpExecutableFinderMock
@@ -161,7 +171,7 @@ final class PhpUnitAdapterTest extends TestCase
         $initialTestsRunner = $this->createMock(InitialTestsRunner::class);
         $configuration = ConfigurationBuilder::withMinimalTestData()
             ->withInitialTestsPhpOptions('-d memory_limit=1G')
-            ->withTestFrameworkExtraOptions('--verbose')
+            ->withTestFrameworkExtraOptions('--verbose --warn-when-php-is-not-configured-for-development')
             ->withSkipCoverage(true)
             ->build()
         ;
@@ -176,7 +186,7 @@ final class PhpUnitAdapterTest extends TestCase
             ->method('run')
             ->with(
                 $adapter,
-                '--verbose',
+                '--verbose --warn-when-php-is-not-configured-for-development',
                 ['-d', 'memory_limit=1G'],
                 true,
             )
@@ -221,6 +231,11 @@ final class PhpUnitAdapterTest extends TestCase
             ->willReturn(1)
         ;
 
+        $process
+            ->method('getCommandLine')
+            ->willReturn('vendor/bin/phpunit --configuration failing.xml')
+        ;
+
         $initialTestsRunner = $this->createMock(InitialTestsRunner::class);
         $adapter = $this->createAdapter(
             '<phpunit/>',
@@ -243,6 +258,11 @@ final class PhpUnitAdapterTest extends TestCase
         ;
 
         $this->expectException(InitialTestsFailed::class);
+        $this->expectExceptionMessage(
+            $adapter->getInitialTestsFailRecommendations(
+                'vendor/bin/phpunit --configuration failing.xml',
+            ),
+        );
 
         $adapter->executeInitialRun();
     }
@@ -255,7 +275,7 @@ final class PhpUnitAdapterTest extends TestCase
         $adapter = $this->createAdapter(
             '<phpunit/>',
             configuration: ConfigurationBuilder::withMinimalTestData()
-                ->withTestFrameworkExtraOptions('--configuration phpunit.xml --filter Foo --testsuite unit --verbose')
+                ->withTestFrameworkExtraOptions('--configuration phpunit.xml --filter Foo --testsuite unit --warn-when-php-is-not-configured-for-development --verbose')
                 ->build(),
             processFactory: $processFactory,
         );
@@ -265,6 +285,7 @@ final class PhpUnitAdapterTest extends TestCase
             ->with(
                 $adapter,
                 $mutant,
+                $this->isInstanceOf(PHPUnitMutantDetectionStatusResolver::class),
                 '--verbose',
             )
             ->willReturn($processContainer)
@@ -451,7 +472,7 @@ final class PhpUnitAdapterTest extends TestCase
         );
 
         $exception = $this->expectToThrow(
-            static fn () => $adapter->getInitialTestRunCommandLine(
+            static fn (): array => $adapter->getInitialTestRunCommandLine(
                 extraOptions: '',
                 phpExtraArgs: [],
                 skipCoverage: true,
@@ -500,12 +521,24 @@ final class PhpUnitAdapterTest extends TestCase
             ->willReturn($scenario->pcovDirectory)
         ;
 
+        $this->turbocovCollectPathsProvider
+            ->expects($scenario->skipCoverage ? $this->never() : $this->once())
+            ->method('shouldProvide')
+            ->willReturn($scenario->turbocovCollectPaths !== '')
+        ;
+        $this->turbocovCollectPathsProvider
+            ->expects(!$scenario->skipCoverage && $scenario->turbocovCollectPaths !== '' ? $this->once() : $this->never())
+            ->method('getCollectPaths')
+            ->willReturn($scenario->turbocovCollectPaths)
+        ;
+
         $adapter = $this->createAdapter(
             testFrameworkConfigContent: $scenario->testFrameworkConfigContent,
             version: $scenario->version,
             filteredSourceFilesToMutate: $scenario->filteredSourceFilesToMutate,
             executeOnlyCoveringTestCases: $scenario->executeOnlyCoveringTestCases,
             mapSourceClassToTestStrategy: $scenario->mapSourceClassToTestStrategy,
+            tmpDir: $scenario->tmpDir,
         );
 
         $actual = $adapter->getInitialTestRunCommandLine(
@@ -685,6 +718,8 @@ final class PhpUnitAdapterTest extends TestCase
             phpExtraArgs: [],
             skipCoverage: false,
             pcovDirectory: '',
+            turbocovCollectPaths: '',
+            tmpDir: '/tmp',
             expected: [
                 self::PHP_EXECUTABLE,
                 '/path/to/phpunit',
@@ -1056,6 +1091,24 @@ final class PhpUnitAdapterTest extends TestCase
                 ]),
         ];
 
+        yield 'with turbocov collect paths added after the PHP extra args' => [
+            $default
+                ->withPhpExtraArgs(['-d', 'memory_limit=-1'])
+                ->withTurbocovCollectPaths('/path/to/project/src:/path/to/project/lib')
+                ->withExpected([
+                    self::PHP_EXECUTABLE,
+                    '-d',
+                    'memory_limit=-1',
+                    '-d',
+                    'turbocov.collect_paths=/path/to/project/src:/path/to/project/lib',
+                    '/path/to/phpunit',
+                    '--configuration',
+                    '/tmp/phpunitConfiguration.initial.infection.xml',
+                    '--coverage-xml=/tmp/coverage-xml',
+                    '--log-junit=/tmp/infection/junit.xml',
+                ]),
+        ];
+
         yield 'with filtered source files and class-to-test mapping' => [
             $default
                 ->withFilteredSourceFilesToMutate([
@@ -1363,6 +1416,18 @@ final class PhpUnitAdapterTest extends TestCase
                 ]),
         ];
 
+        yield 'with skipped coverage: no turbocov collect paths added' => [
+            $default
+                ->withSkipCoverage(true)
+                ->withTurbocovCollectPaths('/path/to/project/src')
+                ->withExpected([
+                    self::PHP_EXECUTABLE,
+                    '/path/to/phpunit',
+                    '--configuration',
+                    '/tmp/phpunitConfiguration.initial.infection.xml',
+                ]),
+        ];
+
         yield 'with skipped coverage for PHPUnit 12.5 and above' => [
             $default
                 ->withVersion('12.5')
@@ -1387,6 +1452,32 @@ final class PhpUnitAdapterTest extends TestCase
                     '/tmp/phpunitConfiguration.initial.infection.xml',
                     '--coverage-xml=/tmp/coverage-xml',
                     '--log-junit=/tmp/infection/junit.xml',
+                ]),
+        ];
+
+        yield 'with temporary directory containing spaces' => [
+            $default
+                ->withTmpDir('/path with spaces/tmp')
+                ->withExpected([
+                    self::PHP_EXECUTABLE,
+                    '/path/to/phpunit',
+                    '--configuration',
+                    '/path with spaces/tmp/phpunitConfiguration.initial.infection.xml',
+                    '--coverage-xml=/path with spaces/tmp/coverage-xml',
+                    '--log-junit=/path with spaces/tmp/infection/junit.xml',
+                ]),
+        ];
+
+        yield 'with temporary directory containing spaces and an apostrophe' => [
+            $default
+                ->withTmpDir("/it's a path/tmp")
+                ->withExpected([
+                    self::PHP_EXECUTABLE,
+                    '/path/to/phpunit',
+                    '--configuration',
+                    "/it's a path/tmp/phpunitConfiguration.initial.infection.xml",
+                    "--coverage-xml=/it's a path/tmp/coverage-xml",
+                    "--log-junit=/it's a path/tmp/infection/junit.xml",
                 ]),
         ];
 
@@ -1927,9 +2018,9 @@ final class PhpUnitAdapterTest extends TestCase
         ?InitialTestsRunner $initialTestsRunner = null,
         ?MutantProcessContainerFactory $processFactory = null,
         ?PhpUnitLogger $logger = null,
+        string $tmpDir = '/tmp',
     ): PhpUnitAdapter {
         $configuration ??= ConfigurationBuilder::withMinimalTestData()->build();
-        $tmpDir = '/tmp';
         $projectDir = '/path/to/project';
         $testFrameworkConfigDir = '/path/to/project/tools/phpunit';
         $filteredSourceFilePathsToMutate = array_map(
@@ -1948,8 +2039,9 @@ final class PhpUnitAdapterTest extends TestCase
         return new PhpUnitAdapter(
             '/path/to/phpunit',
             $tmpDir,
-            '/tmp/infection/junit.xml',
+            $tmpDir . '/infection/junit.xml',
             $this->pcovDirectoryProvider,
+            $this->turbocovCollectPathsProvider,
             new InitialConfigBuilder(
                 $tmpDir,
                 $testFrameworkConfigContent,

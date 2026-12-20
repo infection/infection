@@ -37,7 +37,6 @@ namespace Infection\TestFramework\PhpUnit\Adapter;
 
 use function array_key_exists;
 use function explode;
-use function implode;
 use Infection\AbstractTestFramework\InvalidVersion;
 use Infection\AbstractTestFramework\SyntaxErrorAware;
 use Infection\AbstractTestFramework\TestFrameworkAdapter;
@@ -46,9 +45,9 @@ use Infection\Configuration\Configuration;
 use Infection\Mutant\Mutant;
 use Infection\Process\Factory\MutantProcessContainerFactory;
 use Infection\Process\MutantProcessContainer;
-use Infection\Process\Runner\InitialTestsFailed;
 use Infection\Process\Runner\InitialTestsRunner;
 use Infection\TestFramework\Common\CommandLineBuilder;
+use Infection\TestFramework\Common\Throwable\InitialTestsFailed;
 use Infection\TestFramework\Common\VersionParser;
 use Infection\TestFramework\Contracts\InitialRunResults;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
@@ -61,12 +60,12 @@ use Infection\TestFramework\PhpUnit\Config\Builder\MutationConfigBuilder;
 use Infection\TestFramework\PhpUnit\Config\InvalidPhpUnitConfiguration;
 use Infection\TestFramework\PhpUnit\Log\PhpUnitLogger;
 use Infection\TestFramework\PhpUnit\MemoryLimiter;
+use Infection\TestFramework\PhpUnit\Mutant\PHPUnitMutantDetectionStatusResolver;
 use Infection\TestFramework\TestFrameworkExtraOptionsFilter;
 use Override;
 use function Safe\preg_match;
 use function sprintf;
 use Symfony\Component\Process\Exception\RuntimeException as SymfonyProcessRuntimeException;
-use function trim;
 use function version_compare;
 use Webmozart\Assert\Assert;
 
@@ -86,6 +85,7 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
         private readonly string $tmpDir,
         private readonly string $jUnitFilePath,
         private readonly PCOVDirectoryProvider $pcovDirectoryProvider,
+        private readonly TurbocovCollectPathsProvider $turbocovCollectPathsProvider,
         private readonly InitialConfigBuilder $initialConfigBuilder,
         private readonly MutationConfigBuilder $mutationConfigBuilder,
         private readonly ArgumentsAndOptionsBuilder $argumentsAndOptionsBuilder,
@@ -132,9 +132,13 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
         );
 
         if (!$initialTestSuiteProcess->isSuccessful()) {
-            throw InitialTestsFailed::fromProcessAndAdapter(
+            throw InitialTestsFailed::fromProcess(
                 $initialTestSuiteProcess,
-                $this,
+                $this->getName(),
+                'tests',
+                $this->getInitialTestsFailRecommendations(
+                    $initialTestSuiteProcess->getCommandLine(),
+                ),
             );
         }
 
@@ -163,13 +167,16 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
         return $this->processFactory->create(
             $this,
             $mutant,
+            new PHPUnitMutantDetectionStatusResolver(),
             $this->testFrameworkExtraOptionsFilter->filterForMutantProcess(
                 $this->config->testFrameworkExtraOptions,
                 $this->getInitialRunOnlyOptions(),
+                ['--warn-when-php-is-not-configured-for-development'],
             ),
         );
     }
 
+    #[Override]
     public function hasJUnitReport(): bool
     {
         return true;
@@ -193,23 +200,15 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
     ): array {
         $this->validateConfigurationIfSupported($phpExtraArgs);
 
-        if ($skipCoverage === false) {
-            $generatedOptions = [];
+        $generatedOptions = [];
 
+        if ($skipCoverage === false) {
             if (self::supportsExcludingSourceFromCoverage($this->getVersion())) {
                 $generatedOptions[] = '--exclude-source-from-xml-coverage';
             }
 
             $generatedOptions[] = '--coverage-xml=' . $this->tmpDir . '/' . self::COVERAGE_DIR;
             $generatedOptions[] = '--log-junit=' . $this->jUnitFilePath; // escapeshellarg() is done up the stack in ArgumentsAndOptionsBuilder
-
-            $extraOptions = trim(
-                sprintf(
-                    '%s %s',
-                    $extraOptions,
-                    implode(' ', $generatedOptions),
-                ),
-            );
 
             // PCOV may require an adjusted `pcov.directory` setting to include
             // all target source code in the coverage report.
@@ -220,6 +219,16 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
                     $this->pcovDirectoryProvider->getDirectory(),
                 );
             }
+
+            // turbocov does not collect any coverage unless `turbocov.collect_paths`
+            // lists the target source code.
+            if ($this->turbocovCollectPathsProvider->shouldProvide()) {
+                $phpExtraArgs[] = '-d';
+                $phpExtraArgs[] = sprintf(
+                    'turbocov.collect_paths=%s',
+                    $this->turbocovCollectPathsProvider->getCollectPaths(),
+                );
+            }
         }
 
         return $this->getCommandLine(
@@ -227,10 +236,12 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
             $this->argumentsAndOptionsBuilder->buildForInitialTestsRun(
                 $this->initialConfigBuilder->build($this->getVersion()),
                 $extraOptions,
+                $generatedOptions,
             ),
         );
     }
 
+    #[Override]
     public function getMutantCommandLine(
         array $coverageTests,
         string $mutatedFilePath,
@@ -255,6 +266,7 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
         );
     }
 
+    #[Override]
     public function getVersion(): string
     {
         return $this->version ??= $this->versionParser->parse(
@@ -268,36 +280,19 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
         );
     }
 
+    #[Override]
     public function testsPass(string $output): bool
     {
-        if (preg_match('/failures!/i', $output) === 1) {
-            return false;
-        }
-
-        if (preg_match('/errors!/i', $output) === 1) {
-            return false;
-        }
-
-        // OK (XX tests, YY assertions)
-        $isOk = preg_match('/OK\s\(/', $output) === 1;
-
-        // "OK, but incomplete, skipped, or risky tests!"
-        $isOkWithInfo = preg_match('/OK\s?,/', $output) === 1;
-
-        // "Warnings!" - e.g. when deprecated functions are used, but tests pass
-        $isWarning = preg_match('/warnings!/i', $output) === 1;
-
-        // "No tests executed!" - e.g. when --filter option contains too large regular expression
-        $isNoTestsExecuted = preg_match('/No tests executed!/i', $output) === 1;
-
-        return $isOk || $isOkWithInfo || $isWarning || $isNoTestsExecuted;
+        return PHPUnitMutantDetectionStatusResolver::testsPass($output);
     }
 
+    #[Override]
     public function isSyntaxError(string $output): bool
     {
-        return preg_match('/ParseError: syntax error/i', $output) === 1;
+        return PHPUnitMutantDetectionStatusResolver::isSyntaxError($output);
     }
 
+    #[Override]
     public function getName(): string
     {
         return 'PHPUnit';

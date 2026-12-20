@@ -45,13 +45,13 @@ use function getenv;
 use function implode;
 use Infection\Command\ConfigureCommand;
 use Infection\Console\Application;
-use Infection\Console\E2E;
 use Infection\FileSystem\Finder\ConcreteComposerExecutableFinder;
 use Infection\FileSystem\Finder\Exception\FinderException;
 use Infection\Framework\OperatingSystem;
 use Infection\Framework\Str;
 use Infection\Testing\SingletonContainer;
 use function is_readable;
+use Override;
 use const PHP_OS;
 use const PHP_SAPI;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -97,6 +97,7 @@ final class E2ETest extends TestCase
 
     private static int $countFailingComposerInstall = 0;
 
+    #[Override]
     protected function setUp(): void
     {
         if (PHP_SAPI === 'phpdbg') {
@@ -120,6 +121,7 @@ final class E2ETest extends TestCase
         $this->cwd = getcwd();
     }
 
+    #[Override]
     protected function tearDown(): void
     {
         if ($this->previousLoader instanceof ClassLoader) {
@@ -374,6 +376,7 @@ final class E2ETest extends TestCase
 
         $application = new Application($container);
         $application->setAutoExit(false);
+
         $exitCode = $application->run($input, $output);
 
         $outputText = $output->fetch();
@@ -385,7 +388,7 @@ final class E2ETest extends TestCase
             <<<EOF
                 Unexpected exit code. Command output was:
                 ---
-                $outputText
+                {$outputText}
                 --- end of output
 
                 EOF,

@@ -40,6 +40,7 @@ use Infection\TestFramework\Contracts\TestFramework;
 use Infection\TestFramework\NullStaticAnalysisTestFramework;
 use Infection\Tests\Mutant\MutantBuilder;
 use LogicException;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -48,6 +49,7 @@ final class NullStaticAnalysisTestFrameworkTest extends TestCase
 {
     private TestFramework $testFramework;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->testFramework = new NullStaticAnalysisTestFramework();

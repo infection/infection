@@ -76,18 +76,20 @@ final class OriginalPhpProcess extends Process
 
     private static function shallExtendEnvironmentWithXdebugMode(): bool
     {
-        // Most obvious cases when we don't want to add XDEBUG_MODE=coverage:
-        // - PCOV is loaded
-        // - PHPDBG is in use
+        // Prefer PCOV or phpdbg when either is available for coverage.
         if (extension_loaded('pcov') || PHP_SAPI === 'phpdbg') {
             return false;
         }
 
-        // The last case: Xdebug 3+ running inactive.
-        return true;
+        // Xdebug can be loaded in a mode such as develop or off.
+        if (extension_loaded('xdebug')) {
+            return true;
+        }
 
-        // Why going through all the trouble above? We don't want to enable
-        // Xdebug when there are more compelling choices. In the end the user is
-        // still in control: they can provide XDEBUG_MODE=coverage on their own.
+        // Composer records the Xdebug version it unloaded so we can enable coverage
+        // when the child restores the original PHP configuration.
+        // Users who load Xdebug only through the initial test PHP options can set
+        // XDEBUG_MODE=coverage explicitly.
+        return XdebugHandler::getSkippedVersion() !== '';
     }
 }

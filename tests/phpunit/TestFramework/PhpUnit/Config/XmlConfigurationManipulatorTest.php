@@ -50,6 +50,7 @@ use InvalidArgumentException;
 use function libxml_clear_errors;
 use function libxml_get_errors;
 use function libxml_use_internal_errors;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -69,6 +70,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
     private XmlConfigurationManipulator $configManipulator;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->configManipulator = new XmlConfigurationManipulator(
@@ -995,7 +997,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
         $xPath = $this->createXPath(<<<XML
             <?xml version="1.0" encoding="UTF-8"?>
             <phpunit
-                xsi:noNamespaceSchemaLocation="$xsdSchema"
+                xsi:noNamespaceSchemaLocation="{$xsdSchema}"
                 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                 foo="bar"
             >
@@ -1005,9 +1007,8 @@ final class XmlConfigurationManipulatorTest extends TestCase
         );
 
         set_error_handler(
-            static function (int $type, string $message, string $file, string $line): void {
-                // Silence!
-            },
+            // Silence!
+            static fn (int $type, string $message, string $file, int $line): bool => true,
             E_ALL,
         );
 
@@ -1058,7 +1059,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
         $xPath = $this->createXPath(<<<XML
             <?xml version="1.0" encoding="UTF-8"?>
             <phpunit
-                xsi:noNamespaceSchemaLocation="$xsdSchema"
+                xsi:noNamespaceSchemaLocation="{$xsdSchema}"
                 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                 foo="bar"
             >
@@ -1112,7 +1113,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
         $xPath = $this->createXPath(<<<XML
             <?xml version="1.0" encoding="UTF-8"?>
             <phpunit
-                xsi:noNamespaceSchemaLocation="$xsdSchema"
+                xsi:noNamespaceSchemaLocation="{$xsdSchema}"
                 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
             >
             </phpunit>
@@ -1160,7 +1161,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             $this->assertSame(
                 $initialInternalErrors,
                 $actual,
-                'Schema validation must restore the caller\'s libxml error-handling setting, even when it throws.',
+                "Schema validation must restore the caller's libxml error-handling setting, even when it throws.",
             );
             $this->assertSame(
                 [],
@@ -1175,7 +1176,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
         $schema = __DIR__ . '/../../../../../vendor/phpunit/phpunit/phpunit.xsd';
         $xPath = $this->createXPath(<<<XML
             <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                     xsi:noNamespaceSchemaLocation="$schema"
+                     xsi:noNamespaceSchemaLocation="{$schema}"
                      foo="bar"/>
             XML
         );
@@ -1218,7 +1219,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             false,
             <<<XML
                 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                         xsi:noNamespaceSchemaLocation="$schema"/>
+                         xsi:noNamespaceSchemaLocation="{$schema}"/>
                 XML,
             'expectedException' => null,
         ];
@@ -1227,7 +1228,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             true,
             <<<XML
                 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                         xsi:noNamespaceSchemaLocation="$schema"/>
+                         xsi:noNamespaceSchemaLocation="{$schema}"/>
                 XML,
             'expectedException' => null,
         ];
@@ -1236,7 +1237,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             false,
             <<<XML
                 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                         xsi:noNamespaceSchemaLocation="$schema"
+                         xsi:noNamespaceSchemaLocation="{$schema}"
                          foo="bar"/>
                 XML,
             'expectedException' => InvalidPhpUnitConfiguration::class,
@@ -1246,7 +1247,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             true,
             <<<XML
                 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                         xsi:noNamespaceSchemaLocation="$schema"
+                         xsi:noNamespaceSchemaLocation="{$schema}"
                          foo="bar"/>
                 XML,
             'expectedException' => InvalidPhpUnitConfiguration::class,
@@ -1354,6 +1355,31 @@ final class XmlConfigurationManipulatorTest extends TestCase
                     printerClass="Fake\Printer\Class"
                     stopOnFailure="false"
                     syntaxCheck="false"
+                >
+                </phpunit>
+
+                XML,
+        );
+    }
+
+    public function test_it_removes_the_warning_when_php_is_not_configured_for_development(): void
+    {
+        $this->assertItChangesXML(<<<'XML'
+            <?xml version="1.0" encoding="UTF-8"?>
+            <phpunit
+                stopOnFailure="false"
+                warnWhenPhpIsNotConfiguredForDevelopment="true"
+            >
+            </phpunit>
+
+            XML,
+            static function (XmlConfigurationManipulator $configManipulator, SafeDOMXPath $xPath): void {
+                $configManipulator->removeWarningWhenPhpIsNotConfiguredForDevelopment($xPath);
+            },
+            <<<'XML'
+                <?xml version="1.0" encoding="UTF-8"?>
+                <phpunit
+                    stopOnFailure="false"
                 >
                 </phpunit>
 

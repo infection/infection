@@ -36,10 +36,10 @@ declare(strict_types=1);
 namespace Infection\PhpParser\Visitor;
 
 use Closure;
-use function count;
 use Infection\AbstractTestFramework\Coverage\TestLocation;
 use Infection\TestFramework\Tracing\Trace\LineRangeCalculator;
 use Infection\TestFramework\Tracing\Trace\Trace;
+use Override;
 use PhpParser\Node;
 use PhpParser\NodeVisitorAbstract;
 use function Pipeline\take;
@@ -57,6 +57,7 @@ final class AddTestsVisitor extends NodeVisitorAbstract
     ) {
     }
 
+    #[Override]
     public function enterNode(Node $node): null
     {
         if (LabelNodesAsEligibleVisitor::isEligible($node)) {
@@ -77,7 +78,7 @@ final class AddTestsVisitor extends NodeVisitorAbstract
         /** @var Closure():list<TestLocation> $locator */
         $locator = $node->getAttribute(
             self::TESTS,
-            default: static fn () => [],
+            default: static fn (): array => [],
         );
 
         return $locator();
@@ -85,7 +86,7 @@ final class AddTestsVisitor extends NodeVisitorAbstract
 
     public static function hasTests(Node $node): bool
     {
-        return count(self::getTests($node)) > 0;
+        return self::getTests($node) !== [];
     }
 
     /**

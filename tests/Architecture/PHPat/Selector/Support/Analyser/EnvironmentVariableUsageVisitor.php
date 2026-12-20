@@ -37,13 +37,8 @@ namespace Infection\Tests\Architecture\PHPat\Selector\Support\Analyser;
 
 use function array_keys;
 use function explode;
+use Override;
 use PhpParser\Node;
-use PhpParser\Node\Expr\ArrayDimFetch;
-use PhpParser\Node\Expr\BinaryOp\Concat;
-use PhpParser\Node\Expr\FuncCall;
-use PhpParser\Node\Expr\Variable;
-use PhpParser\Node\Name;
-use PhpParser\Node\Scalar\String_;
 use PhpParser\NodeVisitorAbstract;
 use function str_contains;
 use function strtolower;
@@ -55,11 +50,12 @@ final class EnvironmentVariableUsageVisitor extends NodeVisitorAbstract
      */
     private array $environmentVariables = [];
 
+    #[Override]
     public function enterNode(Node $node): null
     {
         $environmentVariable = match (true) {
-            $node instanceof FuncCall => self::findPutenvEnvironmentVariable($node),
-            $node instanceof ArrayDimFetch => self::findEnvEnvironmentVariable($node),
+            $node instanceof Node\Expr\FuncCall => self::findPutenvEnvironmentVariable($node),
+            $node instanceof Node\Expr\ArrayDimFetch => self::findEnvEnvironmentVariable($node),
             default => null,
         };
 
@@ -78,10 +74,10 @@ final class EnvironmentVariableUsageVisitor extends NodeVisitorAbstract
         return array_keys($this->environmentVariables);
     }
 
-    private static function findPutenvEnvironmentVariable(FuncCall $functionCall): ?string
+    private static function findPutenvEnvironmentVariable(Node\Expr\FuncCall $functionCall): ?string
     {
         if (
-            !$functionCall->name instanceof Name
+            !$functionCall->name instanceof Node\Name
             || strtolower($functionCall->name->getLast()) !== 'putenv'
         ) {
             return null;
@@ -98,25 +94,25 @@ final class EnvironmentVariableUsageVisitor extends NodeVisitorAbstract
             return explode('=', $prefix, 2)[0];
         }
 
-        return $argument instanceof String_ ? $prefix : null;
+        return $argument instanceof Node\Scalar\String_ ? $prefix : null;
     }
 
-    private static function findEnvEnvironmentVariable(ArrayDimFetch $arrayDimFetch): ?string
+    private static function findEnvEnvironmentVariable(Node\Expr\ArrayDimFetch $arrayDimFetch): ?string
     {
-        return $arrayDimFetch->var instanceof Variable
+        return $arrayDimFetch->var instanceof Node\Expr\Variable
             && $arrayDimFetch->var->name === '_ENV'
-            && $arrayDimFetch->dim instanceof String_
+            && $arrayDimFetch->dim instanceof Node\Scalar\String_
                 ? $arrayDimFetch->dim->value
                 : null;
     }
 
     private static function findStringPrefix(?Node $node): ?string
     {
-        if ($node instanceof String_) {
+        if ($node instanceof Node\Scalar\String_) {
             return $node->value;
         }
 
-        if ($node instanceof Concat) {
+        if ($node instanceof Node\Expr\BinaryOp\Concat) {
             return self::findStringPrefix($node->left);
         }
 

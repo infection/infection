@@ -37,6 +37,7 @@ namespace Infection\Tests\Configuration\ConfigurationFactory;
 
 use DomainException;
 use Infection\Git\Git;
+use Override;
 use function sprintf;
 
 final readonly class ConfigurationFactoryGit implements Git
@@ -49,11 +50,13 @@ final readonly class ConfigurationFactoryGit implements Git
     ) {
     }
 
+    #[Override]
     public function getDefaultBase(): string
     {
         return $this->defaultBaseBranch;
     }
 
+    #[Override]
     public function getChangedFilePaths(
         string $diffFilter,
         string $base,
@@ -63,6 +66,7 @@ final readonly class ConfigurationFactoryGit implements Git
         throw new DomainException('Not implemented.');
     }
 
+    #[Override]
     public function getChangedLinesRangesByFilePaths(
         string $diffFilter,
         string $base,
@@ -72,11 +76,13 @@ final readonly class ConfigurationFactoryGit implements Git
         throw new DomainException('Not implemented.');
     }
 
+    #[Override]
     public function getBaseReference(string $base): string
     {
         return sprintf('reference(%s)', $base);
     }
 
+    #[Override]
     public function getProjectDirectory(): string
     {
         throw new DomainException('Not implemented.');

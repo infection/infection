@@ -35,11 +35,13 @@ declare(strict_types=1);
 
 namespace Infection\Process;
 
+use Infection\Mutant\DetectionStatus;
 use Infection\Mutant\Mutant;
-use Infection\Mutant\MutantExecutionResult;
-use Infection\Mutant\MutantExecutionResultFactory;
-use function microtime;
+use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
+use function sprintf;
 use Symfony\Component\Process\Process;
+use function trim;
+use Webmozart\Assert\Assert;
 
 /**
  * @internal
@@ -47,6 +49,8 @@ use Symfony\Component\Process\Process;
  */
 class MutantProcess
 {
+    private ?DetectionStatus $result = null;
+
     private bool $timedOut = false;
 
     private float $finishedAt = 0.0;
@@ -54,7 +58,9 @@ class MutantProcess
     public function __construct(
         private readonly Process $process,
         private readonly Mutant $mutant,
-        private readonly MutantExecutionResultFactory $mutantExecutionResultFactory,
+        private readonly string $testFrameworkName,
+        private readonly MutantProcessDetectionStatusResolver $detectionStatusResolver,
+        private readonly bool $includeErrorOutput,
     ) {
     }
 
@@ -68,6 +74,11 @@ class MutantProcess
         return $this->mutant;
     }
 
+    public function getTestFrameworkName(): string
+    {
+        return $this->testFrameworkName;
+    }
+
     public function markAsTimedOut(): void
     {
         $this->timedOut = true;
@@ -78,9 +89,9 @@ class MutantProcess
         return $this->timedOut;
     }
 
-    public function markAsFinished(): void
+    public function markAsFinished(float $finishedAt): void
     {
-        $this->finishedAt = microtime(true);
+        $this->finishedAt = $finishedAt;
     }
 
     public function getFinishedAt(): float
@@ -88,9 +99,41 @@ class MutantProcess
         return $this->finishedAt;
     }
 
-    public function getMutantExecutionResult(): MutantExecutionResult
+    public function getWallTimeInSeconds(): float
     {
-        // todo [phpstan-integration] cache it
-        return $this->mutantExecutionResultFactory->createFromProcess($this);
+        return $this->process instanceof DryRunProcess
+            ? 0.0
+            : $this->finishedAt - $this->process->getStartTime();
+    }
+
+    public function getResult(): DetectionStatus
+    {
+        // @infection-ignore OneZeroFloat
+        Assert::greaterThan(
+            $this->finishedAt,
+            0.0,
+            'Cannot resolve the detection status before the mutant process has finished.',
+        );
+
+        return $this->result ??= $this->detectionStatusResolver->resolve(
+            $this->process->getOutput(),
+            $this->process->getExitCode(),
+            $this->timedOut,
+        );
+    }
+
+    public function getResultOutput(): string
+    {
+        $output = $this->process->getOutput();
+
+        return $this->includeErrorOutput
+            ? trim(
+                sprintf(
+                    "%s\n\n%s",
+                    $output,
+                    $this->process->getErrorOutput(),
+                ),
+            )
+            : $output;
     }
 }

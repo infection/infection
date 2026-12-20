@@ -37,11 +37,13 @@ namespace Infection\Command;
 
 use function basename;
 use Infection\Console\IO;
+use Override;
 use RuntimeException;
 use function Safe\file_get_contents;
 use function Safe\getcwd;
 use function sprintf;
 use function str_replace;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -52,19 +54,20 @@ use function ucfirst;
 /**
  * @internal
  */
+#[AsCommand(name: 'make:mutator', description: 'Creates a custom mutator')]
 final class MakeCustomMutatorCommand extends BaseCommand
 {
     private const string MUTATOR_NAME_ARGUMENT = 'Mutator name';
 
+    #[Override]
     protected function configure(): void
     {
         $this
-            ->setName('make:mutator')
-            ->setDescription('Creates a custom mutator')
             ->addArgument(self::MUTATOR_NAME_ARGUMENT, InputArgument::REQUIRED)
         ;
     }
 
+    #[Override]
     protected function interact(InputInterface $input, OutputInterface $output): void
     {
         $mutatorName = $input->getArgument(self::MUTATOR_NAME_ARGUMENT);
@@ -76,6 +79,7 @@ final class MakeCustomMutatorCommand extends BaseCommand
         }
     }
 
+    #[Override]
     protected function executeCommand(IO $io): bool
     {
         $mutatorName = ucfirst(trim((string) $io->getInput()->getArgument(self::MUTATOR_NAME_ARGUMENT)));

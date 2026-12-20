@@ -41,6 +41,7 @@ use Infection\Metrics\ResultsCollector;
 use Infection\Mutant\MutantExecutionResult;
 use function json_encode;
 use const JSON_THROW_ON_ERROR;
+use Override;
 
 /**
  * @internal
@@ -57,6 +58,7 @@ final readonly class JsonReporter implements LineMutationTestingResultsReporter
     /**
      * @return array{0: string}
      */
+    #[Override]
     public function getLines(): array
     {
         $data = [
@@ -91,7 +93,7 @@ final readonly class JsonReporter implements LineMutationTestingResultsReporter
     /**
      * @param MutantExecutionResult[] $executionResults
      *
-     * @return array<int, array{mutator: array<string, int|string>, diff: string, processOutput: string}>
+     * @return array<int, array{id: string, mutator: array<string, int|string>, diff: string, processOutput: string}>
      */
     private function getResultsLine(array $executionResults): array
     {
@@ -99,6 +101,7 @@ final readonly class JsonReporter implements LineMutationTestingResultsReporter
 
         foreach ($executionResults as $mutantProcess) {
             $mutatorRows[] = [
+                'id' => $mutantProcess->getMutantHash(),
                 'mutator' => [
                     'mutatorName' => $mutantProcess->getMutatorName(),
                     'originalSourceCode' => $mutantProcess->getOriginalCode(),

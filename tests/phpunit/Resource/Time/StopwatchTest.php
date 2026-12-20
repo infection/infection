@@ -37,6 +37,7 @@ namespace Infection\Tests\Resource\Time;
 
 use Infection\Resource\Time\Stopwatch;
 use InvalidArgumentException;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -52,6 +53,7 @@ final class StopwatchTest extends TestCase
 {
     private Stopwatch $stopwatch;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->stopwatch = new Stopwatch();

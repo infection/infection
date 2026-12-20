@@ -45,6 +45,7 @@ use Infection\Testing\MutatorName;
 use Infection\Testing\SingletonContainer;
 use Infection\Tests\TestFramework\Tracing\DummyTracer;
 use function ksort;
+use Override;
 use PhpParser\Node;
 use PHPUnit\Framework\AssertionFailedError;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -71,6 +72,7 @@ final class MutatorRobustnessTest extends TestCase
 
     private FileMutationGenerator $fileMutationGenerator;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->fileMutationGenerator = SingletonContainer::getContainer()
@@ -157,7 +159,7 @@ final class MutatorRobustnessTest extends TestCase
         $mutations = $this->fileMutationGenerator->generate(
             sourceFile: $fileInfo,
             onlyCovered: false,
-            mutators: [$mutator],
+            mutatorsByName: [$mutator->getName() => $mutator],
         );
 
         take($mutations)->toList();

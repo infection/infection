@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Tests\TestFramework\Coverage\Locator\BaseReportLocator;
 
 use Infection\TestFramework\Coverage\Locator\BaseReportLocator;
+use Override;
 use Symfony\Component\Finder\Finder;
 
 /**
@@ -45,6 +46,7 @@ final class DemoReportLocator extends BaseReportLocator
 {
     public const string FILENAME_REGEX = '/^.+\.demo$/';
 
+    #[Override]
     protected function configureFinder(Finder $finder): void
     {
         $finder->name(self::FILENAME_REGEX);

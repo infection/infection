@@ -38,6 +38,7 @@ namespace Infection\Tests\Event\Subscriber;
 use Infection\Event\Subscriber\CleanUpAfterMutationTestingFinishedSubscriber;
 use Infection\Event\Subscriber\CleanUpAfterMutationTestingFinishedSubscriberFactory;
 use Infection\Event\Subscriber\NullSubscriber;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -48,6 +49,7 @@ final class CleanUpAfterMutationTestingFinishedSubscriberFactoryTest extends Tes
 {
     private MockObject&Filesystem $fileSystemMock;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->fileSystemMock = $this->createMock(Filesystem::class);

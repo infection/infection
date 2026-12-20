@@ -36,26 +36,33 @@ declare(strict_types=1);
 namespace Infection\Command\Debug;
 
 use function array_map;
+use function count;
 use function explode;
 use Infection\Command\BaseCommand;
 use Infection\Command\Git\LoggerFactory;
 use Infection\Command\Git\Option\BaseOption;
 use Infection\Command\Option\ConfigurationOption;
+use Infection\Command\Option\PathsArgument;
 use Infection\Command\Option\SourceFilterOptions;
+use Infection\Configuration\Configuration;
 use Infection\Console\IO;
 use Infection\Container\Container;
 use Infection\Differ\ChangedLinesRange;
 use Infection\FileSystem\FileSystem;
+use Infection\FileSystem\Locator\FileOrDirectoryNotFound;
 use Infection\PhpParser\Visitor\AddIdToTraversedNodesVisitor\AddIdToTraversedNodesVisitor;
 use Infection\PhpParser\Visitor\MarkTraversedNodesAsVisitedVisitor;
+use Infection\Source\Exception\NoSourceFound;
 use Infection\Source\MatcherLine\SimpleSourceLineMatcher;
 use Infection\Source\MatcherLine\SourceLineMatcher;
 use Infection\TestFramework\Tracing\Trace\EmptyTrace;
+use Override;
 use PhpParser\Node;
 use PhpParser\NodeTraverser;
 use Psr\Log\LoggerInterface;
 use SplFileObject;
 use function sprintf;
+use function str_replace;
 use Symfony\Component\Console\Formatter\OutputFormatterStyle;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputOption;
@@ -85,6 +92,8 @@ final class DumpAstCommand extends BaseCommand
         parent::__construct(self::NAME);
     }
 
+    // @infection-ignore-all
+    #[Override]
     protected function configure(): void
     {
         $this->setDescription('Dumps the AST of a given file.');
@@ -92,6 +101,10 @@ final class DumpAstCommand extends BaseCommand
             <<<HELP
                 This command will parse the file as infection would to generate an enriched AST. It
                 will then dump it.
+
+                Pass source symbol selectors after the file to preview which nodes are eligible:
+                infection debug:dump-ast src/Differ.php 'Differ::diff' 'Differ::diff::32'
+                Selectors enable attributes and line numbers in the dump.
 
                 The dumped format is what is used by Infection for its tests.
                 HELP,
@@ -101,6 +114,10 @@ final class DumpAstCommand extends BaseCommand
             self::FILE_PATH_ARGUMENT,
             InputArgument::REQUIRED,
             'Path to the file to parse.',
+        );
+        PathsArgument::addArgument(
+            $this,
+            'Limit eligible nodes to the given source selectors, for example Differ::diff or Differ::diff::32.',
         );
         $this->addOption(
             self::SHOW_ATTRIBUTES,
@@ -121,12 +138,12 @@ final class DumpAstCommand extends BaseCommand
         BaseOption::addOption($this);
     }
 
+    #[Override]
     protected function executeCommand(IO $io): bool
     {
         $file = $this->getFile($io);
         $shouldShowAttributes = self::shouldShowAttributes($io);
         $changedLinesRanges = self::getChangedLinesRanges($io);
-        $hasChangedLines = $changedLinesRanges !== null;
         $configFile = ConfigurationOption::get($io);
         $logger = LoggerFactory::create($io->getOutput());
 
@@ -139,14 +156,24 @@ final class DumpAstCommand extends BaseCommand
             $changedLinesRanges,
         );
 
+        self::logIgnoredFilters(
+            $container->getConfiguration(),
+            $logger,
+        );
+
+        $showsEligibility = self::shouldShowEligibility(
+            $container,
+            $changedLinesRanges,
+        );
+
         $nodes = $this->createAst($container, $file);
 
         $io->write(
             $container->getNodeDumper()->dump(
                 $nodes,
-                dumpOtherAttributes: $shouldShowAttributes || $hasChangedLines,
+                dumpOtherAttributes: $shouldShowAttributes || $showsEligibility,
                 decorateNodes: $io->isDecorated(),
-                showLineNumbers: $hasChangedLines,
+                showLineNumbers: $showsEligibility,
             ),
         );
 
@@ -203,7 +230,7 @@ final class DumpAstCommand extends BaseCommand
             $this->fileSystem->isReadableFile($canonicalPath),
             sprintf(
                 'Expected "%s" to be a readable file path.',
-                $canonicalPath,
+                str_replace('%', '%%', $canonicalPath),
             ),
         );
 
@@ -213,6 +240,18 @@ final class DumpAstCommand extends BaseCommand
     private static function shouldShowAttributes(IO $io): bool
     {
         return (bool) $io->getInput()->getOption(self::SHOW_ATTRIBUTES);
+    }
+
+    private static function logIgnoredFilters(
+        Configuration $configuration,
+        LoggerInterface $logger,
+    ): void {
+        if ($configuration->testFrameworkExtraOptions !== '') {
+            $logger->warning(
+                'Test paths and test framework options are ignored by {command} because it does not run tests.',
+                ['command' => self::NAME],
+            );
+        }
     }
 
     // The --filter warning uses IO directly and bypasses the logger.
@@ -228,6 +267,23 @@ final class DumpAstCommand extends BaseCommand
             $io->getInput(),
             $errorOutput,
         );
+    }
+
+    /**
+     * @param list<ChangedLinesRange>|null $changedLinesRanges
+     *
+     * @throws FileOrDirectoryNotFound
+     * @throws NoSourceFound
+     */
+    private static function shouldShowEligibility(
+        Container $container,
+        ?array $changedLinesRanges,
+    ): bool {
+        $hasSymbolSelectors = $container->getConfiguration()->sourceFilter->symbolSelectors !== [];
+
+        return $changedLinesRanges === null
+            ? $hasSymbolSelectors
+            : true;
     }
 
     /**
@@ -255,19 +311,19 @@ final class DumpAstCommand extends BaseCommand
     {
         $parts = explode(':', $item);
 
-        Assert::count(
-            $parts,
+        Assert::same(
+            count($parts),
             self::CHANGED_LINES_PARTS_COUNT,
             sprintf(
                 'Expected a range to follow the pattern "<startLineNumber>:<endLineNumber>". Got "%s".',
-                $item,
+                str_replace('%', '%%', $item),
             ),
         );
         Assert::allIntegerish(
             $parts,
             sprintf(
                 'Invalid line numbers. Failed for the range "%s".',
-                $item,
+                str_replace('%', '%%', $item),
             ),
         );
 
@@ -306,8 +362,10 @@ final class DumpAstCommand extends BaseCommand
                 output: $io->getOutput(),
                 configFile: $configFile,
                 withUncovered: true,
+                noProgress: true,
                 sourceFilter: SourceFilterOptions::get(
                     self::createDiagnosticIo($io),
+                    PathsArgument::get($io),
                 ),
             )
         ;

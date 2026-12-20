@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Infection\E2ETests\PHPUnit_12_0\Tests\Covered;
 
 use Infection\E2ETests\PHPUnit_12_0\Covered\Calculator;
@@ -9,7 +11,7 @@ use PHPUnit\Framework\Attributes\DataProviderExternal;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(Calculator::class)]
-class CalculatorTest extends TestCase
+final class CalculatorTest extends TestCase
 {
     private Calculator $calculator;
 

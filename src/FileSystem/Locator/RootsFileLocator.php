@@ -37,6 +37,7 @@ namespace Infection\FileSystem\Locator;
 
 use const DIRECTORY_SEPARATOR;
 use function is_file;
+use Override;
 use function Safe\realpath;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Filesystem\Path;
@@ -57,6 +58,7 @@ final readonly class RootsFileLocator implements Locator
         Assert::allString($roots);
     }
 
+    #[Override]
     public function locate(string $fileName): string
     {
         $canonicalFileName = Path::canonicalize($fileName);
@@ -82,6 +84,7 @@ final readonly class RootsFileLocator implements Locator
         throw FileNotFound::fromFileName($canonicalFileName, $this->roots);
     }
 
+    #[Override]
     public function locateOneOf(array $fileNames): string
     {
         $file = $this->innerLocateOneOf($fileNames);

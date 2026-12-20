@@ -41,13 +41,15 @@ use Infection\Container\Container;
 use Infection\FileSystem\Locator\RootsFileOrDirectoryLocator;
 use Infection\Metrics\MaxTimeoutCountReached;
 use Infection\Metrics\MinMsiCheckFailed;
-use Infection\Process\Runner\InitialTestsFailed;
 use Infection\Source\Exception\NoSourceFound;
+use Infection\TestFramework\Common\Throwable\InitialTestsFailed;
+use Infection\TestFramework\Contracts\Throwable\InitialTestsFailed as InitialTestsFailedContract;
 use Infection\Testing\SingletonContainer;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Symfony\Component\Console\Tester\CommandTester;
 use Throwable;
 
@@ -57,7 +59,7 @@ final class RunCommandTest extends TestCase
     public function test_it_fails_when_threads_value_is_string_but_not_max(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('The value of option `--threads` must be of type integer or string "auto" or "max". String "abc" provided.');
+        $this->expectExceptionMessage('The value of option `--threads` must be a positive integer, "auto" or "max". String "abc" provided.');
 
         $app = new Application(SingletonContainer::getContainer());
 
@@ -78,6 +80,21 @@ final class RunCommandTest extends TestCase
 
         $result = $tester->execute(['--show-mutations' => 'abc']);
         $this->assertSame(1, $result);
+    }
+
+    public function test_it_fails_when_formatter_value_is_unknown(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('The value of option `--formatter` must be one of "dot", "progress", "teamcity". "abc" provided.');
+
+        $app = new Application(SingletonContainer::getContainer());
+
+        $tester = new CommandTester($app->find('run'));
+
+        $tester->execute([
+            '--formatter' => 'abc',
+            '--configuration' => 'non-existent.json5',
+        ]);
     }
 
     public function test_it_fails_when_both_test_framework_option_names_are_passed(): void
@@ -143,7 +160,9 @@ final class RunCommandTest extends TestCase
     public function test_it_fails_when_a_positional_path_does_not_exist_on_disk(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid path argument "src/DefinitelyDoesNotExist.php": multiple paths must be passed as separate arguments.');
+        $this->expectExceptionMessage(
+            'Invalid positional argument "src/DefinitelyDoesNotExist.php": expected a readable file or directory, a source path filter or a source symbol selector.',
+        );
 
         $app = new Application(SingletonContainer::getContainer());
 
@@ -154,18 +173,55 @@ final class RunCommandTest extends TestCase
         ]);
     }
 
-    public function test_it_fails_when_a_positional_argument_is_an_fqcn(): void
-    {
+    #[DataProvider('invalidProjectRootDirectoryProvider')]
+    public function test_it_fails_when_the_logger_project_root_directory_is_invalid(
+        string $directory,
+        string $expectedMessage,
+    ): void {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('FQCN-style arguments like "\App\Foo" are not yet supported.');
+        $this->expectExceptionMessage($expectedMessage);
 
         $app = new Application(SingletonContainer::getContainer());
 
         $tester = new CommandTester($app->find('run'));
 
         $tester->execute([
-            'paths' => ['\App\Foo'],
+            '--configuration' => '/path/to/non-existent/infection.json5',
+            '--logger-project-root-directory' => $directory,
         ]);
+    }
+
+    public static function invalidProjectRootDirectoryProvider(): iterable
+    {
+        yield 'relative path with a percent sign (sprintf message corruption)' => [
+            'directory' => '80%',
+            'expectedMessage' => 'Expected the path "80%" to be an absolute path.',
+        ];
+
+        yield 'relative path with a conversion specification (sprintf message corruption)' => [
+            'directory' => '80%s',
+            'expectedMessage' => 'Expected the path "80%s" to be an absolute path.',
+        ];
+
+        yield 'relative path with an escaped percent sign (sprintf message corruption)' => [
+            'directory' => '80%%',
+            'expectedMessage' => 'Expected the path "80%%" to be an absolute path.',
+        ];
+
+        yield 'non-existent directory with a percent sign (sprintf message corruption)' => [
+            'directory' => '/path/to/80%',
+            'expectedMessage' => 'Expected the path "/path/to/80%" to point to a readable directory.',
+        ];
+
+        yield 'non-existent directory with a conversion specification (sprintf message corruption)' => [
+            'directory' => '/path/to/80%s',
+            'expectedMessage' => 'Expected the path "/path/to/80%s" to point to a readable directory.',
+        ];
+
+        yield 'non-existent directory with an escaped percent sign (sprintf message corruption)' => [
+            'directory' => '/path/to/80%%',
+            'expectedMessage' => 'Expected the path "/path/to/80%%" to point to a readable directory.',
+        ];
     }
 
     public function test_it_rethrows_when_no_source_to_mutate_was_found_without_a_filter(): void
@@ -188,6 +244,11 @@ final class RunCommandTest extends TestCase
 
         yield 'initial tests failed' => [
             'failure' => new InitialTestsFailed('Project tests must be in a passing state before running Infection.'),
+        ];
+
+        yield 'custom framework initial run failed' => [
+            'failure' => new class('Custom initial run failed.') extends RuntimeException implements InitialTestsFailedContract {
+            },
         ];
 
         yield 'minimum MSI not reached' => [
