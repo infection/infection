@@ -50,6 +50,7 @@ use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\WithEnvironmentVariable;
 use PHPUnit\Framework\TestCase;
 use function Safe\chdir;
 use function Safe\getcwd;
@@ -269,6 +270,8 @@ final class GitChangedLinesCommandTest extends TestCase
         $tester->execute(['--base' => '   ']);
     }
 
+    #[WithEnvironmentVariable('GITHUB_WORKSPACE')]
+    #[WithEnvironmentVariable('CI_PROJECT_DIR')]
     public function test_it_outputs_changed_lines_from_a_diff_file(): void
     {
         $git = $this->createMock(Git::class);
