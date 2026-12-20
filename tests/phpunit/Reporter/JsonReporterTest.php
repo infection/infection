@@ -49,6 +49,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use function Safe\base64_decode;
 use function Safe\json_decode;
+use function sprintf;
 
 #[Group('integration')]
 #[CoversClass(JsonReporter::class)]
@@ -447,8 +448,8 @@ final class JsonReporterTest extends TestCase
                         'id' => 'a1b2c3',
                         'mutator' => [
                             'mutatorName' => 'For_',
-                            'originalSourceCode' => '<?php $a = 1;',
-                            'mutatedSourceCode' => '<?php $a = 2;',
+                            'originalSourceCode' => '<?php $a = "i?";',
+                            'mutatedSourceCode' => '<?php $b = "i?";',
                             'originalFilePath' => 'foo/bar',
                             'originalStartLine' => 10,
                         ],
@@ -534,13 +535,16 @@ final class JsonReporterTest extends TestCase
     private static function createNonUtf8CharactersCollector(): ResultsCollector
     {
         $collector = new ResultsCollector();
+        $nonUtf8String = base64_decode('abc', true);
 
         $collector->collect(
             self::createMutantExecutionResult(
                 0,
                 For_::class,
                 DetectionStatus::NOT_COVERED,
-                base64_decode('abc', true), // produces non UTF-8 character
+                $nonUtf8String,
+                originalCode: sprintf('<?php $a = "%s";', $nonUtf8String),
+                mutatedCode: sprintf('<?php $b = "%s";', $nonUtf8String),
             ),
         );
 

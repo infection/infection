@@ -219,7 +219,7 @@ final readonly class StrykerHtmlReportBuilder
 
             $files[$relativePath] = [
                 'language' => 'php',
-                'source' => file_get_contents($path),
+                'source' => Str::convertToUtf8($originalCode),
                 'mutants' => $this->retrieveMutants($results, $originalCode),
             ];
         }
