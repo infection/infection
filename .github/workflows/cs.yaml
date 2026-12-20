@@ -32,7 +32,6 @@ jobs:
 
   coding-standards:
     needs: merge-queue-ci-skipper
-    # A skipped job reports as a passing required check. Runs when the skipper is skipped or fails.
     if: ${{ !cancelled() && needs.merge-queue-ci-skipper.outputs.skip-checks != 'true' }}
     name: Coding Standards
     runs-on: ubuntu-latest
