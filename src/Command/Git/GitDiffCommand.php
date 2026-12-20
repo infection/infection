@@ -60,7 +60,7 @@ final class GitDiffCommand extends BaseCommand
     #[Override]
     protected function configure(): void
     {
-        $this->setDescription('Writes a Git diff without context lines to stdout for use with --git-diff-file.');
+        $this->setDescription('Writes a Git diff without context lines to stdout for use with --git-diff-file. Paths are relative to the repository root.');
         $this->setHelp('Example: <comment>infection git:diff --base=origin/main > changes.diff</comment>');
 
         ConfigurationOption::addOption($this);

@@ -83,12 +83,12 @@ interface Git
     public function getDefaultBase(): string;
 
     /**
-     * Returns a zero-context Git diff with paths relative to the configuration directory.
+     * Returns a zero-context Git diff with paths relative to the repository root.
      *
      * @param non-empty-string $diffFilter
      * @param non-empty-string $base
      * @param non-empty-string[] $sourceDirectories
-     * @param non-empty-string $configurationDirectory
+     * @param non-empty-string $workingDirectory
      *
      * @throws GitDiffFailed
      */
@@ -96,7 +96,7 @@ interface Git
         string $diffFilter,
         string $base,
         array $sourceDirectories,
-        string $configurationDirectory,
+        string $workingDirectory,
     ): string;
 
     /**

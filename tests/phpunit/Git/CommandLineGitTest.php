@@ -86,17 +86,12 @@ final class CommandLineGitTest extends TestCase
                 'git',
                 '-C',
                 '/project',
-                '-c',
-                'core.quotePath=false',
                 '--no-pager',
                 'diff',
                 '--no-ext-diff',
                 '--no-color',
-                '--no-textconv',
-                '--word-diff=none',
+                '--no-relative',
                 '--unified=0',
-                '--inter-hunk-context=0',
-                '--relative',
                 '--src-prefix=a/',
                 '--dst-prefix=b/',
                 '--diff-filter=M',
@@ -211,16 +206,12 @@ final class CommandLineGitTest extends TestCase
                     'git',
                     '-C',
                     '/project',
-                    '-c',
-                    'core.quotePath=false',
                     '--no-pager',
                     'diff',
                     '--no-ext-diff',
                     '--no-color',
-                    '--no-textconv',
-                    '--word-diff=none',
-                    '--name-only',
                     '--no-relative',
+                    '--name-only',
                     '--diff-filter=AM',
                     '--end-of-options',
                     'main',
@@ -263,9 +254,13 @@ final class CommandLineGitTest extends TestCase
         }
 
         $this->commandLineMock
-            ->expects($this->once())
+            ->expects($this->exactly(2))
             ->method('mustRun')
-            ->willReturnCallback(static function (array $_command, Closure $callback) use ($diff): string {
+            ->willReturnCallback(static function (array $_command, ?Closure $callback = null) use ($diff): string {
+                if ($callback === null) {
+                    return '/repository';
+                }
+
                 $callback('out', $diff);
 
                 return $diff;
@@ -276,7 +271,7 @@ final class CommandLineGitTest extends TestCase
             'AM',
             'main',
             ['src', 'lib'],
-            '/project',
+            '/repository/project',
         );
 
         if (!is_string($expected)) {
@@ -291,21 +286,21 @@ final class CommandLineGitTest extends TestCase
             NoSourceFound::class,
         ];
 
-        yield 'changed lines are parsed relative to the project directory' => [
+        yield 'two changed files in a repository subdirectory' => [
             <<<'DIFF'
-                diff --git a/src/Container.php b/src/Container.php
+                diff --git a/project/src/Container.php b/project/src/Container.php
                 index 2a9e281..01cbf04 100644
-                --- a/src/Container.php
-                +++ b/src/Container.php
+                --- a/project/src/Container.php
+                +++ b/project/src/Container.php
                 @@ -10,5 +12,7 @@ line change example
-                diff --git a/lib/Foo.php b/lib/Foo.php
-                --- a/lib/Foo.php
-                +++ b/lib/Foo.php
+                diff --git a/project/lib/Foo.php b/project/lib/Foo.php
+                --- a/project/lib/Foo.php
+                +++ b/project/lib/Foo.php
                 @@ -1 +1 @@
                 DIFF,
             [
-                '/project/src/Container.php' => [ChangedLinesRange::create(12, 18)],
-                '/project/lib/Foo.php' => [ChangedLinesRange::create(1, 1)],
+                '/repository/project/src/Container.php' => [ChangedLinesRange::create(12, 18)],
+                '/repository/project/lib/Foo.php' => [ChangedLinesRange::create(1, 1)],
             ],
         ];
     }

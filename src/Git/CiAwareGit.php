@@ -71,13 +71,13 @@ final readonly class CiAwareGit implements Git
         string $diffFilter,
         string $base,
         array $sourceDirectories,
-        string $configurationDirectory,
+        string $workingDirectory,
     ): string {
         return $this->decoratedGit->getDiff(
             $diffFilter,
             $base,
             $sourceDirectories,
-            $configurationDirectory,
+            $workingDirectory,
         );
     }
 

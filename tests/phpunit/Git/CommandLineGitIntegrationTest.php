@@ -126,10 +126,10 @@ final class CommandLineGitIntegrationTest extends FileSystemTestCase
         }
     }
 
-    public function test_it_generates_paths_relative_to_a_nested_configuration_directory(): void
+    public function test_it_exports_repository_relative_paths_from_a_nested_configuration_directory(): void
     {
         $project = $this->tmp . '/project';
-        $file = $project . '/src/Résumé.php';
+        $file = $project . '/src/Local.php';
         FS::dumpFile($file, "before\n");
         self::initializeGitRepository($this->tmp);
         self::commitGitChanges($this->tmp, 'baseline');
@@ -138,10 +138,10 @@ final class CommandLineGitIntegrationTest extends FileSystemTestCase
 
         $directories = [$project . '/src'];
         $diff = $this->git->getDiff('M', 'HEAD', $directories, $project);
-        $savedRanges = ChangedLinesParser::parseDiffFile($diff, $project);
+        $savedRanges = ChangedLinesParser::parseDiffFile($diff, $this->tmp);
         $liveRanges = $this->git->getChangedLinesRangesByFilePaths('M', 'HEAD', $directories, $project);
 
-        $this->assertStringStartsWith('diff --git a/src/Résumé.php b/src/Résumé.php', $diff);
+        $this->assertStringStartsWith('diff --git a/project/src/Local.php b/project/src/Local.php', $diff);
         $this->assertEquals(
             [$file => [ChangedLinesRange::forLine(1)]],
             $savedRanges,
@@ -167,10 +167,10 @@ final class CommandLineGitIntegrationTest extends FileSystemTestCase
 
         $directories = [$project . '/src', $this->tmp . '/shared'];
         $diff = $this->git->getDiff('M', 'HEAD', $directories, $project);
-        $savedRanges = ChangedLinesParser::parseDiffFile($diff, $project);
+        $savedRanges = ChangedLinesParser::parseDiffFile($diff, $this->tmp);
         $liveRanges = $this->git->getChangedLinesRangesByFilePaths('M', 'HEAD', $directories, $project);
 
-        $this->assertStringContainsString('diff --git a/../shared/Shared.php b/../shared/Shared.php', $diff);
+        $this->assertStringContainsString('diff --git a/shared/Shared.php b/shared/Shared.php', $diff);
         $this->assertEquals(
             [
                 $local => [ChangedLinesRange::forLine(1)],

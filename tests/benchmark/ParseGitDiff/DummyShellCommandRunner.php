@@ -47,6 +47,7 @@ final readonly class DummyShellCommandRunner implements ShellCommandRunner
 {
     public function __construct(
         public string $executeResult,
+        public string $workingDirectory,
     ) {
     }
 
@@ -60,6 +61,10 @@ final readonly class DummyShellCommandRunner implements ShellCommandRunner
         ?float $timeout = self::DEFAULT_TIMEOUT,
         ?float $idleTimeout = null,
     ): string {
+        if ($command === ['git', '-C', $this->workingDirectory, 'rev-parse', '--show-toplevel']) {
+            return $this->workingDirectory;
+        }
+
         if ($callback !== null) {
             $callback('out', $this->executeResult);
         }

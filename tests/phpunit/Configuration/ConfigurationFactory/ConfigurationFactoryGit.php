@@ -61,7 +61,7 @@ final readonly class ConfigurationFactoryGit implements Git
         string $diffFilter,
         string $base,
         array $sourceDirectories,
-        string $configurationDirectory,
+        string $workingDirectory,
     ): never {
         throw new DomainException('Not implemented.');
     }
