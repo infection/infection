@@ -48,6 +48,9 @@ use Symfony\Component\Process\Process;
  *
  * Provides test framework adapters with a testable boundary for running blocking shell commands.
  *
+ * Both methods trim returned output by default. Pass trimOutput: false to preserve
+ * stdout and stderr byte for byte. Callbacks always receive the original chunks.
+ *
  * @phpstan-type ProcessCallback = Closure('out'|'err', string): void
  */
 interface ShellCommandRunner
@@ -84,6 +87,7 @@ interface ShellCommandRunner
         mixed $input = null,
         ?float $timeout = self::DEFAULT_TIMEOUT,
         ?float $idleTimeout = null,
+        bool $trimOutput = true,
     ): string;
 
     /**
@@ -103,5 +107,6 @@ interface ShellCommandRunner
         mixed $input = null,
         ?float $timeout = self::DEFAULT_TIMEOUT,
         ?float $idleTimeout = null,
+        bool $trimOutput = true,
     ): CompletedProcess;
 }
