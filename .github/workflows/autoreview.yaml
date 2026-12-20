@@ -4,30 +4,12 @@
 name: Autoreview
 
 on:
-  pull_request:
-  merge_group:
-  push:
-    branches:
-      - main
-      - master
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
-  cancel-in-progress: true
+  workflow_call:
 
 permissions: {}
 
 jobs:
-  merge-queue-ci-skipper:
-    name: Merge queue CI skipper
-    if: ${{ github.event_name == 'merge_group' }}
-    permissions:
-      contents: read
-    uses: $/.github/workflows/merge-queue-ci-skipper.yaml
-
   tests:
-    needs: merge-queue-ci-skipper
-    if: ${{ !cancelled() && needs.merge-queue-ci-skipper.outputs.skip-checks != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -117,22 +99,3 @@ jobs:
             echo "::error::Remove the AI agent attributions above from the PR description and the commit messages. Attribution is forbidden because only humans are responsible for the code they commit."
             exit 1
           fi
-
-  # This is a meta job to avoid to have to constantly change the protection rules
-  # whenever we touch the matrix.
-  tests-status:
-    name: Autoreview Status
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    needs:
-      - merge-queue-ci-skipper
-      - tests
-    if: ${{ always() && needs.merge-queue-ci-skipper.outputs.skip-checks != 'true' }}
-    steps:
-      - name: Successful run
-        if: ${{ needs.tests.result == 'success' }}
-        run: exit 0
-
-      - name: Failing run
-        if: ${{ always() && needs.tests.result != 'success' }}
-        run: exit 1

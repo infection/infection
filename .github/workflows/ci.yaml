@@ -1,0 +1,106 @@
+name: CI
+
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches:
+      - main
+      - master
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  merge-queue-ci-skipper:
+    name: Merge queue CI skipper
+    if: ${{ github.event_name == 'merge_group' }}
+    permissions:
+      contents: read
+    uses: $/.github/workflows/merge-queue-ci-skipper.yaml
+
+  cs:
+    needs: merge-queue-ci-skipper
+    if: ${{ !cancelled() && needs.merge-queue-ci-skipper.outputs.skip-checks != 'true' }}
+    permissions:
+      contents: read
+    uses: $/.github/workflows/cs.yaml
+
+  autoreview:
+    needs: merge-queue-ci-skipper
+    if: ${{ !cancelled() && needs.merge-queue-ci-skipper.outputs.skip-checks != 'true' }}
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: $/.github/workflows/autoreview.yaml
+
+  tests:
+    needs: merge-queue-ci-skipper
+    if: ${{ !cancelled() && needs.merge-queue-ci-skipper.outputs.skip-checks != 'true' }}
+    permissions:
+      contents: read
+    uses: $/.github/workflows/tests.yaml
+
+  e2e-tests:
+    needs: merge-queue-ci-skipper
+    if: ${{ !cancelled() && needs.merge-queue-ci-skipper.outputs.skip-checks != 'true' }}
+    permissions:
+      contents: read
+    uses: $/.github/workflows/e2e-tests.yaml
+
+  # The jobs below are the required checks of the branch protection rules. They must stay in this
+  # file: the name of a job in a called workflow is prefixed with the name of the calling job.
+  cs-status:
+    name: Coding Standards
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs:
+      - merge-queue-ci-skipper
+      - cs
+    if: ${{ always() && needs.merge-queue-ci-skipper.outputs.skip-checks != 'true' }}
+    steps:
+      - name: Fail if the checks did not succeed
+        if: ${{ needs.cs.result != 'success' }}
+        run: exit 1
+
+  autoreview-status:
+    name: Autoreview Status
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs:
+      - merge-queue-ci-skipper
+      - autoreview
+    if: ${{ always() && needs.merge-queue-ci-skipper.outputs.skip-checks != 'true' }}
+    steps:
+      - name: Fail if the checks did not succeed
+        if: ${{ needs.autoreview.result != 'success' }}
+        run: exit 1
+
+  tests-status:
+    name: Unit & Integration Tests Status
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs:
+      - merge-queue-ci-skipper
+      - tests
+    if: ${{ always() && needs.merge-queue-ci-skipper.outputs.skip-checks != 'true' }}
+    steps:
+      - name: Fail if the checks did not succeed
+        if: ${{ needs.tests.result != 'success' }}
+        run: exit 1
+
+  e2e-tests-status:
+    name: E2E Tests Status
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs:
+      - merge-queue-ci-skipper
+      - e2e-tests
+    if: ${{ always() && needs.merge-queue-ci-skipper.outputs.skip-checks != 'true' }}
+    steps:
+      - name: Fail if the checks did not succeed
+        if: ${{ needs.e2e-tests.result != 'success' }}
+        run: exit 1

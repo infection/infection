@@ -1,6 +1,6 @@
 [![Minimum PHP version: 8.3.0](https://img.shields.io/badge/php-8.3.0%2B-blue.svg)](https://packagist.org/packages/infection/infection)
 [![Latest Stable Version](https://poser.pugx.org/infection/infection/v/stable)](https://packagist.org/packages/infection/infection)
-[![Unit & Integration Tests](https://github.com/infection/infection/actions/workflows/tests.yaml/badge.svg)](https://github.com/infection/infection/actions/workflows/tests.yaml)
+[![CI](https://github.com/infection/infection/actions/workflows/ci.yaml/badge.svg)](https://github.com/infection/infection/actions/workflows/ci.yaml)
 [![Infection MSI](https://img.shields.io/endpoint?url=https%3A%2F%2Fbadge-api.stryker-mutator.io%2Fgithub.com%2Finfection%2Finfection%2Fmaster)](https://infection.github.io)
 [![StandWithUkraine](https://raw.githubusercontent.com/vshymanskyy/StandWithUkraine/main/badges/StandWithUkraine.svg)](https://github.com/vshymanskyy/StandWithUkraine/)
 

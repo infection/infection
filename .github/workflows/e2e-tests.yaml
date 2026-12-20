@@ -4,30 +4,12 @@
 name: E2E Tests
 
 on:
-  pull_request:
-  merge_group:
-  push:
-    branches:
-      - main
-      - master
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
-  cancel-in-progress: true
+  workflow_call:
 
 permissions: {}
 
 jobs:
-  merge-queue-ci-skipper:
-    name: Merge queue CI skipper
-    if: ${{ github.event_name == 'merge_group' }}
-    permissions:
-      contents: read
-    uses: $/.github/workflows/merge-queue-ci-skipper.yaml
-
   tests:
-    needs: merge-queue-ci-skipper
-    if: ${{ !cancelled() && needs.merge-queue-ci-skipper.outputs.skip-checks != 'true' }}
     runs-on: ${{ matrix.operating-system }}
     timeout-minutes: 30
     permissions:
@@ -188,8 +170,6 @@ jobs:
         run: make test-e2e E2E_PHPUNIT_GROUP=e2e INFECTION=dist/infection.phar BENCHMARK_SOURCES=
 
   phpstan-build-infection:
-    needs: merge-queue-ci-skipper
-    if: ${{ !cancelled() && needs.merge-queue-ci-skipper.outputs.skip-checks != 'true' }}
     name: PHPStan's infection build
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -256,23 +236,3 @@ jobs:
       - name: Run PHPStan
         working-directory: build-infection
         run: make phpstan
-
-  # This is a meta job to avoid to have to constantly change the protection rules
-  # whenever we touch the matrix.
-  tests-status:
-      name: E2E Tests Status
-      runs-on: ubuntu-latest
-      timeout-minutes: 30
-      needs:
-          - merge-queue-ci-skipper
-          - tests
-          - phpstan-build-infection
-      if: ${{ always() && needs.merge-queue-ci-skipper.outputs.skip-checks != 'true' }}
-      steps:
-          - name: Successful run
-            if: ${{ needs.tests.result == 'success' && needs.phpstan-build-infection.result == 'success' }}
-            run: exit 0
-
-          - name: Failing run
-            if: ${{ always() && (needs.tests.result != 'success' || needs.phpstan-build-infection.result != 'success') }}
-            run: exit 1
