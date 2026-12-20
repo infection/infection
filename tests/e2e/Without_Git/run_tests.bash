@@ -18,6 +18,8 @@ if PATH="$WITHOUT_GIT_PATH" command -v git; then
     exit 1
 fi
 
+test "$(PATH="$WITHOUT_GIT_PATH" "$PHP" "../../../${1:-bin/infection}" git:diff-root)" = "$PWD"
+
 PATH="$WITHOUT_GIT_PATH" "$PHP" "../../../${1:-bin/infection}"
 
 if [ -n "$GOLDEN" ]; then
