@@ -90,12 +90,14 @@ final class FactoryTest extends TestCase
             ->withStdout('legacy output')
             ->build()
         ;
+
         $shellCommandRunner = $this->createMock(ShellCommandRunner::class);
         $shellCommandRunner
             ->expects($this->once())
             ->method('run')
             ->willReturn($result)
         ;
+
         $testFrameworkLogger = $this->createMock(TestFrameworkLogger::class);
         $testFrameworkLogger
             ->expects($this->once())
@@ -107,6 +109,7 @@ final class FactoryTest extends TestCase
             ->method('initialRunFinished')
             ->with('dummy', $result->command, 'legacy output')
         ;
+
         $factory = $this->createFactory(
             [
                 'infection/dummy-adapter' => [

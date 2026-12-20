@@ -77,6 +77,7 @@ final class PhpUnitAdapterFactoryTest extends TestCase
             ->withStdout('phpunit output')
             ->build()
         ;
+
         $shellCommandRunner = $this->createMock(ShellCommandRunner::class);
         $shellCommandRunner
             ->expects($this->once())
@@ -88,6 +89,7 @@ final class PhpUnitAdapterFactoryTest extends TestCase
             ->method('run')
             ->willReturn($result)
         ;
+
         $testFrameworkLogger = $this->createMock(TestFrameworkLogger::class);
         $testFrameworkLogger
             ->expects($this->once())
@@ -99,11 +101,28 @@ final class PhpUnitAdapterFactoryTest extends TestCase
             ->method('initialRunFinished')
             ->with('PHPUnit', $result->command, 'phpunit output')
         ;
+
         $fileSystem = $this->createStub(FileSystem::class);
-        $fileSystem->method('readFile')->willReturn('<phpunit/>');
-        $fileSystem->method('isReadableFile')->willReturn(true);
-        $configuration = ConfigurationBuilder::withMinimalTestData()->withSkipCoverage(true)->build();
-        $adapter = $this->createAdapter($shellCommandRunner, $testFrameworkLogger, $fileSystem, $configuration);
+        $fileSystem
+            ->method('readFile')
+            ->willReturn('<phpunit/>')
+        ;
+        $fileSystem
+            ->method('isReadableFile')
+            ->willReturn(true)
+        ;
+
+        $configuration = ConfigurationBuilder::withMinimalTestData()
+            ->withSkipCoverage(true)
+            ->build()
+        ;
+
+        $adapter = $this->createAdapter(
+            $shellCommandRunner,
+            $testFrameworkLogger,
+            $fileSystem,
+            $configuration,
+        );
 
         $initialRun = $adapter->executeInitialRun();
 
