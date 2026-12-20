@@ -37,6 +37,7 @@ namespace Infection\Tests\FileSystem;
 
 use Infection\FileSystem\FileStore;
 use Infection\FileSystem\FileSystem;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -49,6 +50,7 @@ final class FileStoreTest extends TestCase
 
     private FileStore $fileStore;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->fileSystemMock = $this->createMock(FileSystem::class);

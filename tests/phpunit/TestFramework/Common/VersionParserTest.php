@@ -37,6 +37,7 @@ namespace Infection\Tests\TestFramework\Common;
 
 use Infection\TestFramework\Common\VersionParser;
 use InvalidArgumentException;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -47,6 +48,7 @@ final class VersionParserTest extends TestCase
 {
     private VersionParser $versionParser;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->versionParser = new VersionParser();

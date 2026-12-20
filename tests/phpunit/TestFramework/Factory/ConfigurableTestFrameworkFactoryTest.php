@@ -46,6 +46,7 @@ use Infection\TestFramework\Coverage\XmlReport\IndexXmlCoverageLocator;
 use Infection\TestFramework\TestFrameworkExtraOptionsFilter;
 use Infection\Tests\Configuration\ConfigurationBuilder;
 use InvalidArgumentException;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -54,6 +55,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(ConfigurableTestFrameworkFactory::class)]
 final class ConfigurableTestFrameworkFactoryTest extends TestCase
 {
+    #[Override]
     protected function tearDown(): void
     {
         ConfigurableTestFrameworkFactory::reset();

@@ -56,6 +56,7 @@ use Infection\TestFramework\TestFrameworkTypes;
 use const JSON_PRETTY_PRINT;
 use const JSON_UNESCAPED_SLASHES;
 use OutOfBoundsException;
+use Override;
 use RuntimeException;
 use function Safe\glob;
 use function Safe\json_decode;
@@ -84,6 +85,7 @@ final class ConfigureCommand extends BaseCommand
         parent::__construct();
     }
 
+    #[Override]
     protected function configure(): void
     {
         $this
@@ -100,6 +102,7 @@ final class ConfigureCommand extends BaseCommand
         ;
     }
 
+    #[Override]
     protected function executeCommand(IO $io): bool
     {
         if (!$io->isInteractive()) {

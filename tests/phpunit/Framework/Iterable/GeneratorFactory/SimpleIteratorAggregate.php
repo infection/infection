@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Tests\Framework\Iterable\GeneratorFactory;
 
 use IteratorAggregate;
+use Override;
 use Traversable;
 
 /**
@@ -54,6 +55,7 @@ final readonly class SimpleIteratorAggregate implements IteratorAggregate
     ) {
     }
 
+    #[Override]
     public function getIterator(): Traversable
     {
         return $this->traversable;

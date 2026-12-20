@@ -43,6 +43,7 @@ use Infection\Tests\TestingUtility\FS;
 use Infection\Tests\TestingUtility\PHPUnit\DataProviderFactory;
 use Infection\Tests\TestingUtility\PHPUnit\ExpectsThrowables;
 use function is_string;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -60,11 +61,13 @@ final class JUnitTestFileDataProviderTest extends TestCase
 
     private string $generatedJunitPath;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->generatedJunitPath = FS::tmpFile('JUnitTestFileDataProviderTest');
     }
 
+    #[Override]
     protected function tearDown(): void
     {
         unlink($this->generatedJunitPath);

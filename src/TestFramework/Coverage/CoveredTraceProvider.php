@@ -37,6 +37,7 @@ namespace Infection\TestFramework\Coverage;
 
 use Infection\TestFramework\Coverage\JUnit\JUnitTestExecutionInfoAdder;
 use Infection\TestFramework\Tracing\TraceProvider;
+use Override;
 
 /**
  * Filters traces and augments them with timing data from JUnit report.
@@ -51,6 +52,7 @@ final readonly class CoveredTraceProvider implements TraceProvider
     ) {
     }
 
+    #[Override]
     public function provideTraces(): iterable
     {
         /*

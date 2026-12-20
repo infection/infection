@@ -41,6 +41,7 @@ use function count;
 use function implode;
 use Infection\FileSystem\FileSystem;
 use Infection\Tests\TestingUtility\FS;
+use Override;
 use PhpParser\Node;
 use PhpParser\NodeVisitorAbstract;
 use function strtolower;
@@ -359,6 +360,7 @@ final class IoCodeDetectorVisitor extends NodeVisitorAbstract
         );
     }
 
+    #[Override]
     public function enterNode(Node $node): ?int
     {
         if ($node instanceof Node\Stmt\Use_) {
@@ -392,6 +394,7 @@ final class IoCodeDetectorVisitor extends NodeVisitorAbstract
         return null;
     }
 
+    #[Override]
     public function leaveNode(Node $node): null
     {
         if ($node instanceof Node\Stmt\Use_ || $node instanceof Node\Stmt\GroupUse) {

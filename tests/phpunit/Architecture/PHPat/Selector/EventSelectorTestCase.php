@@ -36,12 +36,14 @@ declare(strict_types=1);
 namespace Infection\Tests\Architecture\PHPat\Selector;
 
 use Infection\Tests\Architecture\PHPat\Selector\Support\EventArchitecture;
+use Override;
 use PHPat\Selector\SelectorInterface;
 
 abstract class EventSelectorTestCase extends SelectorTestCase
 {
     protected EventArchitecture $eventArchitecture;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->eventArchitecture = new EventArchitecture(

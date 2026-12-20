@@ -36,12 +36,14 @@ declare(strict_types=1);
 namespace Infection\Source\MatcherLine;
 
 use DomainException;
+use Override;
 
 /**
  * @internal
  */
 final readonly class FakeSourceLineMatcher implements SourceLineMatcher
 {
+    #[Override]
     public function touches(string $fileRealPath, int $startLine, int $endLine): bool
     {
         throw new DomainException('Not implemented');

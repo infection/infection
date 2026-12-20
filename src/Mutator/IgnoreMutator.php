@@ -38,6 +38,7 @@ namespace Infection\Mutator;
 use DomainException;
 use Infection\PhpParser\Visitor\ReflectionVisitor;
 use Infection\Reflection\ClassReflection;
+use Override;
 use PhpParser\Node;
 use function sprintf;
 
@@ -67,6 +68,7 @@ final readonly class IgnoreMutator implements Mutator
     ) {
     }
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         // Since we do not use `getDefinition()` in our source code yet (only in tests for
@@ -78,6 +80,7 @@ final readonly class IgnoreMutator implements Mutator
         ));
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         if (!$this->mutator->canMutate($node)) {
@@ -104,11 +107,13 @@ final readonly class IgnoreMutator implements Mutator
      *
      * @return iterable<int|Node|Node[]>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         return $this->mutator->mutate($node);
     }
 
+    #[Override]
     public function getName(): string
     {
         return $this->mutator->getName();

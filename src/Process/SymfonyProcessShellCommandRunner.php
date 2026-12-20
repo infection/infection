@@ -39,6 +39,7 @@ use function array_merge;
 use Closure;
 use Infection\TestFramework\Contracts\CompletedProcess;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
+use Override;
 use Stringable;
 use Symfony\Component\Process\Process;
 use function trim;
@@ -49,6 +50,7 @@ use Webmozart\Assert\Assert;
  */
 final readonly class SymfonyProcessShellCommandRunner implements ShellCommandRunner
 {
+    #[Override]
     public function mustRun(
         array $command,
         ?Closure $callback = null,
@@ -70,6 +72,7 @@ final readonly class SymfonyProcessShellCommandRunner implements ShellCommandRun
         return trim($process->mustRun($callback)->getOutput());
     }
 
+    #[Override]
     public function run(
         array $command,
         ?Closure $callback = null,

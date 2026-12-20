@@ -37,6 +37,7 @@ namespace Infection\Tests\Reflection;
 
 use Infection\Reflection\ClassReflection;
 use Infection\Reflection\CoreClassReflection;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(CoreClassReflection::class)]
@@ -48,6 +49,7 @@ final class CoreClassReflectionTest extends ClassReflectionTestCase
         $this->assertSame(self::class, $reflection->getName());
     }
 
+    #[Override]
     protected static function createFromName(string $name): ClassReflection
     {
         return CoreClassReflection::fromClassName($name);

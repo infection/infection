@@ -41,6 +41,7 @@ use Infection\Process\SymfonyProcessShellCommandRunner;
 use Infection\Tests\FileSystem\FileSystemTestCase;
 use Infection\Tests\TestingUtility\FS;
 use Infection\Tests\TestingUtility\GitRepositorySetup;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
@@ -76,6 +77,7 @@ final class CommandLineGitShallowCloneIntegrationTest extends FileSystemTestCase
      */
     private string $mergeBase;
 
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

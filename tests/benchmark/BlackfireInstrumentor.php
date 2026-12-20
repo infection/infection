@@ -40,6 +40,7 @@ use Closure;
 use Composer\Autoload\ClassLoader;
 use function extension_loaded;
 use LogicException;
+use Override;
 use function sprintf;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Throwable;
@@ -50,6 +51,7 @@ use Webmozart\Assert\Assert;
  */
 final class BlackfireInstrumentor implements Instrumentor
 {
+    #[Override]
     public function profile(Closure $createMain, int $sampleSize, SymfonyStyle $io): int
     {
         self::check($io);

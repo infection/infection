@@ -40,6 +40,7 @@ use Infection\Mutant\DetectionStatus;
 use Infection\Mutant\MutantExecutionResult;
 use Infection\Mutator\Loop\For_;
 use Infection\Reporter\GitHubAnnotationsReporter;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -49,6 +50,7 @@ final class GitHubAnnotationsReporterTest extends TestCase
 {
     use CreateMetricsCalculator;
 
+    #[Override]
     protected function tearDown(): void
     {
         parent::tearDown();

@@ -54,6 +54,7 @@ use Infection\TestFramework\TestFrameworkExtraOptionsFilter;
 use Infection\Tests\Configuration\ConfigurationBuilder;
 use Infection\Tests\Fixtures\TestFramework\DummyTestFrameworkFactory;
 use InvalidArgumentException;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -63,6 +64,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(Factory::class)]
 final class FactoryTest extends TestCase
 {
+    #[Override]
     protected function tearDown(): void
     {
         ConfigurableTestFrameworkFactory::reset();

@@ -43,6 +43,7 @@ use Infection\Resource\Time\Stopwatch;
 use Infection\Tests\Fixtures\Resource\Memory\FakeMemoryFormatter;
 use Infection\Tests\Fixtures\Resource\Time\FakeTimeFormatter;
 use function is_array;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -53,6 +54,7 @@ final class PerformanceLoggerSubscriberTest extends TestCase
 {
     private MockObject&OutputInterface $output;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->output = $this->createMock(OutputInterface::class);

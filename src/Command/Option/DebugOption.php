@@ -38,6 +38,7 @@ namespace Infection\Command\Option;
 use Infection\CannotBeInstantiated;
 use Infection\Console\IO;
 use Infection\Container\Container;
+use Override;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputOption;
 
@@ -53,6 +54,7 @@ final class DebugOption implements CommandOption
     /**
      * @template T of Command
      */
+    #[Override]
     public static function addOption(
         Command $command,
         bool $default = Container::DEFAULT_DEBUG,
@@ -66,6 +68,7 @@ final class DebugOption implements CommandOption
         );
     }
 
+    #[Override]
     public static function get(IO $io): bool
     {
         return $io->getInput()->getOption(self::NAME);

@@ -48,6 +48,7 @@ use Infection\Tests\Fixtures\Mutator\FakeMutator;
 use Infection\Tests\Fixtures\PhpParser\FakeNode;
 use Infection\Tests\PhpParser\FakeToken;
 use function iterator_to_array;
+use Override;
 use PhpParser\NodeTraverserInterface;
 use PhpParser\Parser;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
@@ -69,6 +70,7 @@ final class FileMutationGeneratorTest extends TestCase
 
     private FileMutationGenerator $mutationGenerator;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->phpParserMock = $this->createMock(Parser::class);

@@ -36,17 +36,20 @@ declare(strict_types=1);
 namespace Infection\TestFramework\Coverage\Locator;
 
 use DomainException;
+use Override;
 
 /**
  * @internal
  */
 final class FakeLocator implements ReportLocator
 {
+    #[Override]
     public function locate(): string
     {
         throw new DomainException('Unexpected call.');
     }
 
+    #[Override]
     public function getDefaultLocation(): string
     {
         throw new DomainException('Unexpected call.');

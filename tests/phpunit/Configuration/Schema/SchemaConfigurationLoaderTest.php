@@ -39,6 +39,7 @@ use Infection\Configuration\Schema\SchemaConfiguration;
 use Infection\Configuration\Schema\SchemaConfigurationFileLoader;
 use Infection\Configuration\Schema\SchemaConfigurationLoader;
 use Infection\FileSystem\Locator\Locator;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -54,6 +55,7 @@ final class SchemaConfigurationLoaderTest extends TestCase
 
     private SchemaConfigurationLoader $loader;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->locatorStub = $this->createMock(Locator::class);

@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Tests\Architecture\PHPat\Selector\Support\Analyser;
 
 use Infection\Tests\UnsupportedMethod;
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\Throw_ as ThrowExpression;
 use PhpParser\NodeVisitor;
@@ -71,6 +72,7 @@ final class DetectConcreteClassMeaningfulImplementationVisitor extends NodeVisit
     ) {
     }
 
+    #[Override]
     public function enterNode(Node $node): ?int
     {
         if (!$this->foundTargetClass) {
@@ -110,6 +112,7 @@ final class DetectConcreteClassMeaningfulImplementationVisitor extends NodeVisit
         return null;
     }
 
+    #[Override]
     public function leaveNode(Node $node): ?int
     {
         if (!$this->isInsideTargetClass) {

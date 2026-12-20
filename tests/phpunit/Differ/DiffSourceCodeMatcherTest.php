@@ -37,6 +37,7 @@ namespace Infection\Tests\Differ;
 
 use Generator;
 use Infection\Differ\DiffSourceCodeMatcher;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -46,6 +47,7 @@ final class DiffSourceCodeMatcherTest extends TestCase
 {
     private DiffSourceCodeMatcher $diffSourceCodeMatcher;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->diffSourceCodeMatcher = new DiffSourceCodeMatcher();

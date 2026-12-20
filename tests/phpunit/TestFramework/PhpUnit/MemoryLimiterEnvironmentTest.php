@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Tests\TestFramework\PhpUnit;
 
 use Infection\TestFramework\PhpUnit\MemoryLimiterEnvironment;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -49,6 +50,7 @@ final class MemoryLimiterEnvironmentTest extends TestCase
 
     private MemoryLimiterEnvironment $environment;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->originalMemoryLimit = ini_get('memory_limit');
@@ -56,6 +58,7 @@ final class MemoryLimiterEnvironmentTest extends TestCase
         $this->environment = new MemoryLimiterEnvironment();
     }
 
+    #[Override]
     protected function tearDown(): void
     {
         ini_set('memory_limit', $this->originalMemoryLimit);

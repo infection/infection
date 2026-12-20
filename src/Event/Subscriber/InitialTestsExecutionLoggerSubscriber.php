@@ -42,6 +42,7 @@ use Infection\Event\Events\ArtefactCollection\InitialTestExecution\InitialTestSu
 use Infection\Event\Events\ArtefactCollection\InitialTestExecution\InitialTestSuiteWasStarted;
 use Infection\Event\Events\ArtefactCollection\InitialTestExecution\InitialTestSuiteWasStartedSubscriber;
 use Infection\Logger\ArtefactCollection\InitialTestsExecution\InitialTestsExecutionLogger;
+use Override;
 
 /**
  * @internal
@@ -53,16 +54,19 @@ final readonly class InitialTestsExecutionLoggerSubscriber implements InitialTes
     ) {
     }
 
+    #[Override]
     public function onInitialTestSuiteWasStarted(InitialTestSuiteWasStarted $event): void
     {
         $this->logger->start();
     }
 
+    #[Override]
     public function onInitialTestCaseWasCompleted(InitialTestCaseWasCompleted $event): void
     {
         $this->logger->advance();
     }
 
+    #[Override]
     public function onInitialTestSuiteWasFinished(InitialTestSuiteWasFinished $event): void
     {
         $this->logger->finish($event->outputText);

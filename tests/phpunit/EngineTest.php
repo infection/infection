@@ -53,6 +53,7 @@ use Infection\TestFramework\Contracts\StaticAnalysisTestFramework;
 use Infection\TestFramework\Contracts\TestFramework;
 use Infection\TestFramework\NullStaticAnalysisTestFramework;
 use Infection\Tests\Configuration\ConfigurationBuilder;
+use Override;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -80,6 +81,7 @@ final class EngineTest extends TestCase
 
     private PreloadedSourceChecker $preloadedSourceChecker;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->testFramework = $this->createMock(TestFramework::class);

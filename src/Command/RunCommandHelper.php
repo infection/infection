@@ -121,8 +121,7 @@ final readonly class RunCommandHelper
             $useGitHubLogger,
             'false',
             sprintf(
-                'Cannot pass "%s" to "--%s": only "true", "false" or no argument is supported',
-                str_replace('%', '%%', (string) $useGitHubLogger),
+                'Cannot pass %%s to "--%s": only "true", "false" or no argument is supported',
                 RunCommand::OPTION_LOGGER_GITHUB,
             ),
         );
@@ -171,7 +170,7 @@ final readonly class RunCommandHelper
         }
 
         // user passed `--show-mutations=max` option
-        Assert::same($shownMutations, 'max', sprintf('The value of option `--show-mutations` must be of type integer or string "max". String "%s" provided.', str_replace('%', '%%', (string) $shownMutations)));
+        Assert::same($shownMutations, 'max', 'The value of option `--show-mutations` must be of type integer or string "max". String %s provided.');
 
         return null; // unlimited mutations
     }

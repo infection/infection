@@ -39,6 +39,7 @@ use Infection\Logger\ArtefactCollection\ConsoleNoProgressLogger;
 use Infection\Logger\ArtefactCollection\ConsoleProgressBarLogger;
 use Infection\Logger\ArtefactCollection\InitialTestsExecution\InitialTestsExecutionLoggerFactory;
 use Infection\TestFramework\Contracts\TestFramework;
+use Override;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -54,6 +55,7 @@ final class InitialTestsExecutionLoggerFactoryTest extends TestCase
 
     private OutputInterface&MockObject $outputMock;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->testFrameworkMock = $this->createMock(TestFramework::class);

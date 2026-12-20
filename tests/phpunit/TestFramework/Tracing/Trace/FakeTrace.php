@@ -39,6 +39,7 @@ use Infection\TestFramework\Tracing\Trace\NodeLineRangeData;
 use Infection\TestFramework\Tracing\Trace\TestLocations;
 use Infection\TestFramework\Tracing\Trace\Trace;
 use Infection\Tests\UnsupportedMethod;
+use Override;
 use SplFileInfo;
 
 /**
@@ -46,26 +47,31 @@ use SplFileInfo;
  */
 final readonly class FakeTrace implements Trace
 {
+    #[Override]
     public function getSourceFileInfo(): SplFileInfo
     {
         throw UnsupportedMethod::method(self::class, __FUNCTION__);
     }
 
+    #[Override]
     public function getRealPath(): string
     {
         throw UnsupportedMethod::method(self::class, __FUNCTION__);
     }
 
+    #[Override]
     public function hasTests(): bool
     {
         throw UnsupportedMethod::method(self::class, __FUNCTION__);
     }
 
+    #[Override]
     public function getTests(): TestLocations
     {
         throw UnsupportedMethod::method(self::class, __FUNCTION__);
     }
 
+    #[Override]
     public function getAllTestsForMutation(NodeLineRangeData $lineRange, bool $isOnFunctionSignature): iterable
     {
         throw UnsupportedMethod::method(self::class, __FUNCTION__);

@@ -46,6 +46,7 @@ use Infection\Metrics\ResultsCollector;
 use Infection\Mutant\MutantExecutionResult;
 use Infection\Process\MutantProcess;
 use Infection\Resource\Time\TimeFormatter;
+use Override;
 use const PHP_EOL;
 use function sprintf;
 
@@ -62,6 +63,7 @@ abstract readonly class BaseTextFileReporter implements LineMutationTestingResul
     ) {
     }
 
+    #[Override]
     public function getLines(): array
     {
         $separateSections = false;

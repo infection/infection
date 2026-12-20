@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Report;
 
 use Infection\Reporter\Reporter;
+use Override;
 
 /**
  * @internal
@@ -50,6 +51,7 @@ final readonly class AggregateReporter implements Reporter
     ) {
     }
 
+    #[Override]
     public function report(): void
     {
         foreach ($this->reporters as $reporter) {

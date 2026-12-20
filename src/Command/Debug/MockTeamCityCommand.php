@@ -41,10 +41,12 @@ use Infection\Command\BaseCommand;
 use Infection\Command\Option\ConfigurationOption;
 use Infection\Console\IO;
 use Infection\FileSystem\FileSystem;
+use Override;
 use const PHP_EOL;
 use function Safe\stream_get_contents;
 use function sprintf;
 use const STDIN;
+use function str_replace;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -80,6 +82,7 @@ final class MockTeamCityCommand extends BaseCommand
         $this->sleep = $sleep ?? usleep(...);
     }
 
+    #[Override]
     protected function configure(): void
     {
         $name = $this->getName();
@@ -123,6 +126,7 @@ final class MockTeamCityCommand extends BaseCommand
         ConfigurationOption::addOption($this);
     }
 
+    #[Override]
     protected function executeCommand(IO $io): bool
     {
         $logLines = $this->getLogLines($io);
@@ -196,7 +200,7 @@ final class MockTeamCityCommand extends BaseCommand
             sprintf(
                 'Expected a natural value for the option "--%s". Got "%s".',
                 self::TIME_IN_MICRO_SECONDS_OPTION,
-                $value,
+                str_replace('%', '%%', (string) $value),
             ),
         );
 

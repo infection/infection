@@ -38,6 +38,7 @@ namespace Infection\Report;
 use Infection\Report\Framework\DataProducer;
 use Infection\Report\Framework\Writer\ReportWriter;
 use Infection\Reporter\Reporter;
+use Override;
 
 /**
  * Standard implementation of a reporter which makes use of a re-usable data
@@ -59,6 +60,7 @@ final readonly class ComposableReporter implements Reporter
     ) {
     }
 
+    #[Override]
     public function report(): void
     {
         $this->writer->write(

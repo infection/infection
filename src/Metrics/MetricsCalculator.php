@@ -37,6 +37,7 @@ namespace Infection\Metrics;
 
 use Infection\Mutant\DetectionStatus;
 use Infection\Mutant\MutantExecutionResult;
+use Override;
 use function sprintf;
 use Webmozart\Assert\Assert;
 
@@ -63,6 +64,7 @@ class MetricsCalculator implements Collector
         }
     }
 
+    #[Override]
     public function collect(MutantExecutionResult ...$executionResults): void
     {
         if ($this->calculator !== null && $executionResults !== []) {

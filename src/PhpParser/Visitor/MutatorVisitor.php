@@ -37,6 +37,7 @@ namespace Infection\PhpParser\Visitor;
 
 use function array_key_exists;
 use Infection\Mutation\Mutation;
+use Override;
 use PhpParser\Node;
 use PhpParser\NodeVisitorAbstract;
 
@@ -50,6 +51,7 @@ final class MutatorVisitor extends NodeVisitorAbstract
     ) {
     }
 
+    #[Override]
     public function leaveNode(Node $node)
     {
         $attributes = $node->getAttributes();

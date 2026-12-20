@@ -37,7 +37,6 @@ namespace Infection\TestFramework\PhpUnit\Adapter;
 
 use function array_key_exists;
 use function explode;
-use function implode;
 use Infection\AbstractTestFramework\InvalidVersion;
 use Infection\AbstractTestFramework\SyntaxErrorAware;
 use Infection\AbstractTestFramework\TestFrameworkAdapter;
@@ -67,7 +66,6 @@ use Override;
 use function Safe\preg_match;
 use function sprintf;
 use Symfony\Component\Process\Exception\RuntimeException as SymfonyProcessRuntimeException;
-use function trim;
 use function version_compare;
 use Webmozart\Assert\Assert;
 
@@ -178,6 +176,7 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
         );
     }
 
+    #[Override]
     public function hasJUnitReport(): bool
     {
         return true;
@@ -201,23 +200,15 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
     ): array {
         $this->validateConfigurationIfSupported($phpExtraArgs);
 
-        if ($skipCoverage === false) {
-            $generatedOptions = [];
+        $generatedOptions = [];
 
+        if ($skipCoverage === false) {
             if (self::supportsExcludingSourceFromCoverage($this->getVersion())) {
                 $generatedOptions[] = '--exclude-source-from-xml-coverage';
             }
 
             $generatedOptions[] = '--coverage-xml=' . $this->tmpDir . '/' . self::COVERAGE_DIR;
             $generatedOptions[] = '--log-junit=' . $this->jUnitFilePath; // escapeshellarg() is done up the stack in ArgumentsAndOptionsBuilder
-
-            $extraOptions = trim(
-                sprintf(
-                    '%s %s',
-                    $extraOptions,
-                    implode(' ', $generatedOptions),
-                ),
-            );
 
             // PCOV may require an adjusted `pcov.directory` setting to include
             // all target source code in the coverage report.
@@ -245,10 +236,12 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
             $this->argumentsAndOptionsBuilder->buildForInitialTestsRun(
                 $this->initialConfigBuilder->build($this->getVersion()),
                 $extraOptions,
+                $generatedOptions,
             ),
         );
     }
 
+    #[Override]
     public function getMutantCommandLine(
         array $coverageTests,
         string $mutatedFilePath,
@@ -273,6 +266,7 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
         );
     }
 
+    #[Override]
     public function getVersion(): string
     {
         return $this->version ??= $this->versionParser->parse(
@@ -286,16 +280,19 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
         );
     }
 
+    #[Override]
     public function testsPass(string $output): bool
     {
         return PHPUnitMutantDetectionStatusResolver::testsPass($output);
     }
 
+    #[Override]
     public function isSyntaxError(string $output): bool
     {
         return PHPUnitMutantDetectionStatusResolver::isSyntaxError($output);
     }
 
+    #[Override]
     public function getName(): string
     {
         return 'PHPUnit';

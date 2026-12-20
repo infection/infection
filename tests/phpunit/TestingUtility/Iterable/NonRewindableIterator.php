@@ -37,6 +37,7 @@ namespace Infection\Tests\TestingUtility\Iterable;
 
 use DomainException;
 use Iterator;
+use Override;
 
 /**
  * This iterator is a utility to enrich an existing by making it non-rewindable.
@@ -60,26 +61,31 @@ final readonly class NonRewindableIterator implements Iterator
     ) {
     }
 
+    #[Override]
     public function rewind(): void
     {
         throw new DomainException('Cannot be rewind.');
     }
 
+    #[Override]
     public function current(): mixed
     {
         return $this->iterator->current();
     }
 
+    #[Override]
     public function next(): void
     {
         $this->iterator->next();
     }
 
+    #[Override]
     public function key(): mixed
     {
         return $this->iterator->key();
     }
 
+    #[Override]
     public function valid(): bool
     {
         return $this->iterator->valid();

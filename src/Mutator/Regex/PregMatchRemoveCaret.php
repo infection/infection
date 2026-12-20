@@ -38,6 +38,7 @@ namespace Infection\Mutator\Regex;
 use Generator;
 use Infection\Mutator\Definition;
 use Infection\Mutator\MutatorCategory;
+use Override;
 use function Safe\preg_match;
 
 /**
@@ -47,6 +48,7 @@ final class PregMatchRemoveCaret extends AbstractPregMatch
 {
     public const string ANALYSE_REGEX = '/^([^\w\s\\\\])([\^]?)([^\^]*)\1([gmixXsuUAJD]*)$/';
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -76,6 +78,7 @@ final class PregMatchRemoveCaret extends AbstractPregMatch
     /**
      * @psalm-mutation-free
      */
+    #[Override]
     protected function mutateRegex(string $regex): Generator
     {
         preg_match(self::ANALYSE_REGEX, $regex, $matches);
@@ -87,6 +90,7 @@ final class PregMatchRemoveCaret extends AbstractPregMatch
         yield $delimiter . $regexBody . $delimiter . $flags;
     }
 
+    #[Override]
     protected function isProperRegexToMutate(string $regex): bool
     {
         preg_match(self::ANALYSE_REGEX, $regex, $matches);

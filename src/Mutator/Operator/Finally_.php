@@ -40,6 +40,7 @@ use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorCategory;
 use Infection\PhpParser\Visitor\ParentConnector;
+use Override;
 use PhpParser\Node;
 use PhpParser\NodeVisitor;
 use Webmozart\Assert\Assert;
@@ -53,6 +54,7 @@ final class Finally_ implements Mutator
 {
     use GetMutatorName;
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -75,11 +77,13 @@ final class Finally_ implements Mutator
      *
      * @return iterable<int|Node\Stmt\Nop>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         yield NodeVisitor::REPLACE_WITH_NULL;
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         if (!$node instanceof Node\Stmt\Finally_) {

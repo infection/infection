@@ -40,6 +40,7 @@ use Infection\Mutant\Mutant;
 use Infection\Process\Factory\LazyMutantProcessFactory;
 use Infection\Process\MutantProcess;
 use Infection\TestFramework\Common\Process\ProcessFactory;
+use Override;
 
 /**
  * @internal
@@ -55,6 +56,7 @@ final readonly class DebugStaticAnalysisMutantProcessFactory implements LazyMuta
     ) {
     }
 
+    #[Override]
     public function create(Mutant $mutant): MutantProcess
     {
         return new MutantProcess(

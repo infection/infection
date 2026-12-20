@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\TestFramework\Coverage\JUnit;
 
 use function array_key_exists;
+use Override;
 
 /**
  * @internal
@@ -52,6 +53,7 @@ final class MemoizedTestFileDataProvider implements TestFileDataProvider
     ) {
     }
 
+    #[Override]
     public function getTestFileInfo(string $testId): TestFileTimeData
     {
         if (!array_key_exists($testId, $this->cache)) {

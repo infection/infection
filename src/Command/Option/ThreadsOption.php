@@ -39,8 +39,8 @@ use Infection\CannotBeInstantiated;
 use Infection\Console\IO;
 use Infection\Container\Container;
 use function is_numeric;
+use Override;
 use function sprintf;
-use function str_replace;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputOption;
 use Webmozart\Assert\Assert;
@@ -60,6 +60,7 @@ final class ThreadsOption implements CommandOption
      *
      * @return T
      */
+    #[Override]
     public static function addOption(Command $command): Command
     {
         $command->addOption(
@@ -76,6 +77,7 @@ final class ThreadsOption implements CommandOption
     /**
      * @return positive-int|'auto'|'max'|null
      */
+    #[Override]
     public static function get(IO $io): int|string|null
     {
         /** @var string|null $threads */
@@ -114,10 +116,7 @@ final class ThreadsOption implements CommandOption
         Assert::oneOf(
             $threads,
             ['auto', 'max'],
-            sprintf(
-                'The value of option `--threads` must be of type integer or string "auto" or "max". String "%s" provided.',
-                str_replace('%', '%%', $threads),
-            ),
+            'The value of option `--threads` must be a positive integer, "auto" or "max". String %s provided.',
         );
     }
 }

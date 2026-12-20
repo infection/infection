@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\FileSystem\Finder;
 
 use Infection\FileSystem\Finder\Exception\FinderException;
+use Override;
 use function Safe\getcwd;
 use function Safe\realpath;
 use function str_contains;
@@ -50,6 +51,7 @@ final readonly class ConcreteComposerExecutableFinder implements ComposerExecuta
     /**
      * @return list<string>
      */
+    #[Override]
     public function find(): array
     {
         $probable = ['composer', 'composer.phar'];

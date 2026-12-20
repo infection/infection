@@ -40,6 +40,7 @@ use Infection\Differ\DiffColorizer;
 use Infection\Metrics\ResultsCollector;
 use Infection\Mutant\MutantExecutionResult;
 use LogicException;
+use Override;
 use function sprintf;
 use function str_repeat;
 use function strlen;
@@ -63,6 +64,7 @@ final class ShowMutationsReporter implements Reporter
         $this->numberOfMutationsBudget = $this->numberOfShownMutations;
     }
 
+    #[Override]
     public function report(): void
     {
         if ($this->numberOfMutationsBudget !== 0) {

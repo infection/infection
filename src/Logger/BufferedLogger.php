@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\Logger;
 
+use Override;
 use Psr\Log\AbstractLogger;
 use Psr\Log\LoggerInterface;
 use Stringable;
@@ -56,6 +57,7 @@ final class BufferedLogger extends AbstractLogger
     ) {
     }
 
+    #[Override]
     public function log($level, Stringable|string $message, array $context = []): void
     {
         $this->records[] = [$level, $message, $context];

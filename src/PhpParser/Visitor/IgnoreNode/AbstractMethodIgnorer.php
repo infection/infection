@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\PhpParser\Visitor\IgnoreNode;
 
+use Override;
 use PhpParser\Node;
 
 /**
@@ -42,6 +43,7 @@ use PhpParser\Node;
  */
 final class AbstractMethodIgnorer implements NodeIgnorer
 {
+    #[Override]
     public function ignores(Node $node): bool
     {
         return $node instanceof Node\Stmt\ClassMethod && $node->isAbstract();

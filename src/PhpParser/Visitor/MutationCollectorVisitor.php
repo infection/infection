@@ -38,6 +38,7 @@ namespace Infection\PhpParser\Visitor;
 use Infection\Mutation\Mutation;
 use Infection\Mutator\NodeMutationGenerator;
 use Infection\Source\Exception\NoSourceFound;
+use Override;
 use PhpParser\Node;
 use PhpParser\NodeVisitorAbstract;
 
@@ -56,6 +57,7 @@ final class MutationCollectorVisitor extends NodeVisitorAbstract
     ) {
     }
 
+    #[Override]
     public function beforeTraverse(array $nodes): ?array
     {
         $this->mutationChunks = [];
@@ -63,6 +65,7 @@ final class MutationCollectorVisitor extends NodeVisitorAbstract
         return null;
     }
 
+    #[Override]
     public function leaveNode(Node $node): ?Node
     {
         $this->mutationChunks[] = $this->mutationGenerator->generate($node);

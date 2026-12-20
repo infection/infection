@@ -37,6 +37,7 @@ namespace Infection\Tests\Architecture\PHPat\Selector\Support\Analyser;
 
 use function array_keys;
 use function explode;
+use Override;
 use PhpParser\Node;
 use PhpParser\NodeVisitorAbstract;
 use function str_contains;
@@ -49,6 +50,7 @@ final class EnvironmentVariableUsageVisitor extends NodeVisitorAbstract
      */
     private array $environmentVariables = [];
 
+    #[Override]
     public function enterNode(Node $node): null
     {
         $environmentVariable = match (true) {

@@ -41,6 +41,7 @@ use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorCategory;
 use Infection\PhpParser\Visitor\ParentConnector;
 use function is_numeric;
+use Override;
 use PhpParser\Node;
 
 /**
@@ -52,6 +53,7 @@ final class Spaceship implements Mutator
 {
     use GetMutatorName;
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -72,11 +74,13 @@ final class Spaceship implements Mutator
      *
      * @return iterable<Node\Expr\BinaryOp\Spaceship>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         yield new Node\Expr\BinaryOp\Spaceship($node->right, $node->left);
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         if (!$node instanceof Node\Expr\BinaryOp\Spaceship) {
