@@ -44,6 +44,7 @@ use Infection\Configuration\SourceSymbol\SourceSymbolSelector;
 use Infection\Configuration\SourceSymbol\SourceSymbolSelectorParser;
 use Infection\FileSystem\InMemoryFileSystem;
 use InvalidArgumentException;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -56,6 +57,7 @@ final class PositionalArgumentsClassifierTest extends TestCase
 
     private PositionalArgumentsClassifier $classifier;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->fileSystem = new InMemoryFileSystem();

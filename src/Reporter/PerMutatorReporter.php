@@ -45,6 +45,7 @@ use Infection\Metrics\ResultsCollector;
 use Infection\Mutant\MutantExecutionResult;
 use function ksort;
 use function max;
+use Override;
 use const PHP_ROUND_HALF_UP;
 use Pipeline\Helper\RunningVariance;
 use function round;
@@ -72,6 +73,7 @@ final readonly class PerMutatorReporter implements LineMutationTestingResultsRep
     ) {
     }
 
+    #[Override]
     public function getLines(): array
     {
         $header = [

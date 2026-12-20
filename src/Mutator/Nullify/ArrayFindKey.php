@@ -39,6 +39,7 @@ use Infection\Mutator\Definition;
 use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorCategory;
+use Override;
 use PhpParser\Node;
 
 /**
@@ -50,6 +51,7 @@ final class ArrayFindKey implements Mutator
 {
     use GetMutatorName;
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -73,11 +75,13 @@ final class ArrayFindKey implements Mutator
      *
      * @return iterable<Node\Expr\ConstFetch>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         yield new Node\Expr\ConstFetch(new Node\Name('null'));
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         if (!$node instanceof Node\Expr\FuncCall || !$node->name instanceof Node\Name) {

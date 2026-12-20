@@ -40,6 +40,7 @@ use Infection\Mutator\Definition;
 use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorCategory;
+use Override;
 use PhpParser\Node;
 
 /**
@@ -53,6 +54,7 @@ final class PregMatchMatches implements Mutator
 
     private const int MIN_ARGS_TO_MUTATE = 3;
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -88,6 +90,7 @@ final class PregMatchMatches implements Mutator
      *
      * @return iterable<Node\Expr\Cast\Int_>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         $matchesArgument = $node->args[2];
@@ -99,6 +102,7 @@ final class PregMatchMatches implements Mutator
         yield new Node\Expr\Cast\Int_(new Node\Expr\Assign($matchesArgument->value, new Node\Expr\Array_()));
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         if (!$node instanceof Node\Expr\FuncCall) {

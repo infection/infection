@@ -41,6 +41,7 @@ use Infection\Command\BaseCommand;
 use Infection\Command\Option\ConfigurationOption;
 use Infection\Console\IO;
 use Infection\FileSystem\FileSystem;
+use Override;
 use const PHP_EOL;
 use function Safe\stream_get_contents;
 use function sprintf;
@@ -81,6 +82,7 @@ final class MockTeamCityCommand extends BaseCommand
         $this->sleep = $sleep ?? usleep(...);
     }
 
+    #[Override]
     protected function configure(): void
     {
         $name = $this->getName();
@@ -124,6 +126,7 @@ final class MockTeamCityCommand extends BaseCommand
         ConfigurationOption::addOption($this);
     }
 
+    #[Override]
     protected function executeCommand(IO $io): bool
     {
         $logLines = $this->getLogLines($io);

@@ -42,6 +42,7 @@ use Infection\FileSystem\FileSystem;
 use Infection\FileSystem\Finder\Exception\FinderException;
 use Infection\FileSystem\Finder\TestFrameworkFinder;
 use Infection\TestFramework\TestFrameworkTypes;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -60,6 +61,7 @@ final class PhpUnitCustomExecutablePathProviderTest extends BaseProviderTestCase
 
     private PhpUnitCustomExecutablePathProvider $provider;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->finderMock = $this->createMock(TestFrameworkFinder::class);

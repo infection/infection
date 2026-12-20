@@ -40,6 +40,7 @@ use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorCategory;
 use Infection\Mutator\NodeAttributes;
+use Override;
 use PhpParser\Node;
 
 /**
@@ -51,6 +52,7 @@ final class PowEqual implements Mutator
 {
     use GetMutatorName;
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -73,11 +75,13 @@ final class PowEqual implements Mutator
      *
      * @return iterable<Node\Expr\AssignOp\Div>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         yield new Node\Expr\AssignOp\Div($node->var, $node->expr, NodeAttributes::getAllExceptOriginalNode($node));
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         return $node instanceof Node\Expr\AssignOp\Pow;

@@ -37,6 +37,7 @@ namespace Infection\Event\Subscriber;
 
 use Infection\Event\Events\MutationAnalysis\MutationTestingWasFinished;
 use Infection\Event\Events\MutationAnalysis\MutationTestingWasFinishedSubscriber;
+use Override;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Finder\Finder;
 
@@ -53,6 +54,7 @@ final readonly class CleanUpAfterMutationTestingFinishedSubscriber implements Mu
     ) {
     }
 
+    #[Override]
     public function onMutationTestingWasFinished(MutationTestingWasFinished $event): void
     {
         $finder = Finder::create()

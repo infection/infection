@@ -38,6 +38,7 @@ namespace Infection\Tests\Source\Collector;
 use Infection\Source\Collector\CachedSourceCollector;
 use Infection\Source\Collector\SourceCollector;
 use Infection\Testing\FileSystem\MockSplFileInfo;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -49,6 +50,7 @@ final class CachedSourceCollectorTest extends TestCase
 
     private CachedSourceCollector $collector;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->decoratedCollectorMock = $this->createMock(SourceCollector::class);

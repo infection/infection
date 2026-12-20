@@ -37,6 +37,7 @@ namespace Infection\Tests\Reflection;
 
 use Infection\Reflection\ClassReflection;
 use Infection\Reflection\Visibility;
+use Override;
 use PhpParser\NodeVisitor\CloningVisitor;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -110,6 +111,7 @@ class ProtParent
 
 class ProtChild extends ProtParent
 {
+    #[Override]
     protected function foo(): void
     {
     }

@@ -42,6 +42,7 @@ use Infection\PhpParser\MutatedNode;
 use Infection\Testing\MutatorName;
 use Infection\Testing\SingletonContainer;
 use Infection\Tests\TestingUtility\PHPUnit\DataProviderFactory;
+use Override;
 use PhpParser\Node;
 use PhpParser\ParserFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -103,6 +104,7 @@ final class MutantCodeFactoryTest extends TestCase
 
     private MutantCodeFactory $codeFactory;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->codeFactory = SingletonContainer::getContainer()->getMutantCodeFactory();

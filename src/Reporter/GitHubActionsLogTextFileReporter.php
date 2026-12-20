@@ -50,6 +50,7 @@ use function trim;
  */
 final readonly class GitHubActionsLogTextFileReporter extends BaseTextFileReporter
 {
+    #[Override]
     protected function getHeadlineLines(string $headlinePrefix): string
     {
         return '';

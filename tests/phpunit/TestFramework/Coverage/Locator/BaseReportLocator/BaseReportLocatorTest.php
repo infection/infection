@@ -43,6 +43,7 @@ use Infection\TestFramework\Coverage\Locator\Throwable\InvalidReportSource;
 use Infection\TestFramework\Coverage\Locator\Throwable\NoReportFound;
 use Infection\TestFramework\Coverage\Locator\Throwable\TooManyReportsFound;
 use Infection\Tests\FileSystem\FileSystemTestCase;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use function sprintf;
@@ -57,6 +58,7 @@ final class BaseReportLocatorTest extends FileSystemTestCase
 
     private ReportLocator $locator;
 
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

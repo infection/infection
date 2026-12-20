@@ -42,6 +42,7 @@ use Infection\Event\Events\ArtefactCollection\InitialStaticAnalysis\InitialStati
 use Infection\Event\Events\ArtefactCollection\InitialStaticAnalysis\InitialStaticAnalysisSubStepWasCompleted;
 use Infection\Event\Subscriber\InitialStaticAnalysisExecutionLoggerSubscriber;
 use Infection\Logger\ArtefactCollection\InitialStaticAnalysisExecution\InitialStaticAnalysisExecutionLogger;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -53,6 +54,7 @@ final class InitialStaticAnalysisExecutionLoggerSubscriberTest extends TestCase
 
     private EventDispatcher $dispatcher;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->loggerMock = $this->createMock(InitialStaticAnalysisExecutionLogger::class);

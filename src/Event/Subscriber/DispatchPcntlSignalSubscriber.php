@@ -38,6 +38,7 @@ namespace Infection\Event\Subscriber;
 use function function_exists;
 use Infection\Event\Events\MutationAnalysis\MutationEvaluation\MutantProcessWasFinished;
 use Infection\Event\Events\MutationAnalysis\MutationEvaluation\MutantProcessWasFinishedSubscriber;
+use Override;
 use function Safe\pcntl_signal_dispatch;
 
 /**
@@ -45,6 +46,7 @@ use function Safe\pcntl_signal_dispatch;
  */
 final class DispatchPcntlSignalSubscriber implements MutantProcessWasFinishedSubscriber
 {
+    #[Override]
     public function onMutantProcessWasFinished(MutantProcessWasFinished $event): void
     {
         if (!function_exists('pcntl_signal_dispatch')) {

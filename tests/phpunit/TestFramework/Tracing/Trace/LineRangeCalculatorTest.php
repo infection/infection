@@ -38,6 +38,7 @@ namespace Infection\Tests\TestFramework\Tracing\Trace;
 use Infection\PhpParser\Visitor\ReflectionVisitor;
 use Infection\TestFramework\Tracing\Trace\LineRangeCalculator;
 use Infection\Testing\SingletonContainer;
+use Override;
 use PhpParser\Node;
 use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor;
@@ -229,6 +230,7 @@ final class LineRangeCalculatorTest extends TestCase
              */
             public array $range = [];
 
+            #[Override]
             public function leaveNode(Node $node)
             {
                 if ($node instanceof Node\Stmt\ClassMethod && $node->name->name === 'findMe') {

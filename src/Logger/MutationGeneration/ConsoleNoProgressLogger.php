@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\Logger\MutationGeneration;
 
+use Override;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
@@ -47,6 +48,7 @@ final readonly class ConsoleNoProgressLogger implements MutationGenerationLogger
     ) {
     }
 
+    #[Override]
     public function start(int $sourceFilesCount): void
     {
         $this->output->writeln([
@@ -57,11 +59,13 @@ final readonly class ConsoleNoProgressLogger implements MutationGenerationLogger
         ]);
     }
 
+    #[Override]
     public function advance(): void
     {
         // Do nothing.
     }
 
+    #[Override]
     public function finish(): void
     {
         // Do nothing.

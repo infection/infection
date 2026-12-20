@@ -41,6 +41,7 @@ use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorCategory;
 use Infection\Mutator\NodeAttributes;
+use Override;
 use PhpParser\Node;
 
 /**
@@ -54,6 +55,7 @@ final class CatchBlockRemoval implements Mutator
 
     private const int MIN_CATCH_COUNT_TO_MUTATE = 2;
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -72,6 +74,7 @@ final class CatchBlockRemoval implements Mutator
         );
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         if (!$node instanceof Node\Stmt\TryCatch || count($node->catches) < self::MIN_CATCH_COUNT_TO_MUTATE) {
@@ -92,6 +95,7 @@ final class CatchBlockRemoval implements Mutator
      *
      * @return iterable<Node\Stmt\TryCatch>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         foreach ($node->catches as $i => $catch) {

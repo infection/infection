@@ -36,12 +36,14 @@ declare(strict_types=1);
 namespace Infection\Source\Collector;
 
 use DomainException;
+use Override;
 
 /**
  * @internal
  */
 final class FakeSourceCollector implements SourceCollector
 {
+    #[Override]
     public function collect(): array
     {
         throw new DomainException('Unexpected call.');

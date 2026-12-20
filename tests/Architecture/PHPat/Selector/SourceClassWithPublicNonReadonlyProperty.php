@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Tests\Architecture\PHPat\Selector;
 
 use Infection\Tests\Architecture\PHPat\Selector\Support\Analyser\Analyser;
+use Override;
 use PHPat\Selector\SelectorInterface;
 use PHPStan\Reflection\ClassReflection;
 
@@ -46,11 +47,13 @@ final readonly class SourceClassWithPublicNonReadonlyProperty implements Selecto
     ) {
     }
 
+    #[Override]
     public function getName(): string
     {
         return 'source class declaring a public non-readonly property';
     }
 
+    #[Override]
     public function matches(ClassReflection $classReflection): bool
     {
         return InfectionSelector::sourceCode()->matches($classReflection)

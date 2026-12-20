@@ -37,6 +37,7 @@ namespace Infection\Metrics;
 
 use Infection\Mutant\DetectionStatus;
 use Infection\Mutant\MutantExecutionResult;
+use Override;
 use function sprintf;
 use Webmozart\Assert\Assert;
 
@@ -61,6 +62,7 @@ final class ResultsCollector implements Collector
         $this->allExecutionResults = new SortableMutantExecutionResults();
     }
 
+    #[Override]
     public function collect(MutantExecutionResult ...$executionResults): void
     {
         foreach ($executionResults as $executionResult) {

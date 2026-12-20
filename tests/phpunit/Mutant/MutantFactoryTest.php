@@ -41,6 +41,7 @@ use Infection\Mutant\MutantCodeFactory;
 use Infection\Mutant\MutantFactory;
 use Infection\Tests\Mutation\MutationBuilder;
 use function Later\now;
+use Override;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -59,6 +60,7 @@ final class MutantFactoryTest extends TestCase
 
     private MutantFactory $mutantFactory;
 
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

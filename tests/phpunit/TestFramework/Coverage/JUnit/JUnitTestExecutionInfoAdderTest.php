@@ -49,6 +49,7 @@ use Infection\Tests\TestFramework\Tracing\Trace\TraceAssertion;
 use function iterator_to_array;
 use function Later\lazy;
 use function Later\now;
+use Override;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -65,6 +66,7 @@ final class JUnitTestExecutionInfoAdderTest extends TestCase
 
     private JUnitTestExecutionInfoAdder $infoAdder;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->testFrameworkMock = $this->createMock(TestFramework::class);

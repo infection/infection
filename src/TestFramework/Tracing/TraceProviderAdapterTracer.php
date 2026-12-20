@@ -40,6 +40,7 @@ use Generator;
 use Infection\Framework\Iterable\GeneratorFactory;
 use Infection\TestFramework\Tracing\Throwable\NoTraceFound;
 use Infection\TestFramework\Tracing\Trace\Trace;
+use Override;
 use SplFileInfo;
 use Symfony\Component\Filesystem\Path;
 use Webmozart\Assert\Assert;
@@ -77,6 +78,7 @@ final class TraceProviderAdapterTracer implements Tracer
     ) {
     }
 
+    #[Override]
     public function trace(SplFileInfo $fileInfo): Trace
     {
         $trace = $this->tryToTrace($fileInfo);

@@ -37,6 +37,7 @@ namespace Infection\Tests\Console;
 
 use Infection\Console\ConsoleOutput;
 use Infection\Console\LogVerbosity;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -50,6 +51,7 @@ final class LogVerbosityTest extends TestCase
 
     private MockObject&ConsoleOutput $consoleOutputMock;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->inputMock = $this->createMock(InputInterface::class);

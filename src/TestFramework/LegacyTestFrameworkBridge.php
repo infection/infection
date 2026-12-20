@@ -49,6 +49,7 @@ use Infection\TestFramework\Contracts\InitialRunResults;
 use Infection\TestFramework\Contracts\TestFramework;
 use Infection\TestFramework\Coverage\CoverageChecker;
 use Infection\TestFramework\Legacy\LegacyMutantDetectionStatusResolver;
+use Override;
 
 /**
  * @internal
@@ -68,16 +69,19 @@ final readonly class LegacyTestFrameworkBridge implements TestFramework
     ) {
     }
 
+    #[Override]
     public function getName(): string
     {
         return $this->adapter->getName();
     }
 
+    #[Override]
     public function getVersion(): string
     {
         return $this->adapter->getVersion();
     }
 
+    #[Override]
     public function checkRequirements(): void
     {
         // TODO: check supported version
@@ -90,6 +94,7 @@ final readonly class LegacyTestFrameworkBridge implements TestFramework
         }
     }
 
+    #[Override]
     public function executeInitialRun(): InitialRunResults
     {
         $initialTestSuiteProcess = $this->initialTestsRunner->run(
@@ -127,6 +132,7 @@ final readonly class LegacyTestFrameworkBridge implements TestFramework
         );
     }
 
+    #[Override]
     public function test(Mutant $mutant): MutantProcessContainer
     {
         return $this->processFactory->create(
@@ -137,6 +143,7 @@ final readonly class LegacyTestFrameworkBridge implements TestFramework
         );
     }
 
+    #[Override]
     public function hasJUnitReport(): bool
     {
         return $this->adapter->hasJUnitReport();

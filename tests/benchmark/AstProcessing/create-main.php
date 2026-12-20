@@ -49,6 +49,7 @@ use Infection\TestFramework\Tracing\TraceProvider;
 use function iterator_to_array;
 use function max;
 use function min;
+use Override;
 use PhpParser\Node;
 use PhpParser\NodeVisitor;
 use PhpParser\NodeVisitorAbstract;
@@ -75,6 +76,7 @@ if (!class_exists(NodeCountingVisitor::class, false)) {
         ) {
         }
 
+        #[Override]
         public function enterNode(Node $node): ?int
         {
             ++$this->count;

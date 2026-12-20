@@ -40,6 +40,7 @@ use Infection\Mutant\Mutant;
 use Infection\Process\MutantProcessContainer;
 use Infection\TestFramework\Contracts\InitialRunResults;
 use Infection\TestFramework\Contracts\TestFramework;
+use Override;
 
 /**
  * Composes test frameworks into a single mutant-evaluation workflow.
@@ -56,26 +57,31 @@ final readonly class CombinedTestFramework implements TestFramework
     ) {
     }
 
+    #[Override]
     public function getName(): string
     {
         throw new BadMethodCallException(self::UNSUPPORTED_OPERATION_MESSAGE);
     }
 
+    #[Override]
     public function getVersion(): string
     {
         throw new BadMethodCallException(self::UNSUPPORTED_OPERATION_MESSAGE);
     }
 
+    #[Override]
     public function checkRequirements(): void
     {
         throw new BadMethodCallException(self::UNSUPPORTED_OPERATION_MESSAGE);
     }
 
+    #[Override]
     public function executeInitialRun(): InitialRunResults
     {
         throw new BadMethodCallException(self::UNSUPPORTED_OPERATION_MESSAGE);
     }
 
+    #[Override]
     public function test(Mutant $mutant): MutantProcessContainer
     {
         $evaluation = MutantProcessContainer::from(
@@ -93,6 +99,7 @@ final readonly class CombinedTestFramework implements TestFramework
         return $evaluation;
     }
 
+    #[Override]
     public function hasJUnitReport(): bool
     {
         throw new BadMethodCallException(self::UNSUPPORTED_OPERATION_MESSAGE);

@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Mutator;
 
 use DomainException;
+use Override;
 use PhpParser\Node;
 use function sprintf;
 
@@ -55,6 +56,7 @@ final readonly class NoopMutator implements Mutator
     ) {
     }
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         throw new DomainException(sprintf(
@@ -63,6 +65,7 @@ final readonly class NoopMutator implements Mutator
         ));
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         return $this->mutator->canMutate($node);
@@ -73,11 +76,13 @@ final readonly class NoopMutator implements Mutator
      *
      * @return iterable<Node|Node[]>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         yield $node;
     }
 
+    #[Override]
     public function getName(): string
     {
         return $this->mutator->getName();

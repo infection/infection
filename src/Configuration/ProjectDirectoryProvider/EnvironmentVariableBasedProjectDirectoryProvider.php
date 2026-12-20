@@ -37,6 +37,7 @@ namespace Infection\Configuration\ProjectDirectoryProvider;
 
 use function getenv;
 use Infection\FileSystem\FileSystem;
+use Override;
 use function sprintf;
 use function str_replace;
 use Webmozart\Assert\Assert;
@@ -52,6 +53,7 @@ final readonly class EnvironmentVariableBasedProjectDirectoryProvider implements
     ) {
     }
 
+    #[Override]
     public function provide(): ?string
     {
         $directory = getenv($this->environmentVariableName);

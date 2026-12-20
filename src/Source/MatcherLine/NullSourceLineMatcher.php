@@ -35,6 +35,8 @@ declare(strict_types=1);
 
 namespace Infection\Source\MatcherLine;
 
+use Override;
+
 /**
  * Default implementation that corresponds to "matches everything".
  *
@@ -45,6 +47,7 @@ namespace Infection\Source\MatcherLine;
  */
 final class NullSourceLineMatcher implements SourceLineMatcher
 {
+    #[Override]
     public function touches(string $fileRealPath, int $startLine, int $endLine): bool
     {
         return true;

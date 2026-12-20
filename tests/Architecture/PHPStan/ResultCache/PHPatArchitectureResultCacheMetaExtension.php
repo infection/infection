@@ -38,6 +38,7 @@ namespace Infection\Tests\Architecture\PHPStan\ResultCache;
 use function hash_final;
 use function hash_init;
 use function hash_update;
+use Override;
 use PHPStan\Analyser\ResultCache\ResultCacheMetaExtension;
 use function Safe\md5_file;
 use function sprintf;
@@ -47,11 +48,13 @@ final class PHPatArchitectureResultCacheMetaExtension implements ResultCacheMeta
 {
     private const string SELECTOR_DIRECTORY = __DIR__ . '/../../PHPat/Selector';
 
+    #[Override]
     public function getKey(): string
     {
         return 'infection.phpatArchitecture';
     }
 
+    #[Override]
     public function getHash(): string
     {
         $context = hash_init('sha256');

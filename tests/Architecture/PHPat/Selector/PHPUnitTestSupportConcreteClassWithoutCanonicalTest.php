@@ -43,6 +43,7 @@ use Infection\Tests\Framework\Iterable\GeneratorFactory\SimpleIteratorAggregate;
 use Infection\Tests\Mutator\MutatorFixturesProvider;
 use Infection\Tests\Reflection\ProtChild;
 use Infection\Tests\Reflection\ProtParent;
+use Override;
 use PHPat\Selector\SelectorInterface;
 use PHPStan\Reflection\ClassReflection;
 use function str_ends_with;
@@ -77,11 +78,13 @@ final class PHPUnitTestSupportConcreteClassWithoutCanonicalTest implements Selec
 
     private const string PROJECT_ROOT = __DIR__ . '/../../../../';
 
+    #[Override]
     public function getName(): string
     {
         return 'PHPUnit test support concrete class without canonical test';
     }
 
+    #[Override]
     public function matches(ClassReflection $classReflection): bool
     {
         if (

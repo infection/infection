@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Tests\Mutator\Util;
 
 use Infection\Mutator\Util\AbstractValueToNullReturnValue;
+use Override;
 use PhpParser\Node;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\Stub;
@@ -49,6 +50,7 @@ final class AbstractValueToNullReturnValueTest extends TestCase
     /** @var Stub&AbstractValueToNullReturnValue<Node> */
     private Stub&AbstractValueToNullReturnValue $testSubjectStub;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->testSubjectStub = $this->createStub(AbstractValueToNullReturnValue::class);

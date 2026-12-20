@@ -41,6 +41,7 @@ use Infection\Testing\TestFramework\Debug\DebugCommandLine;
 use Infection\Testing\TestFramework\Debug\DebugTestFrameworkAdapter;
 use function json_encode;
 use const JSON_THROW_ON_ERROR;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -51,6 +52,7 @@ final class DebugTestFrameworkAdapterTest extends TestCase
 {
     private DebugTestFrameworkAdapter $adapter;
 
+    #[Override]
     protected function setUp(): void
     {
         $phpExecutableFinder = $this->createStub(PhpExecutableFinder::class);

@@ -43,6 +43,7 @@ use Infection\Mutator\GetConfigClassName;
 use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\MutatorCategory;
 use Infection\PhpParser\Visitor\ParentConnector;
+use Override;
 use PhpParser\Node;
 
 /**
@@ -65,6 +66,7 @@ final readonly class TrueValue implements ConfigurableMutator
         $this->allowedFunctions = array_flip($config->getAllowedFunctions());
     }
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -83,11 +85,13 @@ final readonly class TrueValue implements ConfigurableMutator
      *
      * @return iterable<Node\Expr\ConstFetch>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         yield new Node\Expr\ConstFetch(new Node\Name('false'));
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         if (!$node instanceof Node\Expr\ConstFetch) {

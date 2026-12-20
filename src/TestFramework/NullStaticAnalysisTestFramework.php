@@ -40,6 +40,7 @@ use Infection\Process\MutantProcessContainer;
 use Infection\TestFramework\Contracts\InitialRunResults;
 use Infection\TestFramework\Contracts\StaticAnalysisTestFramework;
 use LogicException;
+use Override;
 
 /**
  * Takes the place of the static-analysis framework when no analyser is configured.
@@ -49,31 +50,37 @@ use LogicException;
  */
 final readonly class NullStaticAnalysisTestFramework implements StaticAnalysisTestFramework
 {
+    #[Override]
     public function getName(): string
     {
         return 'None';
     }
 
+    #[Override]
     public function getVersion(): string
     {
         return '';
     }
 
+    #[Override]
     public function checkRequirements(): void
     {
     }
 
+    #[Override]
     public function executeInitialRun(): InitialRunResults
     {
         return new InitialRunResults('', null);
     }
 
+    #[Override]
     public function test(Mutant $mutant): MutantProcessContainer
     {
         // Disabled static analysis must not be registered as a mutant-process factory.
         throw new LogicException('Cannot create a mutant process when static analysis is disabled.');
     }
 
+    #[Override]
     public function hasJUnitReport(): bool
     {
         return false;

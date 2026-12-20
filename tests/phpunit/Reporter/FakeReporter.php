@@ -37,9 +37,11 @@ namespace Infection\Tests\Reporter;
 
 use Infection\Reporter\Reporter;
 use Infection\Tests\UnsupportedMethod;
+use Override;
 
 final class FakeReporter implements Reporter
 {
+    #[Override]
     public function report(): void
     {
         throw UnsupportedMethod::method(self::class, __FUNCTION__);

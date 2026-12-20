@@ -38,6 +38,7 @@ namespace Infection\Tests\Config\ValueProvider;
 use Infection\Config\ConsoleHelper;
 use Infection\Config\ValueProvider\TextLogFileProvider;
 use Infection\Console\IO;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 
@@ -47,6 +48,7 @@ final class TextLogFileProviderTest extends BaseProviderTestCase
 {
     private TextLogFileProvider $provider;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->provider = new TextLogFileProvider(

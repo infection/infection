@@ -52,6 +52,7 @@ use Infection\Mutator\ProfileList;
 use Infection\Testing\MutatorName;
 use Infection\Testing\SingletonContainer;
 use InvalidArgumentException;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use function sprintf;
@@ -61,6 +62,7 @@ final class MutatorResolverTest extends TestCase
 {
     private MutatorResolver $mutatorResolver;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->mutatorResolver = SingletonContainer::getContainer()->getMutatorResolver();

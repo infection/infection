@@ -85,6 +85,7 @@ use Infection\Tests\Configuration\Schema\SchemaConfigurationBuilder;
 use Infection\Tests\Fixtures\DummyCiDetector;
 use Infection\Tests\Fixtures\Mutator\CustomMutator;
 use InvalidArgumentException;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -108,6 +109,7 @@ final class ConfigurationFactoryTest extends TestCase
      */
     private static ?array $mutators = null;
 
+    #[Override]
     public static function tearDownAfterClass(): void
     {
         self::$mutators = null;

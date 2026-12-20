@@ -39,6 +39,7 @@ use Closure;
 use Infection\AbstractTestFramework\Coverage\TestLocation;
 use Infection\TestFramework\Tracing\Trace\LineRangeCalculator;
 use Infection\TestFramework\Tracing\Trace\Trace;
+use Override;
 use PhpParser\Node;
 use PhpParser\NodeVisitorAbstract;
 use function Pipeline\take;
@@ -56,6 +57,7 @@ final class AddTestsVisitor extends NodeVisitorAbstract
     ) {
     }
 
+    #[Override]
     public function enterNode(Node $node): null
     {
         if (LabelNodesAsEligibleVisitor::isEligible($node)) {

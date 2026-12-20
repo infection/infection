@@ -82,6 +82,7 @@ class FileSystem extends SymfonyFilesystem
     /**
      * @infection-ignore-all
      */
+    // @phpstan-ignore method.missingOverride (Symfony 6.4 does not declare readFile.)
     public function readFile(string $filename): string
     {
         // @phpstan-ignore function.alreadyNarrowedType

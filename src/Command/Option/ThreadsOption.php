@@ -39,6 +39,7 @@ use Infection\CannotBeInstantiated;
 use Infection\Console\IO;
 use Infection\Container\Container;
 use function is_numeric;
+use Override;
 use function sprintf;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputOption;
@@ -59,6 +60,7 @@ final class ThreadsOption implements CommandOption
      *
      * @return T
      */
+    #[Override]
     public static function addOption(Command $command): Command
     {
         $command->addOption(
@@ -75,6 +77,7 @@ final class ThreadsOption implements CommandOption
     /**
      * @return positive-int|'auto'|'max'|null
      */
+    #[Override]
     public static function get(IO $io): int|string|null
     {
         /** @var string|null $threads */
