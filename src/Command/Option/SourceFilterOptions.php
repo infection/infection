@@ -75,7 +75,7 @@ final class SourceFilterOptions
      */
     public static function addOption(Command $command): Command
     {
-        return $command
+        $command
             ->addOption(
                 self::PLAIN_FILTER_NAME,
                 null,
@@ -111,9 +111,14 @@ final class SourceFilterOptions
                 self::GIT_DIFF_FILE_NAME,
                 null,
                 InputOption::VALUE_REQUIRED,
-                'Mutates only the lines added or modified by the given unified diff file. The diff must have no context lines, e.g. the output of <comment>"git diff --unified=0"</comment>. The file path and the paths in the diff are relative to the configuration file directory.',
+                sprintf(
+                    'Mutates lines added or modified in a saved diff without context lines, e.g. <comment>git diff --unified=0</comment>. The diff filename is relative to the configuration directory. Use <comment>--%s</comment> to override the root for paths inside the diff.',
+                    GitDiffRootOption::NAME,
+                ),
             )
         ;
+
+        return GitDiffRootOption::addOption($command);
     }
 
     /**
@@ -124,7 +129,7 @@ final class SourceFilterOptions
         $input = $io->getInput();
 
         $filter = self::getPlainFilter($io);
-        $gitDiffFileFilter = self::getGitDiffFileFilter($input);
+        $gitDiffFileFilter = self::getGitDiffFileFilter($io);
 
         // Checked before `::getGitFilter()`, whose own check would otherwise tell a "--git-diff-file" user to add "--git-diff-lines" or "--git-diff-filter".
         self::assertGitDiffFileIsUsedAlone($gitDiffFileFilter, $filter, $input, $positionalPaths);
@@ -177,12 +182,22 @@ final class SourceFilterOptions
             : null;
     }
 
-    private static function getGitDiffFileFilter(InputInterface $input): ?GitDiffFileFilter
+    private static function getGitDiffFileFilter(IO $io): ?GitDiffFileFilter
     {
         /** @var string|null $value */
-        $value = $input->getOption(self::GIT_DIFF_FILE_NAME);
+        $value = $io->getInput()->getOption(self::GIT_DIFF_FILE_NAME);
+        $root = GitDiffRootOption::get($io);
 
         if ($value === null) {
+            Assert::null(
+                $root,
+                sprintf(
+                    'The option "--%s" requires the option "--%s".',
+                    GitDiffRootOption::NAME,
+                    self::GIT_DIFF_FILE_NAME,
+                ),
+            );
+
             return null;
         }
 
@@ -196,7 +211,7 @@ final class SourceFilterOptions
             ),
         );
 
-        return new GitDiffFileFilter($trimmedValue);
+        return new GitDiffFileFilter($trimmedValue, $root);
     }
 
     /**

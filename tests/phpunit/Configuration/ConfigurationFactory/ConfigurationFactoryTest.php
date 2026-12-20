@@ -47,6 +47,7 @@ use Infection\Configuration\Entry\PhpStan;
 use Infection\Configuration\Entry\PhpUnit;
 use Infection\Configuration\Entry\Source;
 use Infection\Configuration\Entry\StrykerConfig;
+use Infection\Configuration\GitDiffRootResolver;
 use Infection\Configuration\PositionalArgumentsClassifier;
 use Infection\Configuration\ProjectDirectoryProvider\ProjectDirectoryProvider;
 use Infection\Configuration\ResolvedSource;
@@ -84,6 +85,7 @@ use Infection\TestFramework\TestFrameworkTypes;
 use Infection\Testing\SingletonContainer;
 use Infection\Tests\Configuration\ConfigurationBuilder;
 use Infection\Tests\Configuration\Entry\LogsBuilder;
+use Infection\Tests\Configuration\ProjectDirectoryProvider\FixedProjectDirectoryProvider;
 use Infection\Tests\Configuration\ResolvedSourceBuilder;
 use Infection\Tests\Configuration\Schema\SchemaConfigurationBuilder;
 use Infection\Tests\Fixtures\DummyCiDetector;
@@ -1627,25 +1629,45 @@ final class ConfigurationFactoryTest extends TestCase
                 ),
         ];
 
-        yield 'Git diff file with modified lines' => [
+        $diffPath = __DIR__ . '/../../Fixtures/Files/git-diff-file/changes.diff';
+
+        yield 'absolute Git diff file path without an explicit root' => [
             $defaultScenario
                 ->forSourceFilter(
-                    sourceFilter: new GitDiffFileFilter(
-                        __DIR__ . '/../../Fixtures/Files/git-diff-file/changes.diff',
-                    ),
+                    sourceFilter: new GitDiffFileFilter($diffPath, null),
                     expectedSourceFilter: new ChangedLinesByFileFilter([
-                        '/path/to/src/Foo.php' => [ChangedLinesRange::forRange(10, 3)],
+                        '/repository/src/Foo.php' => [ChangedLinesRange::forRange(10, 3)],
                     ]),
                 ),
         ];
 
-        yield 'relative Git diff file with only deleted lines' => [
+        yield 'absolute Git diff file path with a relative root' => [
+            $defaultScenario
+                ->forSourceFilter(
+                    sourceFilter: new GitDiffFileFilter($diffPath, '..'),
+                    expectedSourceFilter: new ChangedLinesByFileFilter([
+                        '/tests/project/src/Foo.php' => [ChangedLinesRange::forRange(10, 3)],
+                    ]),
+                ),
+        ];
+
+        yield 'absolute Git diff file path with a blank root' => [
+            $defaultScenario
+                ->withInput(
+                    $defaultInputBuilder->withSourceFilter(new GitDiffFileFilter($diffPath, ' ')),
+                )
+                ->withExpected(
+                    new InvalidArgumentException('The Git diff root cannot be blank.'),
+                ),
+        ];
+
+        yield 'relative Git diff file path with only deleted lines' => [
             $defaultScenario
                 ->withSchema(
                     $defaultSchemaBuilder->withPathname(__DIR__ . '/../../Fixtures/Files/git-diff-file/infection.json'),
                 )
                 ->withInput(
-                    $defaultInputBuilder->withSourceFilter(new GitDiffFileFilter('removed-lines-only.diff')),
+                    $defaultInputBuilder->withSourceFilter(new GitDiffFileFilter('removed-lines-only.diff', null)),
                 )
                 ->withExpected(
                     NoSourceFound::noChangedLinesForGitDiffFile('removed-lines-only.diff'),
@@ -2093,6 +2115,12 @@ final class ConfigurationFactoryTest extends TestCase
             new DummyCiDetector($ciDetected, $githubActionsDetected),
             new ConfigurationFactoryGit(
                 self::GIT_DEFAULT_BASE,
+            ),
+            new GitDiffRootResolver(
+                gitDirectoryProvider: new FixedProjectDirectoryProvider('/repository'),
+                workingDirectoryProvider: new FixedProjectDirectoryProvider('/tests/project/backend'),
+                fileSystem: $fileSystem,
+                logger: new NullLogger(),
             ),
             $projectDirectoryProviderStub,
             $cpuCoresCountProvider,

@@ -156,7 +156,15 @@ final class SourceFilterOptionsTest extends TestCase
         yield 'Git diff file path with surrounding whitespace' => [
             ['--git-diff-file' => ' changes.diff '],
             [],
-            new GitDiffFileFilter('changes.diff'),
+            new GitDiffFileFilter('changes.diff', null),
+            '',
+            '',
+        ];
+
+        yield 'Git diff file and relative Git diff root' => [
+            ['--git-diff-file' => 'changes.diff', '--git-diff-root' => '..'],
+            [],
+            new GitDiffFileFilter('changes.diff', '..'),
             '',
             '',
         ];
@@ -234,6 +242,18 @@ final class SourceFilterOptionsTest extends TestCase
             ['--git-diff-lines' => true],
             ['src/Foo.php'],
             'Cannot pass positional paths together with "--git-diff-filter" / "--git-diff-lines". Use either form, not both.',
+        ];
+
+        yield 'Git diff root alone' => [
+            ['--git-diff-root' => '..'],
+            [],
+            'The option "--git-diff-root" requires the option "--git-diff-file".',
+        ];
+
+        yield 'Git diff root and Git diff lines' => [
+            ['--git-diff-root' => '..', '--git-diff-lines' => true],
+            [],
+            'The option "--git-diff-root" requires the option "--git-diff-file".',
         ];
 
         yield 'blank Git diff file path' => [

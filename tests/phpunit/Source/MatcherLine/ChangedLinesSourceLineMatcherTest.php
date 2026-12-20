@@ -68,7 +68,7 @@ final class ChangedLinesSourceLineMatcherTest extends TestCase
 
     public static function linesProvider(): iterable
     {
-        yield 'the mutation touches no changed line' => [
+        yield 'single-line mutation before the changed line' => [
             [
                 '/path/to/src/File.php' => [ChangedLinesRange::forLine(3)],
             ],
@@ -78,7 +78,7 @@ final class ChangedLinesSourceLineMatcherTest extends TestCase
             false,
         ];
 
-        yield 'the mutation touches a changed line' => [
+        yield 'multiline mutation spanning the changed line' => [
             [
                 '/path/to/src/File.php' => [ChangedLinesRange::forLine(3)],
             ],
@@ -88,7 +88,7 @@ final class ChangedLinesSourceLineMatcherTest extends TestCase
             true,
         ];
 
-        yield 'the mutation touches one of the changed lines' => [
+        yield 'mutation inside the second of two changed ranges' => [
             [
                 '/path/to/src/File.php' => [
                     ChangedLinesRange::forLine(10),
@@ -101,7 +101,7 @@ final class ChangedLinesSourceLineMatcherTest extends TestCase
             true,
         ];
 
-        yield 'the mutation is in a file without changed lines' => [
+        yield 'same line number in a different file' => [
             [
                 '/path/to/src/File1.php' => [ChangedLinesRange::forLine(10)],
             ],
@@ -111,7 +111,7 @@ final class ChangedLinesSourceLineMatcherTest extends TestCase
             false,
         ];
 
-        yield 'the Windows real path is normalized before looking up changed lines' => [
+        yield 'Windows drive path with platform-specific separators' => [
             [
                 'C:/path/to/src/File.php' => [ChangedLinesRange::forLine(3)],
             ],

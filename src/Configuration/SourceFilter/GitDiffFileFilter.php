@@ -45,6 +45,7 @@ final readonly class GitDiffFileFilter
      */
     public function __construct(
         public string $pathname,
+        public ?string $root,
     ) {
     }
 }

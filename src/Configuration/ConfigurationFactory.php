@@ -103,6 +103,7 @@ final readonly class ConfigurationFactory
         private MutatorParser $mutatorParser,
         private CiDetectorInterface $ciDetector,
         private Git $git,
+        private GitDiffRootResolver $gitDiffRootResolver,
         private ProjectDirectoryProvider $projectDirectoryProvider,
         private CpuCoresCountProvider $cpuCoresCountProvider,
         private PositionalArgumentsClassifier $positionalArgumentsClassifier,
@@ -522,7 +523,8 @@ final readonly class ConfigurationFactory
         $pathname = Path::makeAbsolute($gitDiffFileFilter->pathname, $configDir);
         $diff = $this->fileSystem->readFile($pathname);
 
-        $changedLinesRangesByFilePath = ChangedLinesParser::parseDiffFile($diff, $configDir);
+        $root = $this->gitDiffRootResolver->resolve($gitDiffFileFilter->root);
+        $changedLinesRangesByFilePath = ChangedLinesParser::parseDiffFile($diff, $root);
 
         if ($changedLinesRangesByFilePath === []) {
             throw NoSourceFound::noChangedLinesForGitDiffFile($gitDiffFileFilter->pathname);
