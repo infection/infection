@@ -35,9 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Git;
 
-use Closure;
 use Exception;
-use function in_array;
 use Infection\Differ\ChangedLinesRange;
 use Infection\Git\CommandLineGit;
 use Infection\Git\Git;
@@ -77,7 +75,7 @@ final class CommandLineGitTest extends TestCase
         );
     }
 
-    public function test_it_preserves_stdout_chunks_including_trailing_whitespace(): void
+    public function test_it_preserves_trailing_whitespace_in_the_patch(): void
     {
         $expectedCommand = [
             'git',
@@ -104,23 +102,19 @@ final class CommandLineGitTest extends TestCase
             '/project/my lib',
         ];
 
+        $expectedDiff = "diff --git a/src/File.php b/src/File.php\n@@ -0,0 +1 @@\n+text  \n";
+
         $this->commandLineMock
             ->expects($this->once())
             ->method('mustRun')
-            ->with($expectedCommand, $this->isInstanceOf(Closure::class), null, ['GIT_DIFF_OPTS' => false])
-            ->willReturnCallback(static function (array $_command, Closure $callback): string {
-                $callback('out', "diff --git a/src/File.php b/src/File.php\n");
-                $callback('err', "warning\n");
-                $callback('out', "@@ -0,0 +1 @@\n+text  \n");
-
-                return 'trimmed output';
-            })
+            ->with($expectedCommand, null, null, ['GIT_DIFF_OPTS' => false])
+            ->willReturn($expectedDiff)
         ;
 
         $directories = ['app' => '/project/src', 'library' => '/project/my lib'];
         $diff = $this->git->getDiff('M', 'main', $directories, '/project');
 
-        $this->assertSame("diff --git a/src/File.php b/src/File.php\n@@ -0,0 +1 @@\n+text  \n", $diff);
+        $this->assertSame($expectedDiff, $diff);
     }
 
     public function test_it_reports_a_failed_diff(): void
@@ -155,7 +149,7 @@ final class CommandLineGitTest extends TestCase
         $this->commandLineMock
             ->expects($this->exactly(2))
             ->method('mustRun')
-            ->willReturnCallback(self::gitOutput('/repository', ''))
+            ->willReturnOnConsecutiveCalls("/repository\n", '')
         ;
 
         $this->expectException(NoSourceFound::class);
@@ -230,7 +224,7 @@ final class CommandLineGitTest extends TestCase
                     'my lib/',
                 ],
             ))
-            ->willReturnCallback(self::gitOutput('/repository ', "project/app/A.php\0project/my lib/B.php\0"))
+            ->willReturnOnConsecutiveCalls("/repository \n", "project/app/A.php\0project/my lib/B.php\0")
         ;
 
         $expected = [
@@ -258,7 +252,7 @@ final class CommandLineGitTest extends TestCase
         $this->commandLineMock
             ->expects($this->exactly(2))
             ->method('mustRun')
-            ->willReturnCallback(self::gitOutput('/repository', $diff))
+            ->willReturnOnConsecutiveCalls("/repository\n", $diff)
         ;
 
         $actual = $this->git->getChangedLinesRangesByFilePaths(
@@ -361,21 +355,11 @@ final class CommandLineGitTest extends TestCase
             ->expects($this->once())
             ->method('mustRun')
             ->with(['git', '--no-pager', '-C', '.', 'rev-parse', '--show-toplevel'])
-            ->willReturnCallback(self::gitOutput($expected, ''))
+            ->willReturn($expected . "\n")
         ;
 
         $actual = $this->git->getProjectDirectory();
 
         $this->assertSame($expected, $actual);
-    }
-
-    private static function gitOutput(string $repository, string $diff): Closure
-    {
-        return static function (array $command, Closure $callback) use ($repository, $diff): string {
-            $output = in_array('rev-parse', $command, true) ? $repository . "\n" : $diff;
-            $callback('out', $output);
-
-            return $output;
-        };
     }
 }

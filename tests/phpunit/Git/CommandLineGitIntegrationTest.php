@@ -142,7 +142,7 @@ final class CommandLineGitIntegrationTest extends FileSystemTestCase
         self::runGit($this->tmp, ['config', 'diff.interHunkContext', '3']);
         self::runGit($this->tmp, ['config', 'diff.custom.textconv', "sed '1d'"]);
 
-        FS::dumpFile($file, "first\nnew\nunchanged\nnew\n");
+        FS::dumpFile($file, "first\nnew\nunchanged\nnew  \n");
 
         $directories = [$project . '/src'];
         $paths = $this->git->getChangedFilePaths('M', 'HEAD', $directories, $project);
@@ -152,6 +152,7 @@ final class CommandLineGitIntegrationTest extends FileSystemTestCase
 
         $this->assertSame([$file], $paths);
         $this->assertStringStartsWith('diff --git a/project/src/Résumé.php b/project/src/Résumé.php', $diff);
+        $this->assertStringEndsWith("+new  \n", $diff);
         $this->assertEquals(
             [$file => [ChangedLinesRange::forLine(2), ChangedLinesRange::forLine(4)]],
             $savedRanges,

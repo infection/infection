@@ -50,7 +50,6 @@ use Psr\Log\NullLogger;
 use function sprintf;
 use function substr;
 use Symfony\Component\Process\Exception\ExceptionInterface as ProcessException;
-use Symfony\Component\Process\Process;
 use Webmozart\Assert\Assert;
 
 /**
@@ -204,13 +203,16 @@ final readonly class CommandLineGit implements Git
      */
     private function readRepositoryRoot(string $workingDirectory): string
     {
-        $output = $this->runRaw([
-            ...self::GIT,
-            '-C',
-            $workingDirectory,
-            'rev-parse',
-            '--show-toplevel',
-        ]);
+        $output = $this->shellCommandRunner->mustRun(
+            [
+                ...self::GIT,
+                '-C',
+                $workingDirectory,
+                'rev-parse',
+                '--show-toplevel',
+            ],
+            trimOutput: false,
+        );
 
         // Only the final LF belongs to Git. The directory itself may end in whitespace.
         $directory = substr($output, 0, -1);
@@ -251,33 +253,14 @@ final readonly class CommandLineGit implements Git
             ];
 
             // Git applies GIT_DIFF_OPTS even when --unified is explicit.
-            return $this->runRaw($command, ['GIT_DIFF_OPTS' => false]);
+            return $this->shellCommandRunner->mustRun(
+                $command,
+                env: ['GIT_DIFF_OPTS' => false],
+                trimOutput: false,
+            );
         } catch (ProcessException $exception) {
             throw GitDiffFailed::create($base, $workingDirectory, $exception);
         }
-    }
-
-    /**
-     * @param non-empty-list<string> $command
-     * @param array<string, false> $env
-     *
-     * @throws ProcessException
-     */
-    private function runRaw(array $command, array $env = []): string
-    {
-        // mustRun() trims its return value, including significant whitespace and NULs.
-        $stdout = '';
-        $this->shellCommandRunner->mustRun(
-            $command,
-            static function (string $type, string $chunk) use (&$stdout): void {
-                if ($type === Process::OUT) {
-                    $stdout .= $chunk;
-                }
-            },
-            env: $env,
-        );
-
-        return $stdout;
     }
 
     /**
