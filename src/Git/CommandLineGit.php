@@ -48,6 +48,7 @@ use Override;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use function sprintf;
+use function substr;
 use Symfony\Component\Process\Exception\ExceptionInterface as ProcessException;
 use Symfony\Component\Process\Process;
 use Webmozart\Assert\Assert;
@@ -61,6 +62,17 @@ final readonly class CommandLineGit implements Git
 {
     // https://github.com/infection/infection/issues/2611
     private const string DEFAULT_SYMBOLIC_REFERENCE = 'refs/remotes/origin/HEAD';
+
+    private const array GIT = ['git', '--no-pager'];
+
+    private const array PATCH_OPTIONS = [
+        '--no-textconv',
+        '--word-diff=none',
+        '--unified=0',
+        '--inter-hunk-context=0',
+        '--src-prefix=a/',
+        '--dst-prefix=b/',
+    ];
 
     public function __construct(
         private ShellCommandRunner $shellCommandRunner,
@@ -106,10 +118,8 @@ final readonly class CommandLineGit implements Git
             nameOnly: true,
         );
 
-        $lines = $diff === ''
-            ? []
-            : explode("\n", Str::toUnixLineEndings($diff));
-        $paths = Paths::makeAbsolute($lines, $projectDirectory);
+        // With -z, each path ends in a NUL, including the last one.
+        $paths = Paths::makeAbsolute(explode("\0", $diff, -1), $projectDirectory);
 
         if ($paths === []) {
             throw NoSourceFound::noFilesForGitDiff($diffFilter, $base);
@@ -142,8 +152,9 @@ final readonly class CommandLineGit implements Git
     {
         try {
             $reference = $this->shellCommandRunner->mustRun([
-                'git',
+                ...self::GIT,
                 'merge-base',
+                '--end-of-options',
                 $base,
                 'HEAD',
             ]);
@@ -167,22 +178,11 @@ final readonly class CommandLineGit implements Git
     #[Override]
     public function getProjectDirectory(): string
     {
-        // An error here should really not happen, so we are fine to let it
-        // bubble up instead of throwing a dedicated exception or providing a
-        // fallback.
         try {
-            $directory = $this->shellCommandRunner->mustRun([
-                'git',
-                'rev-parse',
-                '--show-toplevel',
-            ]);
+            return $this->readRepositoryRoot('.');
         } catch (ProcessException $exception) {
             throw NoGitProjectFound::create($exception);
         }
-
-        Assert::stringNotEmpty($directory);
-
-        return $directory;
     }
 
     /**
@@ -191,16 +191,32 @@ final readonly class CommandLineGit implements Git
     private function getDiffRoot(string $base, string $workingDirectory): string
     {
         try {
-            return $this->shellCommandRunner->mustRun([
-                'git',
-                '-C',
-                $workingDirectory,
-                'rev-parse',
-                '--show-toplevel',
-            ]);
+            return $this->readRepositoryRoot($workingDirectory);
         } catch (ProcessException $exception) {
             throw GitDiffFailed::create($base, $workingDirectory, $exception);
         }
+    }
+
+    /**
+     * @throws ProcessException
+     *
+     * @return non-empty-string
+     */
+    private function readRepositoryRoot(string $workingDirectory): string
+    {
+        $output = $this->runRaw([
+            ...self::GIT,
+            '-C',
+            $workingDirectory,
+            'rev-parse',
+            '--show-toplevel',
+        ]);
+
+        // Only the final LF belongs to Git. The directory itself may end in whitespace.
+        $directory = substr($output, 0, -1);
+        Assert::stringNotEmpty($directory, 'Git returned an empty repository root.');
+
+        return $directory;
     }
 
     /**
@@ -216,20 +232,17 @@ final readonly class CommandLineGit implements Git
         bool $nameOnly,
     ): string {
         try {
-            $options = $nameOnly
-                ? ['--name-only']
-                : ['--unified=0', '--src-prefix=a/', '--dst-prefix=b/'];
-
             $command = [
-                'git',
+                ...self::GIT,
                 '-C',
                 $workingDirectory,
-                '--no-pager',
+                '-c',
+                'core.quotePath=false',
                 'diff',
                 '--no-ext-diff',
                 '--no-color',
                 '--no-relative',
-                ...$options,
+                ...($nameOnly ? ['--name-only', '-z'] : self::PATCH_OPTIONS),
                 '--diff-filter=' . $diffFilter,
                 '--end-of-options',
                 $base,
@@ -237,25 +250,34 @@ final readonly class CommandLineGit implements Git
                 ...array_values($sourceDirectories),
             ];
 
-            if ($nameOnly) {
-                return $this->shellCommandRunner->mustRun($command);
-            }
-
-            // mustRun() trims its return value, including whitespace on the final changed line.
-            $diff = '';
-            $this->shellCommandRunner->mustRun(
-                $command,
-                static function (string $type, string $chunk) use (&$diff): void {
-                    if ($type === Process::OUT) {
-                        $diff .= $chunk;
-                    }
-                },
-            );
-
-            return $diff;
+            // Git applies GIT_DIFF_OPTS even when --unified is explicit.
+            return $this->runRaw($command, ['GIT_DIFF_OPTS' => false]);
         } catch (ProcessException $exception) {
             throw GitDiffFailed::create($base, $workingDirectory, $exception);
         }
+    }
+
+    /**
+     * @param non-empty-list<string> $command
+     * @param array<string, false> $env
+     *
+     * @throws ProcessException
+     */
+    private function runRaw(array $command, array $env = []): string
+    {
+        // mustRun() trims its return value, including significant whitespace and NULs.
+        $stdout = '';
+        $this->shellCommandRunner->mustRun(
+            $command,
+            static function (string $type, string $chunk) use (&$stdout): void {
+                if ($type === Process::OUT) {
+                    $stdout .= $chunk;
+                }
+            },
+            env: $env,
+        );
+
+        return $stdout;
     }
 
     /**
@@ -266,7 +288,7 @@ final readonly class CommandLineGit implements Git
         // see https://www.reddit.com/r/git/comments/jbdb7j/comment/lpdk30e/
         try {
             $reference = $this->shellCommandRunner->mustRun([
-                'git',
+                ...self::GIT,
                 'symbolic-ref',
                 $name,
             ]);

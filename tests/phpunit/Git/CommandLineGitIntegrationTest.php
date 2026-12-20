@@ -49,6 +49,8 @@ use Infection\Tests\TestingUtility\GitRepositorySetup;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
+use PHPUnit\Framework\Attributes\WithEnvironmentVariable;
 use function Safe\chdir;
 use function sprintf;
 use Symfony\Component\Process\Exception\ProcessFailedException;
@@ -129,26 +131,35 @@ final class CommandLineGitIntegrationTest extends FileSystemTestCase
     public function test_it_exports_repository_relative_paths_from_a_nested_configuration_directory(): void
     {
         $project = $this->tmp . '/project';
-        $file = $project . '/src/Local.php';
-        FS::dumpFile($file, "before\n");
+        $file = $project . '/src/Résumé.php';
+        FS::dumpFile($file, "first\nold\nunchanged\nold\n");
+        FS::dumpFile($this->tmp . '/.gitattributes', "*.php diff=custom\n");
         self::initializeGitRepository($this->tmp);
         self::commitGitChanges($this->tmp, 'baseline');
 
-        FS::dumpFile($file, "after\n");
+        self::runGit($this->tmp, ['config', 'core.quotePath', 'true']);
+        self::runGit($this->tmp, ['config', 'diff.noprefix', 'true']);
+        self::runGit($this->tmp, ['config', 'diff.interHunkContext', '3']);
+        self::runGit($this->tmp, ['config', 'diff.custom.textconv', "sed '1d'"]);
+
+        FS::dumpFile($file, "first\nnew\nunchanged\nnew\n");
 
         $directories = [$project . '/src'];
+        $paths = $this->git->getChangedFilePaths('M', 'HEAD', $directories, $project);
         $diff = $this->git->getDiff('M', 'HEAD', $directories, $project);
         $savedRanges = ChangedLinesParser::parseDiffFile($diff, $this->tmp);
         $liveRanges = $this->git->getChangedLinesRangesByFilePaths('M', 'HEAD', $directories, $project);
 
-        $this->assertStringStartsWith('diff --git a/project/src/Local.php b/project/src/Local.php', $diff);
+        $this->assertSame([$file], $paths);
+        $this->assertStringStartsWith('diff --git a/project/src/Résumé.php b/project/src/Résumé.php', $diff);
         $this->assertEquals(
-            [$file => [ChangedLinesRange::forLine(1)]],
+            [$file => [ChangedLinesRange::forLine(2), ChangedLinesRange::forLine(4)]],
             $savedRanges,
         );
         $this->assertEquals($liveRanges, $savedRanges);
     }
 
+    #[WithEnvironmentVariable('GIT_DIFF_OPTS', '--unified=3')]
     public function test_a_saved_diff_resolves_sources_inside_and_outside_the_configuration_directory(): void
     {
         $project = $this->tmp . '/project';
@@ -179,6 +190,27 @@ final class CommandLineGitIntegrationTest extends FileSystemTestCase
             $savedRanges,
         );
         $this->assertEquals($liveRanges, $savedRanges);
+    }
+
+    #[RequiresOperatingSystem('Linux|Darwin')]
+    public function test_it_preserves_whitespace_and_quotes_in_git_paths(): void
+    {
+        $repository = $this->tmp . '/repository ';
+        $file = $repository . "/src/A\"B\tC\nD.php";
+        FS::dumpFile($file, 'before');
+        self::initializeGitRepository($repository);
+        self::commitGitChanges($repository, 'baseline');
+
+        FS::dumpFile($file, 'after');
+        chdir($repository . '/src');
+
+        $this->assertSame($repository, $this->git->getProjectDirectory());
+        $this->assertSame([$file], $this->git->getChangedFilePaths('M', 'HEAD', ['src'], $repository));
+    }
+
+    public function test_it_treats_an_option_like_base_as_a_reference(): void
+    {
+        $this->assertSame('--octopus', $this->git->getBaseReference('--octopus'));
     }
 
     public function test_it_gets_changed_files_from_a_source_directory_outside_the_working_directory(): void

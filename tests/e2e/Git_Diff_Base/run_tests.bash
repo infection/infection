@@ -29,7 +29,13 @@ php "$INFECTION" --git-diff-base=HEAD --git-diff-lines
 
 diff --unified=3 --ignore-all-space expected-output.txt var/infection.log
 
-php "$INFECTION" git:diff --base=HEAD --verbose > var/changes.diff
+git config color.ui always
+git config diff.mnemonicPrefix true
+export GIT_DIFF_OPTS=--unified=3
+
+php "$INFECTION" git:diff --base=HEAD --verbose --ansi > var/changes.diff 2> var/diagnostics.txt
+grep -Fq 'Using the reference' var/diagnostics.txt
+diff -u <(GIT_DIFF_OPTS= git diff --no-color --unified=0 --src-prefix=a/ --dst-prefix=b/ HEAD -- src) var/changes.diff
 php "$INFECTION" git:changed-lines --base=HEAD > var/live.txt
 diff -u <(printf 'src/SourceClass.php: [11,11]\n') var/live.txt
 php "$INFECTION" git:changed-lines var/changes.diff | diff -u var/live.txt -

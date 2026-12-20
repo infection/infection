@@ -62,15 +62,15 @@ final readonly class DummyShellCommandRunner implements ShellCommandRunner
         ?float $idleTimeout = null,
         bool $trimOutput = true,
     ): string {
-        if ($command === ['git', '-C', $this->workingDirectory, 'rev-parse', '--show-toplevel']) {
-            return $this->workingDirectory;
-        }
+        $output = $command === ['git', '--no-pager', '-C', $this->workingDirectory, 'rev-parse', '--show-toplevel']
+            ? $this->workingDirectory . "\n"
+            : $this->executeResult;
 
         if ($callback !== null) {
-            $callback('out', $this->executeResult);
+            $callback('out', $output);
         }
 
-        return $this->executeResult;
+        return $output;
     }
 
     #[Override]
