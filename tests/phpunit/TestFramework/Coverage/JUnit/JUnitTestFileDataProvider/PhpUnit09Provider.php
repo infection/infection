@@ -139,5 +139,23 @@ final readonly class PhpUnit09Provider
                 0.003283,
             ),
         ];
+
+        yield 'test suite with the same name as the test class' => [
+            <<<'XML'
+                <?xml version="1.0" encoding="UTF-8"?>
+                <testsuites>
+                  <testsuite name="App\Tests\PriceTest" file="/path/to/tests/PriceTest.php" tests="1" assertions="1" errors="0" warnings="0" failures="0" skipped="0" time="0.010">
+                    <testsuite name="App\Tests\PriceTest" file="/path/to/tests/PriceTest.php" tests="1" assertions="1" errors="0" warnings="0" failures="0" skipped="0" time="0.003">
+                      <testcase name="test_it_adds_the_tax" class="App\Tests\PriceTest" classname="App.Tests.PriceTest" file="/path/to/tests/PriceTest.php" line="10" assertions="1" time="0.003"/>
+                    </testsuite>
+                  </testsuite>
+                </testsuites>
+                XML,
+            'App\Tests\PriceTest',
+            new TestFileTimeData(
+                '/path/to/tests/PriceTest.php',
+                0.003,
+            ),
+        ];
     }
 }
