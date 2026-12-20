@@ -71,10 +71,62 @@ final class GitDiffCommandTest extends TestCase
         array $options,
         string $base,
         string $filter,
-        string $diff,
+        string $expected,
     ): void {
         $directory = __DIR__ . DIRECTORY_SEPARATOR . 'Fixtures';
         $configuration = Path::makeRelative($directory . '/infection.json5', getcwd());
+
+        $git = $this->createGitMock(
+            $directory,
+            $base,
+            $filter,
+            $expected,
+        );
+
+        $tester = $this->createCommandTester($git);
+
+        $tester->execute(
+            ['--configuration' => $configuration, ...$options],
+            [
+                'verbosity' => OutputInterface::VERBOSITY_VERBOSE,
+                'capture_stderr_separately' => true,
+            ],
+        );
+
+        $tester->assertCommandIsSuccessful();
+        $this->assertSame($expected, $tester->getDisplay());
+        $this->assertSame(
+            "[notice] Using the reference \"abc123\".\n",
+            $tester->getErrorOutput(normalize: true),
+        );
+    }
+
+    public static function diffProvider(): iterable
+    {
+        yield 'default base and filter with console markup in the source' => [
+            [],
+            'origin/main',
+            'AM',
+            "diff --git a/src/Foo.php b/src/Foo.php\n@@ -0,0 +1 @@\n+<info>text</info>  \n",
+        ];
+
+        yield 'explicit base and filter with no changes' => [
+            ['--base' => 'origin/feature', '--filter' => 'M'],
+            'origin/feature',
+            'M',
+            '',
+        ];
+    }
+
+    /**
+     * @param non-empty-string $directory
+     */
+    private function createGitMock(
+        string $directory,
+        string $base,
+        string $filter,
+        string $diff,
+    ): Git {
         $git = $this->createMock(Git::class);
         $git->method('getDefaultBase')->willReturn('origin/main');
         $git->method('getProjectDirectory')->willReturn($directory);
@@ -99,39 +151,15 @@ final class GitDiffCommandTest extends TestCase
             ->willReturn($diff)
         ;
 
-        $application = new Application(Container::create()->cloneWithService(Git::class, $git));
-        $tester = new CommandTester($application->find('git:diff'));
-
-        $tester->execute(
-            ['--configuration' => $configuration, ...$options],
-            [
-                'verbosity' => OutputInterface::VERBOSITY_VERBOSE,
-                'capture_stderr_separately' => true,
-            ],
-        );
-
-        $tester->assertCommandIsSuccessful();
-        $this->assertSame($diff, $tester->getDisplay());
-        $this->assertSame(
-            "[notice] Using the reference \"abc123\".\n",
-            $tester->getErrorOutput(normalize: true),
-        );
+        return $git;
     }
 
-    public static function diffProvider(): iterable
+    private function createCommandTester(Git $git): CommandTester
     {
-        yield 'default base and filter with console markup in the source' => [
-            [],
-            'origin/main',
-            'AM',
-            "diff --git a/src/Foo.php b/src/Foo.php\n@@ -0,0 +1 @@\n+<info>text</info>  \n",
-        ];
+        $application = new Application(
+            Container::create()->cloneWithService(Git::class, $git),
+        );
 
-        yield 'explicit base and filter with no changes' => [
-            ['--base' => 'origin/feature', '--filter' => 'M'],
-            'origin/feature',
-            'M',
-            '',
-        ];
+        return new CommandTester($application->find('git:diff'));
     }
 }
