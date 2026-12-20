@@ -233,11 +233,13 @@ final class PhpUnitAdapterTest extends TestCase
             ->method('isSuccessful')
             ->willReturn(true)
         ;
+
         $initialTestsRunner = $this->createStub(InitialTestsRunner::class);
         $initialTestsRunner
             ->method('run')
             ->willReturn($process)
         ;
+
         $adapter = $this->createAdapter(
             '<phpunit/>',
             initialTestsRunner: $initialTestsRunner,
@@ -433,6 +435,7 @@ final class PhpUnitAdapterTest extends TestCase
                 ['/junit.xml', false],
             ])
         ;
+
         $adapter = $this->createAdapter(
             '<phpunit/>',
             configuration: ConfigurationBuilder::withMinimalTestData()
