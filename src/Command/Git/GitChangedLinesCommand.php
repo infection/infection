@@ -39,6 +39,7 @@ use Infection\Command\BaseCommand;
 use Infection\Command\Git\Option\BaseOption;
 use Infection\Command\Git\Option\FilterOption;
 use Infection\Command\Option\ConfigurationOption;
+use Infection\Command\Option\GitDiffRootOption;
 use Infection\Configuration\SourceFilter\ChangedLinesByFileFilter;
 use Infection\Configuration\SourceFilter\GitDiffFileFilter;
 use Infection\Configuration\SourceFilter\GitDiffFilter;
@@ -81,7 +82,8 @@ final class GitChangedLinesCommand extends BaseCommand
             self::DIFF_FILE_ARGUMENT,
             InputArgument::OPTIONAL,
             sprintf(
-                'Git unified diff without context lines. The file path and paths in the diff are relative to the configuration directory. Cannot be combined with --%s or --%s.',
+                'Git unified diff without context lines. Infection resolves a relative filename from the configuration directory. Use --%s to override the root for paths inside the diff. Cannot be combined with --%s or --%s.',
+                GitDiffRootOption::NAME,
                 BaseOption::NAME,
                 FilterOption::NAME,
             ),
@@ -90,6 +92,7 @@ final class GitChangedLinesCommand extends BaseCommand
         ConfigurationOption::addOption($this);
         BaseOption::addOption($this);
         FilterOption::addOption($this);
+        GitDiffRootOption::addOption($this);
     }
 
     #[Override]
@@ -104,7 +107,7 @@ final class GitChangedLinesCommand extends BaseCommand
             output: $io->getOutput(),
             configFile: ConfigurationOption::get($io),
             sourceFilter: $filter,
-            // A diff file must work outside a Git checkout. Skip Git project directory detection.
+            // Skip the reporting lookup so only diff root detection can consult Git for a saved diff.
             projectDirectory: $filter instanceof GitDiffFileFilter
                 ? $workingDirectory
                 : null,
@@ -189,8 +192,17 @@ final class GitChangedLinesCommand extends BaseCommand
 
         /** @var string|null $diffFile */
         $diffFile = $input->getArgument(self::DIFF_FILE_ARGUMENT);
+        $root = GitDiffRootOption::get($io);
 
         if ($diffFile === null) {
+            Assert::null(
+                $root,
+                sprintf(
+                    'The option "--%s" requires the diff file argument.',
+                    GitDiffRootOption::NAME,
+                ),
+            );
+
             $base = BaseOption::get($io);
 
             return new IncompleteGitDiffFilter(FilterOption::get($io), $base);
@@ -208,7 +220,7 @@ final class GitChangedLinesCommand extends BaseCommand
         $pathname = trim($diffFile);
         Assert::stringNotEmpty($pathname, 'Expected a non-blank path for the diff file argument.');
 
-        return new GitDiffFileFilter($pathname);
+        return new GitDiffFileFilter($pathname, $root);
     }
 
     /**

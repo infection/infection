@@ -43,6 +43,7 @@ use Infection\Console\Application;
 use Infection\Container\Container;
 use Infection\Differ\ChangedLinesRange;
 use Infection\Git\Git;
+use Infection\Git\Throwable\NoGitProjectFound;
 use Infection\Tests\Configuration\Schema\SchemaConfigurationBuilder;
 use InvalidArgumentException;
 use Override;
@@ -259,24 +260,25 @@ final class GitChangedLinesCommandTest extends TestCase
         ];
     }
 
+    /**
+     * @param array<string, string> $arguments
+     * @param non-empty-string|null $repository
+     */
+    #[DataProvider('diffFileProvider')]
     #[WithEnvironmentVariable('GITHUB_WORKSPACE')]
     #[WithEnvironmentVariable('CI_PROJECT_DIR')]
-    public function test_it_outputs_changed_lines_from_a_diff_file(): void
-    {
-        $git = $this->createMock(Git::class);
-        $git
-            ->expects($this->never())
-            ->method('getProjectDirectory')
-        ;
-        $git
-            ->expects($this->never())
-            ->method('getChangedLinesRangesByFilePaths')
-        ;
-
+    public function test_it_outputs_changed_lines_from_a_diff_file(
+        array $arguments,
+        ?string $repository,
+        int $expectedGitLookups,
+        string $expectedStdout,
+        string $expectedStderr,
+    ): void {
+        $git = $this->createGitMockForDiffFile($repository, $expectedGitLookups);
         $tester = $this->createCommandTester($git);
 
         $tester->execute(
-            ['diff-file' => ' ../../../Fixtures/Files/git-diff-file/changes.diff '],
+            $arguments,
             [
                 'verbosity' => OutputInterface::VERBOSITY_VERBOSE,
                 'capture_stderr_separately' => true,
@@ -284,8 +286,37 @@ final class GitChangedLinesCommandTest extends TestCase
         );
 
         $tester->assertCommandIsSuccessful();
-        $this->assertSame("src/Foo.php: [10,12]\n", $tester->getDisplay(normalize: true));
-        $this->assertSame('', $tester->getErrorOutput(normalize: true));
+        $this->assertSame($expectedStdout, $tester->getDisplay(normalize: true));
+        $this->assertSame($expectedStderr, $tester->getErrorOutput(normalize: true));
+    }
+
+    public static function diffFileProvider(): iterable
+    {
+        $diffFile = '../../../Fixtures/Files/git-diff-file/changes.diff';
+
+        yield 'repository subdirectory and diff file path with surrounding whitespace' => [
+            'arguments' => ['diff-file' => ' ' . $diffFile . ' '],
+            'repository' => __DIR__,
+            'expectedGitLookups' => 1,
+            'expectedStdout' => "../src/Foo.php: [10,12]\n",
+            'expectedStderr' => "[notice] Using the Git repository root.\n",
+        ];
+
+        yield 'diff file without Git' => [
+            'arguments' => ['diff-file' => $diffFile],
+            'repository' => null,
+            'expectedGitLookups' => 1,
+            'expectedStdout' => "src/Foo.php: [10,12]\n",
+            'expectedStderr' => "[notice] Using the current working directory.\n",
+        ];
+
+        yield 'diff file with a relative root' => [
+            'arguments' => ['diff-file' => $diffFile, '--git-diff-root' => '..'],
+            'repository' => null,
+            'expectedGitLookups' => 0,
+            'expectedStdout' => "../src/Foo.php: [10,12]\n",
+            'expectedStderr' => "[notice] Using the explicitly specified Git diff root.\n",
+        ];
     }
 
     #[DataProvider('invalidInputProvider')]
@@ -313,6 +344,16 @@ final class GitChangedLinesCommandTest extends TestCase
             new InvalidArgumentException('Expected a non-blank value for the option "--base".'),
         ];
 
+        yield 'Git diff root alone' => [
+            '--git-diff-root=..',
+            new InvalidArgumentException('The option "--git-diff-root" requires the diff file argument.'),
+        ];
+
+        yield 'diff file with a blank root' => [
+            '../../../Fixtures/Files/git-diff-file/changes.diff --git-diff-root=" "',
+            new InvalidArgumentException('The Git diff root cannot be blank.'),
+        ];
+
         yield 'blank diff file path' => [
             '"   "',
             new InvalidArgumentException('Expected a non-blank path for the diff file argument.'),
@@ -332,6 +373,27 @@ final class GitChangedLinesCommandTest extends TestCase
             '-- --base',
             new IOException(Path::join(self::FIXTURES_DIR, '--base')),
         ];
+    }
+
+    /**
+     * @param non-empty-string|null $repository
+     */
+    private function createGitMockForDiffFile(?string $repository, int $expectedGitLookups): Git
+    {
+        $git = $this->createMock(Git::class);
+        $git
+            ->expects($this->exactly($expectedGitLookups))
+            ->method('getProjectDirectory')
+            ->willReturnCallback(
+                static fn (): string => $repository ?? throw NoGitProjectFound::create(null),
+            )
+        ;
+        $git
+            ->expects($this->never())
+            ->method('getChangedLinesRangesByFilePaths')
+        ;
+
+        return $git;
     }
 
     private function createCommandTester(Git $git): CommandTester

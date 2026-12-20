@@ -57,6 +57,10 @@ git diff --unified=0 HEAD -- server/src shared > server/.var/changes.diff
 
 (
     cd frontend
+    live=$(php "$INFECTION" git:changed-lines --configuration=../server/infection.json5 --base=HEAD)
+    php "$INFECTION" git:changed-lines .var/changes.diff --configuration=../server/infection.json5 \
+        | diff -u <(printf '%s\n' "$live") -
+
     php "$INFECTION" --configuration=../server/infection.json5 --git-diff-file=.var/changes.diff \
         --logger-project-root-directory="$TEST_DIRECTORY/server"
 )
