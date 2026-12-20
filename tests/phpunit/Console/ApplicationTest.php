@@ -137,27 +137,45 @@ final class ApplicationTest extends TestCase
         $this->assertSame('1.2.3', $application->getVersion());
     }
 
+    /**
+     * @param non-empty-list<string> $arguments
+     * @param list<string>|null $expectedPaths
+     */
     #[DataProvider('provideNonCommandArguments')]
-    public function test_it_routes_to_run_command_when_first_argument_is_not_a_known_command(string $argument): void
-    {
+    public function test_it_routes_to_run_command_when_first_argument_is_not_a_known_command(
+        array $arguments,
+        ?array $expectedPaths = null,
+    ): void {
         $command = $this->createRunCommandSpy();
 
-        $application = new Application(SingletonContainer::getContainer());
-        $application->setAutoExit(false);
-        $application->addCommands([$command]);
+        $this->runApplication($command, $arguments);
 
-        $application->run(new StringInput($argument), new BufferedOutput());
-
-        $this->assertTrue($command->wasExecuted);
+        $this->assertSame($expectedPaths ?? $arguments, $command->paths);
     }
 
     public static function provideNonCommandArguments(): iterable
     {
-        yield 'source directory' => ['src/'];
+        yield 'source directory' => [['src/']];
 
-        yield 'test directory' => ['tests/'];
+        yield 'test directory' => [['tests/']];
 
-        yield 'nested path' => ['src/Foo/Bar/'];
+        yield 'nested path' => [['src/Foo/Bar/']];
+
+        yield 'several paths' => [['src/', 'tests/']];
+
+        yield 'class' => [['App\Service\Mailer']];
+
+        yield 'fully qualified class' => [['\App\Service\Mailer']];
+
+        yield 'namespace' => [['App\Service\\']];
+
+        yield 'method' => [['App\Service\Mailer::send']];
+
+        yield 'path with backslashes' => [['tests\Service\new\MailerTest.php']];
+
+        yield 'path with a space and quotes' => [['tests/it\'s "my" dir/']];
+
+        yield 'option before the path' => [['--no-interaction', 'src/'], ['src/']];
     }
 
     public function test_it_does_not_alter_routing_for_known_commands(): void
@@ -174,46 +192,55 @@ final class ApplicationTest extends TestCase
         $this->assertStringContainsString('Runs the mutation testing', $display);
     }
 
+    public function test_it_does_not_add_the_run_command_when_it_is_given(): void
+    {
+        $command = $this->createRunCommandSpy();
+
+        $this->runApplication($command, ['run', 'src/']);
+
+        $this->assertSame(['src/'], $command->paths);
+    }
+
     public function test_it_configures_the_input_when_routing_to_the_run_command(): void
     {
         $command = $this->createRunCommandSpy();
 
-        $application = new Application(SingletonContainer::getContainer());
-        $application->setAutoExit(false);
-        $application->addCommands([$command]);
-
-        $application->run(new StringInput('src/ --no-interaction'), new BufferedOutput());
-
-        $this->assertFalse($command->wasInteractive);
-    }
-
-    public function test_it_preserves_programmatic_interactivity_when_routing_to_the_run_command(): void
-    {
-        $command = $this->createRunCommandSpy();
-
-        $application = new Application(SingletonContainer::getContainer());
-        $application->setAutoExit(false);
-        $application->addCommands([$command]);
-
-        $input = new StringInput('src/');
-        $input->setInteractive(false);
-
-        $application->run($input, new BufferedOutput());
+        $this->runApplication($command, ['src/', '--no-interaction']);
 
         $this->assertFalse($command->wasInteractive);
     }
 
     /**
+     * @param list<string> $arguments
+     */
+    private function runApplication(Command $command, array $arguments): void
+    {
+        $application = new Application(SingletonContainer::getContainer());
+        $application->setAutoExit(false);
+        $application->addCommands([$command]);
+
+        $argv = $_SERVER['argv'];
+        $_SERVER['argv'] = ['bin/infection', ...$arguments];
+
+        try {
+            $application->run(output: new BufferedOutput());
+        } finally {
+            $_SERVER['argv'] = $argv;
+        }
+    }
+
+    /**
      * Replaces the real `run` command with a spy, so that routing can be asserted
-     * without actually executing a mutation run. It records whether it was reached
-     * and the interactivity of the input it ends up receiving.
+     * without actually executing a mutation run. It records the paths and the
+     * interactivity of the input it ends up receiving.
      *
-     * @return Command&object{wasExecuted: bool, wasInteractive: bool|null}
+     * @return Command&object{paths: list<string>|null, wasInteractive: bool|null}
      */
     private function createRunCommandSpy(): Command
     {
         return new #[AsCommand(name: 'run')] class extends Command {
-            public bool $wasExecuted = false;
+            /** @var list<string>|null */
+            public ?array $paths = null;
 
             public ?bool $wasInteractive = null;
 
@@ -228,7 +255,7 @@ final class ApplicationTest extends TestCase
             #[Override]
             protected function execute(InputInterface $input, OutputInterface $output): int
             {
-                $this->wasExecuted = true;
+                $this->paths = $input->getArgument('paths');
                 $this->wasInteractive = $input->isInteractive();
 
                 return Command::SUCCESS;

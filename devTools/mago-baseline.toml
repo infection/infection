@@ -781,12 +781,6 @@ message = 'Potentially unhandled exception `Infection\Configuration\Schema\Inval
 count = 1
 
 [[issues]]
-file = "src/Console/Application.php"
-code = "implicit-to-string-cast"
-message = 'Implicit conversion to `string` for right operand via `Symfony\Component\Console\Input\InputInterface::__toString()`.'
-count = 1
-
-[[issues]]
 file = "src/Console/LogVerbosity.php"
 code = "deprecated-class-constant"
 message = 'Use of deprecated class constant `Infection\Console\LogVerbosity::DEBUG_INTEGER`.'
@@ -3388,6 +3382,12 @@ count = 2
 file = "tests/phpunit/Configuration/Schema/SchemaValidatorTest.php"
 code = "mixed-assignment"
 message = "Assigning `mixed` type to a variable may lead to unexpected behavior."
+count = 1
+
+[[issues]]
+file = "tests/phpunit/Console/ApplicationTest.php"
+code = "mixed-property-type-coercion"
+message = "A value with a less specific type `mixed` is being assigned to property `$paths` (list<string>|null)."
 count = 1
 
 [[issues]]
