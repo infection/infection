@@ -102,7 +102,11 @@ final class CommandLineGitTest extends TestCase
             '/project/my lib',
         ];
 
-        $expectedDiff = "diff --git a/src/File.php b/src/File.php\n@@ -0,0 +1 @@\n+text  \n";
+        $expectedDiff = <<<DIFF
+            diff --git a/src/File.php b/src/File.php
+            @@ -0,0 +1 @@
+            +text  \n
+            DIFF;
 
         $this->commandLineMock
             ->expects($this->once())
@@ -224,7 +228,10 @@ final class CommandLineGitTest extends TestCase
                     'my lib/',
                 ],
             ))
-            ->willReturnOnConsecutiveCalls("/repository \n", "project/app/A.php\0project/my lib/B.php\0")
+            ->willReturnOnConsecutiveCalls(
+                "/repository \n",
+                "project/app/A.php\0project/my lib/B.php\0",
+            )
         ;
 
         $expected = [
