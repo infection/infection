@@ -1,0 +1,25 @@
+name: Merge queue CI skipper
+
+# Detects whether a merge queue run is redundant, see .github/merge-queue-ci-skipper/action.yml.
+on:
+  workflow_call:
+    outputs:
+      skip-checks:
+        description: "'true' if the checks already ran on identical content in the PR"
+        value: ${{ jobs.skipper.outputs.skip-checks }}
+
+permissions: {}
+
+jobs:
+  skipper:
+    name: Skipper
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      skip-checks: ${{ steps.skipper.outputs.skip-check }}
+    steps:
+      - name: Check if the merge queue run is redundant
+        id: skipper
+        uses: $/.github/merge-queue-ci-skipper
