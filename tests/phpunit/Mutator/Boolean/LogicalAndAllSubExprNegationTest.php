@@ -293,5 +293,18 @@ final class LogicalAndAllSubExprNegationTest extends BaseMutatorTestCase
                 ),
             ],
         ];
+
+        yield 'It mutates instanceof comparisons with static' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    $var = !$a instanceof static && !$a instanceof \Countable;
+                    PHP,
+            ),
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    $var = $a instanceof static && $a instanceof \Countable;
+                    PHP,
+            ),
+        ];
     }
 }

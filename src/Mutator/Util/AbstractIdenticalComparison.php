@@ -239,7 +239,7 @@ abstract class AbstractIdenticalComparison implements Mutator
         }
     }
 
-    private function getStaticMethodReturnType(Node\Name\FullyQualified $class, Node\Identifier $method): ?ReflectionType
+    private function getStaticMethodReturnType(Node\Name $class, Node\Identifier $method): ?ReflectionType
     {
         try {
             $reflection = new ReflectionMethod($class->toString(), $method->toString());
@@ -267,7 +267,7 @@ abstract class AbstractIdenticalComparison implements Mutator
         }
     }
 
-    private function getClassConstantValue(Node\Name\FullyQualified $class, Node\Identifier $name): mixed
+    private function getClassConstantValue(Node\Name $class, Node\Identifier $name): mixed
     {
         try {
             $reflection = new ReflectionClassConstant($class->toString(), $name->toString());
