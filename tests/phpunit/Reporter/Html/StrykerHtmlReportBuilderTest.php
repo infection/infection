@@ -44,6 +44,7 @@ use Infection\Metrics\MetricsCalculator;
 use Infection\Metrics\ResultsCollector;
 use Infection\Mutant\DetectionStatus;
 use Infection\Mutant\MutantExecutionResult;
+use Infection\Mutator\Arithmetic\Plus;
 use Infection\Mutator\FunctionSignature\PublicVisibility;
 use Infection\Mutator\IgnoreMutator;
 use Infection\Mutator\Removal\ArrayItemRemoval;
@@ -63,6 +64,7 @@ use function Safe\json_decode;
 use function Safe\json_encode;
 use function Safe\realpath;
 use function sprintf;
+use Symfony\Component\Filesystem\Path;
 
 #[Group('integration')]
 #[CoversClass(StrykerHtmlReportBuilder::class)]
@@ -82,6 +84,38 @@ final class StrykerHtmlReportBuilderTest extends TestCase
         $report = (new StrykerHtmlReportBuilder($metricsCalculator, $resultsCollector))->build();
 
         $this->assertSame($expectedReport, json_decode(json_encode($report), true));
+        $this->assertJsonDocumentMatchesSchema($report);
+    }
+
+    public function test_it_converts_the_source_code_to_utf8(): void
+    {
+        $path = Path::canonicalize(__DIR__ . '/../../Fixtures/ForHtmlReportNonUtf8.php');
+
+        $result = self::createMutantExecutionResult(
+            DetectionStatus::ESCAPED,
+            '',
+            'a1b2c3',
+            Plus::class,
+            $path,
+            6,
+            6,
+            0,
+            0,
+            [],
+        );
+
+        $metricsCalculator = new MetricsCalculator(2);
+        $metricsCalculator->collect($result);
+
+        $resultsCollector = new ResultsCollector();
+        $resultsCollector->collect($result);
+
+        $report = (new StrykerHtmlReportBuilder($metricsCalculator, $resultsCollector))->build();
+
+        $file = $report['files'][$path];
+
+        $this->assertIsArray($file);
+        $this->assertSame("<?php\n\ndeclare(strict_types=1);\n\n// caf?\nreturn 1 + 2;\n", $file['source'] ?? null);
         $this->assertJsonDocumentMatchesSchema($report);
     }
 
