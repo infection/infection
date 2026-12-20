@@ -77,7 +77,7 @@ class InitialTestsRunProcessFactory
     /**
      * @return array<string, string>
      */
-    public static function createEnvironment(bool $skipCoverage): array
+    private static function createEnvironment(bool $skipCoverage): array
     {
         $env = ['SHELL_VERBOSITY' => ShellCommandRunner::DEFAULT_SHELL_VERBOSITY];
 
