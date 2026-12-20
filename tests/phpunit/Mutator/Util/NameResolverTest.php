@@ -38,8 +38,10 @@ namespace Infection\Tests\Mutator\Util;
 use Infection\Mutator\Util\NameResolver;
 use Infection\PhpParser\Visitor\ReflectionVisitor;
 use Infection\Reflection\CoreClassReflection;
+use Infection\Reflection\NullReflection;
 use PhpParser\Node;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(NameResolver::class)]
@@ -57,5 +59,28 @@ final class NameResolverTest extends TestCase
 
         $this->assertInstanceOf(Node\Name\FullyQualified::class, $resolvedName);
         $this->assertSame(self::class, $resolvedName->toString());
+    }
+
+    public function test_it_does_not_resolve_self_in_an_anonymous_class(): void
+    {
+        $name = new Node\Name('self', [ReflectionVisitor::REFLECTION_CLASS_KEY => new NullReflection()]);
+
+        $this->assertSame($name, NameResolver::resolveName($name));
+    }
+
+    #[DataProvider('lateBoundNameProvider')]
+    public function test_it_does_not_resolve_static_and_parent(string $value): void
+    {
+        $name = new Node\Name($value);
+        $name->setAttribute('resolvedName', $name);
+
+        $this->assertSame($name, NameResolver::resolveName($name));
+    }
+
+    public static function lateBoundNameProvider(): iterable
+    {
+        yield 'static' => ['static'];
+
+        yield 'parent' => ['parent'];
     }
 }

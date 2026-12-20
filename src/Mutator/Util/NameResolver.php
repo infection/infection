@@ -47,13 +47,15 @@ final class NameResolver
 {
     use CannotBeInstantiated;
 
-    public static function resolveName(Node\Name $name): Node\Name\FullyQualified
+    public static function resolveName(Node\Name $name): Node\Name
     {
         if ($name->toString() === 'self') {
             $reflectionClass = ReflectionVisitor::findReflectionClass($name);
             Assert::notNull($reflectionClass);
 
-            return new Node\Name\FullyQualified($reflectionClass->getName());
+            $className = $reflectionClass->getName();
+
+            return $className === '' ? $name : new Node\Name\FullyQualified($className);
         }
 
         return $name->getAttribute('resolvedName');
