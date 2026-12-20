@@ -44,6 +44,7 @@ use Infection\TestFramework\Contracts\TestFramework;
 use Infection\TestFramework\Contracts\TestFrameworkFactory;
 use Infection\TestFramework\Coverage\CoverageCheckerFactory;
 use Infection\TestFramework\TestFrameworkExtraOptionsFilter;
+use Override;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Filesystem\Filesystem;
 use Webmozart\Assert\Assert;
@@ -84,6 +85,7 @@ final class ConfigurableTestFrameworkFactory implements TestFrameworkFactory
         self::$executableName = null;
     }
 
+    #[Override]
     public static function create(
         string $testFrameworkExecutable,
         string $tmpDir,
@@ -113,6 +115,7 @@ final class ConfigurableTestFrameworkFactory implements TestFrameworkFactory
         return $testFramework;
     }
 
+    #[Override]
     public static function getAdapterName(): string
     {
         $name = self::$name;
@@ -121,6 +124,7 @@ final class ConfigurableTestFrameworkFactory implements TestFrameworkFactory
         return $name;
     }
 
+    #[Override]
     public static function getExecutableName(): string
     {
         $executableName = self::$executableName;

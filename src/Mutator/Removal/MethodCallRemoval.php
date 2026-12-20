@@ -39,6 +39,7 @@ use Infection\Mutator\Definition;
 use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorCategory;
+use Override;
 use PhpParser\Node;
 
 /**
@@ -50,6 +51,7 @@ final class MethodCallRemoval implements Mutator
 {
     use GetMutatorName;
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -67,11 +69,13 @@ final class MethodCallRemoval implements Mutator
      *
      * @return iterable<Node\Stmt\Nop>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         yield new Node\Stmt\Nop();
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         if (!$node instanceof Node\Stmt\Expression) {

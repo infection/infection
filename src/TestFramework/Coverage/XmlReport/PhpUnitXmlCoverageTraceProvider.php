@@ -38,6 +38,7 @@ namespace Infection\TestFramework\Coverage\XmlReport;
 use function dirname;
 use Infection\TestFramework\Coverage\Locator\ReportLocator;
 use Infection\TestFramework\Tracing\TraceProvider;
+use Override;
 
 /**
  * Provides the traces based on the PHPUnit XML coverage collected.
@@ -53,6 +54,7 @@ final readonly class PhpUnitXmlCoverageTraceProvider implements TraceProvider
     ) {
     }
 
+    #[Override]
     public function provideTraces(): iterable
     {
         // The existence of the file should have already been checked. Hence in theory we should not

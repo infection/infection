@@ -38,6 +38,7 @@ namespace Infection\Mutator\Unwrap;
 use function array_key_exists;
 use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\Mutator;
+use Override;
 use PhpParser\Node;
 use function strtolower;
 
@@ -55,6 +56,7 @@ abstract class AbstractFunctionUnwrapMutator implements Mutator
      *
      * @return iterable<Node\Expr>
      */
+    #[Override]
     final public function mutate(Node $node): iterable
     {
         foreach ($this->getParameterIndexes($node) as $index) {
@@ -70,6 +72,7 @@ abstract class AbstractFunctionUnwrapMutator implements Mutator
         }
     }
 
+    #[Override]
     final public function canMutate(Node $node): bool
     {
         if (!$node instanceof Node\Expr\FuncCall || !$node->name instanceof Node\Name) {

@@ -45,6 +45,7 @@ use Infection\TestFramework\Coverage\XmlReport\SourceFileInfoProvider;
 use Infection\TestFramework\XML\InvalidXml;
 use Infection\Tests\TestingUtility\FS;
 use Infection\Tests\TestingUtility\PHPUnit\ExpectsThrowables;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -67,11 +68,13 @@ final class IndexXmlCoverageParserTest extends TestCase
 
     private string $generatedIndexXmlPath;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->generatedIndexXmlPath = FS::tmpFile('IndexXmlCoverageParserTest');
     }
 
+    #[Override]
     protected function tearDown(): void
     {
         unlink($this->generatedIndexXmlPath);

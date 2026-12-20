@@ -38,6 +38,7 @@ namespace Infection\Mutator\Boolean;
 use Infection\Mutator\Definition;
 use Infection\Mutator\MutatorCategory;
 use Infection\Mutator\Util\AbstractAllSubExprNegation;
+use Override;
 use PhpParser\Node;
 
 /**
@@ -47,6 +48,7 @@ use PhpParser\Node;
  */
 final class LogicalOrAllSubExprNegation extends AbstractAllSubExprNegation
 {
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -62,6 +64,7 @@ final class LogicalOrAllSubExprNegation extends AbstractAllSubExprNegation
         );
     }
 
+    #[Override]
     protected function getSupportedBinaryOpExprClass(): string
     {
         return Node\Expr\BinaryOp\BooleanOr::class;

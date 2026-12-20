@@ -43,6 +43,7 @@ use function array_values;
 use Fidry\Makefile\Rule;
 use Fidry\Makefile\Test\BaseMakefileTestCase;
 use function implode;
+use Override;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -243,11 +244,13 @@ final class MakefileTest extends BaseMakefileTestCase
         $this->assertEqualsCanonicalizing($rootTestTargets, $testPrerequisites);
     }
 
+    #[Override]
     protected static function getMakefilePath(): string
     {
         return self::MAKEFILE_PATH;
     }
 
+    #[Override]
     protected function getExpectedHelpOutput(): string
     {
         return <<<'EOF'

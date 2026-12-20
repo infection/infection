@@ -35,21 +35,26 @@ declare(strict_types=1);
 
 namespace Infection\Reflection;
 
+use Override;
+
 /**
  * @internal
  */
 final class NullReflection implements ClassReflection
 {
+    #[Override]
     public function hasParentMethodWithVisibility(string $methodName, Visibility $visibility): bool
     {
         return false;
     }
 
+    #[Override]
     public function getName(): string
     {
         return '';
     }
 
+    #[Override]
     public function isFinal(): bool
     {
         return false;

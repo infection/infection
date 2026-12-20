@@ -39,6 +39,7 @@ use Infection\Command\Git\GitDefaultBaseCommand;
 use Infection\Console\Application;
 use Infection\Container\Container;
 use Infection\Git\Git;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -49,6 +50,7 @@ final class GitDefaultBaseCommandTest extends TestCase
 {
     private Git&MockObject $git;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->git = $this->createMock(Git::class);

@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Mutator\Removal;
 
 use Infection\Mutator\MutatorConfig;
+use Override;
 use const PHP_INT_MAX;
 use Webmozart\Assert\Assert;
 
@@ -57,6 +58,9 @@ final readonly class ArrayItemRemovalConfig implements MutatorConfig
     /**
      * @param array{remove?: string|null, limit?: int|null} $settings
      */
+    // PHP accepts #[Override] because MutatorConfig declares the constructor.
+    // @mago-expect analysis:invalid-override-attribute
+    #[Override]
     public function __construct(array $settings)
     {
         $this->remove = $settings['remove'] ?? 'first';

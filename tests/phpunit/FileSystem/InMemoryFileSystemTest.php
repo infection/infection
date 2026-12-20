@@ -38,6 +38,7 @@ namespace Infection\Tests\FileSystem;
 use const DIRECTORY_SEPARATOR;
 use DomainException;
 use Infection\FileSystem\InMemoryFileSystem;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -50,6 +51,7 @@ final class InMemoryFileSystemTest extends TestCase
 {
     private InMemoryFileSystem $fileSystem;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->fileSystem = new InMemoryFileSystem();

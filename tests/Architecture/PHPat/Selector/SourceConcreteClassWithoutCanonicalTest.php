@@ -37,16 +37,19 @@ namespace Infection\Tests\Architecture\PHPat\Selector;
 
 use Infection\Framework\ClassName;
 use Infection\Tests\Architecture\PHPat\Selector\Support\ClassReflectionPredicates;
+use Override;
 use PHPat\Selector\SelectorInterface;
 use PHPStan\Reflection\ClassReflection;
 
 final class SourceConcreteClassWithoutCanonicalTest implements SelectorInterface
 {
+    #[Override]
     public function getName(): string
     {
         return 'source concrete class without canonical test';
     }
 
+    #[Override]
     public function matches(ClassReflection $classReflection): bool
     {
         if (!ClassReflectionPredicates::isConcreteClass($classReflection)

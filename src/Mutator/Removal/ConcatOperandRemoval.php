@@ -39,6 +39,7 @@ use Infection\Mutator\Definition;
 use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorCategory;
+use Override;
 use PhpParser\Node;
 
 /**
@@ -50,6 +51,7 @@ final class ConcatOperandRemoval implements Mutator
 {
     use GetMutatorName;
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -84,6 +86,7 @@ final class ConcatOperandRemoval implements Mutator
         );
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         return $node instanceof Node\Expr\BinaryOp\Concat;
@@ -92,6 +95,7 @@ final class ConcatOperandRemoval implements Mutator
     /**
      * @psalm-mutation-free
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         if ($node->left instanceof Node\Expr\BinaryOp\Concat) {

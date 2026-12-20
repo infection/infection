@@ -42,6 +42,7 @@ use Infection\PhpParser\FileParser;
 use Infection\PhpParser\UnparsableFile;
 use Infection\Testing\FileSystem\MockSplFileInfo;
 use Infection\Testing\SingletonContainer;
+use Override;
 use PhpParser\Error;
 use PhpParser\Node;
 use PhpParser\NodeDumper;
@@ -67,6 +68,7 @@ final class FileParserTest extends TestCase
 
     private NodeDumper $nodeDumper;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->fileSystemMock = $this->createMock(FileSystem::class);

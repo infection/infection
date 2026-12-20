@@ -41,6 +41,7 @@ use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorCategory;
 use Infection\PhpParser\Visitor\ReflectionVisitor;
 use function is_string;
+use Override;
 use PhpParser\Node;
 
 /**
@@ -52,6 +53,7 @@ final class ArrayOneItem implements Mutator
 {
     use GetMutatorName;
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -86,6 +88,7 @@ final class ArrayOneItem implements Mutator
      *
      * @return iterable<Node\Stmt\Return_>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         /** @var Node\Expr\Variable $expression */
@@ -110,6 +113,7 @@ final class ArrayOneItem implements Mutator
         );
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         if (!$node instanceof Node\Stmt\Return_) {

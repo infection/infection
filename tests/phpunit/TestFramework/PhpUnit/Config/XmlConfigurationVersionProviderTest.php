@@ -37,6 +37,7 @@ namespace Infection\Tests\TestFramework\PhpUnit\Config;
 
 use Infection\TestFramework\PhpUnit\Config\XmlConfigurationVersionProvider;
 use Infection\TestFramework\XML\SafeDOMXPath;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -48,6 +49,7 @@ final class XmlConfigurationVersionProviderTest extends TestCase
 {
     private XmlConfigurationVersionProvider $versionProvider;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->versionProvider = new XmlConfigurationVersionProvider();

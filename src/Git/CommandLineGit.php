@@ -44,6 +44,7 @@ use Infection\Git\Throwable\GitDiffFailed;
 use Infection\Git\Throwable\NoGitProjectFound;
 use Infection\Source\Exception\NoSourceFound;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
+use Override;
 use const PHP_EOL;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -68,11 +69,13 @@ final readonly class CommandLineGit implements Git
     ) {
     }
 
+    #[Override]
     public function getDefaultBase(): string
     {
         return $this->readSymbolicReference(self::DEFAULT_SYMBOLIC_REFERENCE) ?? Git::FALLBACK_BASE;
     }
 
+    #[Override]
     public function getChangedFilePaths(
         string $diffFilter,
         string $base,
@@ -96,6 +99,7 @@ final readonly class CommandLineGit implements Git
         return $paths;
     }
 
+    #[Override]
     public function getChangedLinesRangesByFilePaths(
         string $diffFilter,
         string $base,
@@ -122,6 +126,7 @@ final readonly class CommandLineGit implements Git
         return $changedLines;
     }
 
+    #[Override]
     public function getBaseReference(string $base): string
     {
         try {
@@ -148,6 +153,7 @@ final readonly class CommandLineGit implements Git
         return $base;
     }
 
+    #[Override]
     public function getProjectDirectory(): string
     {
         // An error here should really not happen, so we are fine to let it

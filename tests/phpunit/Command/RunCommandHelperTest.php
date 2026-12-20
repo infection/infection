@@ -39,6 +39,7 @@ use Infection\Command\RunCommand;
 use Infection\Command\RunCommandHelper;
 use Infection\Container\Container;
 use InvalidArgumentException;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -50,6 +51,7 @@ final class RunCommandHelperTest extends TestCase
 {
     private InputInterface&MockObject $inputMock;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->inputMock = $this->createMock(InputInterface::class);

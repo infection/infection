@@ -37,6 +37,7 @@ namespace Infection\Tests\TestingUtility\PhpParser\Visitor\SkipNodesVisitor;
 
 use function in_array;
 use Infection\PhpParser\Visitor\AddIdToTraversedNodesVisitor\AddIdToTraversedNodesVisitor;
+use Override;
 use PhpParser\Node;
 use PhpParser\NodeVisitor;
 use PhpParser\NodeVisitorAbstract;
@@ -58,6 +59,7 @@ final class SkipNodesVisitor extends NodeVisitorAbstract
     ) {
     }
 
+    #[Override]
     public function enterNode(Node $node): ?int
     {
         return $this->isSkippedNode($node)

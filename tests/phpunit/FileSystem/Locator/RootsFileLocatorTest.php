@@ -39,6 +39,7 @@ use Infection\FileSystem\Locator\FileNotFound;
 use Infection\FileSystem\Locator\RootsFileLocator;
 use Infection\Framework\OperatingSystem;
 use function iterator_to_array;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -59,6 +60,7 @@ final class RootsFileLocatorTest extends TestCase
 
     private Filesystem $filesystem;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->filesystem = new Filesystem();

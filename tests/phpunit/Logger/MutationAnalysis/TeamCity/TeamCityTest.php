@@ -48,6 +48,7 @@ use Infection\Testing\SingletonContainer;
 use Infection\Tests\Mutant\MutantBuilder;
 use Infection\Tests\Mutant\MutantExecutionResultBuilder;
 use Infection\Tests\Mutation\MutationBuilder;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -60,6 +61,7 @@ final class TeamCityTest extends TestCase
 {
     private TeamCity $teamcity;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->teamcity = new TeamCity(

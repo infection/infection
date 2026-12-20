@@ -41,6 +41,7 @@ use Infection\Metrics\ResultsCollector;
 use Infection\Mutant\MutantExecutionResult;
 use function json_encode;
 use const JSON_THROW_ON_ERROR;
+use Override;
 
 /**
  * @internal
@@ -57,6 +58,7 @@ final readonly class JsonReporter implements LineMutationTestingResultsReporter
     /**
      * @return array{0: string}
      */
+    #[Override]
     public function getLines(): array
     {
         $data = [

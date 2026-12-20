@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Tests\Configuration\ProjectDirectoryProvider;
 
 use Infection\Configuration\ProjectDirectoryProvider\ProjectDirectoryProvider;
+use Override;
 
 final readonly class FixedProjectDirectoryProvider implements ProjectDirectoryProvider
 {
@@ -47,6 +48,7 @@ final readonly class FixedProjectDirectoryProvider implements ProjectDirectoryPr
     ) {
     }
 
+    #[Override]
     public function provide(): ?string
     {
         return $this->projectDirectory;

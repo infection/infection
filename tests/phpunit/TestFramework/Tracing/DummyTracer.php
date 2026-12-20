@@ -38,10 +38,12 @@ namespace Infection\Tests\TestFramework\Tracing;
 use Infection\TestFramework\Tracing\Trace\EmptyTrace;
 use Infection\TestFramework\Tracing\Trace\Trace;
 use Infection\TestFramework\Tracing\Tracer;
+use Override;
 use SplFileInfo;
 
 final class DummyTracer implements Tracer
 {
+    #[Override]
     public function trace(SplFileInfo $fileInfo): Trace
     {
         return new EmptyTrace($fileInfo);

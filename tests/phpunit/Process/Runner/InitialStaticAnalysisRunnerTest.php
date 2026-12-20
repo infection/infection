@@ -46,6 +46,7 @@ use Infection\TestFramework\Contracts\CompletedProcess;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
 use Infection\Tests\Fixtures\Event\EventDispatcherCollector;
 use Infection\Tests\TestFramework\Contracts\CompletedProcessBuilder;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -61,6 +62,7 @@ final class InitialStaticAnalysisRunnerTest extends TestCase
 
     private InitialStaticAnalysisRunner $runner;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->shellCommandRunner = $this->createMock(ShellCommandRunner::class);

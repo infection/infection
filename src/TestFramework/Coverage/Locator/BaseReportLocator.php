@@ -41,6 +41,7 @@ use Infection\FileSystem\FileSystem;
 use Infection\TestFramework\Coverage\Locator\Throwable\InvalidReportSource;
 use Infection\TestFramework\Coverage\Locator\Throwable\NoReportFound;
 use Infection\TestFramework\Coverage\Locator\Throwable\TooManyReportsFound;
+use Override;
 use function Pipeline\take;
 use SplFileInfo;
 use Symfony\Component\Filesystem\Path;
@@ -64,6 +65,7 @@ abstract class BaseReportLocator implements ReportLocator
     ) {
     }
 
+    #[Override]
     final public function locate(): string
     {
         if ($this->report !== null) {
@@ -77,6 +79,7 @@ abstract class BaseReportLocator implements ReportLocator
         return $this->report;
     }
 
+    #[Override]
     public function getDefaultLocation(): string
     {
         return $this->defaultPathname;

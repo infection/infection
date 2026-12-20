@@ -53,6 +53,7 @@ use Infection\Command\RunCommand;
 use Infection\Console\Application;
 use Infection\Framework\InfectionVersion;
 use Infection\Testing\SingletonContainer;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\WithEnvironmentVariable;
@@ -243,6 +244,7 @@ final class ApplicationTest extends TestCase
 
             public ?bool $wasInteractive = null;
 
+            #[Override]
             protected function configure(): void
             {
                 $this
@@ -250,6 +252,7 @@ final class ApplicationTest extends TestCase
                 ;
             }
 
+            #[Override]
             protected function execute(InputInterface $input, OutputInterface $output): int
             {
                 $this->paths = $input->getArgument('paths');

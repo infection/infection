@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Source\MatcherLine;
 
 use Infection\Differ\ChangedLinesRange;
+use Override;
 
 /**
  * Simple implementation that will tell if any configured line ranges matches
@@ -55,6 +56,7 @@ final readonly class SimpleSourceLineMatcher implements SourceLineMatcher
     ) {
     }
 
+    #[Override]
     public function touches(string $fileRealPath, int $startLine, int $endLine): bool
     {
         foreach ($this->changedLinesRanges as $changedLinesRange) {

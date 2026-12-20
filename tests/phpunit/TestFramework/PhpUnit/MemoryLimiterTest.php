@@ -37,6 +37,7 @@ namespace Infection\Tests\TestFramework\PhpUnit;
 
 use Infection\TestFramework\PhpUnit\MemoryLimiter;
 use Infection\TestFramework\PhpUnit\MemoryLimiterEnvironment;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -46,6 +47,7 @@ final class MemoryLimiterTest extends TestCase
 {
     private MockObject&MemoryLimiterEnvironment $environment;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->environment = $this->createMock(MemoryLimiterEnvironment::class);

@@ -47,6 +47,7 @@ use Infection\Logger\MutationAnalysis\MutationAnalysisLogger;
 use Infection\Process\Runner\ProcessRunner;
 use Infection\Tests\Mutant\MutantExecutionResultBuilder;
 use Infection\Tests\Mutation\MutationBuilder;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -58,6 +59,7 @@ final class MutationAnalysisLoggerSubscriberTest extends TestCase
 
     private EventDispatcher $dispatcher;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->loggerMock = $this->createMock(MutationAnalysisLogger::class);

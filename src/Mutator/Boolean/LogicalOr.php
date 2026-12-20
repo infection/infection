@@ -45,6 +45,7 @@ use Infection\Mutator\NodeAttributes;
 use Infection\Mutator\Util\NameResolver;
 use function is_string;
 use LogicException;
+use Override;
 use PhpParser\Node;
 use ReflectionClass;
 use ReflectionException;
@@ -60,6 +61,7 @@ final class LogicalOr implements Mutator
 
     private ?string $seenVariabeName = null;
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -80,11 +82,13 @@ final class LogicalOr implements Mutator
      *
      * @return iterable<Node\Expr\BinaryOp\BooleanAnd>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         yield new Node\Expr\BinaryOp\BooleanAnd($node->left, $node->right, NodeAttributes::getAllExceptOriginalNode($node));
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         if (!$node instanceof Node\Expr\BinaryOp\BooleanOr) {

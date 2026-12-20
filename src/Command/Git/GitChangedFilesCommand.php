@@ -47,6 +47,7 @@ use Infection\Configuration\SourceFilter\IncompleteGitDiffFilter;
 use Infection\Console\IO;
 use Infection\Git\Git;
 use Infection\Git\Throwable\GitDiffFailed;
+use Override;
 use function Safe\getcwd;
 use function sprintf;
 use Symfony\Component\Filesystem\Path;
@@ -62,6 +63,7 @@ final class GitChangedFilesCommand extends BaseCommand
         parent::__construct('git:changed-files');
     }
 
+    #[Override]
     protected function configure(): void
     {
         $this->setDescription(
@@ -73,6 +75,7 @@ final class GitChangedFilesCommand extends BaseCommand
         FilterOption::addOption($this);
     }
 
+    #[Override]
     protected function executeCommand(IO $io): bool
     {
         $logger = LoggerFactory::create($io->getOutput());

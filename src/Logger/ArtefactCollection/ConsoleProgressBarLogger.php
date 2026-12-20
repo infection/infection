@@ -39,6 +39,7 @@ use Infection\Logger\ArtefactCollection\InitialStaticAnalysisExecution\InitialSt
 use Infection\Logger\ArtefactCollection\InitialTestsExecution\InitialTestsExecutionLogger;
 use Infection\TestFramework\Contracts\TestFramework;
 use InvalidArgumentException;
+use Override;
 use function sprintf;
 use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -59,6 +60,7 @@ final readonly class ConsoleProgressBarLogger implements InitialStaticAnalysisEx
         $this->progressBar->setFormat('verbose');
     }
 
+    #[Override]
     public function start(): void
     {
         try {
@@ -80,11 +82,13 @@ final readonly class ConsoleProgressBarLogger implements InitialStaticAnalysisEx
         $this->progressBar->start();
     }
 
+    #[Override]
     public function advance(): void
     {
         $this->progressBar->advance();
     }
 
+    #[Override]
     public function finish(string $executionOutput): void
     {
         $this->progressBar->finish();

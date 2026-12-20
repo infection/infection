@@ -113,6 +113,7 @@ final class IndexXmlCoverageLocator extends BaseReportLocator implements ReportL
         );
     }
 
+    #[Override]
     protected function configureFinder(Finder $finder): void
     {
         // TODO: should the file depth be limited too?

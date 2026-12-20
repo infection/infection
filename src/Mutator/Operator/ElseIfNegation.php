@@ -41,6 +41,7 @@ use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorCategory;
 use Infection\Mutator\NodeAttributes;
 use Infection\Mutator\SimpleExpression;
+use Override;
 use PhpParser\Node;
 
 /**
@@ -53,6 +54,7 @@ final class ElseIfNegation implements Mutator
     use GetMutatorName;
     use SimpleExpression;
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -75,6 +77,7 @@ final class ElseIfNegation implements Mutator
      *
      * @return iterable<Node\Stmt\ElseIf_>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         yield new Node\Stmt\ElseIf_(
@@ -84,6 +87,7 @@ final class ElseIfNegation implements Mutator
         );
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         if (!$node instanceof Node\Stmt\ElseIf_) {

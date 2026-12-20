@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\PhpParser\Visitor;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\NodeVisitorAbstract;
 
@@ -67,6 +68,7 @@ final class MarkTraversedNodesAsVisitedVisitor extends NodeVisitorAbstract
         return $node;
     }
 
+    #[Override]
     public function enterNode(Node $node): null
     {
         self::markAsVisited($node);

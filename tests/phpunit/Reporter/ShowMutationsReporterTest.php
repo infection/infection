@@ -45,6 +45,7 @@ use Infection\Mutant\MutantExecutionResult;
 use Infection\Reporter\Reporter;
 use Infection\Reporter\ShowMutationsReporter;
 use Infection\Tests\Mutant\MutantExecutionResultBuilder;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -62,6 +63,7 @@ final class ShowMutationsReporterTest extends TestCase
 
     private DiffColorizer $diffColorizer;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->output = new BufferedOutput();

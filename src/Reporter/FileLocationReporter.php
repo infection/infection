@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Reporter;
 
 use Generator;
+use Override;
 use function sprintf;
 use function str_repeat;
 use function str_starts_with;
@@ -57,6 +58,7 @@ final readonly class FileLocationReporter implements Reporter
     ) {
     }
 
+    #[Override]
     public function report(): void
     {
         $this->decoratedReporter->report();

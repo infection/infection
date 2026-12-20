@@ -42,6 +42,7 @@ use Infection\Container\Container;
 use Infection\Framework\OperatingSystem;
 use Infection\Framework\Str;
 use InvalidArgumentException;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -59,12 +60,14 @@ final class ListSourcesCommandTest extends TestCase
 
     private string $cwd;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->cwd = getcwd();
         chdir(self::FIXTURES_DIR);
     }
 
+    #[Override]
     protected function tearDown(): void
     {
         chdir($this->cwd);

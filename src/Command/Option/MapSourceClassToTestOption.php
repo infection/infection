@@ -38,6 +38,7 @@ namespace Infection\Command\Option;
 use Infection\CannotBeInstantiated;
 use Infection\Console\IO;
 use Infection\TestFramework\MapSourceClassToTestStrategy;
+use Override;
 use function sprintf;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputOption;
@@ -55,6 +56,7 @@ final class MapSourceClassToTestOption implements CommandOption
     /**
      * @template T of Command
      */
+    #[Override]
     public static function addOption(Command $command): Command
     {
         return $command->addOption(
@@ -69,6 +71,7 @@ final class MapSourceClassToTestOption implements CommandOption
     /**
      * @return MapSourceClassToTestStrategy::*|null
      */
+    #[Override]
     public static function get(IO $io): ?string
     {
         $inputValue = $io->getInput()->getOption(self::NAME);

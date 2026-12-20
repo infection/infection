@@ -59,6 +59,7 @@ use Infection\TestFramework\PhpUnit\MemoryLimiter;
 use Infection\TestFramework\PhpUnit\MemoryLimiterEnvironment;
 use Infection\TestFramework\TestFrameworkExtraOptionsFilter;
 use Infection\TestFramework\Tracing\TestRunOrderResolver;
+use Override;
 use Psr\Log\LoggerInterface;
 use SplFileInfo;
 use Symfony\Component\Filesystem\Filesystem;
@@ -72,6 +73,7 @@ final class PhpUnitAdapterFactory implements TestFrameworkFactory
 {
     use CannotBeInstantiated;
 
+    #[Override]
     public static function create(
         string $testFrameworkExecutable,
         string $tmpDir,
@@ -167,11 +169,13 @@ final class PhpUnitAdapterFactory implements TestFrameworkFactory
         );
     }
 
+    #[Override]
     public static function getAdapterName(): string
     {
         return 'phpunit';
     }
 
+    #[Override]
     public static function getExecutableName(): string
     {
         return 'phpunit';

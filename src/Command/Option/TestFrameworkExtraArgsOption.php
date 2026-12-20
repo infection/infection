@@ -37,6 +37,7 @@ namespace Infection\Command\Option;
 
 use Infection\CannotBeInstantiated;
 use Infection\Console\IO;
+use Override;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputOption;
 use function trim;
@@ -56,6 +57,7 @@ final class TestFrameworkExtraArgsOption implements CommandOption
      *
      * @return T
      */
+    #[Override]
     public static function addOption(Command $command): Command
     {
         $command->addOption(
@@ -68,6 +70,7 @@ final class TestFrameworkExtraArgsOption implements CommandOption
         return $command;
     }
 
+    #[Override]
     public static function get(IO $io): ?string
     {
         $value = trim((string) $io->getInput()->getOption(self::NAME));

@@ -39,6 +39,7 @@ use Infection\Console\IO;
 use Infection\TestFramework\AdapterInstallationDecider;
 use Infection\TestFramework\TestFrameworkTypes;
 use Infection\Tests\Config\ValueProvider\BaseProviderTestCase;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use function Safe\rewind;
@@ -52,6 +53,7 @@ final class AdapterInstallationDeciderTest extends BaseProviderTestCase
 {
     private AdapterInstallationDecider $installationDecider;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->installationDecider = new AdapterInstallationDecider(new QuestionHelper());

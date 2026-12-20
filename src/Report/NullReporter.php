@@ -36,12 +36,14 @@ declare(strict_types=1);
 namespace Infection\Report;
 
 use Infection\Reporter\Reporter;
+use Override;
 
 /**
  * @internal
  */
 final class NullReporter implements Reporter
 {
+    #[Override]
     public function report(): void
     {
         // Do nothing.

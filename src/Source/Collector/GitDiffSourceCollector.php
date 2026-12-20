@@ -41,6 +41,7 @@ use Infection\Configuration\SourceFilter\PlainFilter;
 use Infection\Git\Git;
 use Infection\Git\Throwable\GitDiffFailed;
 use Infection\Source\Exception\NoSourceFound;
+use Override;
 
 /**
  * @internal
@@ -74,6 +75,7 @@ final readonly class GitDiffSourceCollector implements SourceCollector
         );
     }
 
+    #[Override]
     public function collect(): array
     {
         try {

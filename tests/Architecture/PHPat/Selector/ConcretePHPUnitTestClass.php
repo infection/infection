@@ -36,16 +36,19 @@ declare(strict_types=1);
 namespace Infection\Tests\Architecture\PHPat\Selector;
 
 use Infection\Tests\Architecture\PHPat\Selector\Support\PHPUnitTestClassAnalysis;
+use Override;
 use PHPat\Selector\SelectorInterface;
 use PHPStan\Reflection\ClassReflection;
 
 final class ConcretePHPUnitTestClass implements SelectorInterface
 {
+    #[Override]
     public function getName(): string
     {
         return 'concrete PHPUnit test class';
     }
 
+    #[Override]
     public function matches(ClassReflection $classReflection): bool
     {
         return PHPUnitTestClassAnalysis::isPHPUnitTestCase($classReflection);

@@ -38,6 +38,7 @@ namespace Infection\Mutator\ReturnValue;
 use Infection\Mutator\Definition;
 use Infection\Mutator\MutatorCategory;
 use Infection\Mutator\Util\AbstractValueToNullReturnValue;
+use Override;
 use PhpParser\Node;
 
 /**
@@ -47,6 +48,7 @@ use PhpParser\Node;
  */
 final class NewObject extends AbstractValueToNullReturnValue
 {
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -96,6 +98,7 @@ final class NewObject extends AbstractValueToNullReturnValue
      *
      * @return iterable<array<Node\Stmt\Expression|Node\Stmt\Return_>>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         /** @var Node\Expr\New_ $expr */
@@ -109,6 +112,7 @@ final class NewObject extends AbstractValueToNullReturnValue
         ];
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         if (!$node instanceof Node\Stmt\Return_) {

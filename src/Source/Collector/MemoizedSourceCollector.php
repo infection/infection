@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\Source\Collector;
 
+use Override;
 use SplFileInfo;
 
 /**
@@ -52,6 +53,7 @@ final class MemoizedSourceCollector implements SourceCollector
     ) {
     }
 
+    #[Override]
     public function collect(): array
     {
         $this->sourceFiles ??= $this->decoratedCollector->collect();

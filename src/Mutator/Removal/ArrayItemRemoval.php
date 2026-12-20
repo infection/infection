@@ -44,6 +44,7 @@ use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\MutatorCategory;
 use Infection\PhpParser\Visitor\ParentConnector;
 use function min;
+use Override;
 use PhpParser\Node;
 use function range;
 
@@ -62,6 +63,7 @@ final readonly class ArrayItemRemoval implements ConfigurableMutator
     ) {
     }
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -113,6 +115,7 @@ final readonly class ArrayItemRemoval implements ConfigurableMutator
      *
      * @return iterable<Node\Expr\Array_>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         foreach ($this->getItemsIndexes($node->items) as $indexToRemove) {
@@ -123,6 +126,7 @@ final readonly class ArrayItemRemoval implements ConfigurableMutator
         }
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         if (!$node instanceof Node\Expr\Array_) {

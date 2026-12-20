@@ -37,6 +37,7 @@ namespace Infection\Tests\Architecture\PHPat\Selector;
 
 use function implode;
 use function in_array;
+use Override;
 use PHPat\Selector\SelectorInterface;
 use PHPStan\Reflection\ClassReflection;
 
@@ -50,11 +51,13 @@ final readonly class ClassNamedAny implements SelectorInterface
     ) {
     }
 
+    #[Override]
     public function getName(): string
     {
         return implode(', ', $this->classNames);
     }
 
+    #[Override]
     public function matches(ClassReflection $classReflection): bool
     {
         return in_array($classReflection->getName(), $this->classNames, true);

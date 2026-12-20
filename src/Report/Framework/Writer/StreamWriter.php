@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Report\Framework\Writer;
 
 use function is_string;
+use Override;
 use Symfony\Component\Console\Output\ConsoleOutput;
 use Symfony\Component\Console\Output\OutputInterface;
 use UnexpectedValueException;
@@ -71,6 +72,7 @@ final readonly class StreamWriter implements ReportWriter
         return new self($output);
     }
 
+    #[Override]
     public function write(iterable|string $contentOrLines): void
     {
         if (is_string($contentOrLines)) {

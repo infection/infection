@@ -40,6 +40,7 @@ use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorCategory;
 use Infection\Mutator\NodeAttributes;
+use Override;
 use PhpParser\Node;
 
 /**
@@ -51,6 +52,7 @@ final class Assignment implements Mutator
 {
     use GetMutatorName;
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -72,6 +74,7 @@ final class Assignment implements Mutator
      *
      * @return iterable<Node\Expr\Assign>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         yield new Node\Expr\Assign(
@@ -81,6 +84,7 @@ final class Assignment implements Mutator
         );
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         return $node instanceof Node\Expr\AssignOp && !$node instanceof Node\Expr\AssignOp\Coalesce;

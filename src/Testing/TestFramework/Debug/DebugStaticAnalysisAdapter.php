@@ -38,6 +38,7 @@ namespace Infection\Testing\TestFramework\Debug;
 use Infection\Process\Factory\LazyMutantProcessFactory;
 use Infection\StaticAnalysis\StaticAnalysisToolAdapter;
 use Infection\TestFramework\Common\Process\ProcessFactory;
+use Override;
 
 /**
  * @internal
@@ -53,11 +54,13 @@ final readonly class DebugStaticAnalysisAdapter implements StaticAnalysisToolAda
     ) {
     }
 
+    #[Override]
     public function getName(): string
     {
         return 'Debug';
     }
 
+    #[Override]
     public function getInitialRunCommandLine(): array
     {
         return $this->commandLine->create(
@@ -70,6 +73,7 @@ final readonly class DebugStaticAnalysisAdapter implements StaticAnalysisToolAda
         );
     }
 
+    #[Override]
     public function createMutantProcessFactory(): LazyMutantProcessFactory
     {
         return new DebugStaticAnalysisMutantProcessFactory(
@@ -81,11 +85,13 @@ final readonly class DebugStaticAnalysisAdapter implements StaticAnalysisToolAda
         );
     }
 
+    #[Override]
     public function getVersion(): string
     {
         return '1.0.0';
     }
 
+    #[Override]
     public function assertMinimumVersionSatisfied(): void
     {
         // Nothing to do.

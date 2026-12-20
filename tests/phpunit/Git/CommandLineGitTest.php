@@ -44,6 +44,7 @@ use Infection\Source\Exception\NoSourceFound;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
 use Infection\Tests\Process\Exception\GenericProcessException;
 use function is_string;
+use Override;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -62,6 +63,7 @@ final class CommandLineGitTest extends TestCase
 
     private Git $git;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->commandLineMock = $this->createMock(ShellCommandRunner::class);

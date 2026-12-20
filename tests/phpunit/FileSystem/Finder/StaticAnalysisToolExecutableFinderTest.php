@@ -46,6 +46,7 @@ use Infection\Process\SymfonyProcessShellCommandRunner;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
 use Infection\TestFramework\TestFrameworkTypes;
 use Infection\Tests\FileSystem\FileSystemTestCase;
+use Override;
 use const PATH_SEPARATOR;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -78,6 +79,7 @@ final class StaticAnalysisToolExecutableFinderTest extends FileSystemTestCase
 
     private ShellCommandRunner $shellCommandRunner;
 
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

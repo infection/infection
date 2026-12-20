@@ -43,6 +43,7 @@ use Infection\TestFramework\Common\Process\ProcessFactory;
 use Infection\TestFramework\Common\VersionParser;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
 use Infection\TestFramework\PHPStan\Mutant\PHPStanMutantDetectionStatusResolver;
+use Override;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Webmozart\Assert\Assert;
@@ -57,6 +58,7 @@ final class PHPStanAdapterFactory implements StaticAnalysisToolAdapterFactory
     /**
      * @param list<string> $staticAnalysisToolOptions
      */
+    #[Override]
     public static function create(
         ProcessFactory $processFactory,
         string $staticAnalysisConfigPath,

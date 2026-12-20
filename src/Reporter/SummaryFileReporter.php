@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Reporter;
 
 use Infection\Metrics\MetricsCalculator;
+use Override;
 
 /**
  * Simple loggers recording the mutation result counts. This is mostly intended for internal
@@ -50,6 +51,7 @@ final readonly class SummaryFileReporter implements LineMutationTestingResultsRe
     ) {
     }
 
+    #[Override]
     public function getLines(): array
     {
         return [

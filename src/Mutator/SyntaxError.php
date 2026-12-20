@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\Mutator;
 
+use Override;
 use PhpParser\Node;
 
 /**
@@ -46,6 +47,7 @@ final class SyntaxError implements Mutator
 {
     use GetMutatorName;
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -69,11 +71,13 @@ final class SyntaxError implements Mutator
      *
      * @return iterable<Node\Expr\ConstFetch>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         yield new Node\Expr\ConstFetch(new Node\Name('$'));
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         return $node instanceof Node\Expr\Variable && $node->name === 'this';
