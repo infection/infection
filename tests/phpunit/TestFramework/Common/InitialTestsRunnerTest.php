@@ -94,10 +94,13 @@ final class InitialTestsRunnerTest extends TestCase
 
         $versionExpectation = $this->testFramework
             ->expects($this->once())
-            ->method('getVersion');
+            ->method('getVersion')
+        ;
 
         if ($version === null) {
-            $versionExpectation->willThrowException(new InvalidVersion('Invalid version output.'));
+            $versionExpectation->willThrowException(
+                new InvalidVersion('Invalid version output.'),
+            );
         } else {
             $versionExpectation->willReturn($version);
         }
@@ -169,6 +172,7 @@ final class InitialTestsRunnerTest extends TestCase
         $commandLine = OperatingSystem::isWindows()
             ? '/usr/bin/php "/path with spaces/phpunit"'
             : "'/usr/bin/php' '/path with spaces/phpunit'";
+
         $process = CompletedProcessBuilder::withMinimalTestData()
             ->withCommand($executedCommand)
             ->withExitCode(3)
@@ -176,18 +180,26 @@ final class InitialTestsRunnerTest extends TestCase
             ->withStderr('diagnostic')
             ->build()
         ;
-        $this->testFramework->expects($this->once())->method('getName')->willReturn('Framework');
+
+        $this->testFramework
+            ->expects($this->once())
+            ->method('getName')
+            ->willReturn('Framework')
+        ;
+
         $this->shellCommandRunner
             ->expects($this->once())
             ->method('run')
             ->with($command, $this->isInstanceOf(Closure::class), null, [], null, null, null, false)
             ->willReturn($process)
         ;
+
         $this->logger
             ->expects($this->once())
             ->method('initialRunFinished')
             ->with('Framework', $executedCommand, 'failed tests')
         ;
+
         $getFailureRecommendations = $recommendations === null
             ? null
             : function (string $actualCommandLine) use ($commandLine, $recommendations): string {
@@ -195,6 +207,7 @@ final class InitialTestsRunnerTest extends TestCase
 
                 return $recommendations;
             };
+
         $expectedMessage = <<<MESSAGE
             Project {$testFrameworkType} must be in a passing state before running Infection.
             {$recommendations}
@@ -275,13 +288,24 @@ final class InitialTestsRunnerTest extends TestCase
 
     public function test_it_does_not_request_failure_recommendations_for_successful_runs(): void
     {
-        $this->testFramework->expects($this->once())->method('getName')->willReturn('Framework');
+        $this->testFramework
+            ->expects($this->once())
+            ->method('getName')
+            ->willReturn('Framework')
+        ;
+
         $this->logger
             ->expects($this->once())
             ->method('initialRunStarted')
         ;
+
         $process = CompletedProcessBuilder::withMinimalTestData()->build();
-        $this->shellCommandRunner->expects($this->once())->method('run')->willReturn($process);
+
+        $this->shellCommandRunner
+            ->expects($this->once())
+            ->method('run')
+            ->willReturn($process)
+        ;
 
         $actual = $this->runner->run(
             $this->testFramework,
