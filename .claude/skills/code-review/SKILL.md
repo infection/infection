@@ -24,7 +24,7 @@ Last but not least, humans are solely responsible for making any substantial edi
 
 ## Before the review
 
-The reviewer must read the code around the change and fully grasp what calls what beyond reading the hunks, as many common issues are invisible in the diff itself. Reporting any pre-existing problems separately is customary, but pre-existing problems should not block the PR.
+The reviewer must read the code around the change and fully grasp what calls what beyond reading the hunks, as many common issues are invisible in the diff itself. Reporting any pre-existing problems separately is customary, but a pre-existing problem on the main branch should not block the PR.
 
 ## Review guidance
 
