@@ -40,7 +40,6 @@ use function is_dir;
 use function is_file;
 use function is_readable;
 use function method_exists;
-use Override;
 use function restore_error_handler;
 use Safe\Exceptions\FilesystemException;
 use function Safe\realpath;
@@ -83,7 +82,7 @@ class FileSystem extends SymfonyFilesystem
     /**
      * @infection-ignore-all
      */
-    #[Override]
+    // @phpstan-ignore method.missingOverride (Symfony 6.4 does not declare readFile.)
     public function readFile(string $filename): string
     {
         // @phpstan-ignore function.alreadyNarrowedType
