@@ -60,11 +60,16 @@ final readonly class ArgumentsAndOptionsBuilder
     }
 
     /**
+     * @param list<string> $generatedOptions
+     *
      * @return list<string>
      */
-    public function buildForInitialTestsRun(string $configPath, string $extraOptions): array
+    public function buildForInitialTestsRun(string $configPath, string $extraOptions, array $generatedOptions = []): array
     {
-        $options = $this->prepareArgumentsAndOptions($configPath, $extraOptions);
+        $options = [
+            ...$this->prepareArgumentsAndOptions($configPath, $extraOptions),
+            ...$generatedOptions,
+        ];
 
         if ($this->filteredSourceFilesToMutate !== []
             && $this->mapSourceClassToTestStrategy !== null
