@@ -99,7 +99,7 @@ final class GitDiffCommand extends BaseCommand
             $configuration->source->basePath,
         );
 
-        $output->write($diff, false, OutputInterface::OUTPUT_RAW);
+        $output->write($diff, options: OutputInterface::OUTPUT_RAW);
 
         return true;
     }

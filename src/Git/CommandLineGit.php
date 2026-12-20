@@ -82,7 +82,13 @@ final readonly class CommandLineGit implements Git
         array $sourceDirectories,
         string $configurationDirectory,
     ): string {
-        return $this->diff($diffFilter, $base, $sourceDirectories, $configurationDirectory, nameOnly: false);
+        return $this->diff(
+            $diffFilter,
+            $base,
+            $sourceDirectories,
+            $configurationDirectory,
+            nameOnly: false,
+        );
     }
 
     #[Override]
@@ -104,7 +110,13 @@ final readonly class CommandLineGit implements Git
             throw GitDiffFailed::create($base, $workingDirectory, $exception);
         }
 
-        $diff = $this->diff($diffFilter, $base, $sourceDirectories, $workingDirectory, nameOnly: true);
+        $diff = $this->diff(
+            $diffFilter,
+            $base,
+            $sourceDirectories,
+            $workingDirectory,
+            nameOnly: true,
+        );
 
         $lines = $diff === ''
             ? []

@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Command\Git;
 
+use const DIRECTORY_SEPARATOR;
 use Infection\Command\Git\GitDiffCommand;
 use Infection\Console\Application;
 use Infection\Container\Container;
@@ -72,7 +73,7 @@ final class GitDiffCommandTest extends TestCase
         string $filter,
         string $diff,
     ): void {
-        $directory = Path::canonicalize(__DIR__ . '/Fixtures');
+        $directory = __DIR__ . DIRECTORY_SEPARATOR . 'Fixtures';
         $configuration = Path::makeRelative($directory . '/infection.json5', getcwd());
         $git = $this->createMock(Git::class);
         $git->method('getDefaultBase')->willReturn('origin/main');
@@ -89,7 +90,10 @@ final class GitDiffCommandTest extends TestCase
             ->with(
                 $filter,
                 'abc123',
-                [$directory . '/src', $directory . '/lib'],
+                [
+                    Path::join($directory, 'src'),
+                    Path::join($directory, 'lib'),
+                ],
                 $directory,
             )
             ->willReturn($diff)

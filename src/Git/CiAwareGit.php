@@ -73,7 +73,12 @@ final readonly class CiAwareGit implements Git
         array $sourceDirectories,
         string $configurationDirectory,
     ): string {
-        return $this->decoratedGit->getDiff($diffFilter, $base, $sourceDirectories, $configurationDirectory);
+        return $this->decoratedGit->getDiff(
+            $diffFilter,
+            $base,
+            $sourceDirectories,
+            $configurationDirectory,
+        );
     }
 
     #[Override]
