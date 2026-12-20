@@ -126,7 +126,7 @@ final class SourceFilterOptions
         $filter = self::getPlainFilter($io);
         $gitDiffFileFilter = self::getGitDiffFileFilter($input);
 
-        // Checked before getGitFilter(), whose own check would otherwise tell a "--git-diff-file" user to add "--git-diff-lines" or "--git-diff-filter".
+        // Checked before `::getGitFilter()`, whose own check would otherwise tell a "--git-diff-file" user to add "--git-diff-lines" or "--git-diff-filter".
         self::assertGitDiffFileIsUsedAlone($gitDiffFileFilter, $filter, $input, $positionalPaths);
 
         $gitFilter = self::getGitFilter($input);

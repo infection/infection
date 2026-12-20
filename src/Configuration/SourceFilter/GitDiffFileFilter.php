@@ -37,9 +37,6 @@ namespace Infection\Configuration\SourceFilter;
 
 /**
  * @internal
- *
- * The path of the unified diff file given with the "--git-diff-file" option. ConfigurationFactory reads
- * the file into a ChangedLinesByFileFilter.
  */
 final readonly class GitDiffFileFilter
 {

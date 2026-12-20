@@ -520,7 +520,6 @@ final readonly class ConfigurationFactory
     private function resolveGitDiffFileFilter(GitDiffFileFilter $gitDiffFileFilter, string $configDir): ChangedLinesByFileFilter
     {
         $pathname = Path::makeAbsolute($gitDiffFileFilter->pathname, $configDir);
-
         $diff = $this->fileSystem->readFile($pathname);
 
         $changedLinesRangesByFilePath = ChangedLinesParser::parseDiffFile($diff, $configDir);

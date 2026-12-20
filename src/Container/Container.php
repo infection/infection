@@ -638,6 +638,8 @@ final class Container extends DIContainer
                 $configuration = $container->getConfiguration();
                 $sourceFilter = $configuration->sourceFilter->fileFilter;
 
+                // The Git_Diff_Base and Git_Diff_File E2E scenarios exercise this wiring.
+                // @infection-ignore MatchArmRemoval
                 return match (true) {
                     $sourceFilter instanceof GitDiffFilter => new GitDiffSourceLineMatcher(
                         $container->getGit(),

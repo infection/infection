@@ -176,6 +176,8 @@ final class ListSourcesCommandTest extends TestCase
     public function test_it_reports_a_missing_git_diff_file(): void
     {
         $this->expectException(IOException::class);
+        // This is not an exact message on purpose as it may change from a PHP or Symfony version to another.
+        $this->expectExceptionMessage('No such file or directory');
 
         $this->runCommand(['--git-diff-file' => 'missing.diff']);
     }
