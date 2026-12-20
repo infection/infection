@@ -259,24 +259,19 @@ final class GitChangedLinesCommandTest extends TestCase
         ];
     }
 
-    public function test_it_rejects_blank_base_option(): void
-    {
-        $git = $this->createStub(Git::class);
-        $tester = $this->createCommandTester($git);
-
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected a non-blank value for the option "--base".');
-
-        $tester->execute(['--base' => '   ']);
-    }
-
     #[WithEnvironmentVariable('GITHUB_WORKSPACE')]
     #[WithEnvironmentVariable('CI_PROJECT_DIR')]
     public function test_it_outputs_changed_lines_from_a_diff_file(): void
     {
         $git = $this->createMock(Git::class);
-        $git->expects($this->never())->method('getProjectDirectory');
-        $git->expects($this->never())->method('getChangedLinesRangesByFilePaths');
+        $git
+            ->expects($this->never())
+            ->method('getProjectDirectory')
+        ;
+        $git
+            ->expects($this->never())
+            ->method('getChangedLinesRangesByFilePaths')
+        ;
 
         $tester = $this->createCommandTester($git);
 
@@ -293,55 +288,50 @@ final class GitChangedLinesCommandTest extends TestCase
         $this->assertSame('', $tester->getErrorOutput(normalize: true));
     }
 
-    public function test_it_treats_an_option_after_the_separator_as_a_diff_file_path(): void
-    {
+    #[DataProvider('invalidInputProvider')]
+    public function test_it_rejects_invalid_input(
+        string $arguments,
+        InvalidArgumentException|IOException $expected,
+    ): void {
         $command = $this->createCommand($this->createStub(Git::class));
+        $input = new StringInput('git:changed-lines ' . $arguments);
 
-        $this->expectException(IOException::class);
+        $this->expectExceptionObject($expected);
 
-        $command->run(new StringInput('git:changed-lines -- --base'), new NullOutput());
+        $command->run($input, new NullOutput());
     }
 
-    public function test_it_rejects_a_blank_diff_file_path(): void
+    public static function invalidInputProvider(): iterable
     {
-        $tester = $this->createCommandTester($this->createStub(Git::class));
+        yield 'blank base' => [
+            '--base="   "',
+            new InvalidArgumentException('Expected a non-blank value for the option "--base".'),
+        ];
 
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected a non-blank path for the diff file argument.');
+        yield 'blank filter' => [
+            '--base=origin/main --filter="   "',
+            new InvalidArgumentException('Expected a non-blank value for the option "--base".'),
+        ];
 
-        $tester->execute(['diff-file' => '   ']);
-    }
+        yield 'blank diff file path' => [
+            '"   "',
+            new InvalidArgumentException('Expected a non-blank path for the diff file argument.'),
+        ];
 
-    #[DataProvider('incompatibleDiffFileOptionProvider')]
-    public function test_it_rejects_git_options_with_a_diff_file(string $option, string $value): void
-    {
-        $tester = $this->createCommandTester($this->createStub(Git::class));
+        yield 'diff file with an explicit base' => [
+            'changes.diff --base=origin/main',
+            new InvalidArgumentException('The diff file argument cannot be combined with "--base" or "--filter".'),
+        ];
 
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('The diff file argument cannot be combined with "--base" or "--filter".');
+        yield 'diff file with an explicit default filter' => [
+            'changes.diff --filter=' . Git::DEFAULT_GIT_DIFF_FILTER,
+            new InvalidArgumentException('The diff file argument cannot be combined with "--base" or "--filter".'),
+        ];
 
-        $tester->execute(['diff-file' => 'changes.diff', $option => $value]);
-    }
-
-    public static function incompatibleDiffFileOptionProvider(): iterable
-    {
-        yield 'explicit base' => ['--base', 'origin/main'];
-
-        yield 'explicit default filter' => ['--filter', Git::DEFAULT_GIT_DIFF_FILTER];
-    }
-
-    public function test_it_rejects_blank_filter_option(): void
-    {
-        $git = $this->createStub(Git::class);
-        $tester = $this->createCommandTester($git);
-
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected a non-blank value for the option "--base".');
-
-        $tester->execute([
-            '--base' => 'origin/main',
-            '--filter' => '   ',
-        ]);
+        yield 'option after the argument separator' => [
+            '-- --base',
+            new IOException(Path::join(self::FIXTURES_DIR, '--base')),
+        ];
     }
 
     private function createCommandTester(Git $git): CommandTester
