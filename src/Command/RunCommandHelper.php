@@ -205,4 +205,22 @@ final readonly class RunCommandHelper
 
         return (int) $maxTimeoutsInput;
     }
+
+    public function getStopAfterEscapes(): ?int
+    {
+        /** @var bool $stopOnEscape */
+        $stopOnEscape = $this->input->getOption(RunCommand::OPTION_STOP_ON_ESCAPE);
+
+        /** @var string|null $stopOnEscapesInput */
+        $stopOnEscapesInput = $this->input->getOption(RunCommand::OPTION_STOP_ON_ESCAPES);
+
+        if ($stopOnEscapesInput === null) {
+            return $stopOnEscape ? 1 : null;
+        }
+
+        Assert::false($stopOnEscape, 'The options `--stop-on-escape` and `--stop-on-escapes` cannot be used together.');
+        Assert::regex($stopOnEscapesInput, '/^[1-9]\d*$/', 'The value of option `--stop-on-escapes` must be a positive integer. %s provided.');
+
+        return (int) $stopOnEscapesInput;
+    }
 }

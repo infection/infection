@@ -324,6 +324,74 @@ final class RunCommandHelperTest extends TestCase
         ];
     }
 
+    #[DataProvider('providesStopAfterEscapes')]
+    public function test_it_returns_the_number_of_escaped_mutants_to_stop_after(
+        int|InvalidArgumentException|null $expected,
+        bool $stopOnEscape,
+        ?string $stopOnEscapes,
+    ): void {
+        $this->inputMock->expects($this->exactly(2))
+            ->method('getOption')
+            ->willReturnMap([
+                [RunCommand::OPTION_STOP_ON_ESCAPE, $stopOnEscape],
+                [RunCommand::OPTION_STOP_ON_ESCAPES, $stopOnEscapes],
+            ])
+        ;
+
+        $commandHelper = new RunCommandHelper($this->inputMock);
+
+        if ($expected instanceof InvalidArgumentException) {
+            $this->expectExceptionObject($expected);
+        }
+
+        $actual = $commandHelper->getStopAfterEscapes();
+
+        if (!$expected instanceof InvalidArgumentException) {
+            $this->assertSame($expected, $actual);
+        }
+    }
+
+    public static function providesStopAfterEscapes(): iterable
+    {
+        yield 'not provided' => [null, false, null];
+
+        yield '--stop-on-escape' => [1, true, null];
+
+        yield '--stop-on-escapes=1' => [1, false, '1'];
+
+        yield '--stop-on-escapes=10' => [10, false, '10'];
+
+        yield '--stop-on-escape and --stop-on-escapes=10' => [
+            new InvalidArgumentException('The options `--stop-on-escape` and `--stop-on-escapes` cannot be used together.'),
+            true,
+            '10',
+        ];
+
+        yield '--stop-on-escapes=0' => [
+            new InvalidArgumentException('The value of option `--stop-on-escapes` must be a positive integer. "0" provided.'),
+            false,
+            '0',
+        ];
+
+        yield '--stop-on-escapes=-5' => [
+            new InvalidArgumentException('The value of option `--stop-on-escapes` must be a positive integer. "-5" provided.'),
+            false,
+            '-5',
+        ];
+
+        yield '--stop-on-escapes=1.9' => [
+            new InvalidArgumentException('The value of option `--stop-on-escapes` must be a positive integer. "1.9" provided.'),
+            false,
+            '1.9',
+        ];
+
+        yield '--stop-on-escapes=foo' => [
+            new InvalidArgumentException('The value of option `--stop-on-escapes` must be a positive integer. "foo" provided.'),
+            false,
+            'foo',
+        ];
+    }
+
     #[DataProvider('providesGetStringOption')]
     public function test_it_returns_string_option(?string $expected, mixed $optionValue, ?string $default = null): void
     {

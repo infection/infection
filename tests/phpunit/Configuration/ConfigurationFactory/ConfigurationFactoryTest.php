@@ -201,6 +201,7 @@ final class ConfigurationFactoryTest extends TestCase
                 minCoveredMsi: null,
                 timeoutsAsEscaped: false,
                 maxTimeouts: null,
+                stopAfterEscapes: null,
                 msiPrecision: 2,
                 mutatorsInput: '',
                 testFramework: TestFrameworkTypes::PHPUNIT,
@@ -277,6 +278,7 @@ final class ConfigurationFactoryTest extends TestCase
             minCoveredMsi: null,
             timeoutsAsEscaped: false,
             maxTimeouts: null,
+            stopAfterEscapes: null,
             msiPrecision: 2,
             mutatorsInput: '',
             testFramework: null,
@@ -333,6 +335,7 @@ final class ConfigurationFactoryTest extends TestCase
             minCoveredMsi: null,
             timeoutsAsEscaped: false,
             maxTimeouts: null,
+            stopAfterEscapes: null,
             msiPrecision: 2,
             threadCount: 1,
             dotsPerRow: 50,
@@ -1877,6 +1880,7 @@ final class ConfigurationFactoryTest extends TestCase
                     minCoveredMsi: 81.5,
                     timeoutsAsEscaped: false,
                     maxTimeouts: null,
+                    stopAfterEscapes: 3,
                     msiPrecision: 2,
                     mutatorsInput: 'TrueValue',
                     testFramework: 'phpspec',
@@ -1966,6 +1970,7 @@ final class ConfigurationFactoryTest extends TestCase
                     ->withMapSourceClassToTestStrategy(MapSourceClassToTestStrategy::SIMPLE)
                     ->withProjectDirectory('/path/to/project')
                     ->withStaticAnalysisTool(StaticAnalysisToolTypes::PHPSTAN)
+                    ->withStopAfterEscapes(3)
                     ->withMutantIds(['h4sh'])
                     ->build(),
             ),

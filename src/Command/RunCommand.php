@@ -108,6 +108,10 @@ final class RunCommand extends BaseCommand
 
     public const string OPTION_MAX_TIMEOUTS = 'max-timeouts';
 
+    public const string OPTION_STOP_ON_ESCAPES = 'stop-on-escapes';
+
+    public const string OPTION_STOP_ON_ESCAPE = 'stop-on-escape';
+
     public const string OPTION_MUTANT_ID = 'id';
 
     private const string OPTION_STATIC_ANALYSIS_TOOL = 'static-analysis-tool';
@@ -351,6 +355,19 @@ final class RunCommand extends BaseCommand
                 Container::DEFAULT_MAX_TIMEOUTS,
             )
             ->addOption(
+                self::OPTION_STOP_ON_ESCAPES,
+                null,
+                InputOption::VALUE_REQUIRED,
+                'Stop the mutation testing once the given number of mutants escaped',
+                Container::DEFAULT_STOP_AFTER_ESCAPES,
+            )
+            ->addOption(
+                self::OPTION_STOP_ON_ESCAPE,
+                null,
+                InputOption::VALUE_NONE,
+                'Stop the mutation testing once a mutant escaped. Same as "--stop-on-escapes=1"',
+            )
+            ->addOption(
                 self::OPTION_LOG_VERBOSITY,
                 null,
                 InputOption::VALUE_REQUIRED,
@@ -496,6 +513,7 @@ final class RunCommand extends BaseCommand
             minCoveredMsi: MsiParser::parse($minCoveredMsi, $msiPrecision, self::OPTION_MIN_COVERED_MSI),
             timeoutsAsEscaped: $commandHelper->getTimeoutsAsEscaped(),
             maxTimeouts: $commandHelper->getMaxTimeouts(),
+            stopAfterEscapes: $commandHelper->getStopAfterEscapes(),
             msiPrecision: $msiPrecision,
             testFramework: TestFrameworkOption::get($io),
             testFrameworkExtraOptions: TestFrameworkOptionsOption::get($io),
