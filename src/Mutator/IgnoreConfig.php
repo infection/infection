@@ -46,7 +46,9 @@ use function fnmatch;
  */
 class IgnoreConfig
 {
-    /** @var array<string, int> */
+    /**
+     * @var array<string, int>
+     */
     private array $hashtable = [];
 
     /**

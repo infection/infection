@@ -580,6 +580,14 @@ final class MBStringTest extends BaseMutatorTestCase
             "<?php mb_convert_case('test', \$mode);",
         ];
 
+        yield 'It does not convert mb_convert_case with mode as undefined constant' => [
+            self::wrapCodeInMethod("mb_convert_case('test', UNDEFINED_MB_CASE_MODE);"),
+        ];
+
+        yield 'It does not convert mb_convert_case with mode as constant that is not an int' => [
+            self::wrapCodeInMethod("mb_convert_case('test', PHP_EOL);"),
+        ];
+
         yield 'It does not convert mb_convert_case with missing mode argument' => [
             "<?php mb_convert_case('test');",
         ];

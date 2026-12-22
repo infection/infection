@@ -54,7 +54,9 @@ class Mutation
 {
     private readonly string $mutatorClass;
 
-    /** @var array<value-of<MutationAttributeKeys>, string|int|float> */
+    /**
+     * @var array<value-of<MutationAttributeKeys>, string|int|float>
+     */
     private readonly array $attributes;
 
     private readonly bool $coveredByTests;

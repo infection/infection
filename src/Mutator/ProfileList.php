@@ -683,7 +683,9 @@ final class ProfileList
         'SyntaxError' => SyntaxError::class,
     ];
 
-    /** @var array<string, string>|null */
+    /**
+     * @var array<string, string>|null
+     */
     private static ?array $defaultProfileMutators = null;
 
     /**

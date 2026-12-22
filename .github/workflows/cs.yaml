@@ -2,6 +2,7 @@ name: Coding Standards
 
 on:
   pull_request:
+  merge_group:
   push:
     branches:
       - main
@@ -14,7 +15,16 @@ concurrency:
 permissions: {}
 
 jobs:
+  merge-queue-ci-skipper:
+    name: Merge queue CI skipper
+    if: ${{ github.event_name == 'merge_group' }}
+    permissions:
+      contents: read
+    uses: $/.github/workflows/merge-queue-ci-skipper.yaml
+
   coding-standards:
+    needs: merge-queue-ci-skipper
+    if: ${{ !cancelled() && needs.merge-queue-ci-skipper.outputs.skip-checks != 'true' }}
     name: Coding Standards
     runs-on: ubuntu-latest
     timeout-minutes: 30

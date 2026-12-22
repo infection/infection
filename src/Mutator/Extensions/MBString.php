@@ -50,6 +50,7 @@ use Infection\Mutator\GetConfigClassName;
 use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\MutatorCategory;
 use Infection\Mutator\NodeAttributes;
+use function is_int;
 use Override;
 use PhpParser\Node;
 
@@ -218,7 +219,11 @@ final readonly class MBString implements ConfigurableMutator
         }
 
         if ($mode instanceof Node\Expr\ConstFetch) {
-            return constant($mode->name->toString());
+            $constantName = $mode->name->toString();
+
+            if (defined($constantName) && is_int(constant($constantName))) {
+                return constant($constantName);
+            }
         }
 
         return null;

@@ -5,6 +5,7 @@ name: Autoreview
 
 on:
   pull_request:
+  merge_group:
   push:
     branches:
       - main
@@ -17,7 +18,16 @@ concurrency:
 permissions: {}
 
 jobs:
+  merge-queue-ci-skipper:
+    name: Merge queue CI skipper
+    if: ${{ github.event_name == 'merge_group' }}
+    permissions:
+      contents: read
+    uses: $/.github/workflows/merge-queue-ci-skipper.yaml
+
   tests:
+    needs: merge-queue-ci-skipper
+    if: ${{ !cancelled() && needs.merge-queue-ci-skipper.outputs.skip-checks != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -114,13 +124,15 @@ jobs:
     name: Autoreview Status
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    needs: tests
-    if: always()
+    needs:
+      - merge-queue-ci-skipper
+      - tests
+    if: ${{ always() && needs.merge-queue-ci-skipper.outputs.skip-checks != 'true' }}
     steps:
       - name: Successful run
-        if: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && !contains(needs.*.result, 'skipped') }}
+        if: ${{ needs.tests.result == 'success' }}
         run: exit 0
 
       - name: Failing run
-        if: ${{ always() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')) }}
+        if: ${{ always() && needs.tests.result != 'success' }}
         run: exit 1

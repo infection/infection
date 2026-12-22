@@ -54,9 +54,7 @@ final class ProcessQueueTest extends TestCase
         $container = $this->createMock(MutantProcessContainer::class);
         $container->expects($this->once())->method('markAsScheduled')->with(100.25);
         $input = (
-            /**
-             * @return Generator<MutantProcessContainer>
-             */
+            /** @return Generator<MutantProcessContainer> */
             static function () use ($container, $clock): Generator {
                 yield $container;
 

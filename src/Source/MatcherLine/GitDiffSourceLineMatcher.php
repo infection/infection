@@ -48,7 +48,9 @@ use Symfony\Component\Filesystem\Path;
  */
 final class GitDiffSourceLineMatcher implements SourceLineMatcher
 {
-    /** @var array<string, list<ChangedLinesRange>> */
+    /**
+     * @var array<string, list<ChangedLinesRange>>
+     */
     private ?array $memoizedFilesChangedLinesMap = null;
 
     /**
