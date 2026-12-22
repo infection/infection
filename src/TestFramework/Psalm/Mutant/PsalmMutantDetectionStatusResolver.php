@@ -35,18 +35,28 @@ declare(strict_types=1);
 
 namespace Infection\TestFramework\Psalm\Mutant;
 
+use function array_column;
+use function array_reverse;
+use function explode;
+use function in_array;
 use Infection\Mutant\DetectionStatus;
 use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
+use Infection\TestFramework\Psalm\Throwable\OverlayAnalysisUnavailable;
 use function is_array;
 use function is_int;
+use function is_string;
 use Override;
 use Safe\Exceptions\JsonException;
 use function Safe\json_decode;
+use function str_starts_with;
 
 /**
- * "psalm --overlay" exits with 0 when the mutant adds no error, 2 when it adds at least one,
- * and 255 when it gives no answer (config error, missing or stale reference index, timeout,
- * crash).
+ * "psalm --overlay" prints its answer as one line of JSON: the new issues, or an error when it
+ * has no answer.
+ *
+ * The answer decides, not the exit code: a wrapper script can lose the exit code, and other
+ * failures use the same ones. A mutant without an answer has escaped, because static analysis
+ * only sees the mutants that the tests did not kill, and errors count as detected in the MSI.
  *
  * @see https://psalm.dev/docs/running_psalm/overlays/
  *
@@ -54,12 +64,26 @@ use function Safe\json_decode;
  */
 final class PsalmMutantDetectionStatusResolver implements MutantProcessDetectionStatusResolver
 {
-    private const int EXIT_CODE_NO_NEW_ERROR = 0;
+    private const int PROTOCOL_VERSION = 0;
 
-    private const int EXIT_CODE_NEW_ERRORS = 2;
+    private const string ERROR_SEVERITY = 'error';
 
-    private const string TIMEOUT_ERROR = 'timeout';
+    private const string TIMEOUT_FAILURE = 'timeout';
 
+    /**
+     * These failures do not depend on the mutant.
+     */
+    private const array SETUP_FAILURES = [
+        'config',
+        'invalid_request',
+        'references_not_recorded',
+        'references_stale',
+        'project_changed',
+    ];
+
+    /**
+     * @throws OverlayAnalysisUnavailable
+     */
     #[Override]
     public function resolve(
         string $stdout,
@@ -70,55 +94,105 @@ final class PsalmMutantDetectionStatusResolver implements MutantProcessDetection
             return DetectionStatus::TIMED_OUT;
         }
 
-        if ($exitCode === self::EXIT_CODE_NO_NEW_ERROR) {
-            return DetectionStatus::ESCAPED;
+        $answer = self::findAnswer($stdout);
+
+        if (is_array($answer['error'] ?? null)) {
+            return self::resolveFailure($answer['error']);
         }
 
-        $answer = self::decode($stdout);
-
-        // Other failures can exit with 2 too, such as a normal run with errors or a broken
-        // wrapper script: only an overlay answer is evidence against the mutant.
-        if ($exitCode === self::EXIT_CODE_NEW_ERRORS && self::isOverlayAnswer($answer)) {
+        if (self::hasNewError($answer)) {
             return DetectionStatus::KILLED_BY_STATIC_ANALYSIS;
         }
 
-        if (self::isTimeout($answer)) {
-            return DetectionStatus::TIMED_OUT;
+        return DetectionStatus::ESCAPED;
+    }
+
+    /**
+     * PHP can print notices to the standard output before and after the answer.
+     *
+     * @throws OverlayAnalysisUnavailable
+     *
+     * @return array<array-key, mixed>
+     */
+    private static function findAnswer(string $stdout): array
+    {
+        foreach (array_reverse(explode("\n", $stdout)) as $line) {
+            if (!str_starts_with($line, '{')) {
+                continue;
+            }
+
+            $answer = self::decode($line);
+
+            if (!is_int($answer['protocol'] ?? null)) {
+                continue;
+            }
+
+            if ($answer['protocol'] !== self::PROTOCOL_VERSION) {
+                throw OverlayAnalysisUnavailable::fromUnsupportedProtocol($answer['protocol'], self::PROTOCOL_VERSION);
+            }
+
+            return $answer;
         }
 
-        return DetectionStatus::ERROR;
+        return [];
     }
 
     /**
      * @return array<array-key, mixed>
      */
-    private static function decode(string $stdout): array
+    private static function decode(string $line): array
     {
         try {
-            /** @var array<array-key, mixed>|scalar|null $answer */
-            $answer = json_decode($stdout, true);
+            /** @var array<array-key, mixed> */
+            return json_decode($line, true);
         } catch (JsonException) {
             return [];
         }
+    }
 
-        return is_array($answer) ? $answer : [];
+    /**
+     * @param array<array-key, mixed> $failure
+     *
+     * @throws OverlayAnalysisUnavailable
+     */
+    private static function resolveFailure(array $failure): DetectionStatus
+    {
+        $kind = self::getString($failure, 'kind', '');
+
+        if (in_array($kind, self::SETUP_FAILURES, true)) {
+            throw OverlayAnalysisUnavailable::fromFailure(
+                $kind,
+                self::getString($failure, 'message', 'no message'),
+            );
+        }
+
+        if ($kind === self::TIMEOUT_FAILURE) {
+            return DetectionStatus::TIMED_OUT;
+        }
+
+        return DetectionStatus::ESCAPED;
     }
 
     /**
      * @param array<array-key, mixed> $answer
      */
-    private static function isOverlayAnswer(array $answer): bool
+    private static function hasNewError(array $answer): bool
     {
-        return is_int($answer['protocol'] ?? null)
-            && is_array($answer['new_issues'] ?? null);
+        if (!is_array($answer['new_issues'] ?? null)) {
+            return false;
+        }
+
+        /** @var array<array-key, array<string, mixed>> $newIssues */
+        $newIssues = $answer['new_issues'];
+
+        return in_array(self::ERROR_SEVERITY, array_column($newIssues, 'severity'), true);
     }
 
     /**
-     * @param array<array-key, mixed> $answer
+     * @param array<array-key, mixed> $failure
      */
-    private static function isTimeout(array $answer): bool
+    private static function getString(array $failure, string $key, string $default): string
     {
-        return is_array($answer['error'] ?? null)
-            && ($answer['error']['kind'] ?? null) === self::TIMEOUT_ERROR;
+        return is_string($failure[$key] ?? null) ? $failure[$key] : $default;
     }
 }

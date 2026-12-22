@@ -37,6 +37,7 @@ namespace Infection\Tests\TestFramework\Psalm\Mutant;
 
 use Infection\Mutant\DetectionStatus;
 use Infection\TestFramework\Psalm\Mutant\PsalmMutantDetectionStatusResolver;
+use Infection\TestFramework\Psalm\Throwable\OverlayAnalysisUnavailable;
 use Infection\Tests\TestFramework\Mutant\DetectionStatusScenario;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -45,7 +46,11 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(PsalmMutantDetectionStatusResolver::class)]
 final class PsalmMutantDetectionStatusResolverTest extends TestCase
 {
-    private const string ANSWER_WITH_NEW_ERROR = '{"protocol":0,"new_issues":[{"severity":"error","type":"InvalidReturnStatement"}]}';
+    private const string ANSWER_WITHOUT_NEW_ISSUE = '{"protocol":0,"new_issues":[]}' . "\n";
+
+    private const string ANSWER_WITH_NEW_ERROR = '{"protocol":0,"new_issues":[{"severity":"info"},{"severity":"error","type":"InvalidReturnStatement"}]}' . "\n";
+
+    private const string TIMEOUT_ANSWER = '{"protocol":0,"error":{"kind":"timeout","message":"The request did not finish in time"}}' . "\n";
 
     #[DataProvider('statusesProvider')]
     public function test_it_resolves_the_detection_status(DetectionStatusScenario $scenario): void
@@ -62,120 +67,173 @@ final class PsalmMutantDetectionStatusResolverTest extends TestCase
      */
     public static function statusesProvider(): iterable
     {
-        $baseScenario = DetectionStatusScenario::withTestData();
+        $escaped = DetectionStatusScenario::withTestData();
+        $killed = $escaped->withExpected(DetectionStatus::KILLED_BY_STATIC_ANALYSIS);
+        $timedOut = $escaped->withExpected(DetectionStatus::TIMED_OUT);
 
-        yield 'timed out' => [
-            $baseScenario
-                ->withTimedOut(true)
-                ->withExpected(DetectionStatus::TIMED_OUT),
-        ];
+        yield 'timed out' => [$timedOut->withTimedOut(true)];
 
         yield 'timeout takes precedence over new errors' => [
-            $baseScenario
+            $timedOut
                 ->withStdout(self::ANSWER_WITH_NEW_ERROR)
                 ->withExitCode(2)
-                ->withTimedOut(true)
-                ->withExpected(DetectionStatus::TIMED_OUT),
-        ];
-
-        yield 'no new error' => [
-            $baseScenario
-                ->withStdout('{"protocol":0,"new_issues":[]}')
-                ->withExpected(DetectionStatus::ESCAPED),
-        ];
-
-        yield 'new errors' => [
-            $baseScenario
-                ->withStdout(self::ANSWER_WITH_NEW_ERROR)
-                ->withExitCode(2)
-                ->withExpected(DetectionStatus::KILLED_BY_STATIC_ANALYSIS),
-        ];
-
-        yield 'new errors from another protocol version' => [
-            $baseScenario
-                ->withStdout('{"protocol":1,"new_issues":[{"severity":"error"}]}')
-                ->withExitCode(2)
-                ->withExpected(DetectionStatus::KILLED_BY_STATIC_ANALYSIS),
-        ];
-
-        yield 'exit code of new errors with the output of a normal run' => [
-            $baseScenario
-                ->withStdout('[{"severity":"error","type":"InvalidReturnStatement"}]')
-                ->withExitCode(2)
-                ->withExpected(DetectionStatus::ERROR),
-        ];
-
-        yield 'exit code of new errors without a protocol version' => [
-            $baseScenario
-                ->withStdout('{"new_issues":[{"severity":"error"}]}')
-                ->withExitCode(2)
-                ->withExpected(DetectionStatus::ERROR),
-        ];
-
-        yield 'exit code of new errors without a list of issues' => [
-            $baseScenario
-                ->withStdout('{"protocol":0}')
-                ->withExitCode(2)
-                ->withExpected(DetectionStatus::ERROR),
-        ];
-
-        yield 'exit code of new errors with a scalar' => [
-            $baseScenario
-                ->withStdout('2')
-                ->withExitCode(2)
-                ->withExpected(DetectionStatus::ERROR),
-        ];
-
-        yield 'exit code of new errors without output' => [
-            $baseScenario
-                ->withExitCode(2)
-                ->withExpected(DetectionStatus::ERROR),
+                ->withTimedOut(true),
         ];
 
         yield 'timeout of Psalm' => [
-            $baseScenario
-                ->withStdout('{"protocol":0,"error":{"kind":"timeout","message":"The request did not finish in time"}}')
-                ->withExitCode(255)
-                ->withExpected(DetectionStatus::TIMED_OUT),
+            $timedOut
+                ->withStdout(self::TIMEOUT_ANSWER)
+                ->withExitCode(255),
         ];
 
-        yield 'no answer' => [
-            $baseScenario
-                ->withStdout('{"protocol":0,"error":{"kind":"references_stale","message":"The reference index is out of date"}}')
-                ->withExitCode(255)
-                ->withExpected(DetectionStatus::ERROR),
+        yield 'timeout of Psalm after a PHP notice' => [
+            $timedOut
+                ->withStdout("\nNotice: something in /path/to/file.php on line 1\n" . self::TIMEOUT_ANSWER)
+                ->withExitCode(255),
         ];
 
-        yield 'error without a kind' => [
-            $baseScenario
-                ->withStdout('{"protocol":0,"error":"timeout"}')
-                ->withExitCode(255)
-                ->withExpected(DetectionStatus::ERROR),
-        ];
+        yield 'no new issue' => [$escaped->withStdout(self::ANSWER_WITHOUT_NEW_ISSUE)];
 
-        yield 'crash without output' => [
-            $baseScenario
-                ->withExitCode(255)
-                ->withExpected(DetectionStatus::ERROR),
-        ];
+        yield 'dry run' => [$escaped->withStdout('OK (0 tests, 0 assertions)')];
 
-        yield 'answer with an unexpected exit code' => [
-            $baseScenario
+        yield 'new errors' => [
+            $killed
                 ->withStdout(self::ANSWER_WITH_NEW_ERROR)
-                ->withExitCode(1)
-                ->withExpected(DetectionStatus::ERROR),
+                ->withExitCode(2),
         ];
 
-        yield 'signal' => [
-            $baseScenario
-                ->withExitCode(137)
-                ->withExpected(DetectionStatus::ERROR),
+        yield 'new errors after a PHP notice' => [
+            $killed
+                ->withStdout("\nNotice: something in /path/to/file.php on line 1\n" . self::ANSWER_WITH_NEW_ERROR)
+                ->withExitCode(2),
         ];
 
-        yield 'unknown exit code' => [
-            $baseScenario
-                ->withExitCode(null)
-                ->withExpected(DetectionStatus::ERROR),
+        yield 'new errors before a PHP warning' => [
+            $killed
+                ->withStdout(self::ANSWER_WITH_NEW_ERROR . "\nWarning: something in Unknown on line 0\n")
+                ->withExitCode(2),
+        ];
+
+        yield 'new errors before another line of JSON' => [
+            $killed
+                ->withStdout(self::ANSWER_WITH_NEW_ERROR . '{"message":"something"}')
+                ->withExitCode(2),
+        ];
+
+        yield 'last of two answers' => [
+            $killed
+                ->withStdout(self::ANSWER_WITHOUT_NEW_ISSUE . self::ANSWER_WITH_NEW_ERROR)
+                ->withExitCode(2),
+        ];
+
+        yield 'new errors with an exit code that a wrapper script lost' => [
+            $killed
+                ->withStdout(self::ANSWER_WITH_NEW_ERROR)
+                ->withExitCode(0),
+        ];
+
+        yield 'exit code of new errors without a new issue' => [
+            $escaped
+                ->withStdout(self::ANSWER_WITHOUT_NEW_ISSUE)
+                ->withExitCode(2),
+        ];
+
+        yield 'exit code of new errors with an info only' => [
+            $escaped
+                ->withStdout('{"protocol":0,"new_issues":[{"severity":"info"}]}')
+                ->withExitCode(2),
+        ];
+
+        yield 'exit code of new errors with the output of a normal run' => [
+            $escaped
+                ->withStdout('[{"severity":"error","type":"InvalidReturnStatement"}]')
+                ->withExitCode(2),
+        ];
+
+        yield 'exit code of new errors without a protocol version' => [
+            $escaped
+                ->withStdout('{"new_issues":[{"severity":"error"}]}')
+                ->withExitCode(2),
+        ];
+
+        yield 'exit code of new errors with invalid issues' => [
+            $escaped
+                ->withStdout('{"protocol":0,"new_issues":["error"]}')
+                ->withExitCode(2),
+        ];
+
+        yield 'exit code of new errors with an incomplete answer' => [
+            $escaped
+                ->withStdout('{"protocol":0,"new_issues":[{"severity":"error"')
+                ->withExitCode(2),
+        ];
+
+        yield 'exit code of new errors without output' => [$escaped->withExitCode(2)];
+
+        yield 'failure without details' => [
+            $escaped
+                ->withStdout('{"protocol":0,"error":"timeout"}')
+                ->withExitCode(255),
+        ];
+
+        foreach (['unsupported', 'invalid_overlay', 'worker_failed', 'memory_limit'] as $kind) {
+            yield "no answer for this mutant: {$kind}" => [
+                $escaped
+                    ->withStdout('{"protocol":0,"error":{"kind":"' . $kind . '","message":"Something"}}')
+                    ->withExitCode(255),
+            ];
+        }
+
+        yield 'crash without output' => [$escaped->withExitCode(255)];
+
+        yield 'signal' => [$escaped->withExitCode(137)];
+
+        yield 'unknown exit code' => [$escaped->withExitCode(null)];
+    }
+
+    #[DataProvider('setupFailuresProvider')]
+    public function test_it_stops_the_run_when_psalm_cannot_answer_for_any_mutant(
+        string $stdout,
+        int $exitCode,
+        string $expectedMessage,
+    ): void {
+        $resolver = new PsalmMutantDetectionStatusResolver();
+
+        $this->expectException(OverlayAnalysisUnavailable::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        $resolver->resolve($stdout, $exitCode, false);
+    }
+
+    /**
+     * @return iterable<string, array{string, int, string}>
+     */
+    public static function setupFailuresProvider(): iterable
+    {
+        foreach (['config', 'invalid_request', 'references_not_recorded', 'references_stale', 'project_changed'] as $kind) {
+            yield $kind => [
+                '{"protocol":0,"error":{"kind":"' . $kind . '","message":"The reason"}}' . "\n",
+                255,
+                "Psalm cannot analyse the mutants ({$kind}): The reason",
+            ];
+        }
+
+        yield 'exit code that a wrapper script lost' => [
+            '{"protocol":0,"error":{"kind":"invalid_request","message":"The reason"}}' . "\n",
+            0,
+            'Psalm cannot analyse the mutants (invalid_request): The reason',
+        ];
+
+        yield 'failure without a message' => [
+            '{"protocol":0,"error":{"kind":"config"}}' . "\n",
+            255,
+            'Psalm cannot analyse the mutants (config): no message',
+        ];
+
+        yield 'another protocol version' => [
+            '{"protocol":1,"new_issues":[{"severity":"error"}]}' . "\n",
+            2,
+            'Psalm answers with version 1 of its overlay protocol',
         ];
     }
 }
