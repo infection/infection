@@ -51,6 +51,7 @@ use Infection\Configuration\Entry\StrykerConfig;
 use Infection\Configuration\Schema\SchemaConfiguration;
 use Infection\Configuration\Schema\SchemaConfigurationFactory;
 use Infection\Mutator\ProfileList;
+use Infection\StaticAnalysis\StaticAnalysisToolTypes;
 use Infection\TestFramework\TestFrameworkTypes;
 use InvalidArgumentException;
 use JsonSchema\Validator;
@@ -1024,6 +1025,23 @@ final class SchemaConfigurationFactoryTest extends TestCase
                 self::createConfig([
                     'source' => new Source(['src'], []),
                     'testFramework' => $testFrameworkType,
+                ]),
+            ])();
+        }
+
+        foreach (StaticAnalysisToolTypes::getTypes() as $staticAnalysisToolType) {
+            yield '[staticAnalysisTool] ' . $staticAnalysisToolType => (static fn (): array => [
+                <<<"JSON"
+                    {
+                        "source": {
+                            "directories": ["src"]
+                        },
+                        "staticAnalysisTool": "{$staticAnalysisToolType}"
+                    }
+                    JSON,
+                self::createConfig([
+                    'source' => new Source(['src'], []),
+                    'staticAnalysisTool' => $staticAnalysisToolType,
                 ]),
             ])();
         }

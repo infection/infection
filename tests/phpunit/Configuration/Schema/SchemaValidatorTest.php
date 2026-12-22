@@ -102,6 +102,24 @@ final class SchemaValidatorTest extends TestCase
                 ERROR,
         ];
 
+        yield 'invalid static analysis tool' => [
+            self::createConfigWithContents(
+                $pathname,
+                <<<'JSON'
+                    {
+                        "source": {
+                            "directories": ["src"]
+                        },
+                        "staticAnalysisTool": "unknown"
+                    }
+                    JSON,
+            ),
+            <<<'ERROR'
+                "/path/to/config" does not match the expected JSON schema:
+                 - [staticAnalysisTool] Does not have a value in the enumeration ["phpstan","mago","debug"]
+                ERROR,
+        ];
+
         yield 'invalid custom mutator' => [
             self::createConfigWithContents(
                 $pathname,
