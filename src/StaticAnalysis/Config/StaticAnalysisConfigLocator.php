@@ -56,12 +56,6 @@ final readonly class StaticAnalysisConfigLocator implements TestFrameworkConfigL
         'yaml',
     ];
 
-    private const array PSALM_EXTENSIONS = [
-        'xml',
-        'xml.dist',
-        'dist.xml',
-    ];
-
     public function __construct(
         private string $configDir,
         private FileSystem $fileSystem,
@@ -75,7 +69,7 @@ final readonly class StaticAnalysisConfigLocator implements TestFrameworkConfigL
         $triedFiles = [];
 
         $extensions = $cliTool === StaticAnalysisToolTypes::PSALM
-            ? self::PSALM_EXTENSIONS
+            ? ['xml', 'xml.dist', 'dist.xml']
             : self::DEFAULT_EXTENSIONS;
 
         foreach ($extensions as $extension) {

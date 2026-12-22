@@ -42,7 +42,6 @@ use Infection\TestFramework\Common\Process\ProcessFactory;
 use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
 use Infection\TestFramework\Psalm\Process\PsalmMutantProcessFactory;
 use Infection\Tests\Mutant\MutantBuilder;
-use Infection\Tests\Mutation\MutationBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -60,7 +59,6 @@ final class PsalmMutantProcessFactoryTest extends TestCase
         float $timeout,
         array $options,
         bool $dryRun,
-        float $expectedTimeout,
         string $expectedProcessClass,
         array $expectedArguments,
     ): void {
@@ -96,7 +94,7 @@ final class PsalmMutantProcessFactoryTest extends TestCase
 
         $process = $mutantProcess->getProcess();
 
-        $this->assertSame($expectedTimeout, $process->getTimeout());
+        $this->assertSame($timeout, $process->getTimeout());
         $this->assertSame(['SHELL_VERBOSITY' => '0'], $process->getEnv());
         $this->assertSame($expectedProcessClass, $process::class);
         $this->assertSame((new Process(['/path/to/psalm']))->getCommandLine(), $process->getCommandLine());
@@ -112,113 +110,31 @@ final class PsalmMutantProcessFactoryTest extends TestCase
             10.0,
             [],
             false,
-            10.0,
             Process::class,
-            ['--overlay-timeout=8', '--output-format=json', '--no-progress', '--threads=1'],
+            ['--overlay-timeout=8', '--output-format=compact', '--no-progress'],
         ];
 
         yield 'dry-run process' => [
             10.0,
             [],
             true,
-            10.0,
             DryRunProcess::class,
-            ['--overlay-timeout=8', '--output-format=json', '--no-progress', '--threads=1'],
-        ];
-
-        yield 'fractional timeout' => [
-            4.5,
-            [],
-            false,
-            4.5,
-            Process::class,
-            ['--overlay-timeout=2.5', '--output-format=json', '--no-progress', '--threads=1'],
-        ];
-
-        yield 'timeout shorter than the margin' => [
-            1.0,
-            [],
-            false,
-            1.0,
-            Process::class,
-            ['--overlay-timeout=0.5', '--output-format=json', '--no-progress', '--threads=1'],
-        ];
-
-        yield 'threads of the user' => [
-            10.0,
-            ['--memory-limit=4G', '--threads=4'],
-            false,
-            10.0,
-            Process::class,
-            [
-                '--overlay-timeout=8',
-                '--output-format=json',
-                '--no-progress',
-                '--memory-limit=4G',
-                '--threads=4',
-            ],
+            ['--overlay-timeout=8', '--output-format=compact', '--no-progress'],
         ];
 
         yield 'multiple options' => [
             10.0,
             ['--memory-limit=4G', '--use-baseline=psalm-baseline.xml'],
             false,
-            10.0,
             Process::class,
             [
                 '--overlay-timeout=8',
-                '--output-format=json',
+                '--output-format=compact',
                 '--no-progress',
-                '--threads=1',
                 '--memory-limit=4G',
                 '--use-baseline=psalm-baseline.xml',
             ],
         ];
-    }
-
-    public function test_it_sends_an_original_path_with_an_equals_sign_as_input(): void
-    {
-        $mutant = MutantBuilder::withMinimalTestData()
-            ->withMutantFilePath('/path/to/mutant')
-            ->withMutation(
-                MutationBuilder::withMinimalTestData()
-                    ->withOriginalFilePath('/path/a=b/Foo.php')
-                    ->build(),
-            )
-            ->build()
-        ;
-
-        $commandLineBuilder = $this->createMock(CommandLineBuilder::class);
-        $commandLineBuilder
-            ->expects($this->once())
-            ->method('build')
-            ->with('/path/to/psalm', [], [
-                '--config=/path/to/psalm.xml',
-                '--overlays-from=-',
-                '--overlay-timeout=8',
-                '--output-format=json',
-                '--no-progress',
-                '--threads=1',
-            ])
-            ->willReturn(['/path/to/psalm'])
-        ;
-
-        $factory = new PsalmMutantProcessFactory(
-            new DryRunAwareProcessFactory(false),
-            $this->createStub(MutantProcessDetectionStatusResolver::class),
-            '/path/to/psalm.xml',
-            '/path/to/psalm',
-            $commandLineBuilder,
-            10.0,
-            [],
-        );
-
-        $process = $factory->create($mutant)->getProcess();
-
-        $this->assertSame(
-            '{"overlays":[{"path":"\/path\/a=b\/Foo.php","replacement":"\/path\/to\/mutant"}]}',
-            $process->getInput(),
-        );
     }
 
     public function test_it_includes_standard_error_in_the_result_output(): void

@@ -42,11 +42,7 @@ use Infection\Process\MutantProcess;
 use Infection\TestFramework\Common\CommandLineBuilder;
 use Infection\TestFramework\Common\Process\ProcessFactory;
 use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
-use function max;
 use Override;
-use function Safe\json_encode;
-use function str_contains;
-use function str_starts_with;
 
 /**
  * @internal
@@ -54,12 +50,10 @@ use function str_starts_with;
 final readonly class PsalmMutantProcessFactory implements LazyMutantProcessFactory
 {
     /**
-     * Psalm has to give up before Infection stops it, so that it can stop the processes it
-     * started. It may need one more second after its own timeout.
+     * Psalm has to give up before Infection stops it: only then it tells the reason, and stops the
+     * processes it started.
      */
-    private const float OVERLAY_TIMEOUT_MARGIN = 2.0;
-
-    private const float MINIMUM_OVERLAY_TIMEOUT_RATIO = 0.5;
+    private const float OVERLAY_TIMEOUT_RATIO = 0.8;
 
     /**
      * @param list<string> $staticAnalysisToolOptions
@@ -78,28 +72,13 @@ final readonly class PsalmMutantProcessFactory implements LazyMutantProcessFacto
     #[Override]
     public function create(Mutant $mutant): MutantProcess
     {
-        $mutatedFilePath = $mutant->getFilePath();
-        $originalFilePath = $mutant->getMutation()->getOriginalFilePath();
-
-        // Psalm splits "--overlay=ORIGINAL=REPLACEMENT" at the first equals sign.
-        $sendsOverlayAsInput = str_contains($originalFilePath, '=');
-
         $process = $this->processFactory->create(
             command: $this->getMutantCommandLine(
-                $sendsOverlayAsInput
-                    ? '--overlays-from=-'
-                    : "--overlay={$originalFilePath}={$mutatedFilePath}",
+                $mutant->getFilePath(),
+                $mutant->getMutation()->getOriginalFilePath(),
             ),
             timeout: $this->timeout,
         );
-
-        if ($sendsOverlayAsInput) {
-            $process->setInput(json_encode([
-                'overlays' => [
-                    ['path' => $originalFilePath, 'replacement' => $mutatedFilePath],
-                ],
-            ]));
-        }
 
         return new MutantProcess(
             $process,
@@ -113,17 +92,22 @@ final readonly class PsalmMutantProcessFactory implements LazyMutantProcessFacto
     /**
      * @return string[]
      */
-    private function getMutantCommandLine(string $overlayOption): array
-    {
+    private function getMutantCommandLine(
+        string $mutatedFilePath,
+        string $originalFilePath,
+    ): array {
+        $overlayTimeout = $this->timeout * self::OVERLAY_TIMEOUT_RATIO;
+
+        // No "--threads=1": Psalm analyses overlays in one thread, and rejects the option when the
+        // user options have it too.
         $options = array_merge(
             [
                 "--config={$this->staticAnalysisConfigPath}",
-                $overlayOption,
-                "--overlay-timeout={$this->getOverlayTimeout()}",
-                '--output-format=json',
+                "--overlay={$originalFilePath}={$mutatedFilePath}",
+                "--overlay-timeout={$overlayTimeout}",
+                '--output-format=compact',
                 '--no-progress',
             ],
-            $this->getThreadsOptions(),
             $this->staticAnalysisToolOptions,
         );
 
@@ -132,29 +116,5 @@ final readonly class PsalmMutantProcessFactory implements LazyMutantProcessFacto
             [],
             $options,
         );
-    }
-
-    private function getOverlayTimeout(): float
-    {
-        return max(
-            $this->timeout - self::OVERLAY_TIMEOUT_MARGIN,
-            $this->timeout * self::MINIMUM_OVERLAY_TIMEOUT_RATIO,
-        );
-    }
-
-    /**
-     * Psalm rejects "--threads" when it is given twice.
-     *
-     * @return list<string>
-     */
-    private function getThreadsOptions(): array
-    {
-        foreach ($this->staticAnalysisToolOptions as $option) {
-            if (str_starts_with($option, '--threads=')) {
-                return [];
-            }
-        }
-
-        return ['--threads=1'];
     }
 }
