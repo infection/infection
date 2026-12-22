@@ -7,3 +7,7 @@ Git repository with valid and invalid Git base references:
   and produce one mutant killed by the tests.
 - `missing-base`: at normal verbosity, Infection must fail with the comparison context
   and an explanation that fetching a missing base reference may help.
+
+The same fixture saves the output of `git:diff --base=HEAD --verbose`. The
+`git:changed-lines` command must read line 11 from the saved diff, and
+`--git-diff-file` must produce the same mutation results as `--git-diff-lines`.

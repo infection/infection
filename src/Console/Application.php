@@ -46,6 +46,7 @@ use Infection\Command\Git\GitBaseReferenceCommand;
 use Infection\Command\Git\GitChangedFilesCommand;
 use Infection\Command\Git\GitChangedLinesCommand;
 use Infection\Command\Git\GitDefaultBaseCommand;
+use Infection\Command\Git\GitDiffCommand;
 use Infection\Command\Git\GitDiffRootCommand;
 use Infection\Command\InitialTest\InitialTestRunCommand;
 use Infection\Command\ListSourcesCommand;
@@ -133,6 +134,7 @@ final class Application extends BaseApplication
                 new GitBaseReferenceCommand(),
                 new GitChangedFilesCommand(),
                 new GitChangedLinesCommand(),
+                new GitDiffCommand(),
                 new GitDefaultBaseCommand(),
                 new GitDiffRootCommand(),
                 new RunCommand(),

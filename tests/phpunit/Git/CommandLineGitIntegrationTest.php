@@ -36,6 +36,8 @@ declare(strict_types=1);
 namespace Infection\Tests\Git;
 
 use function implode;
+use Infection\Differ\ChangedLinesParser;
+use Infection\Differ\ChangedLinesRange;
 use Infection\Git\CommandLineGit;
 use Infection\Git\Git;
 use Infection\Git\Throwable\GitDiffFailed;
@@ -122,6 +124,61 @@ final class CommandLineGitIntegrationTest extends FileSystemTestCase
                 implode("\n", $output),
             );
         }
+    }
+
+    public function test_it_exports_repository_relative_paths_from_a_nested_configuration_directory(): void
+    {
+        $project = $this->tmp . '/project';
+        $file = $project . '/src/Local.php';
+        FS::dumpFile($file, "before\n");
+        self::initializeGitRepository($this->tmp);
+        self::commitGitChanges($this->tmp, 'baseline');
+
+        FS::dumpFile($file, "after\n");
+
+        $directories = [$project . '/src'];
+        $diff = $this->git->getDiff('M', 'HEAD', $directories, $project);
+        $savedRanges = ChangedLinesParser::parseDiffFile($diff, $this->tmp);
+        $liveRanges = $this->git->getChangedLinesRangesByFilePaths('M', 'HEAD', $directories, $project);
+
+        $this->assertStringStartsWith('diff --git a/project/src/Local.php b/project/src/Local.php', $diff);
+        $this->assertEquals(
+            [$file => [ChangedLinesRange::forLine(1)]],
+            $savedRanges,
+        );
+        $this->assertEquals($liveRanges, $savedRanges);
+    }
+
+    public function test_a_saved_diff_resolves_sources_inside_and_outside_the_configuration_directory(): void
+    {
+        $project = $this->tmp . '/project';
+        $local = $project . '/src/Local.php';
+        $shared = $this->tmp . '/shared/Shared.php';
+
+        FS::dumpFile($local, "before\n");
+        FS::dumpFile($shared, "before\n");
+        self::initializeGitRepository($this->tmp);
+        self::commitGitChanges($this->tmp, 'baseline');
+
+        self::runGit($this->tmp, ['config', 'diff.relative', 'true']);
+
+        FS::dumpFile($local, "after\n");
+        FS::dumpFile($shared, "before\nafter\n");
+
+        $directories = [$project . '/src', $this->tmp . '/shared'];
+        $diff = $this->git->getDiff('M', 'HEAD', $directories, $project);
+        $savedRanges = ChangedLinesParser::parseDiffFile($diff, $this->tmp);
+        $liveRanges = $this->git->getChangedLinesRangesByFilePaths('M', 'HEAD', $directories, $project);
+
+        $this->assertStringContainsString('diff --git a/shared/Shared.php b/shared/Shared.php', $diff);
+        $this->assertEquals(
+            [
+                $local => [ChangedLinesRange::forLine(1)],
+                $shared => [ChangedLinesRange::forLine(2)],
+            ],
+            $savedRanges,
+        );
+        $this->assertEquals($liveRanges, $savedRanges);
     }
 
     public function test_it_gets_changed_files_from_a_source_directory_outside_the_working_directory(): void

@@ -35,22 +35,21 @@ declare(strict_types=1);
 
 namespace Infection\Git;
 
-use function array_filter;
-use function array_merge;
-use function implode;
+use function array_values;
+use function explode;
 use Infection\Differ\ChangedLinesParser;
 use Infection\FileSystem\Paths;
+use Infection\Framework\Str;
 use Infection\Git\Throwable\GitDiffFailed;
 use Infection\Git\Throwable\NoGitProjectFound;
 use Infection\Source\Exception\NoSourceFound;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
 use Override;
-use const PHP_EOL;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
-use function Safe\preg_split;
 use function sprintf;
 use Symfony\Component\Process\Exception\ExceptionInterface as ProcessException;
+use Symfony\Component\Process\Process;
 use Webmozart\Assert\Assert;
 
 /**
@@ -76,13 +75,30 @@ final readonly class CommandLineGit implements Git
     }
 
     #[Override]
+    public function getDiff(
+        string $diffFilter,
+        string $base,
+        array $sourceDirectories,
+        string $workingDirectory,
+    ): string {
+        return $this->diff(
+            $diffFilter,
+            $base,
+            $sourceDirectories,
+            $workingDirectory,
+            nameOnly: false,
+        );
+    }
+
+    #[Override]
     public function getChangedFilePaths(
         string $diffFilter,
         string $base,
         array $sourceDirectories,
         string $workingDirectory,
     ): array {
-        [$projectDirectory, $lines] = $this->diff(
+        $projectDirectory = $this->getDiffRoot($base, $workingDirectory);
+        $diff = $this->diff(
             $diffFilter,
             $base,
             $sourceDirectories,
@@ -90,6 +106,9 @@ final readonly class CommandLineGit implements Git
             nameOnly: true,
         );
 
+        $lines = $diff === ''
+            ? []
+            : explode("\n", Str::toUnixLineEndings($diff));
         $paths = Paths::makeAbsolute($lines, $projectDirectory);
 
         if ($paths === []) {
@@ -106,21 +125,13 @@ final readonly class CommandLineGit implements Git
         array $sourceDirectories,
         string $workingDirectory,
     ): array {
-        [$projectDirectory, $lines] = $this->diff(
-            $diffFilter,
-            $base,
-            $sourceDirectories,
-            $workingDirectory,
-            noContext: true,
-        );
+        $projectDirectory = $this->getDiffRoot($base, $workingDirectory);
+        $diff = $this->getDiff($diffFilter, $base, $sourceDirectories, $workingDirectory);
+        $lines = explode("\n", Str::toUnixLineEndings($diff));
         $changedLines = ChangedLinesParser::parse($lines, $projectDirectory);
 
         if ($changedLines === []) {
-            throw NoSourceFound::noChangedLinesForGitDiff(
-                $diffFilter,
-                $base,
-                implode(PHP_EOL, $lines),
-            );
+            throw NoSourceFound::noChangedLinesForGitDiff($diffFilter, $base, $diff);
         }
 
         return $changedLines;
@@ -175,66 +186,76 @@ final readonly class CommandLineGit implements Git
     }
 
     /**
-     * @param string[] $sourceDirectories
-     *
      * @throws GitDiffFailed
-     *
-     * @return array{string, list<string>}
      */
-    private function diff(
-        string $diffFilter,
-        string $base,
-        array $sourceDirectories,
-        string $workingDirectory,
-        bool $nameOnly = false,
-        bool $noContext = false,
-    ): array {
-        $command = [
-            'git',
-            '-C',
-            $workingDirectory,
-            '--no-pager',
-            'diff',
-            $base,
-            '--no-ext-diff',
-            '--no-color',
-            $nameOnly ? '--name-only' : null,
-            $noContext ? '--unified=0' : null,
-            '--diff-filter=' . $diffFilter,
-            '--',
-        ];
-
+    private function getDiffRoot(string $base, string $workingDirectory): string
+    {
         try {
-            $projectDirectory = $this->shellCommandRunner->mustRun([
+            return $this->shellCommandRunner->mustRun([
                 'git',
                 '-C',
                 $workingDirectory,
                 'rev-parse',
                 '--show-toplevel',
             ]);
-
-            $diff = $this->shellCommandRunner->mustRun(
-                array_merge(
-                    array_filter($command),
-                    $sourceDirectories,
-                ),
-            );
         } catch (ProcessException $exception) {
-            throw GitDiffFailed::create(
-                $base,
+            throw GitDiffFailed::create($base, $workingDirectory, $exception);
+        }
+    }
+
+    /**
+     * @param non-empty-string[] $sourceDirectories
+     *
+     * @throws GitDiffFailed
+     */
+    private function diff(
+        string $diffFilter,
+        string $base,
+        array $sourceDirectories,
+        string $workingDirectory,
+        bool $nameOnly,
+    ): string {
+        try {
+            $options = $nameOnly
+                ? ['--name-only']
+                : ['--unified=0', '--src-prefix=a/', '--dst-prefix=b/'];
+
+            $command = [
+                'git',
+                '-C',
                 $workingDirectory,
-                $exception,
+                '--no-pager',
+                'diff',
+                '--no-ext-diff',
+                '--no-color',
+                '--no-relative',
+                ...$options,
+                '--diff-filter=' . $diffFilter,
+                '--end-of-options',
+                $base,
+                '--',
+                ...array_values($sourceDirectories),
+            ];
+
+            if ($nameOnly) {
+                return $this->shellCommandRunner->mustRun($command);
+            }
+
+            // mustRun() trims its return value, including whitespace on the final changed line.
+            $diff = '';
+            $this->shellCommandRunner->mustRun(
+                $command,
+                static function (string $type, string $chunk) use (&$diff): void {
+                    if ($type === Process::OUT) {
+                        $diff .= $chunk;
+                    }
+                },
             );
-        }
 
-        if ($diff === '') {
-            return [$projectDirectory, []];
+            return $diff;
+        } catch (ProcessException $exception) {
+            throw GitDiffFailed::create($base, $workingDirectory, $exception);
         }
-
-        return [
-            $projectDirectory,
-            preg_split('/\n|\r\n?/', $diff),
-        ];
     }
 
     /**

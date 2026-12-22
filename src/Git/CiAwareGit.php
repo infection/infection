@@ -67,6 +67,21 @@ final readonly class CiAwareGit implements Git
     }
 
     #[Override]
+    public function getDiff(
+        string $diffFilter,
+        string $base,
+        array $sourceDirectories,
+        string $workingDirectory,
+    ): string {
+        return $this->decoratedGit->getDiff(
+            $diffFilter,
+            $base,
+            $sourceDirectories,
+            $workingDirectory,
+        );
+    }
+
+    #[Override]
     public function getChangedFilePaths(
         string $diffFilter,
         string $base,

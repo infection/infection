@@ -65,6 +65,10 @@ final readonly class DummyShellCommandRunner implements ShellCommandRunner
             return $this->workingDirectory;
         }
 
+        if ($callback !== null) {
+            $callback('out', $this->executeResult);
+        }
+
         return $this->executeResult;
     }
 

@@ -9,6 +9,8 @@ Infection runs from `server/`, the repository root, and `frontend/`, always with
 configuration file from `server/`. The live Git filter selects both modified files in
 each case.
 
-A saved diff contains paths relative to the repository root. From `frontend/`, Infection
+With `diff.relative` enabled, `git:diff` runs from `server/` and writes paths relative to
+the repository root. From `frontend/`, `git:changed-lines` reports the same ranges for
+the saved patch and the live diff. Infection
 finds the diff relative to the configuration in `server/` and selects both files, even
 when the reporting root points to `server/`.

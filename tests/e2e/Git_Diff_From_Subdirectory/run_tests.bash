@@ -53,7 +53,12 @@ run_infection server infection.json5
 run_infection . server/infection.json5
 run_infection frontend ../server/infection.json5
 
-git diff --unified=0 HEAD -- server/src shared > server/.var/changes.diff
+git config diff.relative true
+
+(
+    cd server
+    php "$INFECTION" git:diff --base=HEAD > .var/changes.diff
+)
 
 (
     cd frontend
