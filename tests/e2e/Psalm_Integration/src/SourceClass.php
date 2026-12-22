@@ -31,7 +31,7 @@ final class SourceClass
     /**
      * @return non-empty-array<int, string>
      */
-    private function returnNonEmptyArray(): array
+    public function returnNonEmptyArray(): array
     {
         return ['test'];
     }

@@ -1,7 +1,7 @@
-Total: 8
+Total: 9
 
 Killed by Test Framework: 1
-Killed by Static Analysis: 4
+Killed by Static Analysis: 5
 Errored: 0
 Syntax Errors: 0
 Escaped: 3
