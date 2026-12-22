@@ -37,6 +37,7 @@ namespace Infection\StaticAnalysis\Config;
 
 use Infection\FileSystem\FileSystem;
 use Infection\FileSystem\Locator\FileOrDirectoryNotFound;
+use Infection\StaticAnalysis\StaticAnalysisToolTypes;
 use Infection\TestFramework\Config\TestFrameworkConfigLocatorInterface;
 use Override;
 use function sprintf;
@@ -53,6 +54,9 @@ final readonly class StaticAnalysisConfigLocator implements TestFrameworkConfigL
         'toml',
         'json',
         'yaml',
+    ];
+
+    private const array PSALM_EXTENSIONS = [
         'xml',
         'xml.dist',
         'dist.xml',
@@ -70,7 +74,11 @@ final readonly class StaticAnalysisConfigLocator implements TestFrameworkConfigL
         $dir = $customDir ?: $this->configDir;
         $triedFiles = [];
 
-        foreach (self::DEFAULT_EXTENSIONS as $extension) {
+        $extensions = $cliTool === StaticAnalysisToolTypes::PSALM
+            ? self::PSALM_EXTENSIONS
+            : self::DEFAULT_EXTENSIONS;
+
+        foreach ($extensions as $extension) {
             $conf = sprintf('%s/%s.%s', $dir, $cliTool, $extension);
 
             if ($this->fileSystem->exists($conf)) {
