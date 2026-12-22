@@ -42,6 +42,7 @@ run_infection() {
 
     (
         cd "$working_directory"
+        test "$(php "$INFECTION" git:diff-root)" = "$TEST_DIRECTORY"
         php "$INFECTION" --configuration="$configuration" --git-diff-base=HEAD --git-diff-filter=M
     )
 
