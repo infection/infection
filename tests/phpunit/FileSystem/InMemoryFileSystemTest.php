@@ -198,4 +198,20 @@ final class InMemoryFileSystemTest extends TestCase
 
         $this->fileSystem->readFile('/unknown');
     }
+
+    public function test_it_resolves_the_real_path_of_files_and_directories(): void
+    {
+        $this->fileSystem->dumpFile('/path/to/file.php', 'content');
+
+        $this->assertSame('/path/to/file.php', $this->fileSystem->realPath('/path/unused/../to/./file.php'));
+        $this->assertSame('/path/to', $this->fileSystem->realPath('/path/to/'));
+    }
+
+    public function test_it_throws_when_resolving_the_real_path_of_an_unknown_file(): void
+    {
+        $this->expectException(IOException::class);
+        $this->expectExceptionMessage('Could not resolve the path "/unknown".');
+
+        $this->fileSystem->realPath('/unknown');
+    }
 }

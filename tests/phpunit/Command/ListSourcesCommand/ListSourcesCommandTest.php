@@ -155,6 +155,18 @@ final class ListSourcesCommandTest extends TestCase
             '',
         ];
 
+        yield 'directory with a leading dot segment' => [
+            ['./SubDir'],
+            $expectedFilteredStdout,
+            '',
+        ];
+
+        yield 'files with and without a leading dot segment' => [
+            ['./File1.php', 'SubDir/File3.php'],
+            "File1.php\nSubDir/File3.php\n",
+            '',
+        ];
+
         if (OperatingSystem::isWindows()) {
             yield 'absolute directory with a trailing backslash' => [
                 [$directory . '\\'],
