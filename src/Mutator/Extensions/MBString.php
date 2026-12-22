@@ -217,7 +217,7 @@ final readonly class MBString implements ConfigurableMutator
             return $mode->value;
         }
 
-        if ($mode instanceof Node\Expr\ConstFetch) {
+        if ($mode instanceof Node\Expr\ConstFetch && defined($mode->name->toString())) {
             return constant($mode->name->toString());
         }
 
