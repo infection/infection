@@ -148,7 +148,7 @@ final class PsalmAdapterTest extends TestCase
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage(
-            'Infection requires a Psalm version with the "--overlay" option, but "7.47.0@d5ba7fb" is installed.',
+            'Infection requires Psalm 7.48 or newer, which has the "--overlay" option, but "7.47.0@d5ba7fb" is installed.',
         );
 
         $adapter->assertMinimumVersionSatisfied();

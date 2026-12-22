@@ -142,7 +142,7 @@ final class PsalmAdapter implements StaticAnalysisToolAdapter
         }
 
         throw new RuntimeException(sprintf(
-            'Infection requires a Psalm version with the "--overlay" option, but "%s" is installed.',
+            'Infection requires Psalm 7.48 or newer, which has the "--overlay" option, but "%s" is installed.',
             $this->getVersion(),
         ));
     }
