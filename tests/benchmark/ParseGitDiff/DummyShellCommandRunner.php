@@ -60,6 +60,7 @@ final readonly class DummyShellCommandRunner implements ShellCommandRunner
         mixed $input = null,
         ?float $timeout = self::DEFAULT_TIMEOUT,
         ?float $idleTimeout = null,
+        bool $trimOutput = true,
     ): string {
         if ($command === ['git', '-C', $this->workingDirectory, 'rev-parse', '--show-toplevel']) {
             return $this->workingDirectory;
@@ -81,6 +82,7 @@ final readonly class DummyShellCommandRunner implements ShellCommandRunner
         mixed $input = null,
         ?float $timeout = self::DEFAULT_TIMEOUT,
         ?float $idleTimeout = null,
+        bool $trimOutput = true,
     ): CompletedProcess {
         return new CompletedProcess(
             command: $command,

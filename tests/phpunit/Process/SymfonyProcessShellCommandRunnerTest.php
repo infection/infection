@@ -101,6 +101,16 @@ final class SymfonyProcessShellCommandRunnerTest extends TestCase
         ];
     }
 
+    public function test_must_run_can_return_untrimmed_stdout(): void
+    {
+        $output = $this->runner->mustRun(
+            [PHP_BINARY, '-r', 'echo "  file.php  \n\0"; fwrite(STDERR, "warning");'],
+            trimOutput: false,
+        );
+
+        $this->assertSame("  file.php  \n\0", $output);
+    }
+
     public function test_it_does_not_include_stderr_in_output(): void
     {
         $output = $this->runner->mustRun([
@@ -198,14 +208,14 @@ final class SymfonyProcessShellCommandRunnerTest extends TestCase
             [
                 'php',
                 '-r',
-                'fwrite(STDOUT, "stdout content"); fwrite(STDERR, "stderr content");',
+                'fwrite(STDOUT, "  stdout content  "); fwrite(STDERR, "  stderr content  ");',
             ],
             $callback,
         );
 
         $expected = [
-            Process::OUT => 'stdout content',
-            Process::ERR => 'stderr content',
+            Process::OUT => '  stdout content  ',
+            Process::ERR => '  stderr content  ',
         ];
 
         $this->assertSame($expected, $output);
@@ -229,6 +239,27 @@ final class SymfonyProcessShellCommandRunnerTest extends TestCase
         $actual = $this->runner->run($command);
 
         $this->assertEquals($expected, $actual);
+    }
+
+    public function test_run_can_return_untrimmed_stdout_and_stderr(): void
+    {
+        $command = [
+            PHP_BINARY,
+            '-r',
+            'fwrite(STDOUT, "  output\n\0"); fwrite(STDERR, "\twarning  \n"); exit(7);',
+        ];
+
+        $result = $this->runner->run($command, trimOutput: false);
+
+        $expected = CompletedProcessBuilder::withMinimalTestData()
+            ->withCommand($command)
+            ->withExitCode(7)
+            ->withStdout("  output\n\0")
+            ->withStderr("\twarning  \n")
+            ->build()
+        ;
+
+        $this->assertEquals($expected, $result);
     }
 
     public function test_it_returns_a_process_run_with_the_given_execution_context(): void
@@ -298,15 +329,15 @@ final class SymfonyProcessShellCommandRunnerTest extends TestCase
         $command = [
             'php',
             '-r',
-            'fwrite(STDOUT, "stdout content"); fwrite(STDERR, "stderr content");',
+            'fwrite(STDOUT, "  stdout content  "); fwrite(STDERR, "  stderr content  ");',
         ];
         $callback = static function (string $type, string $buffer) use (&$output): void {
             $output[$type] .= $buffer;
         };
 
         $expected = [
-            Process::OUT => 'stdout content',
-            Process::ERR => 'stderr content',
+            Process::OUT => '  stdout content  ',
+            Process::ERR => '  stderr content  ',
         ];
 
         $this->runner->run(

@@ -59,6 +59,7 @@ final readonly class SymfonyProcessShellCommandRunner implements ShellCommandRun
         mixed $input = null,
         ?float $timeout = self::DEFAULT_TIMEOUT,
         ?float $idleTimeout = null,
+        bool $trimOutput = true,
     ): string {
         $process = self::createProcess(
             $command,
@@ -69,7 +70,9 @@ final readonly class SymfonyProcessShellCommandRunner implements ShellCommandRun
             $idleTimeout,
         );
 
-        return trim($process->mustRun($callback)->getOutput());
+        $stdout = $process->mustRun($callback)->getOutput();
+
+        return $trimOutput ? trim($stdout) : $stdout;
     }
 
     #[Override]
@@ -81,6 +84,7 @@ final readonly class SymfonyProcessShellCommandRunner implements ShellCommandRun
         mixed $input = null,
         ?float $timeout = self::DEFAULT_TIMEOUT,
         ?float $idleTimeout = null,
+        bool $trimOutput = true,
     ): CompletedProcess {
         $process = self::createProcess(
             $command,
@@ -96,11 +100,14 @@ final readonly class SymfonyProcessShellCommandRunner implements ShellCommandRun
         $exitCode = $process->getExitCode();
         Assert::integer($exitCode);
 
+        $stdout = $process->getOutput();
+        $stderr = $process->getErrorOutput();
+
         return new CompletedProcess(
             $command,
             $exitCode,
-            trim($process->getOutput()),
-            trim($process->getErrorOutput()),
+            $trimOutput ? trim($stdout) : $stdout,
+            $trimOutput ? trim($stderr) : $stderr,
         );
     }
 
