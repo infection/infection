@@ -1,5 +1,5 @@
 {
-    "$schema": "https://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-07/schema#",
     "type": "object",
     "additionalProperties": false,
     "required": [
@@ -12,7 +12,7 @@
         "timeout": {
             "type": "number",
             "description": "The allowed timeout in seconds.",
-            "minimum": "0"
+            "minimum": 0
         },
         "threads": {
             "oneOf": [
@@ -77,15 +77,15 @@
                 },
                 "summary": {
                     "type": "string",
-                    "definition": "Summary log file, which displays the amount of mutants per category, (Killed, Errored, Escaped, Timed Out & Not Covered). More intended for internal purposes."
+                    "description": "Summary log file, which displays the amount of mutants per category, (Killed, Errored, Escaped, Timed Out & Not Covered). More intended for internal purposes."
                 },
                 "json": {
                     "type": "string",
-                    "definition": "JSON log file, which contains information about all mutants, as well as the source and mutated code and test framework output. Useful for using on CI servers to be able to programmatically analyze it."
+                    "description": "JSON log file, which contains information about all mutants, as well as the source and mutated code and test framework output. Useful for using on CI servers to be able to programmatically analyze it."
                 },
                 "html": {
                     "type": "string",
-                    "definition": "HTML report, which displays MSI values as well as mutated files with Killed and Escaped mutants with diffs for them. Human readable report, similar to PHPUnit HTML report."
+                    "description": "HTML report, which displays MSI values as well as mutated files with Killed and Escaped mutants with diffs for them. Human readable report, similar to PHPUnit HTML report."
                 },
                 "debug": {
                     "type": "string",
@@ -127,11 +127,11 @@
                 },
                 "gitlab": {
                     "type": "string",
-                    "definition": "GitLab (Code Climate) code quality json file."
+                    "description": "GitLab (Code Climate) code quality json file."
                 },
                 "summaryJson": {
                     "type": "string",
-                    "definition": "Summary JSON log file, which contains only the statistics from the complete JSON file."
+                    "description": "Summary JSON log file, which contains only the statistics from the complete JSON file."
                 }
             }
         },
@@ -670,7 +670,7 @@
         "testFramework": {
             "type": "string",
             "description": "Sets the framework to use for testing. Defaults to phpunit.",
-            "anyOf": [
+            "examples": [
                 "phpunit",
                 "phpspec",
                 "codeception",
@@ -681,8 +681,9 @@
         "staticAnalysisTool": {
             "type": "string",
             "description": "Sets the Static Analysis tool to use to catch escaped Mutants.",
-            "anyOf": [
+            "enum": [
                 "phpstan",
+                "mago",
                 "debug"
             ]
         },
