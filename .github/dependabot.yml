@@ -1,9 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: "github-actions"
-    directories:
-      - "/.github/workflows"
-      - "/.github/merge-queue-ci-skipper"
+    directory: "/.github/workflows"
     schedule:
       interval: "weekly"
     cooldown:
