@@ -43,6 +43,7 @@ use Infection\Console\Application;
 use Infection\Container\Container;
 use Infection\Differ\ChangedLinesRange;
 use Infection\Git\Git;
+use Infection\Git\Throwable\NoGitProjectFound;
 use Infection\Tests\Configuration\Schema\SchemaConfigurationBuilder;
 use InvalidArgumentException;
 use Override;
@@ -50,11 +51,15 @@ use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\WithEnvironmentVariable;
 use PHPUnit\Framework\TestCase;
 use function Safe\chdir;
 use function Safe\getcwd;
+use Symfony\Component\Console\Input\StringInput;
+use Symfony\Component\Console\Output\NullOutput;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\Filesystem\Path;
 
 #[Group('integration')]
@@ -255,32 +260,148 @@ final class GitChangedLinesCommandTest extends TestCase
         ];
     }
 
-    public function test_it_rejects_blank_base_option(): void
-    {
-        $git = $this->createStub(Git::class);
+    /**
+     * @param array<string, string> $arguments
+     * @param non-empty-string|null $repository
+     */
+    #[DataProvider('diffFileProvider')]
+    #[WithEnvironmentVariable('GITHUB_WORKSPACE')]
+    #[WithEnvironmentVariable('CI_PROJECT_DIR')]
+    public function test_it_outputs_changed_lines_from_a_diff_file(
+        array $arguments,
+        ?string $repository,
+        int $expectedGitLookups,
+        string $expectedStdout,
+        string $expectedStderr,
+    ): void {
+        $git = $this->createGitMockForDiffFile($repository, $expectedGitLookups);
         $tester = $this->createCommandTester($git);
 
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected a non-blank value for the option "--base".');
+        $tester->execute(
+            $arguments,
+            [
+                'verbosity' => OutputInterface::VERBOSITY_VERBOSE,
+                'capture_stderr_separately' => true,
+            ],
+        );
 
-        $tester->execute(['--base' => '   ']);
+        $tester->assertCommandIsSuccessful();
+        $this->assertSame($expectedStdout, $tester->getDisplay(normalize: true));
+        $this->assertSame($expectedStderr, $tester->getErrorOutput(normalize: true));
     }
 
-    public function test_it_rejects_blank_filter_option(): void
+    public static function diffFileProvider(): iterable
     {
-        $git = $this->createStub(Git::class);
-        $tester = $this->createCommandTester($git);
+        $diffFile = '../../../Fixtures/Files/git-diff-file/changes.diff';
 
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected a non-blank value for the option "--base".');
+        yield 'repository subdirectory and diff file path with surrounding whitespace' => [
+            'arguments' => ['diff-file' => ' ' . $diffFile . ' '],
+            'repository' => __DIR__,
+            'expectedGitLookups' => 1,
+            'expectedStdout' => "../src/Foo.php: [10,12]\n",
+            'expectedStderr' => "[notice] Using the Git repository root.\n",
+        ];
 
-        $tester->execute([
-            '--base' => 'origin/main',
-            '--filter' => '   ',
-        ]);
+        yield 'diff file without Git' => [
+            'arguments' => ['diff-file' => $diffFile],
+            'repository' => null,
+            'expectedGitLookups' => 1,
+            'expectedStdout' => "src/Foo.php: [10,12]\n",
+            'expectedStderr' => "[notice] Using the current working directory.\n",
+        ];
+
+        yield 'diff file with a relative root' => [
+            'arguments' => ['diff-file' => $diffFile, '--git-diff-root' => '..'],
+            'repository' => null,
+            'expectedGitLookups' => 0,
+            'expectedStdout' => "../src/Foo.php: [10,12]\n",
+            'expectedStderr' => "[notice] Using the explicitly specified Git diff root.\n",
+        ];
+    }
+
+    #[DataProvider('invalidInputProvider')]
+    public function test_it_rejects_invalid_input(
+        string $arguments,
+        InvalidArgumentException|IOException $expected,
+    ): void {
+        $command = $this->createCommand($this->createStub(Git::class));
+        $input = new StringInput('git:changed-lines ' . $arguments);
+
+        $this->expectExceptionObject($expected);
+
+        $command->run($input, new NullOutput());
+    }
+
+    public static function invalidInputProvider(): iterable
+    {
+        yield 'blank base' => [
+            '--base="   "',
+            new InvalidArgumentException('Expected a non-blank value for the option "--base".'),
+        ];
+
+        yield 'blank filter' => [
+            '--base=origin/main --filter="   "',
+            new InvalidArgumentException('Expected a non-blank value for the option "--base".'),
+        ];
+
+        yield 'Git diff root alone' => [
+            '--git-diff-root=..',
+            new InvalidArgumentException('The option "--git-diff-root" requires the diff file argument.'),
+        ];
+
+        yield 'diff file with a blank root' => [
+            '../../../Fixtures/Files/git-diff-file/changes.diff --git-diff-root=" "',
+            new InvalidArgumentException('The Git diff root cannot be blank.'),
+        ];
+
+        yield 'blank diff file path' => [
+            '"   "',
+            new InvalidArgumentException('Expected a non-blank path for the diff file argument.'),
+        ];
+
+        yield 'diff file with an explicit base' => [
+            'changes.diff --base=origin/main',
+            new InvalidArgumentException('The diff file argument cannot be combined with "--base" or "--filter".'),
+        ];
+
+        yield 'diff file with an explicit default filter' => [
+            'changes.diff --filter=' . Git::DEFAULT_GIT_DIFF_FILTER,
+            new InvalidArgumentException('The diff file argument cannot be combined with "--base" or "--filter".'),
+        ];
+
+        yield 'option after the argument separator' => [
+            '-- --base',
+            new IOException(Path::join(self::FIXTURES_DIR, '--base')),
+        ];
+    }
+
+    /**
+     * @param non-empty-string|null $repository
+     */
+    private function createGitMockForDiffFile(?string $repository, int $expectedGitLookups): Git
+    {
+        $git = $this->createMock(Git::class);
+        $git
+            ->expects($this->exactly($expectedGitLookups))
+            ->method('getProjectDirectory')
+            ->willReturnCallback(
+                static fn (): string => $repository ?? throw NoGitProjectFound::create(null),
+            )
+        ;
+        $git
+            ->expects($this->never())
+            ->method('getChangedLinesRangesByFilePaths')
+        ;
+
+        return $git;
     }
 
     private function createCommandTester(Git $git): CommandTester
+    {
+        return new CommandTester($this->createCommand($git));
+    }
+
+    private function createCommand(Git $git): GitChangedLinesCommand
     {
         $container = Container::create();
         $container->set(Git::class, static fn (): Git => $git);
@@ -291,7 +412,7 @@ final class GitChangedLinesCommandTest extends TestCase
         $command = new GitChangedLinesCommand();
         $command->setApplication($application);
 
-        return new CommandTester($command);
+        return $command;
     }
 
     private function createSchemaConfiguration(): SchemaConfiguration
