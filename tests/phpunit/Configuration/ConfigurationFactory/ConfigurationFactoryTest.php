@@ -2055,6 +2055,7 @@ final class ConfigurationFactoryTest extends TestCase
         $fileSystem = $this->createStub(FileSystem::class);
         $fileSystem->method('isReadableFile')->willReturnCallback($isTestPath);
         $fileSystem->method('isReadableDirectory')->willReturnCallback($isTestPath);
+        $fileSystem->method('realPath')->willReturnArgument(0);
 
         return new ConfigurationFactory(
             new TmpDirProvider(),

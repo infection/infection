@@ -96,7 +96,16 @@ final class InMemoryFileSystem extends FileSystem
     #[Override]
     public function realPath(string $filename): string
     {
-        throw new DomainException('Unexpected call.');
+        if (!$this->isReadableFile($filename) && !$this->isReadableDirectory($filename)) {
+            throw new IOException(
+                sprintf(
+                    'Could not resolve the path "%s".',
+                    $filename,
+                ),
+            );
+        }
+
+        return Path::canonicalize($filename);
     }
 
     #[Override]
