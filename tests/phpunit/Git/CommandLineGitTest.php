@@ -35,10 +35,8 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Git;
 
-use Closure;
 use Exception;
 use Infection\Differ\ChangedLinesRange;
-use Infection\Framework\Str;
 use Infection\Git\CommandLineGit;
 use Infection\Git\Git;
 use Infection\Git\Throwable\GitDiffFailed;
@@ -77,43 +75,50 @@ final class CommandLineGitTest extends TestCase
         );
     }
 
-    public function test_it_preserves_stdout_chunks_including_trailing_whitespace(): void
+    public function test_it_preserves_trailing_whitespace_in_the_patch(): void
     {
+        $expectedCommand = [
+            'git',
+            '--no-pager',
+            '-C',
+            '/project',
+            '-c',
+            'core.quotePath=false',
+            'diff',
+            '--no-ext-diff',
+            '--no-color',
+            '--no-relative',
+            '--no-textconv',
+            '--word-diff=none',
+            '--unified=0',
+            '--inter-hunk-context=0',
+            '--src-prefix=a/',
+            '--dst-prefix=b/',
+            '--diff-filter=M',
+            '--end-of-options',
+            'main',
+            '--',
+            '/project/src',
+            '/project/my lib',
+        ];
+
+        $expectedDiff = <<<DIFF
+            diff --git a/src/File.php b/src/File.php
+            @@ -0,0 +1 @@
+            +text  \n
+            DIFF;
+
         $this->commandLineMock
             ->expects($this->once())
             ->method('mustRun')
-            ->with([
-                'git',
-                '-C',
-                '/project',
-                '--no-pager',
-                'diff',
-                '--no-ext-diff',
-                '--no-color',
-                '--no-relative',
-                '--unified=0',
-                '--src-prefix=a/',
-                '--dst-prefix=b/',
-                '--diff-filter=M',
-                '--end-of-options',
-                'main',
-                '--',
-                '/project/src',
-                '/project/my lib',
-            ])
-            ->willReturnCallback(static function (array $_command, Closure $callback): string {
-                $callback('out', "diff --git a/src/File.php b/src/File.php\n");
-                $callback('err', "warning\n");
-                $callback('out', "@@ -0,0 +1 @@\n+text  \n");
-
-                return 'trimmed output';
-            })
+            ->with($expectedCommand, null, null, ['GIT_DIFF_OPTS' => false])
+            ->willReturn($expectedDiff)
         ;
 
         $directories = ['app' => '/project/src', 'library' => '/project/my lib'];
         $diff = $this->git->getDiff('M', 'main', $directories, '/project');
 
-        $this->assertSame("diff --git a/src/File.php b/src/File.php\n@@ -0,0 +1 @@\n+text  \n", $diff);
+        $this->assertSame($expectedDiff, $diff);
     }
 
     public function test_it_reports_a_failed_diff(): void
@@ -134,7 +139,7 @@ final class CommandLineGitTest extends TestCase
         $this->commandLineMock
             ->expects($this->once())
             ->method('mustRun')
-            ->with(['git', '-C', '/project', 'rev-parse', '--show-toplevel'])
+            ->with(['git', '--no-pager', '-C', '/project', 'rev-parse', '--show-toplevel'])
             ->willThrowException(new GenericProcessException('not a repository'))
         ;
 
@@ -148,7 +153,7 @@ final class CommandLineGitTest extends TestCase
         $this->commandLineMock
             ->expects($this->exactly(2))
             ->method('mustRun')
-            ->willReturnOnConsecutiveCalls('/repository', '')
+            ->willReturnOnConsecutiveCalls("/repository\n", '')
         ;
 
         $this->expectException(NoSourceFound::class);
@@ -162,7 +167,7 @@ final class CommandLineGitTest extends TestCase
 
         $this->commandLineMock
             ->method('mustRun')
-            ->with(['git', 'merge-base', 'main', 'HEAD'])
+            ->with(['git', '--no-pager', 'merge-base', '--end-of-options', 'main', 'HEAD'])
             ->willReturn($expected)
         ;
 
@@ -185,7 +190,7 @@ final class CommandLineGitTest extends TestCase
 
         $this->commandLineMock
             ->method('mustRun')
-            ->with(['git', 'merge-base', 'main', 'HEAD'])
+            ->with(['git', '--no-pager', 'merge-base', '--end-of-options', 'main', 'HEAD'])
             ->willThrowException($exception)
         ;
 
@@ -201,17 +206,20 @@ final class CommandLineGitTest extends TestCase
             ->expects($this->exactly(2))
             ->method('mustRun')
             ->with($this->logicalOr(
-                ['git', '-C', '/project', 'rev-parse', '--show-toplevel'],
+                ['git', '--no-pager', '-C', '/project', 'rev-parse', '--show-toplevel'],
                 [
                     'git',
+                    '--no-pager',
                     '-C',
                     '/project',
-                    '--no-pager',
+                    '-c',
+                    'core.quotePath=false',
                     'diff',
                     '--no-ext-diff',
                     '--no-color',
                     '--no-relative',
                     '--name-only',
+                    '-z',
                     '--diff-filter=AM',
                     '--end-of-options',
                     'main',
@@ -221,19 +229,14 @@ final class CommandLineGitTest extends TestCase
                 ],
             ))
             ->willReturnOnConsecutiveCalls(
-                '/repository',
-                Str::toSystemLineEndings(
-                    <<<'EOF'
-                        project/app/A.php
-                        project/my lib/B.php
-                        EOF,
-                ),
+                "/repository \n",
+                "project/app/A.php\0project/my lib/B.php\0",
             )
         ;
 
         $expected = [
-            '/repository/project/app/A.php',
-            '/repository/project/my lib/B.php',
+            '/repository /project/app/A.php',
+            '/repository /project/my lib/B.php',
         ];
 
         $actual = $this->git->getChangedFilePaths('AM', 'main', ['app/', 'my lib/'], '/project');
@@ -256,15 +259,7 @@ final class CommandLineGitTest extends TestCase
         $this->commandLineMock
             ->expects($this->exactly(2))
             ->method('mustRun')
-            ->willReturnCallback(static function (array $_command, ?Closure $callback = null) use ($diff): string {
-                if ($callback === null) {
-                    return '/repository';
-                }
-
-                $callback('out', $diff);
-
-                return $diff;
-            })
+            ->willReturnOnConsecutiveCalls("/repository\n", $diff)
         ;
 
         $actual = $this->git->getChangedLinesRangesByFilePaths(
@@ -312,11 +307,14 @@ final class CommandLineGitTest extends TestCase
     ): void {
         $expectedRecords = [];
 
+        $lookup = $this->commandLineMock
+            ->expects($this->once())
+            ->method('mustRun')
+            ->with(['git', '--no-pager', 'symbolic-ref', 'refs/remotes/origin/HEAD'])
+        ;
+
         if (is_string($shellOutputOrException)) {
-            $this->commandLineMock
-                ->method('mustRun')
-                ->willReturn($shellOutputOrException)
-            ;
+            $lookup->willReturn($shellOutputOrException);
         } else {
             $expectedRecords[] = [
                 'level' => LogLevel::INFO,
@@ -324,10 +322,7 @@ final class CommandLineGitTest extends TestCase
                 'context' => ['exception' => $shellOutputOrException],
             ];
 
-            $this->commandLineMock
-                ->method('mustRun')
-                ->willThrowException($shellOutputOrException)
-            ;
+            $lookup->willThrowException($shellOutputOrException);
         }
 
         $actual = $this->git->getDefaultBase();
@@ -361,12 +356,13 @@ final class CommandLineGitTest extends TestCase
 
     public function test_it_gets_the_project_directory(): void
     {
-        $expected = '/path/to/project';
+        $expected = "/path/to/project \n";
 
         $this->commandLineMock
             ->expects($this->once())
             ->method('mustRun')
-            ->willReturn($expected)
+            ->with(['git', '--no-pager', '-C', '.', 'rev-parse', '--show-toplevel'])
+            ->willReturn($expected . "\n")
         ;
 
         $actual = $this->git->getProjectDirectory();
