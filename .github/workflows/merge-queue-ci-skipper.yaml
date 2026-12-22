@@ -1,6 +1,6 @@
 name: Merge queue CI skipper
 
-# Detects whether a merge queue run is redundant, see .github/merge-queue-ci-skipper/action.yml.
+# Detects whether a merge queue run is redundant, see .github/merge-queue-ci-skipper/action.yaml.
 on:
   workflow_call:
     outputs:
