@@ -134,9 +134,7 @@ final class ParallelProcessRunnerTest extends TestCase
         }
 
         $input = (
-            /**
-             * @return Generator<MutantProcessContainer>
-             */
+            /** @return Generator<MutantProcessContainer> */
             static function () use ($container, $clock): Generator {
                 yield $container;
 

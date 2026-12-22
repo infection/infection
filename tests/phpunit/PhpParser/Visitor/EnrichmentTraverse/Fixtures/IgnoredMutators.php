@@ -37,7 +37,9 @@ namespace Infection\Tests\PhpParser\Visitor\EnrichmentTraverse\Fixtures;
 
 final readonly class IgnoredMutators
 {
-    /** @infection-ignore ArrayItemRemoval */
+    /**
+     * @infection-ignore ArrayItemRemoval
+     */
     public function first(): array
     {
         // @infection-ignore FalseValue,TrueValue

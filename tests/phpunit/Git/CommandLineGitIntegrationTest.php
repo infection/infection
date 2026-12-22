@@ -289,7 +289,9 @@ final class CommandLineGitIntegrationTest extends FileSystemTestCase
         $this->git->getProjectDirectory();
     }
 
-    /** @return non-empty-string */
+    /**
+     * @return non-empty-string
+     */
     private function getWorkingDirectory(): string
     {
         Assert::stringNotEmpty($this->cwd);

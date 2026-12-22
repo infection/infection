@@ -45,7 +45,9 @@ use Override;
  */
 final readonly class MutationTestingResultsCollectorSubscriber implements MutantProcessWasFinishedSubscriber
 {
-    /** @var Collector[] */
+    /**
+     * @var Collector[]
+     */
     private array $collectors;
 
     public function __construct(Collector ...$collectors)

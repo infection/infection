@@ -559,7 +559,9 @@ final class NodeDumper
         return false;
     }
 
-    /** @param array<int, string> $map */
+    /**
+     * @param array<int, string> $map
+     */
     private function dumpEnum(int $value, array $map): string
     {
         if (!isset($map[$value])) {

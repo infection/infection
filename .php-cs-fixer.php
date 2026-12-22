@@ -194,6 +194,9 @@ return (new Config())
         'php_unit_test_case_static_method_calls' => [
             'call_type' => 'this',
         ],
+        'phpdoc_line_span' => [
+            'other' => 'single',
+        ],
         'phpdoc_no_empty_return' => true,
         'phpdoc_order' => true,
         'phpdoc_summary' => false,

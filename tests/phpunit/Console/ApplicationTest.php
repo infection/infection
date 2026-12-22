@@ -239,7 +239,9 @@ final class ApplicationTest extends TestCase
     private function createRunCommandSpy(): Command
     {
         return new #[AsCommand(name: 'run')] class extends Command {
-            /** @var list<string>|null */
+            /**
+             * @var list<string>|null
+             */
             public ?array $paths = null;
 
             public ?bool $wasInteractive = null;
