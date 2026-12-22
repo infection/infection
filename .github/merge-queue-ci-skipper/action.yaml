@@ -1,0 +1,183 @@
+# Copied from https://github.com/cariad-tech/merge-queue-ci-skipper
+# Modified:
+# - Step outputs reach scripts through `env:` instead of `${{ }}` interpolation.
+# - The PR is read from `refs/pull/<number>/head` instead of its branch, so that PRs from forks
+#   are supported too.
+#
+# MIT License
+#
+# Copyright (c) 2024 CARIAD SE
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in all
+# copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+
+name: 'Merge Queue CI Check Skipper'
+description: 'Outputs `skip-check` as `true` if this is running as part of merge queue checks and the same checks have already been executed in the PR itself.'
+inputs:
+    secret:
+        description: 'Optional GitHub Secret that can access branch protection rules using the administration:read permission'
+        required: false
+outputs:
+    skip-check:
+        description: 'Skip Check (boolean)'
+        value: ${{ steps.passed-checks.outputs.can-skip-checks }}
+runs:
+    using: 'composite'
+    steps:
+        - name: Checkout code
+          uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+          with:
+              fetch-depth: 0
+              persist-credentials: false
+
+        - name: Extract PR Number and Commit ID
+          id: extract-pr-info
+          uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+          with:
+              script: |
+                  const githubRef = process.env.GITHUB_REF;
+                  const regex = /^refs\/heads\/gh-readonly-queue\/([a-zA-Z0-9.\-_\/]+)\/pr-(\d+)-([a-f0-9]+)$/;
+
+                  if (regex.test(githubRef)) {
+                    const [, targetBranchName, prNumber, commitId] = githubRef.match(regex);
+                    core.setOutput('targetBranchName', targetBranchName);
+                    core.setOutput('prNumber', prNumber);
+                    core.setOutput('commitId', commitId);
+                  } else {
+                    console.log(`GITHUB_REF is not a merge queue ref, setting CAN_SKIP_CHECKS to false: ${githubRef}`);
+                    core.exportVariable('CAN_SKIP_CHECKS', 'false');
+                  }
+
+        - name: Print PR Number and Target Commit ID
+          if: env.CAN_SKIP_CHECKS != 'false'
+          shell: bash
+          env:
+              TARGET_BRANCH: ${{ steps.extract-pr-info.outputs.targetBranchName }}
+              PR_NUMBER: ${{ steps.extract-pr-info.outputs.prNumber }}
+              COMMIT_ID: ${{ steps.extract-pr-info.outputs.commitId }}
+          run: |
+              echo "Target Branch Name: $TARGET_BRANCH"
+              echo "PR Number: $PR_NUMBER"
+              echo "Target Commit ID: $COMMIT_ID"
+
+        - name: Check if merge queue entry was enqueued as head of the queue
+          if: env.CAN_SKIP_CHECKS != 'false'
+          shell: bash
+          env:
+              TARGET_BRANCH: ${{ steps.extract-pr-info.outputs.targetBranchName }}
+              COMMIT_ID: ${{ steps.extract-pr-info.outputs.commitId }}
+          run: |
+              targetBranchHead=$(git rev-parse "origin/$TARGET_BRANCH")
+              if [[ "$targetBranchHead" != "$COMMIT_ID" ]]; then
+                echo "'$TARGET_BRANCH' branch commit ID does not match PR commit ID. This Merge Queue run was not head of the queue when it was enqueued. Setting CAN_SKIP_CHECKS to false."
+                echo "CAN_SKIP_CHECKS=false" >> "$GITHUB_ENV"
+              else
+                echo "This merge queue entry is targeting '$TARGET_BRANCH' directly."
+              fi
+
+        - name: Fetch PR head
+          id: fetch-pr-head
+          if: env.CAN_SKIP_CHECKS != 'false'
+          shell: bash
+          env:
+              PR_NUMBER: ${{ steps.extract-pr-info.outputs.prNumber }}
+          run: |
+              git fetch --no-tags origin "refs/pull/$PR_NUMBER/head"
+              prHead=$(git rev-parse FETCH_HEAD)
+              echo "PR head: $prHead"
+              echo "prHead=$prHead" >> "$GITHUB_OUTPUT"
+
+        - name: Check if the PR contains the Merge Queue target commit ID
+          if: env.CAN_SKIP_CHECKS != 'false'
+          shell: bash
+          env:
+              PR_HEAD: ${{ steps.fetch-pr-head.outputs.prHead }}
+              COMMIT_ID: ${{ steps.extract-pr-info.outputs.commitId }}
+              TARGET_BRANCH: ${{ steps.extract-pr-info.outputs.targetBranchName }}
+          run: |
+              if git merge-base --is-ancestor "$COMMIT_ID" "$PR_HEAD"; then
+                echo "The PR contains commit '$COMMIT_ID'. It is up to date with $TARGET_BRANCH."
+              else
+                echo "The PR does not contain commit '$COMMIT_ID'. It is outdated. Setting CAN_SKIP_CHECKS to false."
+                echo "CAN_SKIP_CHECKS=false" >> "$GITHUB_ENV"
+              fi
+
+        - name: Compare the PR with the Merge Queue branch
+          if: env.CAN_SKIP_CHECKS != 'false'
+          shell: bash
+          env:
+              PR_HEAD: ${{ steps.fetch-pr-head.outputs.prHead }}
+          run: |
+              if git diff --quiet "$PR_HEAD"; then
+                echo "No differences found. The PR is identical with this merge queue branch."
+              else
+                echo "Differences detected. The PR has been updated after it was added to merge queue. Setting CAN_SKIP_CHECKS to false."
+                echo "CAN_SKIP_CHECKS=false" >> "$GITHUB_ENV"
+              fi
+
+        - name: Compute/publish skip result
+          id: passed-checks
+          uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+          env:
+              SECRET: ${{ inputs.secret }}
+              TARGET_BRANCH: ${{ steps.extract-pr-info.outputs.targetBranchName }}
+              PR_HEAD: ${{ steps.fetch-pr-head.outputs.prHead }}
+          with:
+              github-token: ${{ inputs.secret != '' && inputs.secret || github.token }}
+              script: |
+                  if (process.env.CAN_SKIP_CHECKS == "false") {
+                    console.log("Setting CAN_SKIP_CHECKS to false");
+                    core.setOutput("can-skip-checks", false);
+                    return;
+                  }
+
+                  const secretProvided = !!process.env.SECRET;
+                  if (!secretProvided) {
+                    console.log("secret input not set, assuming all checks have passed. Ensure 'Require status checks to pass before merging' is enabled, or provide a secret with administration:read.");
+                    core.setOutput("can-skip-checks", true);
+                    return;
+                  }
+
+                  const { data: branchProtection } = await github.rest.repos.getBranchProtection({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    branch: process.env.TARGET_BRANCH,
+                  });
+                  const requiredCheckNames = branchProtection.required_status_checks.contexts;
+                  console.log(`requiredCheckNames = ${requiredCheckNames}`);
+
+                  const { data: checks } = await github.rest.checks.listForRef({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    ref: process.env.PR_HEAD,
+                  });
+
+                  console.log(`checks.check_runs = ${checks.check_runs.map(check => `${check.status},${check.conclusion},${check.name};`)}`);
+                  const nonSuccessfulChecks = checks.check_runs.filter(check => check.status !== "completed" || check.conclusion !== "success");
+                  const nonSuccessfulCheckNames = nonSuccessfulChecks.map(check => check.name);
+                  console.log(`nonSuccessfulCheckNames = ${nonSuccessfulCheckNames}`);
+
+                  const missingChecks = requiredCheckNames.filter(checkName => nonSuccessfulCheckNames.includes(checkName));
+
+                  if (missingChecks.length > 0) {
+                    console.log(`Required checks not passed, cannot skip merge queue checks. Setting CAN_SKIP_CHECKS to false. Missing checks: ${missingChecks.join(', ')}`);
+                    core.setOutput("can-skip-checks", false);
+                  } else {
+                    console.log("No missing checks. Setting CAN_SKIP_CHECKS to true.");
+                    core.setOutput("can-skip-checks", true);
+                  }
