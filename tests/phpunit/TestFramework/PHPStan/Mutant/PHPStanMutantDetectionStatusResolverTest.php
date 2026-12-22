@@ -45,6 +45,29 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(PHPStanMutantDetectionStatusResolver::class)]
 final class PHPStanMutantDetectionStatusResolverTest extends TestCase
 {
+    private const string JSON_REPORT = <<<'JSON'
+        {
+            "totals": {
+                "errors": 0,
+                "file_errors": 1
+            },
+            "files": {
+                "/path/to/A.php": {
+                    "errors": 1,
+                    "messages": [
+                        {
+                            "message": "Method A::f() should return int but returns string.",
+                            "line": 2,
+                            "ignorable": true,
+                            "identifier": "return.type"
+                        }
+                    ]
+                }
+            },
+            "errors": []
+        }
+        JSON;
+
     #[DataProvider('statusesProvider')]
     public function test_it_resolves_the_detection_status(DetectionStatusScenario $scenario): void
     {
@@ -61,11 +84,10 @@ final class PHPStanMutantDetectionStatusResolverTest extends TestCase
     public static function statusesProvider(): iterable
     {
         $baseScenario = DetectionStatusScenario::withTestData();
-        $jsonReport = '{"totals":{"errors":0,"file_errors":1},"files":{"/path/to/A.php":{"errors":1,"messages":[{"message":"Method A::f() should return int but returns string.","line":2,"ignorable":true,"identifier":"return.type"}]}},"errors":[]}';
 
         yield 'unknown exit code' => [
             $baseScenario
-                ->withStdout($jsonReport)
+                ->withStdout(self::JSON_REPORT)
                 ->withExitCode(null)
                 ->withExpected(DetectionStatus::KILLED_BY_STATIC_ANALYSIS),
         ];
@@ -95,7 +117,7 @@ final class PHPStanMutantDetectionStatusResolverTest extends TestCase
 
         yield 'process error takes precedence over a report' => [
             $baseScenario
-                ->withStdout($jsonReport)
+                ->withStdout(self::JSON_REPORT)
                 ->withExitCode(101)
                 ->withExpected(DetectionStatus::ERROR),
         ];
@@ -108,14 +130,14 @@ final class PHPStanMutantDetectionStatusResolverTest extends TestCase
 
         yield 'killed by static analysis' => [
             $baseScenario
-                ->withStdout($jsonReport)
+                ->withStdout(self::JSON_REPORT)
                 ->withExitCode(1)
                 ->withExpected(DetectionStatus::KILLED_BY_STATIC_ANALYSIS),
         ];
 
         yield 'killed by static analysis with text printed before the report' => [
             $baseScenario
-                ->withStdout("Text from a bootstrap file\n" . $jsonReport)
+                ->withStdout("Text from a bootstrap file\n" . self::JSON_REPORT)
                 ->withExitCode(1)
                 ->withExpected(DetectionStatus::KILLED_BY_STATIC_ANALYSIS),
         ];
@@ -129,7 +151,7 @@ final class PHPStanMutantDetectionStatusResolverTest extends TestCase
 
         yield 'highest standard error code' => [
             $baseScenario
-                ->withStdout($jsonReport)
+                ->withStdout(self::JSON_REPORT)
                 ->withExitCode(100)
                 ->withExpected(DetectionStatus::KILLED_BY_STATIC_ANALYSIS),
         ];
