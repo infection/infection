@@ -56,7 +56,7 @@
         "infection/extension-installer": "^0.1.0",
         "infection/include-interceptor": "^0.2.5 || ^1.0.0",
         "infection/mutator": "^0.4",
-        "justinrainbow/json-schema": "^6.0",
+        "justinrainbow/json-schema": "^6.8.0",
         "nikic/php-parser": "^5.6.2",
         "ondram/ci-detector": "^4.1.0",
         "psr/log": "^2.0 || ^3.0",

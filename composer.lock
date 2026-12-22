@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "84f35fef01561a508c7aaa83388b56e7",
+    "content-hash": "d4e1207372d99b384810bc0f6c865fb8",
     "packages": [
         {
             "name": "colinodell/json5",
