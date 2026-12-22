@@ -53,6 +53,9 @@ final readonly class StaticAnalysisConfigLocator implements TestFrameworkConfigL
         'toml',
         'json',
         'yaml',
+        'xml',
+        'xml.dist',
+        'dist.xml',
     ];
 
     public function __construct(

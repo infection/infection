@@ -49,6 +49,7 @@ use Infection\TestFramework\LegacyStaticAnalysisBridge;
 use Infection\TestFramework\Mago\Adapter\MagoAdapterFactory;
 use Infection\TestFramework\NullStaticAnalysisTestFramework;
 use Infection\TestFramework\PHPStan\Adapter\PHPStanAdapterFactory;
+use Infection\TestFramework\Psalm\Adapter\PsalmAdapterFactory;
 use Infection\Testing\TestFramework\Debug\DebugCommandLine;
 use Infection\Testing\TestFramework\Debug\DebugStaticAnalysisAdapter;
 use InvalidArgumentException;
@@ -140,9 +141,30 @@ final readonly class StaticAnalysisToolFactory
             );
         }
 
+        if ($adapterName === StaticAnalysisToolTypes::PSALM) {
+            $psalmConfigPath = $this->staticAnalysisConfigLocator->locate(
+                StaticAnalysisToolTypes::PSALM,
+                $this->infectionConfig->psalm->configDir,
+            );
+
+            return PsalmAdapterFactory::create(
+                $processFactory,
+                $psalmConfigPath,
+                $this->staticAnalysisToolExecutableFiner->find(
+                    StaticAnalysisToolTypes::PSALM,
+                    (string) $this->infectionConfig->psalm->customPath,
+                ),
+                $timeout,
+                $this->infectionConfig->tmpDir,
+                $this->infectionConfig->getStaticAnalysisToolOptions(),
+                $this->shellCommandRunner,
+            );
+        }
+
         $availableTestFrameworks = [
             StaticAnalysisToolTypes::PHPSTAN,
             StaticAnalysisToolTypes::MAGO,
+            StaticAnalysisToolTypes::PSALM,
             StaticAnalysisToolTypes::DEBUG,
         ];
 

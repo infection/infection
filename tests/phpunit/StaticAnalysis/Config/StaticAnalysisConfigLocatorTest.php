@@ -83,7 +83,7 @@ final class StaticAnalysisConfigLocatorTest extends TestCase
         $this->expectException(FileOrDirectoryNotFound::class);
         $this->expectExceptionMessage(
             sprintf(
-                'Could not locate the files "phpstan.neon", "phpstan.neon.dist", "phpstan.dist.neon", "phpstan.toml", "phpstan.json", "phpstan.yaml" in "%s"',
+                'Could not locate the files "phpstan.neon", "phpstan.neon.dist", "phpstan.dist.neon", "phpstan.toml", "phpstan.json", "phpstan.yaml", "phpstan.xml", "phpstan.xml.dist", "phpstan.dist.xml" in "%s"',
                 $dir,
             ),
         );
@@ -144,6 +144,20 @@ final class StaticAnalysisConfigLocatorTest extends TestCase
             'tests/phpunit/Fixtures/ConfigLocator/BothNeonAndDist/phpstan.neon',
             Path::normalize($output),
             'Did not find the correct phpstan.neon file.',
+        );
+    }
+
+    public function test_it_prefers_non_dist_xml_files(): void
+    {
+        $dir = $this->baseDir . 'BothXmlAndDist/';
+        $locator = new StaticAnalysisConfigLocator($dir, new FileSystem());
+
+        $output = $locator->locate('psalm');
+
+        $this->assertStringEndsWith(
+            'tests/phpunit/Fixtures/ConfigLocator/BothXmlAndDist/psalm.xml',
+            Path::normalize($output),
+            'Did not find the correct psalm.xml file.',
         );
     }
 }

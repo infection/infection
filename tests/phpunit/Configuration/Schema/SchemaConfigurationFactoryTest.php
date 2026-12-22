@@ -46,6 +46,7 @@ use Infection\Configuration\Entry\Logs;
 use Infection\Configuration\Entry\Mago;
 use Infection\Configuration\Entry\PhpStan;
 use Infection\Configuration\Entry\PhpUnit;
+use Infection\Configuration\Entry\Psalm;
 use Infection\Configuration\Entry\Source;
 use Infection\Configuration\Entry\StrykerConfig;
 use Infection\Configuration\Schema\SchemaConfiguration;
@@ -789,6 +790,61 @@ final class SchemaConfigurationFactoryTest extends TestCase
                 'mago' => new Mago(
                     null,
                     'path/to/mago',
+                ),
+            ]),
+        ];
+
+        yield '[psalm] no property' => [
+            <<<'JSON'
+                {
+                    "source": {
+                        "directories": ["src"]
+                    },
+                    "psalm": {}
+                }
+                JSON,
+            self::createConfig([
+                'source' => new Source(['src'], []),
+                'psalm' => new Psalm(null, null),
+            ]),
+        ];
+
+        yield '[psalm][configDir] nominal' => [
+            <<<'JSON'
+                {
+                    "source": {
+                        "directories": ["src"]
+                    },
+                    "psalm": {
+                        "configDir": "devTools/psalm"
+                    }
+                }
+                JSON,
+            self::createConfig([
+                'source' => new Source(['src'], []),
+                'psalm' => new Psalm(
+                    'devTools/psalm',
+                    null,
+                ),
+            ]),
+        ];
+
+        yield '[psalm][customPath] nominal' => [
+            <<<'JSON'
+                {
+                    "source": {
+                        "directories": ["src"]
+                    },
+                    "psalm": {
+                        "customPath": "path/to/psalm"
+                    }
+                }
+                JSON,
+            self::createConfig([
+                'source' => new Source(['src'], []),
+                'psalm' => new Psalm(
+                    null,
+                    'path/to/psalm',
                 ),
             ]),
         ];
@@ -2812,6 +2868,7 @@ final class SchemaConfigurationFactoryTest extends TestCase
             'phpunit' => new PhpUnit(null, null),
             'phpStan' => new PhpStan(null, null),
             'mago' => new Mago(null, null),
+            'psalm' => new Psalm(null, null),
             'ignoreMsiWithNoMutations' => null,
             'minMsi' => null,
             'minCoveredMsi' => null,
