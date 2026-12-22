@@ -50,11 +50,15 @@ use Infection\Configuration\Entry\PhpStan;
 use Infection\Configuration\Entry\PhpUnit;
 use Infection\Configuration\ProjectDirectoryProvider\ProjectDirectoryProvider;
 use Infection\Configuration\Schema\SchemaConfiguration;
+use Infection\Configuration\SourceFilter\ChangedLinesByFileFilter;
+use Infection\Configuration\SourceFilter\GitDiffFileFilter;
 use Infection\Configuration\SourceFilter\GitDiffFilter;
 use Infection\Configuration\SourceFilter\IncompleteGitDiffFilter;
 use Infection\Configuration\SourceFilter\PlainFilter;
 use Infection\Configuration\SourceFilter\PositionalArgumentsFilter;
 use Infection\Configuration\SourceFilter\SourceFilter;
+use Infection\Differ\ChangedLinesParser;
+use Infection\Differ\Throwable\InvalidDiffFormat;
 use Infection\FileSystem\FileSystem;
 use Infection\FileSystem\Locator\FileOrDirectoryNotFound;
 use Infection\FileSystem\TmpDirProvider;
@@ -75,6 +79,7 @@ use OndraM\CiDetector\CiDetectorInterface;
 use OndraM\CiDetector\Exception\CiNotDetectedException;
 use PhpParser\Node;
 use function sprintf;
+use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\Filesystem\Path;
 use function sys_get_temp_dir;
 use Webmozart\Assert\Assert;
@@ -98,6 +103,7 @@ final readonly class ConfigurationFactory
         private MutatorParser $mutatorParser,
         private CiDetectorInterface $ciDetector,
         private Git $git,
+        private GitDiffRootResolver $gitDiffRootResolver,
         private ProjectDirectoryProvider $projectDirectoryProvider,
         private CpuCoresCountProvider $cpuCoresCountProvider,
         private PositionalArgumentsClassifier $positionalArgumentsClassifier,
@@ -113,6 +119,7 @@ final readonly class ConfigurationFactory
      * @param list<non-empty-string> $mutantIds
      *
      * @throws FileOrDirectoryNotFound
+     * @throws InvalidDiffFormat
      * @throws NoSourceFound
      */
     public function create(
@@ -137,7 +144,7 @@ final readonly class ConfigurationFactory
         ?string $testFrameworkExtraOptions,
         ?string $testFrameworkExtraArgs,
         ?string $staticAnalysisToolOptions,
-        PlainFilter|IncompleteGitDiffFilter|PositionalArgumentsFilter|null $sourceFilter,
+        PlainFilter|IncompleteGitDiffFilter|GitDiffFileFilter|PositionalArgumentsFilter|null $sourceFilter,
         int|string|null $threadCount,
         string|int|null $dotsPerRow,
         bool $dryRun,
@@ -467,10 +474,14 @@ final readonly class ConfigurationFactory
     }
 
     /**
+     * @throws IOException
+     * @throws InvalidDiffFormat
+     * @throws NoSourceFound
+     *
      * @return array{0: SourceFilter, 1: string|null, 2: ClassifiedPositionalArguments}
      */
     private function refineFilterIfNecessary(
-        PlainFilter|IncompleteGitDiffFilter|PositionalArgumentsFilter|null $sourceFilter,
+        PlainFilter|IncompleteGitDiffFilter|GitDiffFileFilter|PositionalArgumentsFilter|null $sourceFilter,
         ResolvedSource $source,
         ?string $testFrameworkExtraArgs,
     ): array {
@@ -491,11 +502,35 @@ final readonly class ConfigurationFactory
             );
         }
 
+        if ($sourceFilter instanceof GitDiffFileFilter) {
+            $sourceFilter = $this->resolveGitDiffFileFilter($sourceFilter, $source->basePath);
+        }
+
         return [
             new SourceFilter($sourceFilter, $classified->sourceSelectors),
             $testFrameworkExtraArgs,
             $classified,
         ];
+    }
+
+    /**
+     * @throws IOException
+     * @throws InvalidDiffFormat
+     * @throws NoSourceFound
+     */
+    private function resolveGitDiffFileFilter(GitDiffFileFilter $gitDiffFileFilter, string $configDir): ChangedLinesByFileFilter
+    {
+        $pathname = Path::makeAbsolute($gitDiffFileFilter->pathname, $configDir);
+        $diff = $this->fileSystem->readFile($pathname);
+
+        $root = $this->gitDiffRootResolver->resolve($gitDiffFileFilter->root);
+        $changedLinesRangesByFilePath = ChangedLinesParser::parseDiffFile($diff, $root);
+
+        if ($changedLinesRangesByFilePath === []) {
+            throw NoSourceFound::noChangedLinesForGitDiffFile($gitDiffFileFilter->pathname);
+        }
+
+        return new ChangedLinesByFileFilter($changedLinesRangesByFilePath);
     }
 
     private function retrieveLogs(Logs $logs, string $configDir, ?bool $useGitHubLogger, ?string $gitlabLogFilePath, ?string $htmlLogFilePath, ?string $textLogFilePath, ?string $summaryJsonLogFilePath, ?string $jsonLogFilePath): Logs

@@ -52,3 +52,13 @@ run_infection() {
 run_infection server infection.json5
 run_infection . server/infection.json5
 run_infection frontend ../server/infection.json5
+
+git diff --unified=0 HEAD -- server/src shared > server/.var/changes.diff
+
+(
+    cd frontend
+    php "$INFECTION" --configuration=../server/infection.json5 --git-diff-file=.var/changes.diff \
+        --logger-project-root-directory="$TEST_DIRECTORY/server"
+)
+
+diff --unified --ignore-all-space expected-output.txt server/.var/infection.log

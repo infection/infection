@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Command\Option;
 
 use Infection\CannotBeInstantiated;
+use Infection\Configuration\SourceFilter\GitDiffFileFilter;
 use Infection\Configuration\SourceFilter\IncompleteGitDiffFilter;
 use Infection\Configuration\SourceFilter\PlainFilter;
 use Infection\Configuration\SourceFilter\PositionalArgumentsFilter;
@@ -64,6 +65,8 @@ final class SourceFilterOptions
 
     private const string GIT_DIFF_BASE_NAME = 'git-diff-base';
 
+    private const string GIT_DIFF_FILE_NAME = 'git-diff-file';
+
     /**
      * @template T of Command
      * @param T $command
@@ -72,7 +75,7 @@ final class SourceFilterOptions
      */
     public static function addOption(Command $command): Command
     {
-        return $command
+        $command
             ->addOption(
                 self::PLAIN_FILTER_NAME,
                 null,
@@ -104,20 +107,40 @@ final class SourceFilterOptions
                 sprintf('Base for <comment>"--%1$s"</comment> option. Can be the git branch short name, full name or a commit hash. Must be used only together with <comment>"--%1$s"</comment>.', self::GIT_DIFF_FILTER_NAME),
                 Container::DEFAULT_GIT_DIFF_BASE,
             )
+            ->addOption(
+                self::GIT_DIFF_FILE_NAME,
+                null,
+                InputOption::VALUE_REQUIRED,
+                sprintf(
+                    'Mutates lines added or modified in a saved diff without context lines, e.g. <comment>git diff --unified=0</comment>. The diff filename is relative to the configuration directory. Use <comment>--%s</comment> to override the root for paths inside the diff.',
+                    GitDiffRootOption::NAME,
+                ),
+            )
         ;
+
+        return GitDiffRootOption::addOption($command);
     }
 
     /**
      * @param list<non-empty-string> $positionalPaths
      */
-    public static function get(IO $io, array $positionalPaths = []): PlainFilter|IncompleteGitDiffFilter|PositionalArgumentsFilter|null
+    public static function get(IO $io, array $positionalPaths = []): PlainFilter|IncompleteGitDiffFilter|GitDiffFileFilter|PositionalArgumentsFilter|null
     {
         $input = $io->getInput();
 
         $filter = self::getPlainFilter($io);
+        $gitDiffFileFilter = self::getGitDiffFileFilter($io);
+
+        // Checked before `::getGitFilter()`, whose own check would otherwise tell a "--git-diff-file" user to add "--git-diff-lines" or "--git-diff-filter".
+        self::assertGitDiffFileIsUsedAlone($gitDiffFileFilter, $filter, $input, $positionalPaths);
+
         $gitFilter = self::getGitFilter($input);
 
         self::assertOnlyOneTypeOfFiltering($filter, $gitFilter, $positionalPaths);
+
+        if ($gitDiffFileFilter !== null) {
+            return $gitDiffFileFilter;
+        }
 
         if ($positionalPaths !== []) {
             return new PositionalArgumentsFilter($positionalPaths);
@@ -157,6 +180,38 @@ final class SourceFilterOptions
         return $gitDiffFilter !== null
             ? new IncompleteGitDiffFilter($gitDiffFilter, $gitDiffBase)
             : null;
+    }
+
+    private static function getGitDiffFileFilter(IO $io): ?GitDiffFileFilter
+    {
+        /** @var string|null $value */
+        $value = $io->getInput()->getOption(self::GIT_DIFF_FILE_NAME);
+        $root = GitDiffRootOption::get($io);
+
+        if ($value === null) {
+            Assert::null(
+                $root,
+                sprintf(
+                    'The option "--%s" requires the option "--%s".',
+                    GitDiffRootOption::NAME,
+                    self::GIT_DIFF_FILE_NAME,
+                ),
+            );
+
+            return null;
+        }
+
+        $trimmedValue = trim($value);
+
+        Assert::stringNotEmpty(
+            $trimmedValue,
+            sprintf(
+                'Expected a non-blank value for the option "--%s".',
+                self::GIT_DIFF_FILE_NAME,
+            ),
+        );
+
+        return new GitDiffFileFilter($trimmedValue, $root);
     }
 
     /**
@@ -273,6 +328,34 @@ final class SourceFilterOptions
                 'Cannot pass positional paths together with "--%s" / "--%s". Use either form, not both.',
                 self::GIT_DIFF_FILTER_NAME,
                 self::GIT_DIFF_LINES_NAME,
+            ),
+        );
+    }
+
+    /**
+     * @param list<non-empty-string> $positionalPaths
+     */
+    private static function assertGitDiffFileIsUsedAlone(
+        ?GitDiffFileFilter $gitDiffFileFilter,
+        ?PlainFilter $plainFilter,
+        InputInterface $input,
+        array $positionalPaths,
+    ): void {
+        Assert::false(
+            $gitDiffFileFilter !== null && (
+                $plainFilter !== null
+                || $positionalPaths !== []
+                || $input->getOption(self::GIT_DIFF_FILTER_NAME) !== null
+                || $input->getOption(self::GIT_DIFF_LINES_NAME) === true
+                || $input->getOption(self::GIT_DIFF_BASE_NAME) !== null
+            ),
+            sprintf(
+                'The option "--%s" cannot be used together with source paths or the options "--%s", "--%s", "--%s" and "--%s".',
+                self::GIT_DIFF_FILE_NAME,
+                self::PLAIN_FILTER_NAME,
+                self::GIT_DIFF_FILTER_NAME,
+                self::GIT_DIFF_LINES_NAME,
+                self::GIT_DIFF_BASE_NAME,
             ),
         );
     }

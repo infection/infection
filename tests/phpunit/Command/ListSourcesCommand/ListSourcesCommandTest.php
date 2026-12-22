@@ -51,6 +51,7 @@ use function Safe\chdir;
 use function Safe\getcwd;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\Filesystem\Exception\IOException;
 
 #[Group('integration')]
 #[CoversClass(ListSourcesCommand::class)]
@@ -170,6 +171,15 @@ final class ListSourcesCommandTest extends TestCase
             $expectedFilteredStdout,
             '',
         ];
+    }
+
+    public function test_it_reports_a_missing_git_diff_file(): void
+    {
+        $this->expectException(IOException::class);
+        // This is not an exact message on purpose as it may change from a PHP or Symfony version to another.
+        $this->expectExceptionMessage('No such file or directory');
+
+        $this->runCommand(['--git-diff-file' => 'missing.diff']);
     }
 
     public function test_it_lists_filtered_source_files_and_warns_about_the_deprecated_filter_option(): void
