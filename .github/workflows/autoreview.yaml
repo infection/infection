@@ -5,6 +5,7 @@ name: Autoreview
 
 on:
   pull_request:
+  merge_group:
   push:
     branches:
       - main

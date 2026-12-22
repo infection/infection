@@ -5,6 +5,7 @@ name: Unit & Integration Tests
 
 on:
   pull_request:
+  merge_group:
   push:
     branches:
       - main
