@@ -65,6 +65,14 @@ final class PHPStanMutantDetectionStatusResolver implements MutantProcessDetecti
             return DetectionStatus::ESCAPED;
         }
 
+        // PHPStan exits with 1 both when it reports errors and when it crashes (e.g. it cannot load
+        // its DI container). Every error formatter writes its report to stdout, whereas a crash is
+        // written to stderr only. Do not require JSON: users can override `--error-format`, and
+        // bootstrap files or `--debug` can print text before the report.
+        if ($stdout === '') {
+            return DetectionStatus::ERROR;
+        }
+
         return DetectionStatus::KILLED_BY_STATIC_ANALYSIS;
     }
 }
