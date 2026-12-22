@@ -37,8 +37,10 @@ namespace Infection\Tests\TestFramework\PhpUnit\Adapter\PhpUnitAdapter;
 
 use function array_map;
 use function array_slice;
+use function implode;
 use Infection\AbstractTestFramework\Coverage\TestLocation;
 use Infection\Config\ValueProvider\PCOVDirectoryProvider;
+use Infection\Configuration\ClassifiedPositionalArguments;
 use Infection\Configuration\Configuration;
 use Infection\FileSystem\FileSystem;
 use Infection\Process\Factory\MutantProcessContainerFactory;
@@ -296,6 +298,68 @@ final class PhpUnitAdapterTest extends TestCase
             $adapter->test($mutant),
             'Mutant evaluation must use the process factory with initial-run options removed.',
         );
+    }
+
+    public function test_it_escapes_the_positional_test_paths_for_the_initial_run(): void
+    {
+        $process = $this->createStub(Process::class);
+        $process
+            ->method('isSuccessful')
+            ->willReturn(true)
+        ;
+
+        $initialTestsRunner = $this->createMock(InitialTestsRunner::class);
+        $adapter = $this->createAdapter(
+            '<phpunit/>',
+            configuration: self::createConfigurationWithTestPaths(),
+            initialTestsRunner: $initialTestsRunner,
+        );
+
+        $initialTestsRunner
+            ->expects($this->once())
+            ->method('run')
+            ->with(
+                $adapter,
+                'tests/my\\ dir/FooTest.php tests/it\\\'s/a\\\\b',
+                [''],
+                true,
+            )
+            ->willReturn($process)
+        ;
+
+        $this->fileSystemMock
+            ->expects($this->exactly(2))
+            ->method('isReadableFile')
+            ->willReturn(true)
+        ;
+
+        $adapter->executeInitialRun();
+    }
+
+    public function test_it_escapes_the_positional_test_paths_for_mutant_evaluation(): void
+    {
+        $mutant = MutantBuilder::withMinimalTestData()->build();
+
+        $processFactory = $this->createMock(MutantProcessContainerFactory::class);
+        $adapter = $this->createAdapter(
+            '<phpunit/>',
+            configuration: self::createConfigurationWithTestPaths(),
+            processFactory: $processFactory,
+        );
+
+        $processFactory
+            ->expects($this->once())
+            ->method('create')
+            ->with(
+                $adapter,
+                $mutant,
+                $this->isInstanceOf(PHPUnitMutantDetectionStatusResolver::class),
+                'tests/my\\ dir/FooTest.php tests/it\\\'s/a\\\\b',
+            )
+            ->willReturn($this->createStub(MutantProcessContainer::class))
+        ;
+
+        $adapter->test($mutant);
     }
 
     #[DataProvider('skipInitialTestsProvider')]
@@ -2000,6 +2064,18 @@ final class PhpUnitAdapterTest extends TestCase
                     '--filter=Foo',
                 ]),
         ];
+    }
+
+    private static function createConfigurationWithTestPaths(): Configuration
+    {
+        $testPaths = ['tests/my dir/FooTest.php', 'tests/it\'s/a\b'];
+
+        return ConfigurationBuilder::withMinimalTestData()
+            ->withClassifiedPositionalArguments(new ClassifiedPositionalArguments([], $testPaths, []))
+            ->withTestFrameworkExtraOptions(implode(' ', $testPaths))
+            ->withSkipCoverage(true)
+            ->build()
+        ;
     }
 
     /**
