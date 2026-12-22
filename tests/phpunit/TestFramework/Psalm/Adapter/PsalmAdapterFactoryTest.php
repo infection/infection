@@ -35,10 +35,13 @@ declare(strict_types=1);
 
 namespace Infection\Tests\TestFramework\Psalm\Adapter;
 
+use Infection\StaticAnalysis\StaticAnalysisToolAdapter;
 use Infection\TestFramework\Common\Process\DryRunAwareProcessFactory;
 use Infection\TestFramework\Contracts\FakeShellCommandRunner;
 use Infection\TestFramework\Psalm\Adapter\PsalmAdapterFactory;
+use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(PsalmAdapterFactory::class)]
@@ -46,16 +49,64 @@ final class PsalmAdapterFactoryTest extends TestCase
 {
     public function test_it_can_create_an_adapter(): void
     {
-        $adapter = PsalmAdapterFactory::create(
+        $adapter = self::createAdapter([]);
+
+        $this->assertSame('Psalm', $adapter->getName());
+    }
+
+    #[DataProvider('reservedOptionsProvider')]
+    public function test_it_refuses_the_options_that_infection_sets(string $option, string $expectedName): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage(
+            "The static analysis tool option \"{$expectedName}\" cannot be used with Psalm: Infection sets it.",
+        );
+
+        self::createAdapter(['--memory-limit=4G', $option]);
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function reservedOptionsProvider(): iterable
+    {
+        yield 'config' => ['--config=psalm.xml', '--config'];
+
+        yield 'output format' => ['--output-format=json', '--output-format'];
+
+        yield 'option with a space instead of an equals sign' => ['--output-format json', '--output-format'];
+
+        yield 'progress' => ['--no-progress', '--no-progress'];
+
+        yield 'references' => ['--record-references', '--record-references'];
+
+        yield 'overlay' => ['--overlay=src/A.php=/tmp/A.php', '--overlay'];
+
+        yield 'overlay request' => ['--overlays-from=request.json', '--overlays-from'];
+
+        yield 'overlay timeout' => ['--overlay-timeout=60', '--overlay-timeout'];
+    }
+
+    public function test_it_accepts_the_other_options(): void
+    {
+        $adapter = self::createAdapter(['--threads=4', '--no-progress-bar', '--show-info=false']);
+
+        $this->assertSame('Psalm', $adapter->getName());
+    }
+
+    /**
+     * @param list<string> $options
+     */
+    private static function createAdapter(array $options): StaticAnalysisToolAdapter
+    {
+        return PsalmAdapterFactory::create(
             new DryRunAwareProcessFactory(false),
             '/path/to/psalm-config-path',
             '/path/to/psalm',
             32.3,
             '/tmp',
-            [],
+            $options,
             new FakeShellCommandRunner(),
         );
-
-        $this->assertSame('Psalm', $adapter->getName());
     }
 }

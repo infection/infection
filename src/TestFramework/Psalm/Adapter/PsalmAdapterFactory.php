@@ -44,7 +44,10 @@ use Infection\TestFramework\Common\VersionParser;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
 use Infection\TestFramework\Psalm\Mutant\PsalmMutantDetectionStatusResolver;
 use Override;
+use function Safe\preg_match;
+use function sprintf;
 use Symfony\Component\Process\PhpExecutableFinder;
+use Webmozart\Assert\Assert;
 
 /**
  * @internal
@@ -52,6 +55,11 @@ use Symfony\Component\Process\PhpExecutableFinder;
 final class PsalmAdapterFactory implements StaticAnalysisToolAdapterFactory
 {
     use CannotBeInstantiated;
+
+    /**
+     * Psalm rejects most options that are given twice, or ignores both of them.
+     */
+    private const string RESERVED_OPTION_REGEX = '/^--(?:config|no-progress|output-format|record-references|overlay[^=\s]*)(?=[=\s]|$)/';
 
     /**
      * @param list<string> $staticAnalysisToolOptions
@@ -66,6 +74,8 @@ final class PsalmAdapterFactory implements StaticAnalysisToolAdapterFactory
         array $staticAnalysisToolOptions,
         ShellCommandRunner $shellCommandRunner,
     ): StaticAnalysisToolAdapter {
+        self::assertNoReservedOption($staticAnalysisToolOptions);
+
         return new PsalmAdapter(
             $processFactory,
             new PsalmMutantDetectionStatusResolver(),
@@ -79,5 +89,24 @@ final class PsalmAdapterFactory implements StaticAnalysisToolAdapterFactory
             $staticAnalysisToolOptions,
             $shellCommandRunner,
         );
+    }
+
+    /**
+     * @param list<string> $options
+     */
+    private static function assertNoReservedOption(array $options): void
+    {
+        foreach ($options as $option) {
+            $matches = [];
+
+            Assert::same(
+                preg_match(self::RESERVED_OPTION_REGEX, $option, $matches),
+                0,
+                sprintf(
+                    'The static analysis tool option "%s" cannot be used with Psalm: Infection sets it.',
+                    $matches[0] ?? '',
+                ),
+            );
+        }
     }
 }

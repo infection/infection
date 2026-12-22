@@ -44,6 +44,9 @@ use Infection\TestFramework\Common\Process\ProcessFactory;
 use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
 use function max;
 use Override;
+use function Safe\json_encode;
+use function str_contains;
+use function str_starts_with;
 
 /**
  * @internal
@@ -75,13 +78,28 @@ final readonly class PsalmMutantProcessFactory implements LazyMutantProcessFacto
     #[Override]
     public function create(Mutant $mutant): MutantProcess
     {
+        $mutatedFilePath = $mutant->getFilePath();
+        $originalFilePath = $mutant->getMutation()->getOriginalFilePath();
+
+        // Psalm splits "--overlay=ORIGINAL=REPLACEMENT" at the first equals sign.
+        $sendsOverlayAsInput = str_contains($originalFilePath, '=');
+
         $process = $this->processFactory->create(
             command: $this->getMutantCommandLine(
-                $mutant->getFilePath(),
-                $mutant->getMutation()->getOriginalFilePath(),
+                $sendsOverlayAsInput
+                    ? '--overlays-from=-'
+                    : "--overlay={$originalFilePath}={$mutatedFilePath}",
             ),
             timeout: $this->timeout,
         );
+
+        if ($sendsOverlayAsInput) {
+            $process->setInput(json_encode([
+                'overlays' => [
+                    ['path' => $originalFilePath, 'replacement' => $mutatedFilePath],
+                ],
+            ]));
+        }
 
         return new MutantProcess(
             $process,
@@ -95,21 +113,17 @@ final readonly class PsalmMutantProcessFactory implements LazyMutantProcessFacto
     /**
      * @return string[]
      */
-    private function getMutantCommandLine(
-        string $mutatedFilePath,
-        string $originalFilePath,
-    ): array {
+    private function getMutantCommandLine(string $overlayOption): array
+    {
         $options = array_merge(
             [
                 "--config={$this->staticAnalysisConfigPath}",
-                "--overlay={$originalFilePath}={$mutatedFilePath}",
-            ],
-            $this->getTimeoutOptions(),
-            [
+                $overlayOption,
+                "--overlay-timeout={$this->getOverlayTimeout()}",
                 '--output-format=json',
-                '--threads=1',
                 '--no-progress',
             ],
+            $this->getThreadsOptions(),
             $this->staticAnalysisToolOptions,
         );
 
@@ -120,21 +134,27 @@ final readonly class PsalmMutantProcessFactory implements LazyMutantProcessFacto
         );
     }
 
-    /**
-     * @return list<string>
-     */
-    private function getTimeoutOptions(): array
+    private function getOverlayTimeout(): float
     {
-        // Infection has no timeout then, and Psalm rejects "--overlay-timeout=0".
-        if ($this->timeout === 0.0) {
-            return [];
-        }
-
-        $overlayTimeout = max(
+        return max(
             $this->timeout - self::OVERLAY_TIMEOUT_MARGIN,
             $this->timeout * self::MINIMUM_OVERLAY_TIMEOUT_RATIO,
         );
+    }
 
-        return ["--overlay-timeout={$overlayTimeout}"];
+    /**
+     * Psalm rejects "--threads" when it is given twice.
+     *
+     * @return list<string>
+     */
+    private function getThreadsOptions(): array
+    {
+        foreach ($this->staticAnalysisToolOptions as $option) {
+            if (str_starts_with($option, '--threads=')) {
+                return [];
+            }
+        }
+
+        return ['--threads=1'];
     }
 }
