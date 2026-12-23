@@ -599,6 +599,7 @@ final class Container extends DIContainer
                     $config->mutators,
                     $container->getEventDispatcher(),
                     $container->getFileMutationGenerator(),
+                    $config->mutantIds,
                 );
             },
             MutationTestingRunner::class => static function (self $container): MutationTestingRunner {
@@ -616,7 +617,6 @@ final class Container extends DIContainer
                     $configuration->noProgress,
                     $configuration->processTimeout,
                     $configuration->ignoreSourceCodeMutatorsMap,
-                    $configuration->mutantIds,
                 );
             },
             MemoizedComposerExecutableFinder::class => static fn (): ComposerExecutableFinder => new MemoizedComposerExecutableFinder(new ConcreteComposerExecutableFinder()),
