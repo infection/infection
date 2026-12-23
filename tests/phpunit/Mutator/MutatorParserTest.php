@@ -107,7 +107,7 @@ final class MutatorParserTest extends TestCase
         ];
 
         yield 'custom mutator class' => [
-            'Minus,@boolean,Infection\\Tests\\Fixtures\\Mutator\\FakeMutator,Minus',
+            'Minus,@boolean,' . FakeMutator::class . ',Minus',
             [
                 'Minus',
                 '@boolean',

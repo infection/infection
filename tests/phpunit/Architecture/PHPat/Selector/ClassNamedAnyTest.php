@@ -73,7 +73,7 @@ final class ClassNamedAnyTest extends SelectorTestCase
         $actual = $selector->getName();
 
         $this->assertSame(
-            'Infection\CannotBeInstantiated, Infection\TestFramework\Common\CommandLineBuilder',
+            CannotBeInstantiated::class . ', ' . CommandLineBuilder::class,
             $actual,
         );
     }

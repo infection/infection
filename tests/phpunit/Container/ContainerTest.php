@@ -83,7 +83,7 @@ final class ContainerTest extends TestCase
     public function test_it_can_be_instantiated_without_any_services(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unknown service "Infection\Configuration\SourceFilter\PlainFilter"');
+        $this->expectExceptionMessage('Unknown service "' . PlainFilter::class . '"');
 
         $container = new Container([]);
 

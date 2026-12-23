@@ -78,7 +78,7 @@ final class IgnoreMutatorTest extends TestCase
             $this->fail();
         } catch (DomainException $exception) {
             $this->assertSame(
-                'The class "Infection\Mutator\IgnoreMutator" does not have a definition',
+                'The class "' . IgnoreMutator::class . '" does not have a definition',
                 $exception->getMessage(),
             );
         }

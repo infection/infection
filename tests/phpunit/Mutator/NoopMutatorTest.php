@@ -75,7 +75,7 @@ final class NoopMutatorTest extends TestCase
             $this->fail();
         } catch (DomainException $exception) {
             $this->assertSame(
-                'The class "Infection\Mutator\NoopMutator" does not have a definition',
+                'The class "' . NoopMutator::class . '" does not have a definition',
                 $exception->getMessage(),
             );
         }

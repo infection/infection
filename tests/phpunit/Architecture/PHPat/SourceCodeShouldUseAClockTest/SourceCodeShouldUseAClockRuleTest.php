@@ -95,13 +95,13 @@ final class SourceCodeShouldUseAClockRuleTest extends PHPStanTestCase
         yield 'mutable date-time in source code' => [
             Engine::class,
             DateTime::class,
-            ['Infection\\Engine should not construct DateTime'],
+            [Engine::class . ' should not construct DateTime'],
         ];
 
         yield 'immutable date-time in source code' => [
             Engine::class,
             DateTimeImmutable::class,
-            ['Infection\\Engine should not construct DateTimeImmutable'],
+            [Engine::class . ' should not construct DateTimeImmutable'],
         ];
 
         yield 'time zone in source code' => [

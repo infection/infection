@@ -205,7 +205,7 @@ final class TeamCityTest extends TestCase
     {
         $nominalTest = new Test(
             id: 'mutantHash',
-            name: 'Infection\Mutator\Boolean\LogicalAnd (mutantHash)',
+            name: LogicalAndMutator::class . ' (mutantHash)',
             locationHint: 'infection:///path/to/project/src/source.php:1-3',
             nodeId: '1A',
             parentNodeId: 'A',
