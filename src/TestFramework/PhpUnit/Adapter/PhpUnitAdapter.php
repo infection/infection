@@ -36,7 +36,9 @@ declare(strict_types=1);
 namespace Infection\TestFramework\PhpUnit\Adapter;
 
 use function array_key_exists;
+use function array_map;
 use function explode;
+use function implode;
 use Infection\AbstractTestFramework\InvalidVersion;
 use Infection\AbstractTestFramework\SyntaxErrorAware;
 use Infection\AbstractTestFramework\TestFrameworkAdapter;
@@ -55,6 +57,7 @@ use Infection\TestFramework\Contracts\TestFramework;
 use Infection\TestFramework\Coverage\CoverageChecker;
 use Infection\TestFramework\Coverage\CoverageCheckerFactory;
 use Infection\TestFramework\PhpUnit\CommandLine\ArgumentsAndOptionsBuilder;
+use Infection\TestFramework\PhpUnit\CommandLine\TestFrameworkExtraArgs;
 use Infection\TestFramework\PhpUnit\Config\Builder\InitialConfigBuilder;
 use Infection\TestFramework\PhpUnit\Config\Builder\MutationConfigBuilder;
 use Infection\TestFramework\PhpUnit\Config\InvalidPhpUnitConfiguration;
@@ -123,7 +126,7 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
     {
         $initialTestSuiteProcess = $this->initialTestsRunner->run(
             $this,
-            $this->config->testFrameworkExtraOptions,
+            $this->getExtraOptions(),
             explode(
                 ' ',
                 (string) $this->config->initialTestsPhpOptions,
@@ -169,7 +172,7 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
             $mutant,
             new PHPUnitMutantDetectionStatusResolver(),
             $this->testFrameworkExtraOptionsFilter->filterForMutantProcess(
-                $this->config->testFrameworkExtraOptions,
+                $this->getExtraOptions(),
                 $this->getInitialRunOnlyOptions(),
                 ['--warn-when-php-is-not-configured-for-development'],
             ),
@@ -343,6 +346,19 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
             version_compare($version, '10.5.48', '>=') && version_compare($version, '11.0', '<')
             || version_compare($version, '11.5.27', '>=') && version_compare($version, '12.0', '<')
             || version_compare($version, '12.2.7', '>=');
+    }
+
+    private function getExtraOptions(): string
+    {
+        $testPaths = $this->config->classifiedPositionalArguments->testPaths;
+
+        if ($testPaths === []) {
+            return $this->config->testFrameworkExtraOptions;
+        }
+
+        // The extra options contain the same paths, but without the escaping that the parser of the raw arguments needs.
+        // This is necessary because ConfigurationFactory::resolvePositionalArgumentsFilter() implodes the test paths indiscriminately.
+        return implode(' ', array_map(TestFrameworkExtraArgs::escape(...), $testPaths));
     }
 
     /**
