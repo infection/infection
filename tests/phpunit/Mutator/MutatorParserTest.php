@@ -42,6 +42,7 @@ use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use function sprintf;
 
 #[CoversClass(MutatorParser::class)]
 final class MutatorParserTest extends TestCase
@@ -107,7 +108,7 @@ final class MutatorParserTest extends TestCase
         ];
 
         yield 'custom mutator class' => [
-            'Minus,@boolean,' . FakeMutator::class . ',Minus',
+            sprintf('Minus,@boolean,%s,Minus', FakeMutator::class),
             [
                 'Minus',
                 '@boolean',

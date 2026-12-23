@@ -40,6 +40,7 @@ use Infection\TestFramework\Common\CommandLineBuilder;
 use Infection\TestFramework\Common\VersionParser;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use function sprintf;
 
 #[CoversClass(ClassNamedAny::class)]
 final class ClassNamedAnyTest extends SelectorTestCase
@@ -73,7 +74,7 @@ final class ClassNamedAnyTest extends SelectorTestCase
         $actual = $selector->getName();
 
         $this->assertSame(
-            CannotBeInstantiated::class . ', ' . CommandLineBuilder::class,
+            sprintf('%s, %s', CannotBeInstantiated::class, CommandLineBuilder::class),
             $actual,
         );
     }

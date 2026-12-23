@@ -51,6 +51,7 @@ use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use function sprintf;
 
 #[AllowMockObjectsWithoutExpectations]
 #[CoversClass(IgnoreMutator::class)]
@@ -78,7 +79,7 @@ final class IgnoreMutatorTest extends TestCase
             $this->fail();
         } catch (DomainException $exception) {
             $this->assertSame(
-                'The class "' . IgnoreMutator::class . '" does not have a definition',
+                sprintf('The class "%s" does not have a definition', IgnoreMutator::class),
                 $exception->getMessage(),
             );
         }
