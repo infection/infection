@@ -60,7 +60,7 @@ enum DetectionStatus: string
     {
         return array_values(
             array_udiff(
-                DetectionStatus::cases(),
+                self::cases(),
                 $excluded,
                 // Equivalent mutation: only equality matters to array_udiff(), not the order.
                 // @infection-ignore Spaceship
