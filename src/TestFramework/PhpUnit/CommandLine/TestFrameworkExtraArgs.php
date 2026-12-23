@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\TestFramework\PhpUnit\CommandLine;
 
+use function addcslashes;
 use Infection\CannotBeInstantiated;
 use function method_exists;
 use function Safe\preg_match;
@@ -82,6 +83,11 @@ final readonly class TestFrameworkExtraArgs
         }
 
         return $tokens;
+    }
+
+    public static function escape(string $argument): string
+    {
+        return addcslashes($argument, ' "\'\\');
     }
 
     /**

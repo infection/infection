@@ -40,6 +40,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
+use function sprintf;
 
 #[CoversClass(TestFrameworkExtraArgs::class)]
 final class TestFrameworkExtraArgsTest extends TestCase
@@ -66,6 +67,30 @@ final class TestFrameworkExtraArgsTest extends TestCase
         array $expectedTokens,
     ): void {
         $this->assertSame($expectedTokens, self::parseRawTokensWithFallbackTokenizer($rawArgs));
+    }
+
+    #[DataProvider('argumentProvider')]
+    public function test_it_escapes_arguments(string $argument): void
+    {
+        $rawArgs = sprintf('%1$s %1$s', TestFrameworkExtraArgs::escape($argument));
+
+        $this->assertSame([$argument, $argument], TestFrameworkExtraArgs::parseRawTokens($rawArgs));
+        $this->assertSame([$argument, $argument], self::parseRawTokensWithFallbackTokenizer($rawArgs));
+    }
+
+    public static function argumentProvider(): iterable
+    {
+        yield 'no special characters' => ['tests/FooTest.php'];
+
+        yield 'spaces' => ['tests/my  dir/FooTest.php'];
+
+        yield 'backslashes' => ['C:\project\\\\tests\\'];
+
+        yield 'apostrophes' => ["tests/it's a 'dir'/FooTest.php"];
+
+        yield 'double quotes' => ['tests/a "dir"/FooTest.php'];
+
+        yield 'quoted value' => ["tests/a='b c'/FooTest.php"];
     }
 
     public static function rawTokensProvider(): iterable
@@ -132,6 +157,7 @@ final class TestFrameworkExtraArgsTest extends TestCase
     {
         $tokenize = new ReflectionMethod(TestFrameworkExtraArgs::class, 'tokenize');
 
+        /** @var list<string> */
         return $tokenize->invoke(null, $rawArgs);
     }
 }
