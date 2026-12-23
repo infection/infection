@@ -62,7 +62,7 @@ final class FakeTokenTest extends TestCase
         $this->expectException(UnsupportedMethod::class);
 
         if (is_string($method)) {
-            $token->$method();
+            $token->{$method}();
         } else {
             $method($token);
         }
