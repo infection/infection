@@ -62,6 +62,8 @@ class MutationTestingRunner
 {
     private int $escapedMutantsCount = 0;
 
+    private bool $stopped = false;
+
     /**
      * @param array<string, array<int, string>> $ignoreSourceCodeMutatorsMap
      * @param list<non-empty-string> $mutantIds
@@ -76,7 +78,7 @@ class MutationTestingRunner
         private readonly bool $runConcurrently,
         private readonly float $timeout,
         private readonly array $ignoreSourceCodeMutatorsMap,
-        private readonly ?int $stopAfterEscapes,
+        private readonly ?int $maxEscapedMutants,
         private readonly array $mutantIds = [],
     ) {
     }
@@ -109,7 +111,7 @@ class MutationTestingRunner
             ->each($this->eventDispatcher->dispatch(...))
         ;
 
-        $this->eventDispatcher->dispatch(new MutationTestingWasFinished());
+        $this->eventDispatcher->dispatch(new MutationTestingWasFinished($this->stopped));
     }
 
     private function mutationToMutant(Mutation $mutation): Mutant
@@ -198,10 +200,11 @@ class MutationTestingRunner
             return;
         }
 
-        if (++$this->escapedMutantsCount !== $this->stopAfterEscapes) {
+        if (++$this->escapedMutantsCount !== $this->maxEscapedMutants) {
             return;
         }
 
+        $this->stopped = true;
         $this->processRunner->stop();
     }
 

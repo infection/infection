@@ -152,7 +152,7 @@ final class DebugEventsDataProducerTest extends TestCase
             new InitialStaticAnalysisRunWasStarted(),
             new InitialStaticAnalysisSubStepWasCompleted(),
             new MutationGenerationWasFinished(),
-            new MutationTestingWasFinished(),
+            new MutationTestingWasFinished(false),
             new stdClass(),
         ] as $event) {
             yield $event::class => [$event, []];

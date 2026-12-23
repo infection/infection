@@ -47,8 +47,8 @@ final class MutationTestingWasFinishedTest extends TestCase
      */
     public function test_it_can_be_instantiated(): void
     {
-        $class = new MutationTestingWasFinished();
+        $event = new MutationTestingWasFinished(true);
 
-        $this->assertInstanceOf(MutationTestingWasFinished::class, $class);
+        $this->assertTrue($event->interrupted);
     }
 }

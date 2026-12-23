@@ -56,6 +56,6 @@ final class ReportAfterMutationTestingFinishedSubscriberTest extends TestCase
         $dispatcher = new SyncEventDispatcher();
         $dispatcher->addSubscriber(new ReportAfterMutationTestingFinishedSubscriber($reporter));
 
-        $dispatcher->dispatch(new MutationTestingWasFinished());
+        $dispatcher->dispatch(new MutationTestingWasFinished(false));
     }
 }

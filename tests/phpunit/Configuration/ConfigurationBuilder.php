@@ -99,7 +99,7 @@ final class ConfigurationBuilder
         private ?float $minCoveredMsi,
         private bool $timeoutsAsEscaped,
         private ?int $maxTimeouts,
-        private ?int $stopAfterEscapes,
+        private ?int $maxEscapedMutants,
         private int $msiPrecision,
         private int $threadCount,
         private int $dotsPerRow,
@@ -148,7 +148,7 @@ final class ConfigurationBuilder
             minCoveredMsi: $configuration->minCoveredMsi,
             timeoutsAsEscaped: $configuration->timeoutsAsEscaped,
             maxTimeouts: $configuration->maxTimeouts,
-            stopAfterEscapes: $configuration->stopAfterEscapes,
+            maxEscapedMutants: $configuration->maxEscapedMutants,
             msiPrecision: $configuration->msiPrecision,
             threadCount: $configuration->threadCount,
             dotsPerRow: $configuration->dotsPerRow,
@@ -195,7 +195,7 @@ final class ConfigurationBuilder
             minCoveredMsi: null,
             timeoutsAsEscaped: false,
             maxTimeouts: null,
-            stopAfterEscapes: null,
+            maxEscapedMutants: null,
             msiPrecision: 2,
             threadCount: 1,
             dotsPerRow: 50,
@@ -265,7 +265,7 @@ final class ConfigurationBuilder
             minCoveredMsi: 60.0,
             timeoutsAsEscaped: true,
             maxTimeouts: 5,
-            stopAfterEscapes: 3,
+            maxEscapedMutants: 3,
             msiPrecision: 2,
             threadCount: 4,
             dotsPerRow: 80,
@@ -545,10 +545,10 @@ final class ConfigurationBuilder
         return $clone;
     }
 
-    public function withStopAfterEscapes(?int $stopAfterEscapes): self
+    public function withMaxEscapedMutants(?int $maxEscapedMutants): self
     {
         $clone = clone $this;
-        $clone->stopAfterEscapes = $stopAfterEscapes;
+        $clone->maxEscapedMutants = $maxEscapedMutants;
 
         return $clone;
     }
@@ -698,7 +698,7 @@ final class ConfigurationBuilder
             minCoveredMsi: $this->minCoveredMsi,
             timeoutsAsEscaped: $this->timeoutsAsEscaped,
             maxTimeouts: $this->maxTimeouts,
-            stopAfterEscapes: $this->stopAfterEscapes,
+            maxEscapedMutants: $this->maxEscapedMutants,
             msiPrecision: $this->msiPrecision,
             threadCount: $this->threadCount,
             dotsPerRow: $this->dotsPerRow,

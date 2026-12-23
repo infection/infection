@@ -61,6 +61,7 @@ use Infection\FileSystem\Locator\FileOrDirectoryNotFound;
 use Infection\FileSystem\Locator\Locator;
 use Infection\Logger\Console\ConsoleLogger;
 use Infection\Logger\MutationAnalysis\MutationAnalysisLoggerName;
+use Infection\Metrics\MaxEscapedMutantsReached;
 use Infection\Metrics\MaxTimeoutCountReached;
 use Infection\Metrics\MinMsiCheckFailed;
 use Infection\Source\Exception\NoSourceFound;
@@ -359,7 +360,7 @@ final class RunCommand extends BaseCommand
                 null,
                 InputOption::VALUE_REQUIRED,
                 'Stop the mutation testing once the given number of mutants escaped',
-                Container::DEFAULT_STOP_AFTER_ESCAPES,
+                Container::DEFAULT_MAX_ESCAPED_MUTANTS,
             )
             ->addOption(
                 self::OPTION_STOP_ON_ESCAPE,
@@ -451,6 +452,10 @@ final class RunCommand extends BaseCommand
             $io->error($exception->getMessage());
 
             return false;
+        } catch (MaxEscapedMutantsReached $exception) {
+            $io->warning($exception->getMessage());
+
+            return false;
         }
     }
 
@@ -513,7 +518,7 @@ final class RunCommand extends BaseCommand
             minCoveredMsi: MsiParser::parse($minCoveredMsi, $msiPrecision, self::OPTION_MIN_COVERED_MSI),
             timeoutsAsEscaped: $commandHelper->getTimeoutsAsEscaped(),
             maxTimeouts: $commandHelper->getMaxTimeouts(),
-            stopAfterEscapes: $commandHelper->getStopAfterEscapes(),
+            maxEscapedMutants: $commandHelper->getMaxEscapedMutants(),
             msiPrecision: $msiPrecision,
             testFramework: TestFrameworkOption::get($io),
             testFrameworkExtraOptions: TestFrameworkOptionsOption::get($io),

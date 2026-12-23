@@ -260,7 +260,7 @@ final class Container extends DIContainer
 
     public const null DEFAULT_MAX_TIMEOUTS = null;
 
-    public const null DEFAULT_STOP_AFTER_ESCAPES = null;
+    public const null DEFAULT_MAX_ESCAPED_MUTANTS = null;
 
     public const int DEFAULT_MSI_PRECISION = MsiParser::DEFAULT_PRECISION;
 
@@ -618,7 +618,7 @@ final class Container extends DIContainer
                     $configuration->noProgress,
                     $configuration->processTimeout,
                     $configuration->ignoreSourceCodeMutatorsMap,
-                    $configuration->stopAfterEscapes,
+                    $configuration->maxEscapedMutants,
                     $configuration->mutantIds,
                 );
             },
@@ -730,7 +730,7 @@ final class Container extends DIContainer
         ?float $minCoveredMsi = self::DEFAULT_MIN_COVERED_MSI,
         bool $timeoutsAsEscaped = self::DEFAULT_TIMEOUTS_AS_ESCAPED,
         ?int $maxTimeouts = self::DEFAULT_MAX_TIMEOUTS,
-        ?int $stopAfterEscapes = self::DEFAULT_STOP_AFTER_ESCAPES,
+        ?int $maxEscapedMutants = self::DEFAULT_MAX_ESCAPED_MUTANTS,
         int $msiPrecision = self::DEFAULT_MSI_PRECISION,
         ?string $testFramework = self::DEFAULT_TEST_FRAMEWORK,
         ?string $testFrameworkExtraOptions = null,
@@ -811,7 +811,7 @@ final class Container extends DIContainer
                 minCoveredMsi: $minCoveredMsi,
                 timeoutsAsEscaped: $timeoutsAsEscaped,
                 maxTimeouts: $maxTimeouts,
-                stopAfterEscapes: $stopAfterEscapes,
+                maxEscapedMutants: $maxEscapedMutants,
                 msiPrecision: $msiPrecision,
                 mutatorsInput: $mutatorsInput,
                 testFramework: $testFramework,

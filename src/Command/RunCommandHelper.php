@@ -206,7 +206,7 @@ final readonly class RunCommandHelper
         return (int) $maxTimeoutsInput;
     }
 
-    public function getStopAfterEscapes(): ?int
+    public function getMaxEscapedMutants(): ?int
     {
         /** @var bool $stopOnEscape */
         $stopOnEscape = $this->input->getOption(RunCommand::OPTION_STOP_ON_ESCAPE);
@@ -219,7 +219,15 @@ final readonly class RunCommandHelper
         }
 
         Assert::false($stopOnEscape, 'The options `--stop-on-escape` and `--stop-on-escapes` cannot be used together.');
-        Assert::regex($stopOnEscapesInput, '/^[1-9]\d*$/', 'The value of option `--stop-on-escapes` must be a positive integer. %s provided.');
+
+        // The input is escaped as Assert formats the message with sprintf() again.
+        $message = sprintf(
+            'The value of option `--stop-on-escapes` must be a positive integer. "%s" provided.',
+            str_replace('%', '%%', $stopOnEscapesInput),
+        );
+
+        Assert::integerish($stopOnEscapesInput, $message);
+        Assert::greaterThan($stopOnEscapesInput, 0, $message);
 
         return (int) $stopOnEscapesInput;
     }

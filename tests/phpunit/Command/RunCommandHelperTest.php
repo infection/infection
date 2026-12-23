@@ -44,6 +44,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use function sprintf;
 use Symfony\Component\Console\Input\InputInterface;
 
 #[CoversClass(RunCommandHelper::class)]
@@ -324,8 +325,8 @@ final class RunCommandHelperTest extends TestCase
         ];
     }
 
-    #[DataProvider('providesStopAfterEscapes')]
-    public function test_it_returns_the_number_of_escaped_mutants_to_stop_after(
+    #[DataProvider('providesMaxEscapedMutants')]
+    public function test_it_returns_the_maximum_number_of_escaped_mutants(
         int|InvalidArgumentException|null $expected,
         bool $stopOnEscape,
         ?string $stopOnEscapes,
@@ -344,14 +345,14 @@ final class RunCommandHelperTest extends TestCase
             $this->expectExceptionObject($expected);
         }
 
-        $actual = $commandHelper->getStopAfterEscapes();
+        $actual = $commandHelper->getMaxEscapedMutants();
 
         if (!$expected instanceof InvalidArgumentException) {
             $this->assertSame($expected, $actual);
         }
     }
 
-    public static function providesStopAfterEscapes(): iterable
+    public static function providesMaxEscapedMutants(): iterable
     {
         yield 'not provided' => [null, false, null];
 
@@ -361,35 +362,26 @@ final class RunCommandHelperTest extends TestCase
 
         yield '--stop-on-escapes=10' => [10, false, '10'];
 
+        yield '--stop-on-escapes=01' => [1, false, '01'];
+
+        yield '--stop-on-escapes=1e3' => [1000, false, '1e3'];
+
         yield '--stop-on-escape and --stop-on-escapes=10' => [
             new InvalidArgumentException('The options `--stop-on-escape` and `--stop-on-escapes` cannot be used together.'),
             true,
             '10',
         ];
 
-        yield '--stop-on-escapes=0' => [
-            new InvalidArgumentException('The value of option `--stop-on-escapes` must be a positive integer. "0" provided.'),
-            false,
-            '0',
-        ];
-
-        yield '--stop-on-escapes=-5' => [
-            new InvalidArgumentException('The value of option `--stop-on-escapes` must be a positive integer. "-5" provided.'),
-            false,
-            '-5',
-        ];
-
-        yield '--stop-on-escapes=1.9' => [
-            new InvalidArgumentException('The value of option `--stop-on-escapes` must be a positive integer. "1.9" provided.'),
-            false,
-            '1.9',
-        ];
-
-        yield '--stop-on-escapes=foo' => [
-            new InvalidArgumentException('The value of option `--stop-on-escapes` must be a positive integer. "foo" provided.'),
-            false,
-            'foo',
-        ];
+        foreach (['0', '-5', '1.9', 'foo', '', '5%'] as $invalidValue) {
+            yield '--stop-on-escapes=' . $invalidValue => [
+                new InvalidArgumentException(sprintf(
+                    'The value of option `--stop-on-escapes` must be a positive integer. "%s" provided.',
+                    $invalidValue,
+                )),
+                false,
+                $invalidValue,
+            ];
+        }
     }
 
     #[DataProvider('providesGetStringOption')]

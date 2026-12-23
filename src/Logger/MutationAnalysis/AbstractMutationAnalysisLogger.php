@@ -75,7 +75,7 @@ abstract class AbstractMutationAnalysisLogger implements MutationAnalysisLogger
     }
 
     #[Override]
-    public function finishAnalysis(): void
+    public function finishAnalysis(bool $interrupted): void
     {
     }
 }

@@ -138,7 +138,7 @@ final class MutationTestingRunnerTest extends TestCase
         $this->assertAreSameEvents(
             [
                 new MutationTestingWasStarted(0, $this->processRunnerMock),
-                new MutationTestingWasFinished(),
+                new MutationTestingWasFinished(false),
             ],
             $this->eventDispatcher->getEvents(),
         );
@@ -222,7 +222,7 @@ final class MutationTestingRunnerTest extends TestCase
                 new MutantProcessWasFinished(
                     MutantExecutionResultBuilder::withMinimalTestData()->build(),
                 ),
-                new MutationTestingWasFinished(),
+                new MutationTestingWasFinished(false),
             ],
             $this->eventDispatcher->getEvents(),
         );
@@ -306,7 +306,7 @@ final class MutationTestingRunnerTest extends TestCase
                 new MutantProcessWasFinished(
                     MutantExecutionResultBuilder::withMinimalTestData()->build(),
                 ),
-                new MutationTestingWasFinished(),
+                new MutationTestingWasFinished(false),
             ],
             $this->eventDispatcher->getEvents(),
         );
@@ -390,7 +390,7 @@ final class MutationTestingRunnerTest extends TestCase
                 new MutantProcessWasFinished(
                     MutantExecutionResultBuilder::withMinimalTestData()->build(),
                 ),
-                new MutationTestingWasFinished(),
+                new MutationTestingWasFinished(false),
             ],
             $this->eventDispatcher->getEvents(),
         );
@@ -482,7 +482,7 @@ final class MutationTestingRunnerTest extends TestCase
                 new MutantProcessWasFinished(
                     MutantExecutionResultBuilder::withMinimalTestData()->build(),
                 ),
-                new MutationTestingWasFinished(),
+                new MutationTestingWasFinished(false),
             ],
             $this->eventDispatcher->getEvents(),
         );
@@ -562,7 +562,7 @@ final class MutationTestingRunnerTest extends TestCase
                 new MutationTestingWasStarted(0, $this->processRunnerMock),
                 new MutationEvaluationWasStarted($mutation0),
                 new MutationEvaluationWasStarted($mutation1),
-                new MutationTestingWasFinished(),
+                new MutationTestingWasFinished(false),
             ],
             $this->eventDispatcher->getEvents(),
         );
@@ -628,7 +628,7 @@ final class MutationTestingRunnerTest extends TestCase
                 new MutationTestingWasStarted(0, $this->processRunnerMock),
                 new MutationEvaluationWasStarted($mutation0),
                 new MutantProcessWasFinished(MutantExecutionResult::createFromNonCoveredMutant($mutant)),
-                new MutationTestingWasFinished(),
+                new MutationTestingWasFinished(false),
             ],
             $this->eventDispatcher->getEvents(),
         );
@@ -693,7 +693,7 @@ final class MutationTestingRunnerTest extends TestCase
         $this->assertAreSameEvents(
             [
                 new MutationTestingWasStarted(0, $this->processRunnerMock),
-                new MutationTestingWasFinished(),
+                new MutationTestingWasFinished(false),
             ],
             $this->eventDispatcher->getEvents(),
         );
@@ -777,7 +777,7 @@ final class MutationTestingRunnerTest extends TestCase
      */
     #[DataProvider('escapedMutantsProvider')]
     public function test_it_stops_the_process_runner_after_the_given_number_of_escaped_mutants(
-        ?int $stopAfterEscapes,
+        ?int $maxEscapedMutants,
         array $detectionStatuses,
         ?int $expectedNumberOfFinishedContainersWhenStopped,
     ): void {
@@ -817,12 +817,17 @@ final class MutationTestingRunnerTest extends TestCase
             false,
             self::TIMEOUT,
             [],
-            $stopAfterEscapes,
+            $maxEscapedMutants,
         );
 
         $this->runner->run([]);
 
         $this->assertSame($expectedNumberOfFinishedContainersWhenStopped, $numberOfFinishedContainersWhenStopped);
+
+        $this->assertContainsEquals(
+            new MutationTestingWasFinished($expectedNumberOfFinishedContainersWhenStopped !== null),
+            $this->eventDispatcher->getEvents(),
+        );
     }
 
     public static function escapedMutantsProvider(): iterable
@@ -876,7 +881,7 @@ final class MutationTestingRunnerTest extends TestCase
         $this->assertAreSameEvents(
             [
                 new MutationTestingWasStarted(0, $this->processRunnerMock),
-                new MutationTestingWasFinished(),
+                new MutationTestingWasFinished(false),
             ],
             $this->eventDispatcher->getEvents(),
         );
