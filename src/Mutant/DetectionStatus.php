@@ -56,7 +56,7 @@ enum DetectionStatus: string
     /**
      * @return list<DetectionStatus>
      */
-    public static function getCasesExcluding(DetectionStatus ...$excluded): array
+    public static function getCasesExcluding(self ...$excluded): array
     {
         return array_values(
             array_udiff(
