@@ -122,7 +122,7 @@ final class SymfonyProcessShellCommandRunnerTest extends TestCase
     #[DataProvider('phpConfigurationProvider')]
     public function test_it_uses_the_requested_php_configuration(
         string $method,
-        array  $arguments,
+        array $arguments,
         string $expected,
     ): void {
         $command = [PHP_BINARY, '-r', 'sleep(1);'];
