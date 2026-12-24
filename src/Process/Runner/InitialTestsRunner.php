@@ -98,7 +98,7 @@ class InitialTestsRunner
     /**
      * @param string[] $command
      */
-    public function formatCommandLine(array $command): string
+    private function formatCommandLine(array $command): string
     {
         return SymfonyProcessShellCommandRunner::formatCommandLine($command);
     }
@@ -106,7 +106,7 @@ class InitialTestsRunner
     /**
      * @return array<string, string>
      */
-    public static function createEnvironment(bool $skipCoverage): array
+    private static function createEnvironment(bool $skipCoverage): array
     {
         $env = [];
 
