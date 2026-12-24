@@ -102,6 +102,12 @@ final class InitialTestsRunProcessFactoryTest extends TestCase
             ->willReturn(['/usr/bin/php'])
         ;
 
+        $expectedEnv = !extension_loaded('pcov')
+            && PHP_SAPI !== 'phpdbg'
+            && (extension_loaded('xdebug') || XdebugHandler::getSkippedVersion() !== '')
+                ? ['SHELL_VERBOSITY' => '0', 'XDEBUG_MODE' => 'coverage']
+                : ['SHELL_VERBOSITY' => '0'];
+
         $process = $this->factory->createProcess(
             $this->testFrameworkAdapterMock,
             $testFrameworkExtraOptions,
@@ -115,15 +121,7 @@ final class InitialTestsRunProcessFactoryTest extends TestCase
             '"/usr/bin/php"',
             '/usr/bin/php',
         ]);
-
         $this->assertNull($process->getTimeout());
-
-        $expectedEnv = !extension_loaded('pcov')
-            && PHP_SAPI !== 'phpdbg'
-            && (extension_loaded('xdebug') || XdebugHandler::getSkippedVersion() !== '')
-            ? ['SHELL_VERBOSITY' => '0', 'XDEBUG_MODE' => 'coverage']
-            : ['SHELL_VERBOSITY' => '0'];
-
         $this->assertSame($expectedEnv, $process->getEnv());
         $this->assertInstanceOf(OriginalPhpProcess::class, $process);
     }
