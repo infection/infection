@@ -49,10 +49,12 @@ final class InvalidVersionFactory
 
     public static function create(string $testFrameworkName, string $version): InvalidVersion
     {
-        return new InvalidVersion(sprintf(
-            'Could not recognise the test framework version for %s for the value "%s".',
-            $testFrameworkName,
-            $version,
-        ));
+        return new InvalidVersion(
+            sprintf(
+                'Could not recognise the test framework version for %s for the value "%s".',
+                $testFrameworkName,
+                $version,
+            ),
+        );
     }
 }
