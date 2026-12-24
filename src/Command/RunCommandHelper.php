@@ -218,8 +218,6 @@ final readonly class RunCommandHelper
             return $stopOnEscape ? 1 : null;
         }
 
-        Assert::false($stopOnEscape, 'The options `--stop-on-escape` and `--stop-on-escapes` cannot be used together.');
-
         // The input is escaped as Assert formats the message with sprintf() again.
         $message = sprintf(
             'The value of option `--stop-on-escapes` must be a positive integer. "%s" provided.',

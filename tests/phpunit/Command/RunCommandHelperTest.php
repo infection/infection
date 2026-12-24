@@ -366,11 +366,7 @@ final class RunCommandHelperTest extends TestCase
 
         yield '--stop-on-escapes=1e3' => [1000, false, '1e3'];
 
-        yield '--stop-on-escape and --stop-on-escapes=10' => [
-            new InvalidArgumentException('The options `--stop-on-escape` and `--stop-on-escapes` cannot be used together.'),
-            true,
-            '10',
-        ];
+        yield '--stop-on-escape and --stop-on-escapes=10' => [10, true, '10'];
 
         foreach (['0', '-5', '1.9', 'foo', '', '5%'] as $invalidValue) {
             yield '--stop-on-escapes=' . $invalidValue => [
