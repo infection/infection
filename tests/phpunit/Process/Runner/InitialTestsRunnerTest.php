@@ -71,7 +71,10 @@ final class InitialTestsRunnerTest extends TestCase
             ->method('getName')
             ->willReturn('PHPUnit')
         ;
-        $versionExpectation = $testFrameworkAdapter->expects($this->once())->method('getVersion');
+
+        $versionExpectation = $testFrameworkAdapter
+            ->expects($this->once())
+            ->method('getVersion');
 
         if ($version === null) {
             $versionExpectation->willThrowException(new InvalidVersion('Invalid version output.'));
@@ -85,6 +88,7 @@ final class InitialTestsRunnerTest extends TestCase
         $commandLine = OperatingSystem::isWindows()
             ? './php -d "memory_limit=-1" phpunit "--configuration=some config.xml"'
             : "'./php' '-d' 'memory_limit=-1' 'phpunit' '--configuration=some config.xml'";
+
         $expected = CompletedProcessBuilder::withMinimalTestData()
             ->withCommand($command)
             ->withExitCode($exitCode)
