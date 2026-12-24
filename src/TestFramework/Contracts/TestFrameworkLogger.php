@@ -38,8 +38,6 @@ namespace Infection\TestFramework\Contracts;
 /**
  * Reports structured observations from test-framework adapters independently of their execution mechanism.
  *
- * Progress reports activity rather than a completed test case. Framework names identify runs.
- *
  * @internal
  */
 interface TestFrameworkLogger

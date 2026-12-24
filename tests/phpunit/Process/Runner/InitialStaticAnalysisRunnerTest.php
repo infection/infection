@@ -39,6 +39,7 @@ use Closure;
 use Infection\Event\Events\ArtefactCollection\InitialTestExecution\InitialTestCaseWasCompleted;
 use Infection\Event\Events\ArtefactCollection\InitialTestExecution\InitialTestSuiteWasFinished;
 use Infection\Event\Events\ArtefactCollection\InitialTestExecution\InitialTestSuiteWasStarted;
+use Infection\Framework\OperatingSystem;
 use Infection\Process\Runner\InitialStaticAnalysisRunner;
 use Infection\StaticAnalysis\StaticAnalysisToolAdapter;
 use Infection\TestFramework\Common\Throwable\InitialTestsFailed;
@@ -96,8 +97,10 @@ final class InitialStaticAnalysisRunnerTest extends TestCase
             $versionExpectation->willReturn($version);
         }
 
-        $command = ['phpstan', 'analyse', '--configuration=some config.neon'];
-        $commandLine = "'phpstan' 'analyse' '--configuration=some config.neon'";
+        $command = ['./phpstan', 'analyse', '--configuration=some config.neon'];
+        $commandLine = OperatingSystem::isWindows()
+            ? './phpstan analyse "--configuration=some config.neon"'
+            : "'./phpstan' 'analyse' '--configuration=some config.neon'";
 
         $this->staticAnalysisToolAdapter
             ->expects($this->once())

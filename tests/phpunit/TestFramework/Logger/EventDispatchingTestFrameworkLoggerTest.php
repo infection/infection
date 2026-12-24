@@ -49,6 +49,7 @@ final class EventDispatchingTestFrameworkLoggerTest extends TestCase
     public function test_it_dispatches_structured_observations_in_reported_order(): void
     {
         $events = [];
+
         $dispatcher = $this->createMock(EventDispatcher::class);
         $dispatcher
             ->expects($this->exactly(5))
@@ -57,8 +58,8 @@ final class EventDispatchingTestFrameworkLoggerTest extends TestCase
                 $events[] = $event;
             })
         ;
-        $logger = new EventDispatchingTestFrameworkLogger($dispatcher);
 
+        $logger = new EventDispatchingTestFrameworkLogger($dispatcher);
         $logger->initialRunStarted('PHPUnit', '12.5', 'phpunit run');
         $logger->initialRunProgressed('PHPUnit');
         $logger->initialRunFinished('PHPUnit', 'test output');

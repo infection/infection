@@ -66,6 +66,10 @@ readonly class InitialStaticAnalysisRunner
     public function run(): void
     {
         $command = $this->staticAnalysisToolAdapter->getInitialRunCommandLine();
+        // TODO: unlike InitialTestsRunner, we do not use InitialTestsRunProcessFactory
+        //  here and we use ShellCommandRunner, resulting in requiring this
+        //  new Process to get the actual command line used. This should be normalized/fixed
+        //  but will be done in a future PR.
         $commandLine = SymfonyProcessShellCommandRunner::formatCommandLine($command);
 
         $testFrameworkName = $this->staticAnalysisToolAdapter->getName();
