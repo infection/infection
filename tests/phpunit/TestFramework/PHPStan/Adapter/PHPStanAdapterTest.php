@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Tests\TestFramework\PHPStan\Adapter;
 
 use Infection\AbstractTestFramework\InvalidVersion;
+use Infection\Framework\OperatingSystem;
 use Infection\Process\Runner\InitialStaticAnalysisRunner;
 use Infection\TestFramework\Common\CommandLineBuilder;
 use Infection\TestFramework\Common\Process\DryRunAwareProcessFactory;
@@ -446,8 +447,12 @@ final class PHPStanAdapterTest extends TestCase
         $mutantProcess = $container->getCurrent();
         $process = $mutantProcess->getProcess();
 
+        $expectedCommandLine = OperatingSystem::isWindows()
+            ? '/path/to/phpstan analyze'
+            : "'/path/to/phpstan' 'analyze'";
+
         $this->assertSame($mutant, $mutantProcess->getMutant());
-        $this->assertSame("'/path/to/phpstan' 'analyze'", $process->getCommandLine());
+        $this->assertSame($expectedCommandLine, $process->getCommandLine());
         $this->assertSame(31.0, $process->getTimeout());
         $this->assertFalse($process->isStarted());
         $process->start();

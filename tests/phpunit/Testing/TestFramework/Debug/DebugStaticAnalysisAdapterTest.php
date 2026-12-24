@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Tests\Testing\TestFramework\Debug;
 
 use function array_slice;
+use Infection\Framework\OperatingSystem;
 use Infection\Process\Runner\InitialStaticAnalysisRunner;
 use Infection\TestFramework\Common\Process\DryRunAwareProcessFactory;
 use Infection\TestFramework\Contracts\InitialRunResults;
@@ -60,11 +61,12 @@ final class DebugStaticAnalysisAdapterTest extends TestCase
         $process = $mutantProcess->getProcess();
         $hash = $mutant->getMutation()->getHash();
 
+        $expectedCommandPrefix = OperatingSystem::isWindows()
+            ? "/php /debug.php --stage static-analysis-mutant --log /tmp/infection --mutationHash {$hash} --command "
+            : "'/php' '/debug.php' '--stage' 'static-analysis-mutant' '--log' '/tmp/infection' '--mutationHash' '{$hash}' '--command' ";
+
         $this->assertSame($mutant, $mutantProcess->getMutant());
-        $this->assertStringStartsWith(
-            "'/php' '/debug.php' '--stage' 'static-analysis-mutant' '--log' '/tmp/infection' '--mutationHash' '{$hash}' '--command' ",
-            $process->getCommandLine(),
-        );
+        $this->assertStringStartsWith($expectedCommandPrefix, $process->getCommandLine());
         $this->assertSame(10.0, $process->getTimeout());
         $this->assertFalse($process->isStarted());
         $process->start();
