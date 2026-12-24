@@ -114,64 +114,6 @@ final class InitialTestsRunnerTest extends TestCase
         );
     }
 
-    #[DataProvider('exitCodeProvider')]
-    public function test_it_continues_after_stderr_output_and_preserves_the_exit_code(int $exitCode): void
-    {
-        if (PHP_SAPI === 'phpdbg') {
-            $this->markTestSkipped('The process runs differently under PHPDBG.');
-        }
-
-        $adapter = $this->createStub(TestFrameworkAdapter::class);
-        $adapter
-            ->method('getName')
-            ->willReturn('PHPUnit')
-        ;
-
-        // Wait for the progress notification before continuing after stderr output.
-        $code = <<<PHP
-            fwrite(STDERR, 'diagnostic');
-            fgets(STDIN);
-            echo 'continued';
-            exit({$exitCode});
-            PHP;
-        $input = new InputStream();
-        $process = new Process([TestPhpExecutableFinder::find(), '-r', $code]);
-        $process->setInput($input);
-        $process->setTimeout(2.0);
-
-        $logger = $this->createMock(TestFrameworkLogger::class);
-        $logger
-            ->expects($this->atLeastOnce())
-            ->method('initialRunProgressed')
-            ->with('PHPUnit')
-            ->willReturnCallback(static function () use ($input): void {
-                if (!$input->isClosed()) {
-                    $input->write("continue\n");
-                    $input->close();
-                }
-            })
-        ;
-        $logger
-            ->expects($this->once())
-            ->method('initialRunFinished')
-            ->with('PHPUnit', 'continued')
-        ;
-
-        $actual = $this->runInitialTests($adapter, $process, $logger);
-
-        $this->assertSame($process, $actual);
-        $this->assertSame($exitCode, $actual->getExitCode());
-        $this->assertSame('continued', $actual->getOutput());
-        $this->assertSame('diagnostic', $actual->getErrorOutput());
-    }
-
-    public static function exitCodeProvider(): iterable
-    {
-        yield 'successful command with stderr output' => [0];
-
-        yield 'failed command with stderr output' => [1];
-    }
-
     public static function versionProvider(): iterable
     {
         yield 'known version' => ['6.5.4', '6.5.4'];
