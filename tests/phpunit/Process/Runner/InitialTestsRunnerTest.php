@@ -46,31 +46,15 @@ use Infection\TestFramework\Contracts\CompletedProcess;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
 use Infection\TestFramework\Contracts\TestFrameworkLogger;
 use Infection\Tests\TestFramework\Contracts\CompletedProcessBuilder;
-use Override;
 use const PHP_SAPI;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Process\Process;
 
 #[CoversClass(InitialTestsRunner::class)]
 final class InitialTestsRunnerTest extends TestCase
 {
-    private ShellCommandRunner&MockObject $shellCommandRunner;
-
-    private InitialTestsRunner $runner;
-
-    private TestFrameworkAdapter&MockObject $testFrameworkAdapter;
-
-    #[Override]
-    protected function setUp(): void
-    {
-        $this->shellCommandRunner = $this->createMock(ShellCommandRunner::class);
-        $this->runner = new InitialTestsRunner($this->shellCommandRunner);
-        $this->testFrameworkAdapter = $this->createMock(TestFrameworkAdapter::class);
-    }
-
     #[DataProvider('initialRunProvider')]
     public function test_it_runs_the_command_and_reports_progress(
         ?string $version,
@@ -78,12 +62,16 @@ final class InitialTestsRunnerTest extends TestCase
         bool $skipCoverage,
         int $exitCode,
     ): void {
-        $this->testFrameworkAdapter
+        $shellCommandRunner = $this->createMock(ShellCommandRunner::class);
+        $runner = new InitialTestsRunner($shellCommandRunner);
+        $testFrameworkAdapter = $this->createMock(TestFrameworkAdapter::class);
+
+        $testFrameworkAdapter
             ->expects($this->once())
             ->method('getName')
             ->willReturn('PHPUnit')
         ;
-        $versionExpectation = $this->testFrameworkAdapter->expects($this->once())->method('getVersion');
+        $versionExpectation = $testFrameworkAdapter->expects($this->once())->method('getVersion');
 
         if ($version === null) {
             $versionExpectation->willThrowException(new InvalidVersion('Invalid version output.'));
@@ -105,7 +93,7 @@ final class InitialTestsRunnerTest extends TestCase
             ->build()
         ;
 
-        $this->testFrameworkAdapter
+        $testFrameworkAdapter
             ->expects($this->once())
             ->method('getInitialTestRunCommandLine')
             ->with($testFrameworkExtraOptions, $phpExtraOptions, $skipCoverage)
@@ -140,7 +128,7 @@ final class InitialTestsRunnerTest extends TestCase
             ->with('PHPUnit', 'pingpong')
         ;
 
-        $this->shellCommandRunner
+        $shellCommandRunner
             ->expects($this->once())
             ->method('run')
             ->with($command, $this->isInstanceOf(Closure::class), null, $expectedEnv, null, null, null, !$skipCoverage)
@@ -153,13 +141,27 @@ final class InitialTestsRunnerTest extends TestCase
             })
         ;
 
-        $actual = $this->runner->run(
-            $this->testFrameworkAdapter,
+        $actual = $runner->run(
+            $testFrameworkAdapter,
             $testFrameworkExtraOptions,
             $phpExtraOptions,
             $skipCoverage,
             $logger,
         );
+
+        $this->assertSame($expected, $actual);
+    }
+
+    public function test_it_formats_the_command_line_for_the_test_framework_adapter(): void
+    {
+        $command = ['./phpunit', '--configuration=some config.xml'];
+        $expected = OperatingSystem::isWindows()
+            ? './phpunit "--configuration=some config.xml"'
+            : "'./phpunit' '--configuration=some config.xml'";
+
+        $runner = new InitialTestsRunner($this->createStub(ShellCommandRunner::class));
+
+        $actual = $runner->formatCommandLine($command);
 
         $this->assertSame($expected, $actual);
     }

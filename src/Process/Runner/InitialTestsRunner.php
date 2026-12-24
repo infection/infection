@@ -96,9 +96,11 @@ class InitialTestsRunner
     }
 
     /**
+     * TODO: this should be made private/removed in the future.
+     *
      * @param string[] $command
      */
-    private function formatCommandLine(array $command): string
+    public function formatCommandLine(array $command): string
     {
         return SymfonyProcessShellCommandRunner::formatCommandLine($command);
     }
