@@ -104,6 +104,7 @@ final class OriginalPhpProcessTest extends TestCase
                 PHP_BINARY,
                 __DIR__ . '/Fixtures/run-original-php-process.php.inc',
                 'echo implode(",", xdebug_info("mode"));',
+                'coverage',
             ],
             env: [
                 'INFECTION_ALLOW_XDEBUG' => false,
