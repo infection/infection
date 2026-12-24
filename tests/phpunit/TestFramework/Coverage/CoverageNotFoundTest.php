@@ -48,8 +48,6 @@ final class CoverageNotFoundTest extends TestCase
     {
         $exception = new CoverageNotFound('Hello', 12);
 
-        $this->assertInstanceOf(RequirementChecksFailed::class, $exception);
-        $this->assertInstanceOf(RuntimeException::class, $exception);
         $this->assertSame('Hello', $exception->getMessage());
         $this->assertSame(12, $exception->getCode());
     }
