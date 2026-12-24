@@ -5341,16 +5341,16 @@
         },
         {
             "name": "shipmonk/dead-code-detector",
-            "version": "1.6.0",
+            "version": "1.6.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/shipmonk-rnd/dead-code-detector.git",
-                "reference": "a01116beb8c22faae02fb446f8b4b772b83667ba"
+                "reference": "1aa136021952df09caad0c415d3cf6662e466265"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/shipmonk-rnd/dead-code-detector/zipball/a01116beb8c22faae02fb446f8b4b772b83667ba",
-                "reference": "a01116beb8c22faae02fb446f8b4b772b83667ba",
+                "url": "https://api.github.com/repos/shipmonk-rnd/dead-code-detector/zipball/1aa136021952df09caad0c415d3cf6662e466265",
+                "reference": "1aa136021952df09caad0c415d3cf6662e466265",
                 "shasum": ""
             },
             "require": {
@@ -5426,10 +5426,10 @@
             ],
             "support": {
                 "issues": "https://github.com/shipmonk-rnd/dead-code-detector/issues",
-                "source": "https://github.com/shipmonk-rnd/dead-code-detector/tree/1.6.0"
+                "source": "https://github.com/shipmonk-rnd/dead-code-detector/tree/1.6.1"
             },
-            "time": "2026-12-04T14:36:55+00:00",
-            "published-time": "2026-12-07T09:51:24+00:00"
+            "time": "2026-12-16T15:25:03+00:00",
+            "published-time": "2026-12-16T15:33:19+00:00"
         },
         {
             "name": "shipmonk/name-collision-detector",
