@@ -347,6 +347,7 @@ final class PHPStanAdapterTest extends TestCase
             ->method('mustRun')
             ->willReturn('unrecognizable output')
         ;
+
         $logger = $this->createMock(PHPStanLogger::class);
         $logger
             ->expects($this->never())
@@ -371,15 +372,13 @@ final class PHPStanAdapterTest extends TestCase
         $exception = $this->expectToThrow(
             static fn () => $adapter->assertMinimumVersionSatisfied(),
         );
+        $previous = $exception->getPrevious();
 
         $this->assertInstanceOf(RequirementChecksFailed::class, $exception);
         $this->assertSame(
             'Could not recognise the test framework version for PHPStan for the value "unrecognizable output".',
             $exception->getMessage(),
         );
-
-        $previous = $exception->getPrevious();
-
         $this->assertInstanceOf(InvalidVersion::class, $previous);
         $this->assertSame($exception->getMessage(), $previous->getMessage());
     }

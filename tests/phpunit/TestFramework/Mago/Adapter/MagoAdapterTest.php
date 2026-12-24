@@ -330,6 +330,7 @@ final class MagoAdapterTest extends TestCase
             ->method('mustRun')
             ->willReturn('unrecognizable output')
         ;
+
         $logger = $this->createMock(MagoLogger::class);
         $logger
             ->expects($this->never())
@@ -352,15 +353,13 @@ final class MagoAdapterTest extends TestCase
         $exception = $this->expectToThrow(
             static fn () => $adapter->assertMinimumVersionSatisfied(),
         );
+        $previous = $exception->getPrevious();
 
         $this->assertInstanceOf(RequirementChecksFailed::class, $exception);
         $this->assertSame(
             'Could not recognise the test framework version for Mago for the value "unrecognizable output".',
             $exception->getMessage(),
         );
-
-        $previous = $exception->getPrevious();
-
         $this->assertInstanceOf(InvalidVersion::class, $previous);
         $this->assertSame($exception->getMessage(), $previous->getMessage());
     }
