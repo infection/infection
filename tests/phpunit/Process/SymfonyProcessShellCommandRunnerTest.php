@@ -117,15 +117,16 @@ final class SymfonyProcessShellCommandRunnerTest extends TestCase
     /**
      * @param 'run'|'mustRun' $method
      * @param array{useOriginalPhpConfiguration?: bool} $arguments
-     * @param class-string<Process> $expectedProcessClass
+     * @param class-string<Process> $expected
      */
     #[DataProvider('phpConfigurationProvider')]
     public function test_it_uses_the_requested_php_configuration(
         string $method,
-        array $arguments,
-        string $expectedProcessClass,
+        array  $arguments,
+        string $expected,
     ): void {
         $command = [PHP_BINARY, '-r', 'sleep(1);'];
+
         $exception = $this->expectToThrow(
             fn (): CompletedProcess|string => match ($method) {
                 'run' => $this->runner->run($command, ...$arguments, timeout: 0.01),
@@ -134,9 +135,7 @@ final class SymfonyProcessShellCommandRunnerTest extends TestCase
         );
 
         $this->assertInstanceOf(ProcessTimedOutException::class, $exception);
-        $actualProcessClass = $exception->getProcess()::class;
-
-        $this->assertSame($expectedProcessClass, $actualProcessClass);
+        $this->assertSame($expected, $exception->getProcess()::class);
     }
 
     public static function phpConfigurationProvider(): iterable
