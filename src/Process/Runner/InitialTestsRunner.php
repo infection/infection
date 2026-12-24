@@ -134,6 +134,10 @@ class InitialTestsRunner
     private static function shouldEnableXdebugCoverage(): bool
     {
         // Prefer PCOV or phpdbg when either is available for coverage.
+        //
+        // InitialTestsRunnerTest::test_it_runs_the_command_and_reports_progress covers this mutant
+        // when CLI PHP loads both PCOV and Xdebug. We can't rely on that combination in every run.
+        // @infection-ignore LogicalOr
         if (extension_loaded('pcov') || PHP_SAPI === 'phpdbg') {
             return false;
         }
