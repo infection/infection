@@ -119,6 +119,8 @@ class InitialTestsRunner
             $env['XDEBUG_MODE'] = 'coverage';
         }
 
+        // The environment contains at most one entry.
+        // @infection-ignore ArrayOneItem
         return $env;
     }
 
