@@ -807,7 +807,7 @@ final class MutationTestingRunnerTest extends TestCase
             })
         ;
 
-        $this->runner = new MutationTestingRunner(
+        $runner = new MutationTestingRunner(
             $this->testFrameworkMock,
             $this->mutantFactoryMock,
             $this->processRunnerMock,
@@ -820,7 +820,7 @@ final class MutationTestingRunnerTest extends TestCase
             $maxEscapedMutants,
         );
 
-        $this->runner->run([]);
+        $runner->run([]);
 
         $this->assertSame($expectedNumberOfFinishedContainersWhenStopped, $numberOfFinishedContainersWhenStopped);
 

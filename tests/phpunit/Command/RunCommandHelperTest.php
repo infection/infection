@@ -328,15 +328,13 @@ final class RunCommandHelperTest extends TestCase
     #[DataProvider('providesMaxEscapedMutants')]
     public function test_it_returns_the_maximum_number_of_escaped_mutants(
         int|InvalidArgumentException|null $expected,
-        bool $stopOnEscape,
-        ?string $stopOnEscapes,
+        string|false|null $optionValue,
     ): void {
-        $this->inputMock->expects($this->exactly(2))
+        $this->inputMock
+            ->expects($this->once())
             ->method('getOption')
-            ->willReturnMap([
-                [RunCommand::OPTION_STOP_ON_ESCAPE, $stopOnEscape],
-                [RunCommand::OPTION_STOP_ON_ESCAPES, $stopOnEscapes],
-            ])
+            ->with(RunCommand::OPTION_STOP_ON_ESCAPES)
+            ->willReturn($optionValue)
         ;
 
         $commandHelper = new RunCommandHelper($this->inputMock);
@@ -354,19 +352,17 @@ final class RunCommandHelperTest extends TestCase
 
     public static function providesMaxEscapedMutants(): iterable
     {
-        yield 'not provided' => [null, false, null];
+        yield 'not provided' => [null, RunCommand::OPTION_VALUE_NOT_PROVIDED];
 
-        yield '--stop-on-escape' => [1, true, null];
+        yield '--stop-on-escapes' => [1, null];
 
-        yield '--stop-on-escapes=1' => [1, false, '1'];
+        yield '--stop-on-escapes=1' => [1, '1'];
 
-        yield '--stop-on-escapes=10' => [10, false, '10'];
+        yield '--stop-on-escapes=10' => [10, '10'];
 
-        yield '--stop-on-escapes=01' => [1, false, '01'];
+        yield '--stop-on-escapes=01' => [1, '01'];
 
-        yield '--stop-on-escapes=1e3' => [1000, false, '1e3'];
-
-        yield '--stop-on-escape and --stop-on-escapes=10' => [10, true, '10'];
+        yield '--stop-on-escapes=1e3' => [1000, '1e3'];
 
         foreach (['0', '-5', '1.9', 'foo', '', '5%'] as $invalidValue) {
             yield '--stop-on-escapes=' . $invalidValue => [
@@ -374,7 +370,6 @@ final class RunCommandHelperTest extends TestCase
                     'The value of option `--stop-on-escapes` must be a positive integer. "%s" provided.',
                     $invalidValue,
                 )),
-                false,
                 $invalidValue,
             ];
         }

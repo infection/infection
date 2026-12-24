@@ -111,8 +111,6 @@ final class RunCommand extends BaseCommand
 
     public const string OPTION_STOP_ON_ESCAPES = 'stop-on-escapes';
 
-    public const string OPTION_STOP_ON_ESCAPE = 'stop-on-escape';
-
     public const string OPTION_MUTANT_ID = 'id';
 
     private const string OPTION_STATIC_ANALYSIS_TOOL = 'static-analysis-tool';
@@ -358,15 +356,9 @@ final class RunCommand extends BaseCommand
             ->addOption(
                 self::OPTION_STOP_ON_ESCAPES,
                 null,
-                InputOption::VALUE_REQUIRED,
-                'Stop the mutation testing once the given number of mutants escaped',
-                Container::DEFAULT_MAX_ESCAPED_MUTANTS,
-            )
-            ->addOption(
-                self::OPTION_STOP_ON_ESCAPE,
-                null,
-                InputOption::VALUE_NONE,
-                'Stop the mutation testing once a mutant escaped. Same as "--stop-on-escapes=1"',
+                InputOption::VALUE_OPTIONAL,
+                'Stop the mutation testing and fail once the given number of mutants escaped (1 if no value is given)',
+                self::OPTION_VALUE_NOT_PROVIDED,
             )
             ->addOption(
                 self::OPTION_LOG_VERBOSITY,

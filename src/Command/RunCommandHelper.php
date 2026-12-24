@@ -55,6 +55,8 @@ use Webmozart\Assert\Assert;
  */
 final readonly class RunCommandHelper
 {
+    private const int DEFAULT_MAX_ESCAPED_MUTANTS = 1;
+
     public function __construct(
         private InputInterface $input,
     ) {
@@ -208,14 +210,17 @@ final readonly class RunCommandHelper
 
     public function getMaxEscapedMutants(): ?int
     {
-        /** @var bool $stopOnEscape */
-        $stopOnEscape = $this->input->getOption(RunCommand::OPTION_STOP_ON_ESCAPE);
-
-        /** @var string|null $stopOnEscapesInput */
+        /** @var string|false|null $stopOnEscapesInput */
         $stopOnEscapesInput = $this->input->getOption(RunCommand::OPTION_STOP_ON_ESCAPES);
 
+        // user didn't pass `--stop-on-escapes` option
+        if ($stopOnEscapesInput === RunCommand::OPTION_VALUE_NOT_PROVIDED) {
+            return null;
+        }
+
+        // user passed `--stop-on-escapes` option without a value
         if ($stopOnEscapesInput === null) {
-            return $stopOnEscape ? 1 : null;
+            return self::DEFAULT_MAX_ESCAPED_MUTANTS;
         }
 
         // The input is escaped as Assert formats the message with sprintf() again.

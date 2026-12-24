@@ -103,7 +103,7 @@ final readonly class Engine
         $this->runMutationAnalysis();
 
         try {
-            // A stopped run did not evaluate every mutant, so the other checks would use incomplete metrics.
+            // Check the escape limit first to avoid evaluating the MSI and timeout thresholds against partial results.
             $this->checkMaxEscapedMutants();
 
             $this->maxTimeoutsChecker->checkTimeouts(

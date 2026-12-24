@@ -45,10 +45,12 @@ final class MaxEscapedMutantsReached extends UnexpectedValueException
 {
     public static function create(int $escapedCount): self
     {
-        return new self(sprintf(
-            'Mutation testing stopped after %d escaped %s.',
-            $escapedCount,
-            $escapedCount === 1 ? 'mutant' : 'mutants',
-        ));
+        return new self(
+            sprintf(
+                'Mutation testing stopped after %d escaped %s.',
+                $escapedCount,
+                $escapedCount === 1 ? 'mutant' : 'mutants',
+            ),
+        );
     }
 }
