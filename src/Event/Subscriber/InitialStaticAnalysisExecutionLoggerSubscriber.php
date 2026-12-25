@@ -66,12 +66,15 @@ final readonly class InitialStaticAnalysisExecutionLoggerSubscriber implements I
     #[Override]
     public function onInitialStaticAnalysisSubStepWasCompleted(InitialStaticAnalysisSubStepWasCompleted $event): void
     {
-        $this->logger->advance();
+        $this->logger->advance($event->testFrameworkName);
     }
 
     #[Override]
     public function onInitialStaticAnalysisRunWasFinished(InitialStaticAnalysisRunWasFinished $event): void
     {
-        $this->logger->finish($event->outputText);
+        $this->logger->finish(
+            $event->testFrameworkName,
+            $event->outputText,
+        );
     }
 }
