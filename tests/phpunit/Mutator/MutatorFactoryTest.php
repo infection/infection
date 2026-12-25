@@ -49,7 +49,6 @@ use Infection\PhpParser\Visitor\ReflectionVisitor;
 use Infection\Reflection\ClassReflection;
 use Infection\Testing\MutatorName;
 use Infection\Testing\SingletonContainer;
-use InvalidArgumentException;
 use Override;
 use PhpParser\Node;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -120,20 +119,6 @@ final class MutatorFactoryTest extends TestCase
         );
     }
 
-    public function test_it_cannot_create_a_mutator_with_invalid_settings(): void
-    {
-        try {
-            $this->mutatorFactory->create([Plus::class => false], false);
-
-            $this->fail();
-        } catch (InvalidArgumentException $exception) {
-            $this->assertSame(
-                'Expected config of the mutator "Infection\Mutator\Arithmetic\Plus" to be an array. Got "boolean" instead',
-                $exception->getMessage(),
-            );
-        }
-    }
-
     public function test_it_can_create_the_mutators_with_unknown_settings(): void
     {
         $mutators = $this->mutatorFactory->create([
@@ -153,20 +138,6 @@ final class MutatorFactoryTest extends TestCase
         ], false);
 
         $this->assertSameMutatorsByClass([TrueValue::class], $mutators);
-    }
-
-    public function test_it_cannot_create_an_unknown_mutator(): void
-    {
-        try {
-            $this->mutatorFactory->create(['Unknown\Mutator' => []], false);
-
-            $this->fail();
-        } catch (InvalidArgumentException $exception) {
-            $this->assertSame(
-                'Unknown mutator "Unknown\Mutator"',
-                $exception->getMessage(),
-            );
-        }
     }
 
     public function test_it_can_parse_name(): void

@@ -1368,12 +1368,6 @@ parameters:
 			path: ../tests/phpunit/Mutator/MutatorCategoryTest.php
 
 		-
-			rawMessage: 'Parameter #1 $resolvedMutators of method Infection\Mutator\MutatorFactory::create() expects array<string, array<mixed>>, array<string, false> given.'
-			identifier: argument.type
-			count: 1
-			path: ../tests/phpunit/Mutator/MutatorFactoryTest.php
-
-		-
 			rawMessage: '''
 				Access to constant on deprecated class Infection\Mutator\Boolean\NotIdenticalNotEqual:
 				This mutator is a semantic addition

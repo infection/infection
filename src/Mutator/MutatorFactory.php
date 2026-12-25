@@ -38,8 +38,6 @@ namespace Infection\Mutator;
 use Infection\Framework\ClassName;
 use function is_a;
 use PhpParser\Node;
-use function sprintf;
-use Webmozart\Assert\Assert;
 
 /**
  * @internal
@@ -47,7 +45,7 @@ use Webmozart\Assert\Assert;
 final class MutatorFactory
 {
     /**
-     * @param array<string, mixed[]> $resolvedMutators
+     * @param array<class-string<Mutator<covariant Node>>, mixed[]> $resolvedMutators
      *
      * @return array<string, Mutator<Node>>
      */
@@ -56,18 +54,6 @@ final class MutatorFactory
         $mutators = [];
 
         foreach ($resolvedMutators as $mutatorClassName => $config) {
-            Assert::true(
-                MutatorResolver::isValidMutator($mutatorClassName),
-                sprintf('Unknown mutator "%s"', $mutatorClassName),
-            );
-            Assert::isArray(
-                $config,
-                sprintf(
-                    'Expected config of the mutator "%s" to be an array. Got "%%s" instead',
-                    $mutatorClassName,
-                ),
-            );
-
             $settings = (array) ($config['settings'] ?? []);
             /** @var string[] $ignored */
             $ignored = $config['ignore'] ?? [];
@@ -76,7 +62,7 @@ final class MutatorFactory
             $mutator
                 = is_a($mutatorClassName, ConfigurableMutator::class, true)
                     ? self::getConfigurableMutator($mutatorClassName, $settings)
-                    // isValidMutator() rejects the Mutator interface itself, which the type cannot express.
+                    // The type cannot exclude the Mutator interface itself.
                     // @mago-expect analysis:unsafe-instantiation
                     : new $mutatorClassName();
 

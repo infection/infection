@@ -3621,12 +3621,6 @@ count = 1
 [[issues]]
 file = "tests/phpunit/Mutator/MutatorFactoryTest.php"
 code = "possibly-invalid-argument"
-message = '''Possible argument type mismatch for argument #1 of `Infection\Mutator\MutatorFactory::create`: expected `array<string, array<array-key, mixed>>`, but possibly received `array{'Infection\Mutator\Arithmetic\Plus': false}`.'''
-count = 1
-
-[[issues]]
-file = "tests/phpunit/Mutator/MutatorFactoryTest.php"
-code = "possibly-invalid-argument"
 message = 'Possible argument type mismatch for argument #3 of `Infection\Tests\Mutator\MutatorFactoryTest::createBoolNode`: expected `Infection\Reflection\ClassReflection`, but possibly received `Infection\Reflection\ClassReflection|PHPUnit\Framework\MockObject\MockObject`.'
 count = 1
 
