@@ -1052,8 +1052,13 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
     #[DataProvider('schemaProvider')]
     #[Group('integration')]
-    public function test_it_validates_xml_by_xsd(string $xsdSchema): void
+    public function test_it_validates_xml_by_xsd(string $phpUnitConfigDir, string $xsdSchema): void
     {
+        $configManipulator = new XmlConfigurationManipulator(
+            new PathReplacer(new Filesystem()),
+            $phpUnitConfigDir,
+        );
+
         $xPath = $this->createXPath(<<<XML
             <?xml version="1.0" encoding="UTF-8"?>
             <phpunit
@@ -1067,7 +1072,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
         );
 
         try {
-            $this->configManipulator->validate(
+            $configManipulator->validate(
                 '9.6',
                 '/path/to/phpunit.xml',
                 $xPath,
@@ -1103,8 +1108,13 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
     #[DataProvider('schemaProvider')]
     #[Group('integration')]
-    public function test_it_passes_validation_by_xsd(string $xsdSchema): void
+    public function test_it_passes_validation_by_xsd(string $phpUnitConfigDir, string $xsdSchema): void
     {
+        $configManipulator = new XmlConfigurationManipulator(
+            new PathReplacer(new Filesystem()),
+            $phpUnitConfigDir,
+        );
+
         $xPath = $this->createXPath(<<<XML
             <?xml version="1.0" encoding="UTF-8"?>
             <phpunit
@@ -1117,7 +1127,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
         $this->expectNotToPerformAssertions();
 
-        $this->configManipulator->validate(
+        $configManipulator->validate(
             '9.6',
             '/path/to/phpunit.xml',
             $xPath,
@@ -1384,11 +1394,18 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
     public static function schemaProvider(): iterable
     {
+        $projectDir = Path::canonicalize(__DIR__ . '/../../../../..');
+
+        // With a config directory, a URL mistaken for a path cannot be resolved.
         yield 'XSD URL' => [
-            'file:///' . ltrim(Path::canonicalize(__DIR__ . '/../../../../../vendor/phpunit/phpunit/phpunit.xsd'), '/'),
+            $projectDir,
+            'file:///' . ltrim($projectDir, '/') . '/vendor/phpunit/phpunit/phpunit.xsd',
         ];
 
-        yield 'relative XSD path' => ['./vendor/phpunit/phpunit/phpunit.xsd'];
+        yield 'relative XSD path' => [
+            '',
+            './vendor/phpunit/phpunit/phpunit.xsd',
+        ];
     }
 
     public static function invalidSchemaProvider(): iterable
