@@ -68,9 +68,7 @@ $createMain = static function (array $firstAttempt, ?array $followUp): Closure {
         $includeErrorOutput,
     );
 
-    /**
-     * @return iterable<MutantProcessContainer>
-     */
+    /** @return iterable<MutantProcessContainer> */
     $evaluations = static function (int $count) use ($createMutantProcessAttempt, $firstAttempt, $followUp): iterable {
         for ($i = 0; $i < $count; ++$i) {
             $mutant = MutantBuilder::withCompleteTestData()->build();
