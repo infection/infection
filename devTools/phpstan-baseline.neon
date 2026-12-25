@@ -538,12 +538,6 @@ parameters:
 			path: ../src/Process/OriginalPhpProcess.php
 
 		-
-			rawMessage: Infection\Process\Runner\InitialStaticAnalysisRunner should not construct Symfony\Component\Process\Process
-			identifier: phpat.testOnlyProcessFactoriesConstructProcesses
-			count: 1
-			path: ../src/Process/Runner/InitialStaticAnalysisRunner.php
-
-		-
 			rawMessage: Dead catch - InvalidArgumentException is never thrown in the try block.
 			identifier: catch.neverThrown
 			count: 1

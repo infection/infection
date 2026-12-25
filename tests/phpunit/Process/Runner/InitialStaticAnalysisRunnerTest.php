@@ -39,11 +39,13 @@ use Closure;
 use Infection\Event\Events\ArtefactCollection\InitialTestExecution\InitialTestCaseWasCompleted;
 use Infection\Event\Events\ArtefactCollection\InitialTestExecution\InitialTestSuiteWasFinished;
 use Infection\Event\Events\ArtefactCollection\InitialTestExecution\InitialTestSuiteWasStarted;
+use Infection\Framework\OperatingSystem;
 use Infection\Process\Runner\InitialStaticAnalysisRunner;
 use Infection\StaticAnalysis\StaticAnalysisToolAdapter;
 use Infection\TestFramework\Common\Throwable\InitialTestsFailed;
 use Infection\TestFramework\Contracts\CompletedProcess;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
+use Infection\TestFramework\Logger\EventDispatchingTestFrameworkLogger;
 use Infection\Tests\Fixtures\Event\EventDispatcherCollector;
 use Infection\Tests\TestFramework\Contracts\CompletedProcessBuilder;
 use InvalidArgumentException;
@@ -52,7 +54,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Process\Process;
 
 #[CoversClass(InitialStaticAnalysisRunner::class)]
 final class InitialStaticAnalysisRunnerTest extends TestCase
@@ -76,7 +77,7 @@ final class InitialStaticAnalysisRunnerTest extends TestCase
 
         $this->runner = new InitialStaticAnalysisRunner(
             $this->shellCommandRunner,
-            $this->eventDispatcher,
+            new EventDispatchingTestFrameworkLogger($this->eventDispatcher),
             $this->staticAnalysisToolAdapter,
         );
     }
@@ -96,8 +97,10 @@ final class InitialStaticAnalysisRunnerTest extends TestCase
             $versionExpectation->willReturn($version);
         }
 
-        $command = ['phpstan', 'analyse', '--configuration=some config.neon'];
-        $commandLine = (new Process($command))->getCommandLine();
+        $command = ['./phpstan', 'analyse', '--configuration=some config.neon'];
+        $commandLine = OperatingSystem::isWindows()
+            ? './phpstan analyse "--configuration=some config.neon"'
+            : "'./phpstan' 'analyse' '--configuration=some config.neon'";
 
         $this->staticAnalysisToolAdapter
             ->expects($this->once())
