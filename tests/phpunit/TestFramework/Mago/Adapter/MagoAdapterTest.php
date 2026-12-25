@@ -36,16 +36,22 @@ declare(strict_types=1);
 namespace Infection\Tests\TestFramework\Mago\Adapter;
 
 use Infection\AbstractTestFramework\InvalidVersion;
+use Infection\Framework\OperatingSystem;
+use Infection\Process\Runner\InitialStaticAnalysisRunner;
 use Infection\TestFramework\Common\CommandLineBuilder;
 use Infection\TestFramework\Common\Process\DryRunAwareProcessFactory;
+use Infection\TestFramework\Common\Throwable\InitialTestsFailed;
 use Infection\TestFramework\Common\VersionParser;
+use Infection\TestFramework\Contracts\InitialRunResults;
 use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
 use Infection\TestFramework\Contracts\TestFramework;
 use Infection\TestFramework\Contracts\Throwable\RequirementChecksFailed;
 use Infection\TestFramework\Mago\Adapter\MagoAdapter;
 use Infection\TestFramework\Mago\Logger\MagoLogger;
-use Infection\TestFramework\Mago\Process\MagoMutantProcessFactory;
+use Infection\TestFramework\Mago\Mutant\MagoMutantDetectionStatusResolver;
+use Infection\Tests\Mutant\MutantBuilder;
+use Infection\Tests\TestFramework\Contracts\CompletedProcessBuilder;
 use Infection\Tests\TestingUtility\PHPUnit\ExpectsThrowables;
 use Override;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
@@ -68,15 +74,18 @@ final class MagoAdapterTest extends TestCase
 
     private ShellCommandRunner $shellCommandRunner;
 
+    private InitialStaticAnalysisRunner&MockObject $initialStaticAnalysisRunner;
+
     #[Override]
     protected function setUp(): void
     {
         $this->commandLineBuilder = $this->createMock(CommandLineBuilder::class);
         $this->shellCommandRunner = $this->createStub(ShellCommandRunner::class);
+        $this->initialStaticAnalysisRunner = $this->createMock(InitialStaticAnalysisRunner::class);
 
         $this->adapter = new MagoAdapter(
-            new DryRunAwareProcessFactory(false),
-            $this->createStub(MutantProcessDetectionStatusResolver::class),
+            new DryRunAwareProcessFactory(true),
+            new MagoMutantDetectionStatusResolver(),
             '/path/to/mago-config-path',
             '/path/to/mago',
             $this->commandLineBuilder,
@@ -84,6 +93,7 @@ final class MagoAdapterTest extends TestCase
             31.0,
             [],
             $this->shellCommandRunner,
+            $this->initialStaticAnalysisRunner,
             $this->createStub(MagoLogger::class),
             '9.0',
         );
@@ -103,11 +113,19 @@ final class MagoAdapterTest extends TestCase
             ->willReturn(['/path/to/mago', '--config=/path/to/mago-config-path', 'analyze'])
         ;
 
-        $this->assertSame([
-            '/path/to/mago',
-            '--config=/path/to/mago-config-path',
-            'analyze',
-        ], $this->adapter->getInitialRunCommandLine());
+        $result = new InitialRunResults('Analysis passed.', null);
+        $this->initialStaticAnalysisRunner
+            ->expects($this->once())
+            ->method('run')
+            ->with($this->adapter, [
+                '/path/to/mago',
+                '--config=/path/to/mago-config-path',
+                'analyze',
+            ])
+            ->willReturn($result)
+        ;
+
+        $this->assertSame($result, $this->adapter->executeInitialRun());
     }
 
     public function test_it_builds_initial_run_command_line_with_single_option(): void
@@ -122,6 +140,7 @@ final class MagoAdapterTest extends TestCase
             31.0,
             ['--sort'],
             $this->shellCommandRunner,
+            $this->initialStaticAnalysisRunner,
             $this->createStub(MagoLogger::class),
             '9.0',
         );
@@ -137,11 +156,19 @@ final class MagoAdapterTest extends TestCase
             ->willReturn(['/path/to/mago', '--config=/path/to/mago-config-path', '--sort'])
         ;
 
-        $this->assertSame([
-            '/path/to/mago',
-            '--config=/path/to/mago-config-path',
-            '--sort',
-        ], $adapter->getInitialRunCommandLine());
+        $result = new InitialRunResults('Analysis passed.', null);
+        $this->initialStaticAnalysisRunner
+            ->expects($this->once())
+            ->method('run')
+            ->with($adapter, [
+                '/path/to/mago',
+                '--config=/path/to/mago-config-path',
+                '--sort',
+            ])
+            ->willReturn($result)
+        ;
+
+        $this->assertSame($result, $adapter->executeInitialRun());
     }
 
     public function test_it_builds_initial_run_command_line_with_multiple_options(): void
@@ -156,6 +183,7 @@ final class MagoAdapterTest extends TestCase
             31.0,
             ['--no-progress'],
             $this->shellCommandRunner,
+            $this->initialStaticAnalysisRunner,
             $this->createStub(MagoLogger::class),
             '9.0',
         );
@@ -171,12 +199,20 @@ final class MagoAdapterTest extends TestCase
             ->willReturn(['/path/to/mago', '--config=/path/to/mago-config-path', 'analyze', '--no-progress'])
         ;
 
-        $this->assertSame([
-            '/path/to/mago',
-            '--config=/path/to/mago-config-path',
-            'analyze',
-            '--no-progress',
-        ], $adapter->getInitialRunCommandLine());
+        $result = new InitialRunResults('Analysis passed.', null);
+        $this->initialStaticAnalysisRunner
+            ->expects($this->once())
+            ->method('run')
+            ->with($adapter, [
+                '/path/to/mago',
+                '--config=/path/to/mago-config-path',
+                'analyze',
+                '--no-progress',
+            ])
+            ->willReturn($result)
+        ;
+
+        $this->assertSame($result, $adapter->executeInitialRun());
     }
 
     public function test_it_builds_initial_run_command_line_with_complex_options(): void
@@ -191,6 +227,7 @@ final class MagoAdapterTest extends TestCase
             31.0,
             ['--no-stubs', '--baseline /path/to/baseline.toml'],
             $this->shellCommandRunner,
+            $this->initialStaticAnalysisRunner,
             $this->createStub(MagoLogger::class),
             '9.0',
         );
@@ -207,13 +244,21 @@ final class MagoAdapterTest extends TestCase
             ->willReturn(['/path/to/mago', '--config=/path/to/mago-config-path', 'analyze', '--no-stubs', '--baseline /path/to/baseline.toml'])
         ;
 
-        $this->assertSame([
-            '/path/to/mago',
-            '--config=/path/to/mago-config-path',
-            'analyze',
-            '--no-stubs',
-            '--baseline /path/to/baseline.toml',
-        ], $adapter->getInitialRunCommandLine());
+        $result = new InitialRunResults('Analysis passed.', null);
+        $this->initialStaticAnalysisRunner
+            ->expects($this->once())
+            ->method('run')
+            ->with($adapter, [
+                '/path/to/mago',
+                '--config=/path/to/mago-config-path',
+                'analyze',
+                '--no-stubs',
+                '--baseline /path/to/baseline.toml',
+            ])
+            ->willReturn($result)
+        ;
+
+        $this->assertSame($result, $adapter->executeInitialRun());
     }
 
     public function test_it_returns_version(): void
@@ -249,6 +294,7 @@ final class MagoAdapterTest extends TestCase
             31.0,
             [],
             $shellCommandRunner,
+            $this->initialStaticAnalysisRunner,
             $this->createStub(MagoLogger::class),
         );
 
@@ -282,13 +328,14 @@ final class MagoAdapterTest extends TestCase
             31.0,
             [],
             $shellCommandRunner,
+            $this->initialStaticAnalysisRunner,
             $logger,
         );
 
         $this->assertSame(TestFramework::UNKNOWN_VERSION, $adapter->getVersion());
         $this->assertSame(TestFramework::UNKNOWN_VERSION, $adapter->getVersion());
 
-        $adapter->assertMinimumVersionSatisfied();
+        $adapter->checkRequirements();
     }
 
     public function test_it_rejects_unrecognizable_version_output(): void
@@ -314,6 +361,7 @@ final class MagoAdapterTest extends TestCase
             31.0,
             [],
             $shellCommandRunner,
+            $this->initialStaticAnalysisRunner,
             $logger,
         );
 
@@ -347,11 +395,12 @@ final class MagoAdapterTest extends TestCase
             31.0,
             [],
             $shellCommandRunner,
+            $this->initialStaticAnalysisRunner,
             $logger,
         );
 
         $exception = $this->expectToThrow(
-            static fn () => $adapter->assertMinimumVersionSatisfied(),
+            static fn () => $adapter->checkRequirements(),
         );
         $previous = $exception->getPrevious();
 
@@ -364,12 +413,60 @@ final class MagoAdapterTest extends TestCase
         $this->assertSame($exception->getMessage(), $previous->getMessage());
     }
 
-    public function test_it_creates_mutant_process_creator(): void
+    public function test_it_creates_a_mutant_process_without_follow_ups(): void
     {
-        $this->assertInstanceOf(
-            MagoMutantProcessFactory::class,
-            $this->adapter->createMutantProcessFactory(),
-        );
+        $mutant = MutantBuilder::withMinimalTestData()->build();
+        $this->commandLineBuilder
+            ->expects($this->once())
+            ->method('build')
+            ->with('/path/to/mago', [], $this->isArray())
+            ->willReturn(['/path/to/mago', 'analyze'])
+        ;
+
+        $container = $this->adapter->test($mutant);
+        $this->assertTrue($container->isCold());
+        $mutantProcess = $container->getCurrent();
+        $process = $mutantProcess->getProcess();
+
+        $expectedCommandLine = OperatingSystem::isWindows()
+            ? '/path/to/mago analyze'
+            : "'/path/to/mago' 'analyze'";
+
+        $this->assertSame($mutant, $mutantProcess->getMutant());
+        $this->assertSame($expectedCommandLine, $process->getCommandLine());
+        $this->assertSame(31.0, $process->getTimeout());
+        $this->assertFalse($process->isStarted());
+        $process->start();
+        $mutantProcess->markAsFinished(1.0);
+        $this->assertFalse($container->hasNext());
+    }
+
+    public function test_it_has_no_junit_report(): void
+    {
+        $this->assertFalse($this->adapter->hasJUnitReport());
+    }
+
+    public function test_it_preserves_initial_run_failures(): void
+    {
+        $process = CompletedProcessBuilder::withMinimalTestData()
+            ->withExitCode(3)
+            ->build()
+        ;
+        $failure = InitialTestsFailed::fromCompletedProcess($process, 'Mago', 'static analysis', '');
+        $this->commandLineBuilder
+            ->method('build')
+            ->willReturn(['/path/to/mago'])
+        ;
+        $this->initialStaticAnalysisRunner
+            ->expects($this->once())
+            ->method('run')
+            ->with($this->adapter, ['/path/to/mago'])
+            ->willThrowException($failure)
+        ;
+
+        $this->expectExceptionObject($failure);
+
+        $this->adapter->executeInitialRun();
     }
 
     #[DataProvider('provideValidVersions')]
@@ -387,12 +484,13 @@ final class MagoAdapterTest extends TestCase
             31.0,
             [],
             $this->shellCommandRunner,
+            $this->initialStaticAnalysisRunner,
             $this->createStub(MagoLogger::class),
             $version,
         );
 
         // This should not throw an exception
-        $adapter->assertMinimumVersionSatisfied();
+        $adapter->checkRequirements();
     }
 
     #[DataProvider('provideInvalidVersions')]
@@ -408,6 +506,7 @@ final class MagoAdapterTest extends TestCase
             31.0,
             [],
             $this->shellCommandRunner,
+            $this->initialStaticAnalysisRunner,
             $this->createStub(MagoLogger::class),
             $version,
         );
@@ -418,7 +517,7 @@ final class MagoAdapterTest extends TestCase
             $version,
         ));
 
-        $adapter->assertMinimumVersionSatisfied();
+        $adapter->checkRequirements();
     }
 
     public static function provideValidVersions(): iterable
