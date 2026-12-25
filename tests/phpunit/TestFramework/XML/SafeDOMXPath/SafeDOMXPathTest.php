@@ -37,9 +37,12 @@ namespace Infection\Tests\TestFramework\XML\SafeDOMXPath;
 
 use DOMDocument;
 use DOMNode;
+use DOMNodeList;
+use Error;
 use Exception;
 use Infection\TestFramework\XML\InvalidXml;
 use Infection\TestFramework\XML\SafeDOMXPath;
+use Infection\Tests\TestingUtility\PHPUnit\ExpectsThrowables;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -53,6 +56,8 @@ use Symfony\Component\Filesystem\Path;
 #[CoversClass(SafeDOMXPath::class)]
 final class SafeDOMXPathTest extends TestCase
 {
+    use ExpectsThrowables;
+
     private const string BOOKSTORE_XML = <<<'XML'
         <?xml version="1.0" encoding="UTF-8"?>
         <bookstore>
@@ -405,14 +410,18 @@ final class SafeDOMXPathTest extends TestCase
     public function test_it_cannot_query_with_a_query_with_a_dom_node_that_cannot_be_fetched(): void
     {
         $xPath = SafeDOMXPath::fromString(self::BOOKSTORE_XML);
+        $context = new DOMNode();
 
-        $this->expectExceptionObject(
-            new InvalidArgumentException(
-                'The context node passed for the query "//book" is invalid.',
-            ),
+        $exception = $this->expectToThrow(
+            static fn (): DOMNodeList => $xPath->queryList('//book', $context),
         );
 
-        $xPath->queryList('//book', new DOMNode());
+        $this->assertInstanceOf(InvalidArgumentException::class, $exception);
+        $this->assertSame(
+            'The context node passed for the query "//book" is invalid.',
+            $exception->getMessage(),
+        );
+        $this->assertInstanceOf(Error::class, $exception->getPrevious());
     }
 
     public function test_it_cannot_query_the_count_with_a_query_with_a_dom_node_that_cannot_be_fetched(): void

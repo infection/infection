@@ -53,8 +53,11 @@ final readonly class BuildContextResolver
     {
         try {
             $ci = $this->ciDetector->detect();
-        } catch (CiNotDetectedException) {
-            throw new CouldNotResolveBuildContext('The current process is not executed in a CI build');
+        } catch (CiNotDetectedException $exception) {
+            throw new CouldNotResolveBuildContext(
+                'The current process is not executed in a CI build',
+                previous: $exception,
+            );
         }
 
         if ($ci->isPullRequest()->yes()) {
