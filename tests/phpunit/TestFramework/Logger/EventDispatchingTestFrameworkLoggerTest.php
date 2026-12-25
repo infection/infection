@@ -39,6 +39,7 @@ use Infection\Event\EventDispatcher\EventDispatcher;
 use Infection\Event\Events\ArtefactCollection\InitialTestExecution\InitialTestCaseWasCompleted;
 use Infection\Event\Events\ArtefactCollection\InitialTestExecution\InitialTestSuiteWasFinished;
 use Infection\Event\Events\ArtefactCollection\InitialTestExecution\InitialTestSuiteWasStarted;
+use Infection\Framework\OperatingSystem;
 use Infection\TestFramework\Logger\EventDispatchingTestFrameworkLogger;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -60,18 +61,25 @@ final class EventDispatchingTestFrameworkLoggerTest extends TestCase
         ;
 
         $logger = new EventDispatchingTestFrameworkLogger($dispatcher);
-        $logger->initialRunStarted('PHPUnit', '12.5', 'phpunit run');
+        $logger->initialRunStarted('PHPUnit', '12.5');
         $logger->initialRunProgressed('PHPUnit');
-        $logger->initialRunFinished('PHPUnit', 'test output');
-        $logger->initialRunStarted('PHPStan', '2.1', 'phpstan analyse');
-        $logger->initialRunFinished('PHPStan', 'analysis output');
+        $logger->initialRunFinished('PHPUnit', ['./phpunit', '--configuration=some config.xml'], 'test output');
+        $logger->initialRunStarted('PHPStan', '2.1');
+        $logger->initialRunFinished('PHPStan', ['./phpstan', 'analyse'], 'analysis output');
+
+        $phpUnitCommandLine = OperatingSystem::isWindows()
+            ? './phpunit "--configuration=some config.xml"'
+            : "'./phpunit' '--configuration=some config.xml'";
+        $phpStanCommandLine = OperatingSystem::isWindows()
+            ? './phpstan analyse'
+            : "'./phpstan' 'analyse'";
 
         $expected = [
-            new InitialTestSuiteWasStarted('phpunit run', 'PHPUnit', '12.5'),
+            new InitialTestSuiteWasStarted('PHPUnit', '12.5'),
             new InitialTestCaseWasCompleted('PHPUnit'),
-            new InitialTestSuiteWasFinished('PHPUnit', 'test output'),
-            new InitialTestSuiteWasStarted('phpstan analyse', 'PHPStan', '2.1'),
-            new InitialTestSuiteWasFinished('PHPStan', 'analysis output'),
+            new InitialTestSuiteWasFinished('PHPUnit', $phpUnitCommandLine, 'test output'),
+            new InitialTestSuiteWasStarted('PHPStan', '2.1'),
+            new InitialTestSuiteWasFinished('PHPStan', $phpStanCommandLine, 'analysis output'),
         ];
 
         $this->assertEquals($expected, $events);
