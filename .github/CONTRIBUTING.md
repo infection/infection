@@ -111,6 +111,34 @@ A basic helper script is available:
 Read the [Benchmark documentation].
 
 
+## Choosing a tool to enforce a coding convention
+
+Start with an example that should fail and a similar one that should pass. Check whether
+an existing rule can distinguish them before writing a custom one. If the correct edit is
+unambiguous, prefer a tool that can apply it. Otherwise, report the violation where the
+contributor can decide how to fix it.
+
+| Tool | When to use it | Example in Infection | Check |
+| --- | --- | --- | --- |
+| [PHP-CS-Fixer](../.php-cs-fixer.php) | A style fix can be made from PHP tokens alone. | Sort `use` statements. | `make cs-check` |
+| [Rector](../rector.php) | A safe rewrite depends on the structure or types of expressions. | Replace `count($items) === 0` with `$items === []` when `$items` is known to be an array. A `Countable` object still needs `count()`. | `make rector-check` |
+| [Mago](../mago.toml) | A built-in analyser check covers the convention. | Report a missing `@throws` tag for a checked exception. | `make mago` |
+| [PHPStan](../devTools/phpstan.neon) | An existing extension fits, or a custom check needs the type or context of a specific expression or statement. | Flag a `throw` that discards the caught exception. | `make phpstan` |
+| [PHPat](../tests/Architecture/PHPat) | The rule describes a group of classes, their properties or their dependencies. | Prevent production classes from depending on tests or benchmarks. | `make phpstan` |
+
+For example, Mago can check whether a method declares an exception that escapes it.
+The [PHPStan rule for exception chaining](../tests/Architecture/PHPStan/Rules/MissingPreviousExceptionRule.php)
+checks whether a constructor or factory in a `throw` expression receives the caught
+exception. Its [visitor](../tests/Architecture/PHPStan/Parser/CaughtExceptionVisitor.php)
+records the enclosing `catch` during PHPStan's existing traversal. The rule reports the
+`throw` line because preserving the cause may require changing the factory signature.
+
+Run the checks from the repository root. `make cs` and `make rector` apply the proposed
+edits. `make autoreview` runs all five checks, including PHPat through PHPStan.
+The Mago target runs `mago analyze` only. Enabling a `mago lint` rule in `mago.toml`
+alone will leave it out of autoreview.
+
+
 <br />
 <hr />
 
