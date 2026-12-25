@@ -40,12 +40,14 @@ use Infection\AbstractTestFramework\Coverage\TestLocation;
 use Infection\Mutation\FileMutationGenerator;
 use Infection\Mutation\Mutation;
 use Infection\Mutator\Arithmetic\Plus;
+use Infection\Mutator\Mutator;
 use Infection\TestFramework\Tracing\Trace\Trace;
 use Infection\TestFramework\Tracing\Tracer;
 use Infection\Testing\FileSystem\MockSplFileInfo;
 use Infection\Testing\MutatorName;
 use Infection\Testing\SingletonContainer;
 use function iterator_to_array;
+use PhpParser\Node;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -68,6 +70,7 @@ final class FileMutationGeneratorIntegrationTest extends TestCase
             ->willReturn($traceStub)
         ;
 
+        /** @var array<string, Mutator<Node>> $mutatorsByName */
         $mutatorsByName = ['Plus' => new Plus()];
 
         $mutationGenerator = SingletonContainer::getContainer()

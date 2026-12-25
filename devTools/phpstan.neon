@@ -161,9 +161,6 @@ parameters:
             message: '#^Comparison operation "\<" between int\<.*, .*\> and .* is always false\.$#'
             path: ../tests/*
         -
-            message: '#Offset .*\\.* does not exist on array<class-string<.*>.*#'
-            path: ../tests/*
-        -
             message: '#Return type \((void|mixed)\) of method .*(Visitor|Traverser).* should be compatible with return type .* of method PhpParser\\Node.*#'
             path: ../tests/*
 
