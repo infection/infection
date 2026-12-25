@@ -67,7 +67,7 @@ final class MutatorResolver
      *
      * @param array<string, bool|stdClass> $mutatorSettings
      *
-     * @return array<class-string<Mutator<Node>&ConfigurableMutator<Node>>, mixed[]>
+     * @return array<class-string<Mutator<covariant Node>>, mixed[]>
      */
     public function resolve(array $mutatorSettings): array
     {
@@ -134,6 +134,9 @@ final class MutatorResolver
         return $mutators;
     }
 
+    /**
+     * @phpstan-assert-if-true class-string<Mutator<covariant Node>> $mutatorClass
+     */
     public static function isValidMutator(string $mutatorClass): bool
     {
         return class_exists($mutatorClass, true) && is_subclass_of($mutatorClass, Mutator::class);
@@ -171,8 +174,8 @@ final class MutatorResolver
     }
 
     /**
-     * @param array<string, mixed>|bool $settings
-     * @param array<string, array<array-key, string>> $mutators
+     * @param array<string, mixed[]>|bool $settings
+     * @param array<class-string<Mutator<covariant Node>>, mixed[]> $mutators
      */
     private static function registerFromProfile(
         string $profile,
@@ -192,7 +195,7 @@ final class MutatorResolver
             }
 
             Assert::true(
-                class_exists($mutatorOrProfile, true),
+                self::isValidMutator($mutatorOrProfile),
                 sprintf(
                     'The "%s" profile contains the "%s" mutator which was '
                     . 'not recognized.',
@@ -211,7 +214,7 @@ final class MutatorResolver
 
     /**
      * @param array<string, mixed[]>|bool $settings
-     * @param array<string, array<string, string>> $mutators
+     * @param array<class-string<Mutator<covariant Node>>, mixed[]> $mutators
      */
     private static function registerFromName(
         string $mutator,
@@ -235,8 +238,9 @@ final class MutatorResolver
     }
 
     /**
-     * @param array<string, string[]>|bool $settings
-     * @param array<string, array<string, string>> $mutators
+     * @param class-string<Mutator<covariant Node>> $mutatorClassName
+     * @param array<string, mixed[]>|bool $settings
+     * @param array<class-string<Mutator<covariant Node>>, mixed[]> $mutators
      */
     private static function registerFromClass(
         string $mutatorClassName,

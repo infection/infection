@@ -47,7 +47,7 @@ use Webmozart\Assert\Assert;
 final class MutatorFactory
 {
     /**
-     * @param array<class-string<Mutator<Node>&ConfigurableMutator<Node>>, mixed[]> $resolvedMutators
+     * @param array<string, mixed[]> $resolvedMutators
      *
      * @return array<string, Mutator<Node>>
      */
@@ -76,6 +76,8 @@ final class MutatorFactory
             $mutator
                 = is_a($mutatorClassName, ConfigurableMutator::class, true)
                     ? self::getConfigurableMutator($mutatorClassName, $settings)
+                    // isValidMutator() rejects the Mutator interface itself, which the type cannot express.
+                    // @mago-expect analysis:unsafe-instantiation
                     : new $mutatorClassName();
 
             if ($ignored !== []) {
