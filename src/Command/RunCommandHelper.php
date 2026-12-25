@@ -55,6 +55,8 @@ use Webmozart\Assert\Assert;
  */
 final readonly class RunCommandHelper
 {
+    private const int DEFAULT_MAX_ESCAPED_MUTANTS = 1;
+
     public function __construct(
         private InputInterface $input,
     ) {
@@ -204,5 +206,32 @@ final readonly class RunCommandHelper
         Assert::digits($maxTimeoutsInput, 'The value of option `--max-timeouts` must be a non-negative integer. %s provided.');
 
         return (int) $maxTimeoutsInput;
+    }
+
+    public function getMaxEscapedMutants(): ?int
+    {
+        /** @var string|false|null $stopOnEscapesInput */
+        $stopOnEscapesInput = $this->input->getOption(RunCommand::OPTION_STOP_ON_ESCAPES);
+
+        // user didn't pass `--stop-on-escapes` option
+        if ($stopOnEscapesInput === RunCommand::OPTION_VALUE_NOT_PROVIDED) {
+            return null;
+        }
+
+        // user passed `--stop-on-escapes` option without a value
+        if ($stopOnEscapesInput === null) {
+            return self::DEFAULT_MAX_ESCAPED_MUTANTS;
+        }
+
+        // The input is escaped as Assert formats the message with sprintf() again.
+        $message = sprintf(
+            'The value of option `--stop-on-escapes` must be a positive integer. "%s" provided.',
+            str_replace('%', '%%', $stopOnEscapesInput),
+        );
+
+        Assert::integerish($stopOnEscapesInput, $message);
+        Assert::greaterThan($stopOnEscapesInput, 0, $message);
+
+        return (int) $stopOnEscapesInput;
     }
 }

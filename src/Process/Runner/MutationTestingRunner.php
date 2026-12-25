@@ -44,6 +44,7 @@ use Infection\Event\Events\MutationAnalysis\MutationEvaluation\MutationEvaluatio
 use Infection\Event\Events\MutationAnalysis\MutationTestingWasFinished;
 use Infection\Event\Events\MutationAnalysis\MutationTestingWasStarted;
 use Infection\Framework\Iterable\IterableCounter;
+use Infection\Mutant\DetectionStatus;
 use Infection\Mutant\Mutant;
 use Infection\Mutant\MutantExecutionResult;
 use Infection\Mutant\MutantFactory;
@@ -59,6 +60,10 @@ use Symfony\Component\Filesystem\Filesystem;
  */
 class MutationTestingRunner
 {
+    private int $escapedMutantsCount = 0;
+
+    private bool $stopped = false;
+
     /**
      * @param array<string, array<int, string>> $ignoreSourceCodeMutatorsMap
      * @param list<non-empty-string> $mutantIds
@@ -73,6 +78,7 @@ class MutationTestingRunner
         private readonly bool $runConcurrently,
         private readonly float $timeout,
         private readonly array $ignoreSourceCodeMutatorsMap,
+        private readonly ?int $maxEscapedMutants,
         private readonly array $mutantIds = [],
     ) {
     }
@@ -101,10 +107,11 @@ class MutationTestingRunner
 
         take($this->processRunner->run($processContainers))
             ->cast(self::containerToFinishedEvent(...))
+            ->tap($this->stopOnEscapes(...))
             ->each($this->eventDispatcher->dispatch(...))
         ;
 
-        $this->eventDispatcher->dispatch(new MutationTestingWasFinished());
+        $this->eventDispatcher->dispatch(new MutationTestingWasFinished($this->stopped));
     }
 
     private function mutationToMutant(Mutation $mutation): Mutant
@@ -185,6 +192,20 @@ class MutationTestingRunner
             $mutant->getFilePath(),
             $mutant->getMutatedCode()->get(),
         );
+    }
+
+    private function stopOnEscapes(MutantProcessWasFinished $event): void
+    {
+        if ($event->executionResult->getDetectionStatus() !== DetectionStatus::ESCAPED) {
+            return;
+        }
+
+        if (++$this->escapedMutantsCount !== $this->maxEscapedMutants) {
+            return;
+        }
+
+        $this->stopped = true;
+        $this->processRunner->stop();
     }
 
     private static function containerToFinishedEvent(MutantProcessContainer $container): MutantProcessWasFinished

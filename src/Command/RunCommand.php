@@ -61,6 +61,7 @@ use Infection\FileSystem\Locator\FileOrDirectoryNotFound;
 use Infection\FileSystem\Locator\Locator;
 use Infection\Logger\Console\ConsoleLogger;
 use Infection\Logger\MutationAnalysis\MutationAnalysisLoggerName;
+use Infection\Metrics\MaxEscapedMutantsReached;
 use Infection\Metrics\MaxTimeoutCountReached;
 use Infection\Metrics\MinMsiCheckFailed;
 use Infection\Source\Exception\NoSourceFound;
@@ -107,6 +108,8 @@ final class RunCommand extends BaseCommand
     public const string OPTION_WITH_TIMEOUTS = 'with-timeouts';
 
     public const string OPTION_MAX_TIMEOUTS = 'max-timeouts';
+
+    public const string OPTION_STOP_ON_ESCAPES = 'stop-on-escapes';
 
     public const string OPTION_MUTANT_ID = 'id';
 
@@ -351,6 +354,13 @@ final class RunCommand extends BaseCommand
                 Container::DEFAULT_MAX_TIMEOUTS,
             )
             ->addOption(
+                self::OPTION_STOP_ON_ESCAPES,
+                null,
+                InputOption::VALUE_OPTIONAL,
+                'Stop the mutation testing and fail once the given number of mutants escaped (1 if no value is given)',
+                self::OPTION_VALUE_NOT_PROVIDED,
+            )
+            ->addOption(
                 self::OPTION_LOG_VERBOSITY,
                 null,
                 InputOption::VALUE_REQUIRED,
@@ -434,6 +444,10 @@ final class RunCommand extends BaseCommand
             $io->error($exception->getMessage());
 
             return false;
+        } catch (MaxEscapedMutantsReached $exception) {
+            $io->warning($exception->getMessage());
+
+            return false;
         }
     }
 
@@ -496,6 +510,7 @@ final class RunCommand extends BaseCommand
             minCoveredMsi: MsiParser::parse($minCoveredMsi, $msiPrecision, self::OPTION_MIN_COVERED_MSI),
             timeoutsAsEscaped: $commandHelper->getTimeoutsAsEscaped(),
             maxTimeouts: $commandHelper->getMaxTimeouts(),
+            maxEscapedMutants: $commandHelper->getMaxEscapedMutants(),
             msiPrecision: $msiPrecision,
             testFramework: TestFrameworkOption::get($io),
             testFrameworkExtraOptions: TestFrameworkOptionsOption::get($io),

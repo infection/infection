@@ -39,6 +39,7 @@ use Infection\Configuration\Configuration;
 use Infection\Engine;
 use Infection\Event\EventDispatcher\EventDispatcher;
 use Infection\Event\Events\Application\ApplicationExecutionWasFinished;
+use Infection\Metrics\MaxEscapedMutantsReached;
 use Infection\Metrics\MaxTimeoutCountReached;
 use Infection\Metrics\MaxTimeoutsChecker;
 use Infection\Metrics\MetricsCalculator;
@@ -482,6 +483,89 @@ final class EngineTest extends TestCase
         $this->expectException(MinMsiCheckFailed::class);
 
         $this->createEngine($config)->execute();
+    }
+
+    public function test_it_fails_without_checking_the_metrics_when_the_maximum_number_of_escaped_mutants_is_reached(): void
+    {
+        $config = ConfigurationBuilder::withMinimalTestData()
+            ->withSkipInitialTests(true)
+            ->withUncovered(true)
+            ->withMaxEscapedMutants(2)
+            ->build()
+        ;
+
+        $this->mutationGenerator
+            ->method('generate')
+            ->willReturn([])
+        ;
+
+        $this->metricsCalculator
+            ->expects($this->once())
+            ->method('getEscapedCount')
+            ->willReturn(2)
+        ;
+
+        $this->maxTimeoutsChecker
+            ->expects($this->never())
+            ->method('checkTimeouts')
+        ;
+
+        $this->minMsiChecker
+            ->expects($this->never())
+            ->method('checkMetrics')
+        ;
+
+        $this->eventDispatcher
+            ->expects($this->once())
+            ->method('dispatch')
+            ->with($this->isInstanceOf(ApplicationExecutionWasFinished::class))
+        ;
+
+        $this->expectExceptionObject(MaxEscapedMutantsReached::create(2));
+
+        $this->createEngine($config)->execute();
+    }
+
+    #[DataProvider('belowMaxEscapedMutantsProvider')]
+    public function test_it_checks_the_metrics_when_the_maximum_number_of_escaped_mutants_is_not_reached(
+        ?int $maxEscapedMutants,
+        int $escapedCount,
+    ): void {
+        $config = ConfigurationBuilder::withMinimalTestData()
+            ->withSkipInitialTests(true)
+            ->withUncovered(true)
+            ->withMaxEscapedMutants($maxEscapedMutants)
+            ->build()
+        ;
+
+        $this->mutationGenerator
+            ->method('generate')
+            ->willReturn([])
+        ;
+
+        $this->metricsCalculator
+            ->method('getEscapedCount')
+            ->willReturn($escapedCount)
+        ;
+
+        $this->maxTimeoutsChecker
+            ->expects($this->once())
+            ->method('checkTimeouts')
+        ;
+
+        $this->minMsiChecker
+            ->expects($this->once())
+            ->method('checkMetrics')
+        ;
+
+        $this->createEngine($config)->execute();
+    }
+
+    public static function belowMaxEscapedMutantsProvider(): iterable
+    {
+        yield 'no maximum' => [null, 10];
+
+        yield 'fewer escaped mutants than the maximum' => [2, 1];
     }
 
     private function createEngine(

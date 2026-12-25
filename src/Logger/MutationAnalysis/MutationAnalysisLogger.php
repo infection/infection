@@ -68,6 +68,8 @@ interface MutationAnalysisLogger
 
     /**
      * Records the end of the mutation evaluation process.
+     *
+     * @param bool $interrupted Whether the process was stopped before all the mutations were evaluated.
      */
-    public function finishAnalysis(): void;
+    public function finishAnalysis(bool $interrupted): void;
 }

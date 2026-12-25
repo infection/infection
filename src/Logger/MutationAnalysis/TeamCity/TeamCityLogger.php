@@ -50,6 +50,8 @@ use Psr\Log\LoggerInterface;
  */
 final readonly class TeamCityLogger implements MutationAnalysisLogger
 {
+    private const string INTERRUPTED_MESSAGE = 'The mutation testing was stopped before this mutant was evaluated.';
+
     public function __construct(
         private TeamCity $teamcity,
         private TeamCityLoggerState $state,
@@ -104,8 +106,12 @@ final readonly class TeamCityLogger implements MutationAnalysisLogger
     }
 
     #[Override]
-    public function finishAnalysis(): void
+    public function finishAnalysis(bool $interrupted): void
     {
+        if ($interrupted) {
+            $this->closeInterruptedTestsAndTestSuites();
+        }
+
         $this->state->assertAllTestSuitesAreClosed();
     }
 
@@ -165,6 +171,23 @@ final readonly class TeamCityLogger implements MutationAnalysisLogger
     {
         if ($this->state->areAllTestsOfTheTestSuiteFinished($sourceFilePath)) {
             $this->finishTestSuite($sourceFilePath);
+        }
+    }
+
+    private function closeInterruptedTestsAndTestSuites(): void
+    {
+        foreach ($this->state->getOpenedTests() as $test) {
+            $this->write(
+                $this->teamcity->testIgnored($test, self::INTERRUPTED_MESSAGE),
+            );
+
+            $this->state->closeTest($test);
+        }
+
+        foreach ($this->state->closeInterruptedTestSuites() as $testSuite) {
+            $this->write(
+                $this->teamcity->testSuiteFinished($testSuite),
+            );
         }
     }
 

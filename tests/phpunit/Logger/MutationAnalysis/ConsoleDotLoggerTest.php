@@ -413,7 +413,7 @@ final class ConsoleDotLoggerTest extends TestCase
 
         $logger->startAnalysis(1);
         $logger->finishEvaluation($result);
-        $logger->finishAnalysis();
+        $logger->finishAnalysis(false);
 
         $logger->startAnalysis(2);
         $output->fetch();

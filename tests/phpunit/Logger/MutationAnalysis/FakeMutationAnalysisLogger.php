@@ -70,7 +70,7 @@ final class FakeMutationAnalysisLogger implements MutationAnalysisLogger
     }
 
     #[Override]
-    public function finishAnalysis(): void
+    public function finishAnalysis(bool $interrupted): void
     {
         throw UnsupportedMethod::method(self::class, __FUNCTION__);
     }

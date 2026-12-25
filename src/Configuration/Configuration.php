@@ -98,6 +98,7 @@ final readonly class Configuration
         public ?float $minCoveredMsi,
         public bool $timeoutsAsEscaped,
         public ?int $maxTimeouts,
+        public ?int $maxEscapedMutants,
         public int $msiPrecision,
         public int $threadCount,
         public int $dotsPerRow,
