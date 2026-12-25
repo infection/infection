@@ -38,6 +38,7 @@ namespace Infection\Tests\PhpParser\Visitor\VisitorTestCase;
 use function in_array;
 use Infection\PhpParser\Visitor\AddIdToTraversedNodesVisitor\AddIdToTraversedNodesVisitor;
 use Infection\PhpParser\Visitor\LabelNodesAsEligibleVisitor;
+use Override;
 use PhpParser\Node;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -49,6 +50,7 @@ final class VisitorTestCaseTest extends TestCase
 {
     private ConcreteVisitorTestCase $testCase;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->testCase = new ConcreteVisitorTestCase('test');

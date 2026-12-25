@@ -40,6 +40,7 @@ use Infection\Config\ConsoleHelper;
 use Infection\Config\ValueProvider\ExcludeDirsProvider;
 use Infection\Console\IO;
 use function microtime;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -58,6 +59,7 @@ final class ExcludeDirsProviderTest extends BaseProviderTestCase
 
     private ExcludeDirsProvider $provider;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->workspace = sys_get_temp_dir() . '/exclude' . microtime(true) . random_int(100, 999);
@@ -72,6 +74,7 @@ final class ExcludeDirsProviderTest extends BaseProviderTestCase
         );
     }
 
+    #[Override]
     protected function tearDown(): void
     {
         $this->fileSystem->remove($this->workspace);
@@ -153,7 +156,7 @@ final class ExcludeDirsProviderTest extends BaseProviderTestCase
 
         $excludeDirs = $this->provider->get(
             new IO(
-                $this->createStreamableInput($this->getInputStream("$dirA\n$dirA\n$dirC\n")),
+                $this->createStreamableInput($this->getInputStream("{$dirA}\n{$dirA}\n{$dirC}\n")),
                 $this->createStreamOutput(),
             ),
             [$dirA, $dirB, $dirC],

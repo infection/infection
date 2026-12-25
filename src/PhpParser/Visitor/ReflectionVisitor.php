@@ -41,6 +41,7 @@ use Infection\Reflection\AnonymousClassReflection;
 use Infection\Reflection\ClassReflection;
 use Infection\Reflection\CoreClassReflection;
 use Infection\Reflection\NullReflection;
+use Override;
 use PhpParser\Node;
 use PhpParser\NodeVisitor;
 use PhpParser\NodeVisitorAbstract;
@@ -64,7 +65,9 @@ final class ReflectionVisitor extends NodeVisitorAbstract
 
     public const string FUNCTION_NAME = 'functionName';
 
-    /** @var array<int, Node> */
+    /**
+     * @var array<int, Node>
+     */
     private array $functionScopeStack = [];
 
     /**
@@ -76,6 +79,7 @@ final class ReflectionVisitor extends NodeVisitorAbstract
 
     private bool $isDeclareStrictTypes = false;
 
+    #[Override]
     public function beforeTraverse(array $nodes): ?array
     {
         $this->functionScopeStack = [];
@@ -86,6 +90,7 @@ final class ReflectionVisitor extends NodeVisitorAbstract
         return null;
     }
 
+    #[Override]
     public function enterNode(Node $node)
     {
         if ($node instanceof Node\DeclareItem
@@ -139,6 +144,7 @@ final class ReflectionVisitor extends NodeVisitorAbstract
         return null;
     }
 
+    #[Override]
     public function leaveNode(Node $node): ?Node
     {
         if ($this->isFunctionLikeNode($node)) {

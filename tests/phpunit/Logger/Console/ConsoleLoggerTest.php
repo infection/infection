@@ -80,7 +80,7 @@ final class ConsoleLoggerTest extends TestCase
 
         $logs = $output->fetch();
 
-        $this->assertSame($outputsMessage ? "[$logLevel] foo bar" . PHP_EOL : '', $logs);
+        $this->assertSame($outputsMessage ? "[{$logLevel}] foo bar" . PHP_EOL : '', $logs);
     }
 
     public function test_it_interpolates_the_message_with_the_context(): void

@@ -44,6 +44,7 @@ use Infection\Process\SymfonyProcessShellCommandRunner;
 use Infection\Tests\FileSystem\FileSystemTestCase;
 use Infection\Tests\TestingUtility\FS;
 use Infection\Tests\TestingUtility\GitRepositorySetup;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use function Safe\chdir;
@@ -79,6 +80,7 @@ final class CommandLineGitIntegrationTest extends FileSystemTestCase
 
     private Git $git;
 
+    #[Override]
     public static function setUpBeforeClass(): void
     {
         if (!self::checkIfCommitReferenceExists(self::COMMIT_REFERENCE)) {
@@ -86,6 +88,7 @@ final class CommandLineGitIntegrationTest extends FileSystemTestCase
         }
     }
 
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();
@@ -286,7 +289,9 @@ final class CommandLineGitIntegrationTest extends FileSystemTestCase
         $this->git->getProjectDirectory();
     }
 
-    /** @return non-empty-string */
+    /**
+     * @return non-empty-string
+     */
     private function getWorkingDirectory(): string
     {
         Assert::stringNotEmpty($this->cwd);

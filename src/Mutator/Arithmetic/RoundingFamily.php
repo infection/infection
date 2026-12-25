@@ -42,6 +42,7 @@ use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorCategory;
 use Infection\Mutator\NodeAttributes;
+use Override;
 use PhpParser\Node;
 
 /**
@@ -59,6 +60,7 @@ final class RoundingFamily implements Mutator
         'round',
     ];
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -82,6 +84,7 @@ final class RoundingFamily implements Mutator
      *
      * @return iterable<Node\Expr\FuncCall>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         /** @var Node\Name $name */
@@ -99,6 +102,7 @@ final class RoundingFamily implements Mutator
         }
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         if (!$node instanceof Node\Expr\FuncCall) {

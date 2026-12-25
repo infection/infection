@@ -45,21 +45,26 @@ use Infection\Reflection\CoreClassReflection;
 use Infection\Testing\MutatorName;
 use Infection\Tests\WithConsecutive;
 use function iterator_to_array;
+use Override;
 use PhpParser\Node;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use function sprintf;
 
 #[AllowMockObjectsWithoutExpectations]
 #[CoversClass(IgnoreMutator::class)]
 final class IgnoreMutatorTest extends TestCase
 {
-    /** @var Mutator<Node>&MockObject */
+    /**
+     * @var Mutator<Node>&MockObject
+     */
     private MockObject&Mutator $mutatorMock;
 
     private MockObject&Node $nodeMock;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->mutatorMock = $this->createMock(Mutator::class);
@@ -74,7 +79,7 @@ final class IgnoreMutatorTest extends TestCase
             $this->fail();
         } catch (DomainException $exception) {
             $this->assertSame(
-                'The class "Infection\Mutator\IgnoreMutator" does not have a definition',
+                sprintf('The class "%s" does not have a definition', IgnoreMutator::class),
                 $exception->getMessage(),
             );
         }

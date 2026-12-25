@@ -74,7 +74,9 @@ class MutantFactory
         );
     }
 
-    /** @return iterable<string> */
+    /**
+     * @return iterable<string>
+     */
     private function createMutatedCode(Mutation $mutation): iterable
     {
         yield $this->mutantCodeFactory->createCode($mutation);

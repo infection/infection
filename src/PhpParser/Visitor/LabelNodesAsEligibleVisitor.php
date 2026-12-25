@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\PhpParser\Visitor;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\NodeVisitorAbstract;
 
@@ -59,6 +60,7 @@ final class LabelNodesAsEligibleVisitor extends NodeVisitorAbstract
         return $node->getAttribute(self::ELIGIBLE, default: true) === false;
     }
 
+    #[Override]
     public function enterNode(Node $node): ?int
     {
         self::markAsEligible($node);

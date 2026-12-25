@@ -37,16 +37,19 @@ namespace Infection\Tests\Architecture\PHPat\Selector;
 
 use function in_array;
 use Infection\Tests\AutoReview\ProjectCode\ProjectCodeProvider;
+use Override;
 use PHPat\Selector\SelectorInterface;
 use PHPStan\Reflection\ClassReflection;
 
 final class ExtensionPoint implements SelectorInterface
 {
+    #[Override]
     public function getName(): string
     {
         return 'Infection extension point';
     }
 
+    #[Override]
     public function matches(ClassReflection $classReflection): bool
     {
         return in_array(

@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Tests\TestFramework\Common;
 
 use Infection\TestFramework\Common\CommandLineBuilder;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -54,6 +55,7 @@ final class CommandLineBuilderTest extends TestCase
 
     private CommandLineBuilder $commandLineBuilder;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->phpExecutableFinderMock = $this->createMock(PhpExecutableFinder::class);

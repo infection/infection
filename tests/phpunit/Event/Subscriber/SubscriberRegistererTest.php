@@ -40,6 +40,7 @@ use Infection\Event\Subscriber\NullSubscriber;
 use Infection\Event\Subscriber\SubscriberRegisterer;
 use Infection\Tests\Fixtures\Event\DummySubscriberFactory;
 use Infection\Tests\Fixtures\Event\SubscriberCollectEventDispatcher;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -48,6 +49,7 @@ final class SubscriberRegistererTest extends TestCase
 {
     private SubscriberCollectEventDispatcher $eventDispatcher;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->eventDispatcher = new SubscriberCollectEventDispatcher();

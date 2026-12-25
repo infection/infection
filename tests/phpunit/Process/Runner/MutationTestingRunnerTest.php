@@ -48,7 +48,6 @@ use Infection\Event\Events\MutationAnalysis\MutationEvaluation\MutationEvaluatio
 use Infection\Event\Events\MutationAnalysis\MutationTestingWasFinished;
 use Infection\Event\Events\MutationAnalysis\MutationTestingWasStarted;
 use Infection\Mutant\DetectionStatus;
-use Infection\Mutant\Mutant;
 use Infection\Mutant\MutantExecutionResult;
 use Infection\Mutant\MutantFactory;
 use Infection\Mutation\Mutation;
@@ -68,6 +67,7 @@ use Infection\Tests\Fixtures\Event\EventDispatcherCollector;
 use Infection\Tests\Mutant\MutantBuilder;
 use Infection\Tests\Mutant\MutantExecutionResultBuilder;
 use Infection\Tests\WithConsecutive;
+use Override;
 use PhpParser\Node;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -98,6 +98,7 @@ final class MutationTestingRunnerTest extends TestCase
 
     private MutationTestingRunner $runner;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->testFrameworkMock = $this->createMock(TestFramework::class);
@@ -835,8 +836,8 @@ final class MutationTestingRunnerTest extends TestCase
             ->build()
         ;
 
-        $firstMutantProcess = $this->createDryRunMutantProcess($mutant, 'PHPUnit', DetectionStatus::ESCAPED);
-        $lastMutantProcess = $this->createDryRunMutantProcess($mutant, 'PHPStan', DetectionStatus::ERROR);
+        $firstMutantProcess = $this->createDryRunMutantProcess('PHPUnit', DetectionStatus::ESCAPED);
+        $lastMutantProcess = $this->createDryRunMutantProcess('PHPStan', DetectionStatus::ERROR);
 
         $this->mutantFactoryMock
             ->method('create')
@@ -905,11 +906,10 @@ final class MutationTestingRunnerTest extends TestCase
         $this->assertSame(DetectionStatus::ERROR, $finishedEvent->executionResult->getDetectionStatus());
     }
 
-    private function createDryRunMutantProcess(Mutant $mutant, string $testFrameworkName, DetectionStatus $status): MutantProcess
+    private function createDryRunMutantProcess(string $testFrameworkName, DetectionStatus $status): MutantProcess
     {
         return new MutantProcess(
             new DryRunProcess([$testFrameworkName]),
-            $mutant,
             $testFrameworkName,
             new FixedMutantProcessDetectionStatusResolver($status),
             includeErrorOutput: false,

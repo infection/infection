@@ -41,6 +41,7 @@ use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorCategory;
 use Infection\Mutator\NodeAttributes;
 use Infection\PhpParser\Visitor\ParentConnector;
+use Override;
 use PhpParser\Node;
 
 /**
@@ -52,6 +53,7 @@ final class LogicalOrNegation implements Mutator
 {
     use GetMutatorName;
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -74,6 +76,7 @@ final class LogicalOrNegation implements Mutator
      *
      * @return iterable<Node\Expr\BooleanNot>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         // Clone the node to remove the origNode from the wrapped expression
@@ -88,6 +91,7 @@ final class LogicalOrNegation implements Mutator
         );
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         if (!$node instanceof Node\Expr\BinaryOp\BooleanOr) {

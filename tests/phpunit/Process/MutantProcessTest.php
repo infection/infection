@@ -38,7 +38,6 @@ namespace Infection\Tests\Process;
 use Infection\Mutant\DetectionStatus;
 use Infection\Process\MutantProcess;
 use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
-use Infection\Tests\Mutant\MutantBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -48,20 +47,49 @@ use Webmozart\Assert\InvalidArgumentException;
 #[CoversClass(MutantProcess::class)]
 final class MutantProcessTest extends TestCase
 {
+    public function test_it_delegates_execution_to_the_process(): void
+    {
+        $env = ['INFECTION' => '1', 'TEST_TOKEN' => 3];
+
+        $process = $this->createMock(Process::class);
+        $process
+            ->expects($this->once())
+            ->method('start')
+            ->with(null, $env)
+        ;
+        $process
+            ->expects($this->exactly(2))
+            ->method('isRunning')
+            ->willReturn(true, false)
+        ;
+        $process
+            ->expects($this->once())
+            ->method('checkTimeout')
+        ;
+
+        $mutantProcess = MutantProcessBuilder::withMinimalTestData()
+            ->withProcess($process)
+            ->build()
+        ;
+
+        $mutantProcess->start($env);
+        $this->assertTrue($mutantProcess->isRunning());
+
+        $mutantProcess->checkTimeout();
+        $this->assertFalse($mutantProcess->isRunning());
+    }
+
     public function test_it_exposes_its_state(): void
     {
         $process = DryRunProcessBuilder::withMinimalTestData()->build();
-        $mutant = MutantBuilder::withMinimalTestData()->build();
         $mutantProcess = MutantProcessBuilder::withMinimalTestData()
             ->withProcess($process)
-            ->withMutant($mutant)
             ->withTestFrameworkName('Evaluator')
             ->build()
         ;
 
         $this->assertSame('Evaluator', $mutantProcess->getTestFrameworkName());
-        $this->assertSame($process, $mutantProcess->getProcess());
-        $this->assertSame($mutant, $mutantProcess->getMutant());
+        $this->assertSame($process->getCommandLine(), $mutantProcess->getCommandLine());
         $this->assertFalse($mutantProcess->isTimedOut());
     }
 
@@ -98,7 +126,7 @@ final class MutantProcessTest extends TestCase
         ;
         $mutantProcess->markAsFinished(1.0);
 
-        $this->assertSame($process, $mutantProcess->getProcess());
+        $this->assertSame($process->getCommandLine(), $mutantProcess->getCommandLine());
         $this->assertSame(0.0, $mutantProcess->getWallTimeInSeconds());
     }
 

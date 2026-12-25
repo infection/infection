@@ -40,6 +40,7 @@ use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorCategory;
 use Infection\Mutator\NodeAttributes;
+use Override;
 use PhpParser\Node;
 
 /**
@@ -51,6 +52,7 @@ final class SharedCaseRemoval implements Mutator
 {
     use GetMutatorName;
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -70,6 +72,7 @@ final class SharedCaseRemoval implements Mutator
         );
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         if (!$node instanceof Node\Stmt\Switch_) {
@@ -90,11 +93,14 @@ final class SharedCaseRemoval implements Mutator
      *
      * @return iterable<Node\Stmt\Switch_>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         $previousWasEmpty = false;
+        /** @var list<Node\Stmt\Case_> $originalCases */
+        $originalCases = $node->cases;
 
-        foreach ($node->cases as $i => $case) {
+        foreach ($originalCases as $i => $case) {
             if ($case->stmts === []) {
                 $previousWasEmpty = true;
                 $cases = $node->cases;

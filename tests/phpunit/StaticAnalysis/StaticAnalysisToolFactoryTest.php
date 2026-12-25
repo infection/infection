@@ -49,6 +49,7 @@ use Infection\TestFramework\Contracts\TestFramework;
 use Infection\TestFramework\NullStaticAnalysisTestFramework;
 use Infection\Tests\Configuration\ConfigurationBuilder;
 use Infection\Tests\Mutant\MutantBuilder;
+use Infection\Tests\TestingUtility\Mutant\InspectsMutantProcess;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -59,6 +60,8 @@ use Symfony\Component\Process\Process;
 #[CoversClass(StaticAnalysisToolFactory::class)]
 final class StaticAnalysisToolFactoryTest extends TestCase
 {
+    use InspectsMutantProcess;
+
     public function test_it_throws_an_exception_if_it_cant_find_sa_tool(): void
     {
         $factory = $this->createFactory();
@@ -95,7 +98,7 @@ final class StaticAnalysisToolFactoryTest extends TestCase
         $this->assertInstanceOf(MutantProcessContainer::class, $evaluation);
         $attempt = $evaluation->getCurrent();
         $this->assertInstanceOf(MutantProcess::class, $attempt);
-        $process = $attempt->getProcess();
+        $process = self::getConfiguredProcess($attempt);
 
         $this->assertSame($expectedProcessClass, $process::class);
         $this->assertSame(30.0, $process->getTimeout());

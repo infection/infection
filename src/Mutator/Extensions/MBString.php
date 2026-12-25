@@ -50,6 +50,8 @@ use Infection\Mutator\GetConfigClassName;
 use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\MutatorCategory;
 use Infection\Mutator\NodeAttributes;
+use function is_int;
+use Override;
 use PhpParser\Node;
 
 /**
@@ -72,6 +74,7 @@ final readonly class MBString implements ConfigurableMutator
         $this->converters = self::createConverters($config->getAllowedFunctions());
     }
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -103,6 +106,7 @@ final readonly class MBString implements ConfigurableMutator
      *
      * @return iterable<Node\Expr\FuncCall>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         /** @var Node\Name $name */
@@ -111,6 +115,7 @@ final readonly class MBString implements ConfigurableMutator
         yield from $this->converters[$name->toLowerString()]($node);
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         if (!$node instanceof Node\Expr\FuncCall || !$node->name instanceof Node\Name) {
@@ -214,7 +219,11 @@ final readonly class MBString implements ConfigurableMutator
         }
 
         if ($mode instanceof Node\Expr\ConstFetch) {
-            return constant($mode->name->toString());
+            $constantName = $mode->name->toString();
+
+            if (defined($constantName) && is_int(constant($constantName))) {
+                return constant($constantName);
+            }
         }
 
         return null;

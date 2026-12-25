@@ -38,15 +38,18 @@ namespace Infection\Tests\Mutator;
 use Infection\Mutator\Arithmetic\Assignment;
 use Infection\Mutator\MutatorParser;
 use Infection\Tests\Fixtures\Mutator\FakeMutator;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use function sprintf;
 
 #[CoversClass(MutatorParser::class)]
 final class MutatorParserTest extends TestCase
 {
     private MutatorParser $mutatorParser;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->mutatorParser = new MutatorParser();
@@ -105,7 +108,7 @@ final class MutatorParserTest extends TestCase
         ];
 
         yield 'custom mutator class' => [
-            'Minus,@boolean,Infection\\Tests\\Fixtures\\Mutator\\FakeMutator,Minus',
+            sprintf('Minus,@boolean,%s,Minus', FakeMutator::class),
             [
                 'Minus',
                 '@boolean',

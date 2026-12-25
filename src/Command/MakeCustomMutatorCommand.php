@@ -37,6 +37,7 @@ namespace Infection\Command;
 
 use function basename;
 use Infection\Console\IO;
+use Override;
 use RuntimeException;
 use function Safe\file_get_contents;
 use function Safe\getcwd;
@@ -58,6 +59,7 @@ final class MakeCustomMutatorCommand extends BaseCommand
 {
     private const string MUTATOR_NAME_ARGUMENT = 'Mutator name';
 
+    #[Override]
     protected function configure(): void
     {
         $this
@@ -65,6 +67,7 @@ final class MakeCustomMutatorCommand extends BaseCommand
         ;
     }
 
+    #[Override]
     protected function interact(InputInterface $input, OutputInterface $output): void
     {
         $mutatorName = $input->getArgument(self::MUTATOR_NAME_ARGUMENT);
@@ -76,6 +79,7 @@ final class MakeCustomMutatorCommand extends BaseCommand
         }
     }
 
+    #[Override]
     protected function executeCommand(IO $io): bool
     {
         $mutatorName = ucfirst(trim((string) $io->getInput()->getArgument(self::MUTATOR_NAME_ARGUMENT)));

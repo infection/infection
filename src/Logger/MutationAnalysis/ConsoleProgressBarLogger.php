@@ -65,6 +65,7 @@ final class ConsoleProgressBarLogger extends AbstractMutationAnalysisLogger
         $this->progressBar->advance();
     }
 
+    #[Override]
     public function finishAnalysis(): void
     {
         parent::finishAnalysis();

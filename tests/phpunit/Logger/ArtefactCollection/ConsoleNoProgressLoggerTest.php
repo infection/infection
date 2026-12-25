@@ -39,6 +39,7 @@ use Infection\Framework\Str;
 use Infection\Logger\ArtefactCollection\ConsoleNoProgressLogger;
 use Infection\Logger\ArtefactCollection\InitialTestsExecution\InitialTestsExecutionLogger;
 use Infection\TestFramework\Contracts\TestFramework;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -53,6 +54,7 @@ final class ConsoleNoProgressLoggerTest extends TestCase
 
     private InitialTestsExecutionLogger $logger;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->output = new BufferedOutput();

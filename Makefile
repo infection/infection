@@ -18,7 +18,7 @@ BOX=./.tools/box
 BOX_URL="https://github.com/humbug/box/releases/download/4.7.0/box.phar"
 
 PHP_CS_FIXER=./.tools/php-cs-fixer
-PHP_CS_FIXER_URL="https://github.com/FriendsOfPHP/PHP-CS-Fixer/releases/download/v3.92.5/php-cs-fixer.phar"
+PHP_CS_FIXER_URL="https://github.com/FriendsOfPHP/PHP-CS-Fixer/releases/download/v3.95.33/php-cs-fixer.phar"
 
 PHPSTAN=./vendor/bin/phpstan
 MAGO=./vendor/bin/mago
@@ -222,6 +222,10 @@ benchmark_mutation_generator: vendor $(BENCHMARK_MUTATION_GENERATOR_SOURCES)
 	composer dump --classmap-authoritative --quiet
 	vendor/bin/phpbench run tests/benchmark/MutationGenerator $(PHPBENCH_REPORTS)
 	composer dump
+
+.PHONY: benchmark_mutant_execution
+benchmark_mutant_execution: vendor
+	vendor/bin/phpbench run tests/benchmark/MutantExecution --report=mutant_memory
 
 .PHONY: benchmark_ast_processing
 benchmark_ast_processing: vendor $(BENCHMARK_TRACING_SUBMODULE) $(BENCHMARK_TRACING_COVERAGE_DIR)

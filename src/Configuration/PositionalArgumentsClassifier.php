@@ -42,6 +42,7 @@ use Infection\FileSystem\FileSystem;
 use function sprintf;
 use function str_contains;
 use function str_ends_with;
+use function str_replace;
 use function str_starts_with;
 use Symfony\Component\Filesystem\Path;
 use Webmozart\Assert\Assert;
@@ -85,9 +86,11 @@ final readonly class PositionalArgumentsClassifier
         $sourceSelectors = [];
 
         foreach ($paths as $path) {
+            // Do not use Path::join(): it removes the ".." segments, but the parent of a symlink is
+            // the parent of its target.
             $absolutePath = Path::isAbsolute($path)
                 ? $path
-                : Path::join($source->basePath, $path);
+                : $source->basePath . '/' . $path;
             $isExplicitPath = str_ends_with($path, '/');
 
             // Existing files and directories take precedence over symbol selectors, so Windows
@@ -107,10 +110,10 @@ final readonly class PositionalArgumentsClassifier
                 }
             }
 
-            $kind = $this->classifyPathKind($path, $absoluteSourceDirs, $source->basePath);
+            $kind = $this->classifyPathKind($path, $absolutePath, $absoluteSourceDirs);
 
             if ($kind === self::KIND_SOURCE) {
-                $sourcePaths[] = $path;
+                $sourcePaths[] = $this->resolveSourcePath($path, $absolutePath);
             } else {
                 $testPaths[] = $path;
             }
@@ -152,13 +155,9 @@ final readonly class PositionalArgumentsClassifier
      */
     private function classifyPathKind(
         string $path,
+        string $absolutePath,
         array $absoluteSourceDirs,
-        string $configDir,
     ): string {
-        $absolutePath = Path::isAbsolute($path)
-            ? $path
-            : Path::join($configDir, $path);
-
         $isValidPath = $this->isValidPath($absolutePath);
         $isInsideSourceDirectories = self::isInsideSourceDirectories($absolutePath, $absoluteSourceDirs);
 
@@ -173,11 +172,35 @@ final readonly class PositionalArgumentsClassifier
             self::looksLikePathFilter($path),
             sprintf(
                 'Invalid positional argument "%s": expected a readable file or directory, a source path filter or a source symbol selector.',
-                $path,
+                str_replace('%', '%%', $path),
             ),
         );
 
         return self::KIND_SOURCE;
+    }
+
+    /**
+     * @param non-empty-string $path
+     *
+     * @return non-empty-string
+     */
+    private function resolveSourcePath(string $path, string $absolutePath): string
+    {
+        if (!$this->isValidPath($absolutePath)) {
+            return $path;
+        }
+
+        $normalizedPath = Path::normalize($path);
+        $realPath = Path::normalize($this->fileSystem->realPath($absolutePath));
+        Assert::stringNotEmpty($realPath);
+
+        if (str_ends_with($normalizedPath, '/')) {
+            $realPath .= '/';
+        }
+
+        return str_ends_with($realPath, '/' . $normalizedPath)
+            ? $path
+            : $realPath;
     }
 
     private static function isBareClassName(string $value): bool

@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Tests\Resource\Time;
 
 use Infection\Resource\Time\TimeFormatter;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -45,6 +46,7 @@ final class TimeFormatterTest extends TestCase
 {
     private TimeFormatter $timeFormatter;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->timeFormatter = new TimeFormatter();

@@ -41,6 +41,7 @@ use Infection\TestFramework\Common\Process\ProcessFactory;
 use Infection\Testing\TestFramework\Debug\DebugCommandLine;
 use Infection\Testing\TestFramework\Debug\DebugStaticAnalysisMutantProcessFactory;
 use Infection\Tests\Mutant\MutantBuilder;
+use Infection\Tests\TestingUtility\Mutant\InspectsMutantProcess;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -50,6 +51,8 @@ use Symfony\Component\Process\Process;
 #[CoversClass(DebugStaticAnalysisMutantProcessFactory::class)]
 final class DebugStaticAnalysisMutantProcessFactoryTest extends TestCase
 {
+    use InspectsMutantProcess;
+
     #[DataProvider('processModeProvider')]
     public function test_it_creates_a_process_with_normal_shell_verbosity(bool $dryRun, string $expectedProcessClass): void
     {
@@ -62,7 +65,7 @@ final class DebugStaticAnalysisMutantProcessFactoryTest extends TestCase
         );
 
         $mutant = MutantBuilder::withMinimalTestData()->build();
-        $process = $factory->create($mutant)->getProcess();
+        $process = self::getConfiguredProcess($factory->create($mutant));
 
         $commandLine = $process->getCommandLine();
         $mutationHash = $mutant->getMutation()->getHash();

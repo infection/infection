@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Tests\Architecture\PHPat\Selector;
 
 use Infection\Tests\Architecture\PHPat\Selector\Support\ClassReflectionPredicates;
+use Override;
 use PHPat\Selector\SelectorInterface;
 use PHPStan\Reflection\ClassReflection;
 use ReflectionClass;
@@ -43,11 +44,13 @@ use ReflectionMethod;
 
 final class StaticOrConstOnlyClass implements SelectorInterface
 {
+    #[Override]
     public function getName(): string
     {
         return 'static or const-only class';
     }
 
+    #[Override]
     public function matches(ClassReflection $classReflection): bool
     {
         if (

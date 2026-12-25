@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Architecture\PHPat\Selector;
 
+use Override;
 use PhpParser\Node;
 use PHPStan\Analyser\NodeScopeResolver;
 use PHPStan\Analyser\Scope;
@@ -62,6 +63,7 @@ abstract class SelectorTestCase extends TestCase
 
     private static ScopeFactory $scopeFactory;
 
+    #[Override]
     public static function setUpBeforeClass(): void
     {
         $container = self::createContainer();

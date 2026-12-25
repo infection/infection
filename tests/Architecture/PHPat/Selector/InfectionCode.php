@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Architecture\PHPat\Selector;
 
+use Override;
 use PHPat\Selector\SelectorInterface;
 use PHPStan\Reflection\ClassReflection;
 use function str_starts_with;
@@ -44,11 +45,13 @@ final class InfectionCode implements SelectorInterface
 {
     private const string PROJECT_ROOT = __DIR__ . '/../../../../';
 
+    #[Override]
     public function getName(): string
     {
         return 'Infection code';
     }
 
+    #[Override]
     public function matches(ClassReflection $classReflection): bool
     {
         return $this->isInfectionClass($classReflection)

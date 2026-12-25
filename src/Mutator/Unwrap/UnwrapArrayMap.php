@@ -47,6 +47,7 @@ use function range;
  */
 final class UnwrapArrayMap extends AbstractFunctionUnwrapMutator
 {
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -78,6 +79,7 @@ final class UnwrapArrayMap extends AbstractFunctionUnwrapMutator
         );
     }
 
+    #[Override]
     protected function getFunctionName(): string
     {
         return 'array_map';

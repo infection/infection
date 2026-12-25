@@ -38,6 +38,7 @@ namespace Infection\Tests\FileSystem;
 use const DIRECTORY_SEPARATOR;
 use DomainException;
 use Infection\FileSystem\InMemoryFileSystem;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -50,6 +51,7 @@ final class InMemoryFileSystemTest extends TestCase
 {
     private InMemoryFileSystem $fileSystem;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->fileSystem = new InMemoryFileSystem();
@@ -195,5 +197,21 @@ final class InMemoryFileSystemTest extends TestCase
         $this->expectExceptionMessage('Failed to read file "/unknown": File is a directory.');
 
         $this->fileSystem->readFile('/unknown');
+    }
+
+    public function test_it_resolves_the_real_path_of_files_and_directories(): void
+    {
+        $this->fileSystem->dumpFile('/path/to/file.php', 'content');
+
+        $this->assertSame('/path/to/file.php', $this->fileSystem->realPath('/path/unused/../to/./file.php'));
+        $this->assertSame('/path/to', $this->fileSystem->realPath('/path/to/'));
+    }
+
+    public function test_it_throws_when_resolving_the_real_path_of_an_unknown_file(): void
+    {
+        $this->expectException(IOException::class);
+        $this->expectExceptionMessage('Could not resolve the path "/unknown".');
+
+        $this->fileSystem->realPath('/unknown');
     }
 }

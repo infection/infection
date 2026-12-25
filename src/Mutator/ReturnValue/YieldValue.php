@@ -39,6 +39,7 @@ use Infection\Mutator\Definition;
 use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorCategory;
+use Override;
 use PhpParser\Node;
 
 /**
@@ -52,6 +53,7 @@ final class YieldValue implements Mutator
 {
     use GetMutatorName;
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -73,11 +75,13 @@ final class YieldValue implements Mutator
      *
      * @return iterable<Node\Expr\Yield_>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         yield new Node\Expr\Yield_($node->value);
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         return $node instanceof Node\Expr\Yield_ && $node->key !== null;

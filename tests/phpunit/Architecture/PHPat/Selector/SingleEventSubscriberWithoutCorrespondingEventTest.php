@@ -37,6 +37,7 @@ namespace Infection\Tests\Architecture\PHPat\Selector;
 
 use Infection\Tests\Architecture\PHPat\Selector\Support\EventArchitectureTest\Fixtures\CompleteEventSubscriber;
 use Infection\Tests\Architecture\PHPat\Selector\Support\EventArchitectureTest\Fixtures\OrphanEventSubscriber;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -45,6 +46,7 @@ final class SingleEventSubscriberWithoutCorrespondingEventTest extends EventSele
 {
     private SingleEventSubscriberWithoutCorrespondingEvent $selector;
 
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

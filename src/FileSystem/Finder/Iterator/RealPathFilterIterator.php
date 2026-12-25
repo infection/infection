@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\FileSystem\Finder\Iterator;
 
 use Infection\Framework\OperatingSystem;
+use Override;
 use function preg_quote;
 use Safe\Exceptions\PcreException;
 use function Safe\preg_match;
@@ -53,6 +54,7 @@ use Symfony\Component\Finder\Iterator\MultiplePcreFilterIterator;
  */
 final class RealPathFilterIterator extends MultiplePcreFilterIterator
 {
+    #[Override]
     public function accept(): bool
     {
         $filename = $this->current()->getRealPath();
@@ -78,6 +80,7 @@ final class RealPathFilterIterator extends MultiplePcreFilterIterator
      *
      * @return string regexp corresponding to a given string or regexp
      */
+    #[Override]
     protected function toRegex(string $str): string
     {
         return $this->isValidRegex($str)

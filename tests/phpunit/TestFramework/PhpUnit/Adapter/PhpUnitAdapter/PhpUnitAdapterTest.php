@@ -37,8 +37,10 @@ namespace Infection\Tests\TestFramework\PhpUnit\Adapter\PhpUnitAdapter;
 
 use function array_map;
 use function array_slice;
+use function implode;
 use Infection\AbstractTestFramework\Coverage\TestLocation;
 use Infection\Config\ValueProvider\PCOVDirectoryProvider;
+use Infection\Configuration\ClassifiedPositionalArguments;
 use Infection\Configuration\Configuration;
 use Infection\FileSystem\FileSystem;
 use Infection\Process\Factory\MutantProcessContainerFactory;
@@ -71,6 +73,7 @@ use Infection\TestFramework\Tracing\TestRunOrderResolver;
 use Infection\Tests\Configuration\ConfigurationBuilder;
 use Infection\Tests\Mutant\MutantBuilder;
 use Infection\Tests\TestingUtility\PHPUnit\ExpectsThrowables;
+use Override;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversMethod;
@@ -104,6 +107,7 @@ final class PhpUnitAdapterTest extends TestCase
 
     private MockObject&PhpExecutableFinder $phpExecutableFinderMock;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->pcovDirectoryProvider = $this->createMock(PCOVDirectoryProvider::class);
@@ -294,6 +298,68 @@ final class PhpUnitAdapterTest extends TestCase
             $adapter->test($mutant),
             'Mutant evaluation must use the process factory with initial-run options removed.',
         );
+    }
+
+    public function test_it_escapes_the_positional_test_paths_for_the_initial_run(): void
+    {
+        $process = $this->createStub(Process::class);
+        $process
+            ->method('isSuccessful')
+            ->willReturn(true)
+        ;
+
+        $initialTestsRunner = $this->createMock(InitialTestsRunner::class);
+        $adapter = $this->createAdapter(
+            '<phpunit/>',
+            configuration: self::createConfigurationWithTestPaths(),
+            initialTestsRunner: $initialTestsRunner,
+        );
+
+        $initialTestsRunner
+            ->expects($this->once())
+            ->method('run')
+            ->with(
+                $adapter,
+                'tests/my\\ dir/FooTest.php tests/it\\\'s/a\\\\b',
+                [''],
+                true,
+            )
+            ->willReturn($process)
+        ;
+
+        $this->fileSystemMock
+            ->expects($this->exactly(2))
+            ->method('isReadableFile')
+            ->willReturn(true)
+        ;
+
+        $adapter->executeInitialRun();
+    }
+
+    public function test_it_escapes_the_positional_test_paths_for_mutant_evaluation(): void
+    {
+        $mutant = MutantBuilder::withMinimalTestData()->build();
+
+        $processFactory = $this->createMock(MutantProcessContainerFactory::class);
+        $adapter = $this->createAdapter(
+            '<phpunit/>',
+            configuration: self::createConfigurationWithTestPaths(),
+            processFactory: $processFactory,
+        );
+
+        $processFactory
+            ->expects($this->once())
+            ->method('create')
+            ->with(
+                $adapter,
+                $mutant,
+                $this->isInstanceOf(PHPUnitMutantDetectionStatusResolver::class),
+                'tests/my\\ dir/FooTest.php tests/it\\\'s/a\\\\b',
+            )
+            ->willReturn($this->createStub(MutantProcessContainer::class))
+        ;
+
+        $adapter->test($mutant);
     }
 
     #[DataProvider('skipInitialTestsProvider')]
@@ -536,6 +602,7 @@ final class PhpUnitAdapterTest extends TestCase
             filteredSourceFilesToMutate: $scenario->filteredSourceFilesToMutate,
             executeOnlyCoveringTestCases: $scenario->executeOnlyCoveringTestCases,
             mapSourceClassToTestStrategy: $scenario->mapSourceClassToTestStrategy,
+            tmpDir: $scenario->tmpDir,
         );
 
         $actual = $adapter->getInitialTestRunCommandLine(
@@ -716,6 +783,7 @@ final class PhpUnitAdapterTest extends TestCase
             skipCoverage: false,
             pcovDirectory: '',
             turbocovCollectPaths: '',
+            tmpDir: '/tmp',
             expected: [
                 self::PHP_EXECUTABLE,
                 '/path/to/phpunit',
@@ -1451,6 +1519,32 @@ final class PhpUnitAdapterTest extends TestCase
                 ]),
         ];
 
+        yield 'with temporary directory containing spaces' => [
+            $default
+                ->withTmpDir('/path with spaces/tmp')
+                ->withExpected([
+                    self::PHP_EXECUTABLE,
+                    '/path/to/phpunit',
+                    '--configuration',
+                    '/path with spaces/tmp/phpunitConfiguration.initial.infection.xml',
+                    '--coverage-xml=/path with spaces/tmp/coverage-xml',
+                    '--log-junit=/path with spaces/tmp/infection/junit.xml',
+                ]),
+        ];
+
+        yield 'with temporary directory containing spaces and an apostrophe' => [
+            $default
+                ->withTmpDir("/it's a path/tmp")
+                ->withExpected([
+                    self::PHP_EXECUTABLE,
+                    '/path/to/phpunit',
+                    '--configuration',
+                    "/it's a path/tmp/phpunitConfiguration.initial.infection.xml",
+                    "--coverage-xml=/it's a path/tmp/coverage-xml",
+                    "--log-junit=/it's a path/tmp/infection/junit.xml",
+                ]),
+        ];
+
         yield 'with path option containing spaces' => [
             $default
                 ->withExtraOptions('--path=/a path/with spaces')
@@ -1972,6 +2066,18 @@ final class PhpUnitAdapterTest extends TestCase
         ];
     }
 
+    private static function createConfigurationWithTestPaths(): Configuration
+    {
+        $testPaths = ['tests/my dir/FooTest.php', 'tests/it\'s/a\b'];
+
+        return ConfigurationBuilder::withMinimalTestData()
+            ->withClassifiedPositionalArguments(new ClassifiedPositionalArguments([], $testPaths, []))
+            ->withTestFrameworkExtraOptions(implode(' ', $testPaths))
+            ->withSkipCoverage(true)
+            ->build()
+        ;
+    }
+
     /**
      * @param SplFileInfo[] $filteredSourceFilesToMutate
      * @param MapSourceClassToTestStrategy::*|null $mapSourceClassToTestStrategy
@@ -1988,9 +2094,9 @@ final class PhpUnitAdapterTest extends TestCase
         ?InitialTestsRunner $initialTestsRunner = null,
         ?MutantProcessContainerFactory $processFactory = null,
         ?PhpUnitLogger $logger = null,
+        string $tmpDir = '/tmp',
     ): PhpUnitAdapter {
         $configuration ??= ConfigurationBuilder::withMinimalTestData()->build();
-        $tmpDir = '/tmp';
         $projectDir = '/path/to/project';
         $testFrameworkConfigDir = '/path/to/project/tools/phpunit';
         $filteredSourceFilePathsToMutate = array_map(
@@ -2009,7 +2115,7 @@ final class PhpUnitAdapterTest extends TestCase
         return new PhpUnitAdapter(
             '/path/to/phpunit',
             $tmpDir,
-            '/tmp/infection/junit.xml',
+            $tmpDir . '/infection/junit.xml',
             $this->pcovDirectoryProvider,
             $this->turbocovCollectPathsProvider,
             new InitialConfigBuilder(

@@ -39,6 +39,7 @@ use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\Mutator;
 use Infection\PhpParser\Visitor\ParentConnector;
 use Infection\PhpParser\Visitor\ReflectionVisitor;
+use Override;
 use PhpParser\Node;
 
 /**
@@ -55,6 +56,7 @@ abstract class AbstractCastMutator implements Mutator
      *
      * @return iterable<Node\Expr>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         yield $node->expr;

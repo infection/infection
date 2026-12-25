@@ -39,6 +39,7 @@ use function implode;
 use Infection\Metrics\MetricsCalculator;
 use Infection\Metrics\ResultsCollector;
 use Infection\Mutant\MutantExecutionResult;
+use Override;
 use const PHP_EOL;
 use function sprintf;
 use function str_repeat;
@@ -59,6 +60,7 @@ final readonly class DebugFileReporter implements LineMutationTestingResultsRepo
     ) {
     }
 
+    #[Override]
     public function getLines(): array
     {
         $separateSections = false;

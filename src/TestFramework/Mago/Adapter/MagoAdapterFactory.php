@@ -43,6 +43,7 @@ use Infection\TestFramework\Common\Process\ProcessFactory;
 use Infection\TestFramework\Common\VersionParser;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
 use Infection\TestFramework\Mago\Mutant\MagoMutantDetectionStatusResolver;
+use Override;
 use Symfony\Component\Process\PhpExecutableFinder;
 
 /**
@@ -55,6 +56,7 @@ final class MagoAdapterFactory implements StaticAnalysisToolAdapterFactory
     /**
      * @param list<string> $staticAnalysisToolOptions
      */
+    #[Override]
     public static function create(
         ProcessFactory $processFactory,
         string $staticAnalysisConfigPath,

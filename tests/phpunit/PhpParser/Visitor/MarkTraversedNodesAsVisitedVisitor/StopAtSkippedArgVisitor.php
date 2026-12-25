@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\Tests\PhpParser\Visitor\MarkTraversedNodesAsVisitedVisitor;
 
+use Override;
 use PhpParser\Node;
 use PhpParser\NodeVisitorAbstract;
 
@@ -54,6 +55,7 @@ final class StopAtSkippedArgVisitor extends NodeVisitorAbstract
         return $node->hasAttribute(self::SKIP_ATTRIBUTE);
     }
 
+    #[Override]
     public function enterNode(Node $node): ?int
     {
         if (self::isNodeMarkedAsSkipped($node)) {

@@ -40,6 +40,7 @@ use Infection\Differ\Tokens;
 use Infection\Framework\Str;
 use Infection\Testing\SingletonContainer;
 use Infection\Tests\TestingUtility\PHPUnit\DataProviderFactory;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -50,6 +51,7 @@ final class DifferTest extends TestCase
 {
     private Differ $differ;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->differ = SingletonContainer::getContainer()->getDiffer();

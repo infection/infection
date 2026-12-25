@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Tests\Architecture\PHPat\Selector;
 
 use Infection\Tests\Architecture\PHPat\Selector\Support\Analyser\Analyser;
+use Override;
 use PHPat\Selector\SelectorInterface;
 use PHPStan\Reflection\ClassReflection;
 
@@ -46,11 +47,13 @@ final readonly class IntegrationPHPUnitTest implements SelectorInterface
     ) {
     }
 
+    #[Override]
     public function getName(): string
     {
         return 'integration PHPUnit test';
     }
 
+    #[Override]
     public function matches(ClassReflection $classReflection): bool
     {
         $analysisResult = $this->analyser->analyse($classReflection);

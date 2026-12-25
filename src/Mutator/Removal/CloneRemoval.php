@@ -39,6 +39,7 @@ use Infection\Mutator\Definition;
 use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorCategory;
+use Override;
 use PhpParser\Node;
 
 /**
@@ -50,6 +51,7 @@ final class CloneRemoval implements Mutator
 {
     use GetMutatorName;
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -68,11 +70,13 @@ final class CloneRemoval implements Mutator
      *
      * @return iterable<Node\Expr>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         yield $node->expr;
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         return $node instanceof Node\Expr\Clone_;

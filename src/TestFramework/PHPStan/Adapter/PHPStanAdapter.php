@@ -45,6 +45,7 @@ use Infection\TestFramework\Common\VersionParser;
 use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
 use Infection\TestFramework\PHPStan\Process\PHPStanMutantProcessFactory;
+use Override;
 use RuntimeException;
 use function sprintf;
 use function str_starts_with;
@@ -91,6 +92,7 @@ final class PHPStanAdapter implements StaticAnalysisToolAdapter
     ) {
     }
 
+    #[Override]
     public function getName(): string
     {
         return 'PHPStan';
@@ -99,13 +101,14 @@ final class PHPStanAdapter implements StaticAnalysisToolAdapter
     /**
      * @return string[]
      */
+    #[Override]
     public function getInitialRunCommandLine(): array
     {
         // we can't rely on stderr because it's used for other output (non-error)
         // see https://github.com/phpstan/phpstan/issues/11352#issuecomment-2233403781
 
         $options = array_merge([
-            "--configuration=$this->staticAnalysisConfigPath",
+            "--configuration={$this->staticAnalysisConfigPath}",
             // todo [phpstan-integration] add --stop-on-first-error when it's implemented on PHPStan side
         ], $this->staticAnalysisToolOptions);
 
@@ -116,6 +119,7 @@ final class PHPStanAdapter implements StaticAnalysisToolAdapter
         );
     }
 
+    #[Override]
     public function createMutantProcessFactory(): LazyMutantProcessFactory
     {
         return new PHPStanMutantProcessFactory(
@@ -131,11 +135,13 @@ final class PHPStanAdapter implements StaticAnalysisToolAdapter
         );
     }
 
+    #[Override]
     public function getVersion(): string
     {
         return $this->version ??= $this->retrieveVersion();
     }
 
+    #[Override]
     public function assertMinimumVersionSatisfied(): void
     {
         $version = $this->getVersion();

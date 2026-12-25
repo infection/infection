@@ -37,12 +37,14 @@ namespace Infection\Mutator\Unwrap;
 
 use Infection\Mutator\Definition;
 use Infection\Mutator\MutatorCategory;
+use Override;
 
 /**
  * @internal
  */
 final class UnwrapArrayUdiffAssoc extends AbstractFunctionUnwrapMutator
 {
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -68,6 +70,7 @@ final class UnwrapArrayUdiffAssoc extends AbstractFunctionUnwrapMutator
         );
     }
 
+    #[Override]
     protected function getFunctionName(): string
     {
         return 'array_udiff_assoc';

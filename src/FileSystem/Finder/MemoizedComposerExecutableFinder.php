@@ -37,13 +37,16 @@ namespace Infection\FileSystem\Finder;
 
 use Later\Interfaces\Deferred;
 use function Later\later;
+use Override;
 
 /**
  * @internal
  */
 final readonly class MemoizedComposerExecutableFinder implements ComposerExecutableFinder
 {
-    /** @var Deferred<list<string>> */
+    /**
+     * @var Deferred<list<string>>
+     */
     private Deferred $result;
 
     public function __construct(
@@ -55,6 +58,7 @@ final readonly class MemoizedComposerExecutableFinder implements ComposerExecuta
     /**
      * @return list<string>
      */
+    #[Override]
     public function find(): array
     {
         return $this->result->get();

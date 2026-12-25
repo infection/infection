@@ -40,6 +40,7 @@ use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\NodeAttributes;
 use Infection\PhpParser\Visitor\ParentConnector;
+use Override;
 use PhpParser\Node;
 
 /**
@@ -61,11 +62,13 @@ abstract class AbstractAllSubExprNegation implements Mutator
      *
      * @return iterable<Node>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         yield $this->negateEverySubExpression($node);
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         $supportedNodeClass = $this->getSupportedBinaryOpExprClass();

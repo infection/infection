@@ -115,6 +115,7 @@ services:
             - phpat.test
 
 parameters:
+    checkMissingOverrideMethodAttribute: true
     inferPrivatePropertyTypeFromConstructor: true
     sidzIgnoreMagicNumbers: [0, 0.0, 1, -1, 1.0, -1.0, 100]
     sidzIgnoreNumericStrings: true
@@ -158,9 +159,6 @@ parameters:
             path: ../tests/*
         -
             message: '#^Comparison operation "\<" between int\<.*, .*\> and .* is always false\.$#'
-            path: ../tests/*
-        -
-            message: '#Offset .*\\.* does not exist on array<class-string<.*>.*#'
             path: ../tests/*
         -
             message: '#Return type \((void|mixed)\) of method .*(Visitor|Traverser).* should be compatible with return type .* of method PhpParser\\Node.*#'

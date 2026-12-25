@@ -37,6 +37,7 @@ namespace Infection\TestFramework\Tracing\Trace;
 
 use Infection\TestFramework\Coverage\XmlReport\TestLocator;
 use Later\Interfaces\Deferred;
+use Override;
 use SplFileInfo;
 
 /**
@@ -59,16 +60,19 @@ final class ProxyTrace implements Trace
     ) {
     }
 
+    #[Override]
     public function getSourceFileInfo(): SplFileInfo
     {
         return $this->sourceFile;
     }
 
+    #[Override]
     public function getRealPath(): string
     {
         return $this->sourceRealPath;
     }
 
+    #[Override]
     public function hasTests(): bool
     {
         if ($this->lazyTestLocations === null) {
@@ -78,11 +82,13 @@ final class ProxyTrace implements Trace
         return $this->getTestLocator()->hasTests();
     }
 
+    #[Override]
     public function getTests(): TestLocations
     {
         return $this->lazyTestLocations?->get() ?? new TestLocations();
     }
 
+    #[Override]
     public function getAllTestsForMutation(NodeLineRangeData $lineRange, bool $isOnFunctionSignature): iterable
     {
         if ($this->lazyTestLocations === null) {

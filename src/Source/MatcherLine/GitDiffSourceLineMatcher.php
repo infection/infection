@@ -40,6 +40,7 @@ use Infection\Framework\OperatingSystem;
 use Infection\Git\Git;
 use Infection\Git\Throwable\GitDiffFailed;
 use Infection\Source\Exception\NoSourceFound;
+use Override;
 use Symfony\Component\Filesystem\Path;
 
 /**
@@ -47,7 +48,9 @@ use Symfony\Component\Filesystem\Path;
  */
 final class GitDiffSourceLineMatcher implements SourceLineMatcher
 {
-    /** @var array<string, list<ChangedLinesRange>> */
+    /**
+     * @var array<string, list<ChangedLinesRange>>
+     */
     private ?array $memoizedFilesChangedLinesMap = null;
 
     /**
@@ -69,6 +72,7 @@ final class GitDiffSourceLineMatcher implements SourceLineMatcher
      * @throws GitDiffFailed
      * @throws NoSourceFound
      */
+    #[Override]
     public function touches(string $fileRealPath, int $startLine, int $endLine): bool
     {
         foreach ($this->getChangedLinesRanges($fileRealPath) as $changedLinesRange) {

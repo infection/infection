@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Source\Collector;
 
 use Closure;
+use Override;
 
 /**
  * Decorates a source collector to defer its instantiation until necessary.
@@ -54,6 +55,7 @@ final class LazySourceCollector implements SourceCollector
     ) {
     }
 
+    #[Override]
     public function collect(): array
     {
         return $this->getCollector()->collect();

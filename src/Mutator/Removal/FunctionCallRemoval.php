@@ -40,6 +40,7 @@ use Infection\Mutator\Definition;
 use Infection\Mutator\GetMutatorName;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorCategory;
+use Override;
 use PhpParser\Node;
 
 /**
@@ -51,7 +52,9 @@ final class FunctionCallRemoval implements Mutator
 {
     use GetMutatorName;
 
-    /** @var string[] */
+    /**
+     * @var string[]
+     */
     private array $doNotRemoveFunctions = [
         'assert',
         'closedir',
@@ -64,6 +67,7 @@ final class FunctionCallRemoval implements Mutator
         'socket_close',
     ];
 
+    #[Override]
     public static function getDefinition(): Definition
     {
         return new Definition(
@@ -83,11 +87,13 @@ final class FunctionCallRemoval implements Mutator
      *
      * @return iterable<Node\Stmt\Nop>
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         yield new Node\Stmt\Nop();
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         if (!$node instanceof Node\Stmt\Expression) {

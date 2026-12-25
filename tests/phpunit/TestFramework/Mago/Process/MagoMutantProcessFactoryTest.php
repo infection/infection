@@ -47,6 +47,7 @@ use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolve
 use Infection\TestFramework\Mago\Process\MagoMutantProcessFactory;
 use Infection\Testing\MutatorName;
 use Infection\Tests\Mutant\MutantBuilder;
+use Infection\Tests\TestingUtility\Mutant\InspectsMutantProcess;
 use PhpParser\Node;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -57,6 +58,8 @@ use Symfony\Component\Process\Process;
 #[CoversClass(MagoMutantProcessFactory::class)]
 final class MagoMutantProcessFactoryTest extends TestCase
 {
+    use InspectsMutantProcess;
+
     #[DataProvider('processModeProvider')]
     public function test_it_creates_a_process_with_timeout(bool $dryRun, string $expectedProcessClass): void
     {
@@ -113,7 +116,7 @@ final class MagoMutantProcessFactoryTest extends TestCase
                 'analyze',
                 '--reporting-format=short',
                 '--substitute',
-                "$originalFilePath=$mutantFilePath",
+                "{$originalFilePath}={$mutantFilePath}",
             ])
             ->willReturn(['/path/to/mago'])
         ;
@@ -135,14 +138,13 @@ final class MagoMutantProcessFactoryTest extends TestCase
 
         $mutantProcess = $factory->create($mutant);
 
-        $process = $mutantProcess->getProcess();
+        $process = self::getConfiguredProcess($mutantProcess);
 
         $this->assertSame(100.0, $process->getTimeout());
         $this->assertSame(['SHELL_VERBOSITY' => '0'], $process->getEnv());
         $this->assertSame($expectedProcessClass, $process::class);
         $this->assertSame($expectedCommandLine, $process->getCommandLine());
 
-        $this->assertSame($mutant, $mutantProcess->getMutant());
         $this->assertFalse($mutantProcess->isTimedOut());
     }
 
@@ -208,7 +210,7 @@ final class MagoMutantProcessFactoryTest extends TestCase
                 'analyze',
                 '--reporting-format=short',
                 '--substitute',
-                "$originalFilePath=$mutantFilePath",
+                "{$originalFilePath}={$mutantFilePath}",
                 '--no-stubs',
                 '--baseline /path/to/baseline.toml',
             ])
@@ -234,12 +236,11 @@ final class MagoMutantProcessFactoryTest extends TestCase
 
         $mutantProcess = $factory->create($mutant);
 
-        $process = $mutantProcess->getProcess();
+        $process = self::getConfiguredProcess($mutantProcess);
 
         $this->assertSame(100.0, $process->getTimeout());
         $this->assertFalse($process->isStarted());
 
-        $this->assertSame($mutant, $mutantProcess->getMutant());
         $this->assertFalse($mutantProcess->isTimedOut());
     }
 
@@ -298,7 +299,7 @@ final class MagoMutantProcessFactoryTest extends TestCase
                 'analyze',
                 '--reporting-format=short',
                 '--substitute',
-                "$originalFilePath=$mutantFilePath",
+                "{$originalFilePath}={$mutantFilePath}",
             ])
             ->willReturn(['/path/to/mago'])
         ;
@@ -319,12 +320,11 @@ final class MagoMutantProcessFactoryTest extends TestCase
 
         $mutantProcess = $factory->create($mutant);
 
-        $process = $mutantProcess->getProcess();
+        $process = self::getConfiguredProcess($mutantProcess);
 
         $this->assertSame(100.0, $process->getTimeout());
         $this->assertFalse($process->isStarted());
 
-        $this->assertSame($mutant, $mutantProcess->getMutant());
         $this->assertFalse($mutantProcess->isTimedOut());
     }
 

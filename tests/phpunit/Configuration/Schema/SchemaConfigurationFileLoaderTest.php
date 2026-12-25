@@ -40,6 +40,7 @@ use Infection\Configuration\Schema\SchemaConfigurationFactory;
 use Infection\Configuration\Schema\SchemaConfigurationFile;
 use Infection\Configuration\Schema\SchemaConfigurationFileLoader;
 use Infection\Configuration\Schema\SchemaValidator;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Constraint\Callback;
@@ -58,6 +59,7 @@ final class SchemaConfigurationFileLoaderTest extends TestCase
 
     private SchemaConfigurationFileLoader $loader;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->schemaValidatorStub = $this->createMock(SchemaValidator::class);
@@ -93,7 +95,9 @@ final class SchemaConfigurationFileLoaderTest extends TestCase
         $this->assertSame($expectedConfig, $actual);
     }
 
-    /** @return Callback<SchemaConfigurationFile> */
+    /**
+     * @return Callback<SchemaConfigurationFile>
+     */
     private static function createRawConfigWithPathArgument(string $path): Callback
     {
         return new Callback(static function (SchemaConfigurationFile $config) use ($path): bool {

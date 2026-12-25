@@ -982,5 +982,54 @@ final class LogicalOrTest extends BaseMutatorTestCase
                 ),
             ],
         ];
+
+        yield 'It mutates instanceof comparisons with static' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    $a instanceof static || $a instanceof \Countable;
+                    PHP,
+            ),
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    $a instanceof static && $a instanceof \Countable;
+                    PHP,
+            ),
+        ];
+
+        yield 'It mutates instanceof comparisons with parent' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    $a instanceof parent || $a instanceof \Countable;
+                    PHP,
+            ),
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    $a instanceof parent && $a instanceof \Countable;
+                    PHP,
+            ),
+        ];
+
+        yield 'It mutates instanceof comparisons with self in an anonymous class' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    new class {
+                        public function test($a): bool
+                        {
+                            return $a instanceof self || $a instanceof \Countable;
+                        }
+                    };
+                    PHP,
+            ),
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    new class {
+                        public function test($a): bool
+                        {
+                            return $a instanceof self && $a instanceof \Countable;
+                        }
+                    };
+                    PHP,
+            ),
+        ];
     }
 }

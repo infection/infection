@@ -37,6 +37,7 @@ namespace Infection\Tests\Architecture\PHPat\Selector;
 
 use Infection\Tests\Architecture\PHPat\Selector\Support\EventArchitectureTest\Fixtures\CompleteEvent;
 use Infection\Tests\Architecture\PHPat\Selector\Support\EventArchitectureTest\Fixtures\NotAnEventSubscriber;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -45,6 +46,7 @@ final class EventDirectoryClassWithoutExpectedShapeTest extends EventSelectorTes
 {
     private EventDirectoryClassWithoutExpectedShape $selector;
 
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

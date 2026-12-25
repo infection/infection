@@ -58,6 +58,7 @@ use Infection\Process\MutantProcess;
 use Infection\Testing\SingletonContainer;
 use Infection\Tests\Mutant\MutantExecutionResultBuilder;
 use Infection\Tests\Mutation\MutationBuilder;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -75,6 +76,7 @@ final class TeamCityLoggerTest extends TestCase
 
     private MutationAnalysisLogger $teamCityLogger;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->testLogger = new TestLogger();

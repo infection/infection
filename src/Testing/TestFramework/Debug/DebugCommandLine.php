@@ -53,7 +53,9 @@ use function var_export;
  */
 final class DebugCommandLine
 {
-    /** @var string[]|null */
+    /**
+     * @var string[]|null
+     */
     private ?array $cachedPhpCommandLine = null;
 
     public function __construct(

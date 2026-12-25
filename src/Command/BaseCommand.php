@@ -65,6 +65,7 @@ abstract class BaseCommand extends Command
         return $application;
     }
 
+    #[Override]
     protected function initialize(InputInterface $input, OutputInterface $output): void
     {
         parent::initialize($input, $output);
@@ -72,6 +73,7 @@ abstract class BaseCommand extends Command
         $this->io = new IO($input, $output);
     }
 
+    #[Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         return $this->executeCommand($this->getIO())

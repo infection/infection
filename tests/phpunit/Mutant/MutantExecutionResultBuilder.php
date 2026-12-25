@@ -138,11 +138,11 @@ final class MutantExecutionResultBuilder
         $firstProcess->markAsFinished(1.0);
         $lastProcess->markAsFinished(2.0);
 
-        $mutant = $lastProcess->getMutant();
+        $mutant = MutantBuilder::withCompleteTestData()->build();
         $mutation = $mutant->getMutation();
 
         return new self(
-            processCommandLine: $lastProcess->getProcess()->getCommandLine(),
+            processCommandLine: $lastProcess->getCommandLine(),
             processOutput: $lastProcess->getResultOutput(),
             detectionStatus: $lastProcess->getResult(),
             mutantDiff: $mutant->getDiff(),

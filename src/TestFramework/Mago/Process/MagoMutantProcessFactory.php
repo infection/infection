@@ -42,6 +42,7 @@ use Infection\Process\MutantProcess;
 use Infection\TestFramework\Common\CommandLineBuilder;
 use Infection\TestFramework\Common\Process\ProcessFactory;
 use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
+use Override;
 
 /**
  * @internal
@@ -61,6 +62,7 @@ final readonly class MagoMutantProcessFactory implements LazyMutantProcessFactor
     ) {
     }
 
+    #[Override]
     public function create(Mutant $mutant): MutantProcess
     {
         $process = $this->processFactory->create(
@@ -73,7 +75,6 @@ final readonly class MagoMutantProcessFactory implements LazyMutantProcessFactor
 
         return new MutantProcess(
             $process,
-            $mutant,
             'Mago',
             $this->detectionStatusResolver,
             includeErrorOutput: true,
@@ -94,7 +95,7 @@ final readonly class MagoMutantProcessFactory implements LazyMutantProcessFactor
                 'analyze',
                 '--reporting-format=short',
                 '--substitute',
-                "$originalFilePath=$mutatedFilePath",
+                "{$originalFilePath}={$mutatedFilePath}",
             ],
             $this->staticAnalysisToolOptions,
         );

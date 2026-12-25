@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\Configuration\ProjectDirectoryProvider;
 
+use Override;
 use function Safe\getcwd;
 
 /**
@@ -42,6 +43,7 @@ use function Safe\getcwd;
  */
 final readonly class CurrentWorkingDirectoryProvider implements ProjectDirectoryProvider
 {
+    #[Override]
     public function provide(): string
     {
         return getcwd();

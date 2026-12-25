@@ -41,6 +41,7 @@ use function floor;
 use function implode;
 use Infection\Command\RunCommand;
 use Infection\Metrics\MetricsCalculator;
+use Override;
 use function sprintf;
 use function str_pad;
 use const STR_PAD_LEFT;
@@ -72,6 +73,7 @@ final readonly class ShowMetricsReporter implements Reporter
     ) {
     }
 
+    #[Override]
     public function report(): void
     {
         $this->output->writeln(['', '']);

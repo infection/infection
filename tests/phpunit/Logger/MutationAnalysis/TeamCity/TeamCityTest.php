@@ -48,10 +48,11 @@ use Infection\Testing\SingletonContainer;
 use Infection\Tests\Mutant\MutantBuilder;
 use Infection\Tests\Mutant\MutantExecutionResultBuilder;
 use Infection\Tests\Mutation\MutationBuilder;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Process\Process;
+use function sprintf;
 
 #[CoversClass(TeamCity::class)]
 #[CoversClass(TestSuite::class)]
@@ -60,6 +61,7 @@ final class TeamCityTest extends TestCase
 {
     private TeamCity $teamcity;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->teamcity = new TeamCity(
@@ -203,7 +205,7 @@ final class TeamCityTest extends TestCase
     {
         $nominalTest = new Test(
             id: 'mutantHash',
-            name: 'Infection\Mutator\Boolean\LogicalAnd (mutantHash)',
+            name: sprintf('%s (mutantHash)', LogicalAndMutator::class),
             locationHint: 'infection:///path/to/project/src/source.php:1-3',
             nodeId: '1A',
             parentNodeId: 'A',
@@ -413,7 +415,7 @@ final class TeamCityTest extends TestCase
         $phpStan = $this->createConfiguredStub(
             MutantProcess::class,
             [
-                'getProcess' => new Process(['phpstan']),
+                'getCommandLine' => 'phpstan',
                 'getResultOutput' => '',
                 'getWallTimeInSeconds' => 0.2,
                 'getFinishedAt' => 11.3,

@@ -49,6 +49,7 @@ use Infection\Mutator\NodeMutationGenerator;
 use Infection\PhpParser\Visitor\MutationCollectorVisitor;
 use Infection\TestFramework\Tracing\Trace\EmptyTrace;
 use Infection\Testing\FileSystem\MockSplFileInfo;
+use Override;
 use const PHP_EOL;
 use PhpParser\Node;
 use PHPUnit\Framework\TestCase;
@@ -65,9 +66,12 @@ abstract class BaseMutatorTestCase extends TestCase
 {
     private const string WRAPPED_CODE_METHOD_BODY_INDENT = '        ';
 
-    /** @var Mutator<Node> */
+    /**
+     * @var Mutator<Node>
+     */
     protected Mutator $mutator;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->mutator = $this->createMutator();

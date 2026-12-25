@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\TestFramework\PhpUnit\Adapter;
 
 use function array_key_exists;
+use function array_map;
 use function explode;
 use function implode;
 use Infection\AbstractTestFramework\InvalidVersion;
@@ -56,6 +57,7 @@ use Infection\TestFramework\Contracts\TestFramework;
 use Infection\TestFramework\Coverage\CoverageChecker;
 use Infection\TestFramework\Coverage\CoverageCheckerFactory;
 use Infection\TestFramework\PhpUnit\CommandLine\ArgumentsAndOptionsBuilder;
+use Infection\TestFramework\PhpUnit\CommandLine\TestFrameworkExtraArgs;
 use Infection\TestFramework\PhpUnit\Config\Builder\InitialConfigBuilder;
 use Infection\TestFramework\PhpUnit\Config\Builder\MutationConfigBuilder;
 use Infection\TestFramework\PhpUnit\Config\InvalidPhpUnitConfiguration;
@@ -67,7 +69,6 @@ use Override;
 use function Safe\preg_match;
 use function sprintf;
 use Symfony\Component\Process\Exception\RuntimeException as SymfonyProcessRuntimeException;
-use function trim;
 use function version_compare;
 use Webmozart\Assert\Assert;
 
@@ -125,7 +126,7 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
     {
         $initialTestSuiteProcess = $this->initialTestsRunner->run(
             $this,
-            $this->config->testFrameworkExtraOptions,
+            $this->getExtraOptions(),
             explode(
                 ' ',
                 (string) $this->config->initialTestsPhpOptions,
@@ -171,13 +172,14 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
             $mutant,
             new PHPUnitMutantDetectionStatusResolver(),
             $this->testFrameworkExtraOptionsFilter->filterForMutantProcess(
-                $this->config->testFrameworkExtraOptions,
+                $this->getExtraOptions(),
                 $this->getInitialRunOnlyOptions(),
                 ['--warn-when-php-is-not-configured-for-development'],
             ),
         );
     }
 
+    #[Override]
     public function hasJUnitReport(): bool
     {
         return true;
@@ -201,23 +203,15 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
     ): array {
         $this->validateConfigurationIfSupported($phpExtraArgs);
 
-        if ($skipCoverage === false) {
-            $generatedOptions = [];
+        $generatedOptions = [];
 
+        if ($skipCoverage === false) {
             if (self::supportsExcludingSourceFromCoverage($this->getVersion())) {
                 $generatedOptions[] = '--exclude-source-from-xml-coverage';
             }
 
             $generatedOptions[] = '--coverage-xml=' . $this->tmpDir . '/' . self::COVERAGE_DIR;
             $generatedOptions[] = '--log-junit=' . $this->jUnitFilePath; // escapeshellarg() is done up the stack in ArgumentsAndOptionsBuilder
-
-            $extraOptions = trim(
-                sprintf(
-                    '%s %s',
-                    $extraOptions,
-                    implode(' ', $generatedOptions),
-                ),
-            );
 
             // PCOV may require an adjusted `pcov.directory` setting to include
             // all target source code in the coverage report.
@@ -245,10 +239,12 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
             $this->argumentsAndOptionsBuilder->buildForInitialTestsRun(
                 $this->initialConfigBuilder->build($this->getVersion()),
                 $extraOptions,
+                $generatedOptions,
             ),
         );
     }
 
+    #[Override]
     public function getMutantCommandLine(
         array $coverageTests,
         string $mutatedFilePath,
@@ -273,6 +269,7 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
         );
     }
 
+    #[Override]
     public function getVersion(): string
     {
         return $this->version ??= $this->versionParser->parse(
@@ -286,16 +283,19 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
         );
     }
 
+    #[Override]
     public function testsPass(string $output): bool
     {
         return PHPUnitMutantDetectionStatusResolver::testsPass($output);
     }
 
+    #[Override]
     public function isSyntaxError(string $output): bool
     {
         return PHPUnitMutantDetectionStatusResolver::isSyntaxError($output);
     }
 
+    #[Override]
     public function getName(): string
     {
         return 'PHPUnit';
@@ -346,6 +346,19 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
             version_compare($version, '10.5.48', '>=') && version_compare($version, '11.0', '<')
             || version_compare($version, '11.5.27', '>=') && version_compare($version, '12.0', '<')
             || version_compare($version, '12.2.7', '>=');
+    }
+
+    private function getExtraOptions(): string
+    {
+        $testPaths = $this->config->classifiedPositionalArguments->testPaths;
+
+        if ($testPaths === []) {
+            return $this->config->testFrameworkExtraOptions;
+        }
+
+        // The extra options contain the same paths, but without the escaping that the parser of the raw arguments needs.
+        // This is necessary because ConfigurationFactory::resolvePositionalArgumentsFilter() implodes the test paths indiscriminately.
+        return implode(' ', array_map(TestFrameworkExtraArgs::escape(...), $testPaths));
     }
 
     /**

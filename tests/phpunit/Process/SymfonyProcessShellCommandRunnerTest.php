@@ -37,6 +37,7 @@ namespace Infection\Tests\Process;
 
 use Infection\Process\SymfonyProcessShellCommandRunner;
 use Infection\Tests\TestFramework\Contracts\CompletedProcessBuilder;
+use Override;
 use const PHP_BINARY;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -53,6 +54,7 @@ final class SymfonyProcessShellCommandRunnerTest extends TestCase
 {
     private SymfonyProcessShellCommandRunner $runner;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->runner = new SymfonyProcessShellCommandRunner();

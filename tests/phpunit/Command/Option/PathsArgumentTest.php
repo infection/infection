@@ -37,6 +37,7 @@ namespace Infection\Tests\Command\Option;
 
 use Infection\Command\Option\PathsArgument;
 use Infection\Console\IO;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -124,6 +125,7 @@ final class PathsArgumentTest extends TestCase
     {
         $io = new IO($input, new NullOutput());
         $command = new class extends Command {
+            #[Override]
             protected function configure(): void
             {
                 PathsArgument::addArgument($this);

@@ -236,12 +236,12 @@ final class StrTest extends TestCase
             $s = ' ';   // Adding those variables for visibility
             $value = <<<TXT
 
-                $s
-                {$s}Hello...$s
+                {$s}
+                {$s}Hello...{$s}
 
-                $s
-                $s...World!$s
-                $s
+                {$s}
+                {$s}...World!{$s}
+                {$s}
 
                 TXT;
 
@@ -251,7 +251,7 @@ final class StrTest extends TestCase
                 {$s}Hello...
 
 
-                $s...World!
+                {$s}...World!
 
 
                 TXT;
@@ -260,7 +260,7 @@ final class StrTest extends TestCase
                 {$s}Hello...
 
 
-                $s...World!
+                {$s}...World!
                 TXT;
 
             yield 'string with leading, trailing & in-between line endings and spaces and blank lines – Unix/Linux (LF) line endings' => [

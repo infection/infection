@@ -49,6 +49,7 @@ use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolve
 use Infection\Testing\MutatorName;
 use Infection\Tests\Fixtures\Event\EventDispatcherCollector;
 use Infection\Tests\Mutant\MutantBuilder;
+use Infection\Tests\TestingUtility\Mutant\InspectsMutantProcess;
 use PhpParser\Node;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -60,6 +61,8 @@ use Symfony\Component\Process\Process;
 #[CoversClass(MutantProcessContainerFactory::class)]
 final class MutantProcessContainerFactoryTest extends TestCase
 {
+    use InspectsMutantProcess;
+
     #[DataProvider('timeoutDataProvider')]
     public function test_it_creates_a_process_with_timeout(
         float $expectedProcessTimeout,
@@ -131,16 +134,16 @@ final class MutantProcessContainerFactoryTest extends TestCase
             new DryRunAwareProcessFactory($dryRun),
         );
 
-        $mutantProcess = $factory->create(
+        $container = $factory->create(
             $testFrameworkAdapterMock,
             $mutant,
             $this->createStub(MutantProcessDetectionStatusResolver::class),
             $testFrameworkExtraOptions,
         );
 
-        $attempt = $mutantProcess->getCurrent();
+        $attempt = $container->getCurrent();
         $this->assertInstanceOf(MutantProcess::class, $attempt);
-        $process = $attempt->getProcess();
+        $process = self::getConfiguredProcess($attempt);
 
         $this->assertContains($process->getCommandLine(), [
             "'/usr/bin/php' 'bin/phpunit' '--filter' '/path/to/acme/FooTest.php'",
@@ -158,7 +161,7 @@ final class MutantProcessContainerFactoryTest extends TestCase
         $this->assertSame(['SHELL_VERBOSITY' => '0'], $process->getEnv());
         $this->assertSame($expectedProcessClass, $processClass);
 
-        $this->assertSame($mutant, $attempt->getMutant());
+        $this->assertSame($mutant, $container->getMutant());
         $this->assertFalse($attempt->isTimedOut());
 
         $this->assertSame([], $eventDispatcher->getEvents());

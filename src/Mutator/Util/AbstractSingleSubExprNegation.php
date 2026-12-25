@@ -39,6 +39,7 @@ use Infection\Mutator\Mutator;
 use Infection\Mutator\NodeAttributes;
 use Infection\Mutator\SimpleExpression;
 use Infection\PhpParser\Visitor\ParentConnector;
+use Override;
 use PhpParser\Node;
 
 /**
@@ -56,6 +57,7 @@ abstract class AbstractSingleSubExprNegation implements Mutator
      *
      * @param Node\Expr $node
      */
+    #[Override]
     public function mutate(Node $node): iterable
     {
         $subExpressionsToNegateCount = $this->countSubExpressionsToNegate($node);
@@ -65,6 +67,7 @@ abstract class AbstractSingleSubExprNegation implements Mutator
         }
     }
 
+    #[Override]
     public function canMutate(Node $node): bool
     {
         if (!$this->isSupportedNode($node)) {

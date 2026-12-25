@@ -42,8 +42,11 @@ use Infection\Configuration\ResolvedSource;
 use Infection\Configuration\SourceSymbol\InvalidSourceSymbolSelector;
 use Infection\Configuration\SourceSymbol\SourceSymbolSelector;
 use Infection\Configuration\SourceSymbol\SourceSymbolSelectorParser;
+use Infection\FileSystem\FileSystem;
 use Infection\FileSystem\InMemoryFileSystem;
+use Infection\Framework\OperatingSystem;
 use InvalidArgumentException;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -56,6 +59,7 @@ final class PositionalArgumentsClassifierTest extends TestCase
 
     private PositionalArgumentsClassifier $classifier;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->fileSystem = new InMemoryFileSystem();
@@ -114,6 +118,51 @@ final class PositionalArgumentsClassifierTest extends TestCase
                 ->withPaths(['src/SomeFile.php'])
                 ->withExistingFiles(['/project/src/SomeFile.php'])
                 ->withExpected(new ClassifiedPositionalArguments(['src/SomeFile.php'], [], [])),
+        ];
+
+        yield 'source file path with a leading dot segment' => [
+            $baseScenario
+                ->withPaths(['./src/SomeFile.php'])
+                ->withExistingFiles(['/project/src/SomeFile.php'])
+                ->withExpected(new ClassifiedPositionalArguments(['/project/src/SomeFile.php'], [], [])),
+        ];
+
+        yield 'source directory path with a leading dot segment and a trailing slash' => [
+            $baseScenario
+                ->withPaths(['./src/Service/'])
+                ->withExistingFiles(['/project/src/Service/Mailer.php'])
+                ->withExpected(new ClassifiedPositionalArguments(['/project/src/Service/'], [], [])),
+        ];
+
+        if (OperatingSystem::isWindows()) {
+            yield 'source paths with Windows separators' => [
+                $baseScenario
+                    ->withPaths(['src\\SomeFile.php', '.\\src\\Service\\'])
+                    ->withExistingFiles(['/project/src/SomeFile.php', '/project/src/Service/Mailer.php'])
+                    ->withExpected(new ClassifiedPositionalArguments(['src\\SomeFile.php', '/project/src/Service/'], [], [])),
+            ];
+        }
+
+        yield 'source file path outside the base path' => [
+            $baseScenario
+                ->withPaths(['../library/src/SomeFile.php'])
+                ->withSourceDirectories(['../library/src'])
+                ->withExistingFiles(['/library/src/SomeFile.php'])
+                ->withExpected(new ClassifiedPositionalArguments(['/library/src/SomeFile.php'], [], [])),
+        ];
+
+        yield 'absolute source file path with dot segments' => [
+            $baseScenario
+                ->withPaths(['/project/./src/SomeFile.php'])
+                ->withExistingFiles(['/project/src/SomeFile.php'])
+                ->withExpected(new ClassifiedPositionalArguments(['/project/src/SomeFile.php'], [], [])),
+        ];
+
+        yield 'directory fragment with a leading dot segment' => [
+            $baseScenario
+                ->withPaths(['./Service/'])
+                ->withExistingFiles(['/project/src/Service/Mailer.php'])
+                ->withExpected(new ClassifiedPositionalArguments(['./Service/'], [], [])),
         ];
 
         yield 'absolute source directories are canonicalized before classifying paths' => [
@@ -540,6 +589,38 @@ final class PositionalArgumentsClassifierTest extends TestCase
         ];
     }
 
+    public function test_it_resolves_source_paths_inside_a_symlinked_source_directory(): void
+    {
+        $fileSystem = $this->createStub(FileSystem::class);
+        $fileSystem->method('isReadableFile')->willReturn(true);
+        $fileSystem->method('realPath')->willReturn('/project/real-src/SomeFile.php');
+
+        $classifier = new PositionalArgumentsClassifier($fileSystem, new SourceSymbolSelectorParser());
+
+        $actual = $classifier->classify(
+            ['src/SomeFile.php'],
+            ResolvedSource::create(new Source(['src']), '/project'),
+        );
+
+        $this->assertSame(['/project/real-src/SomeFile.php'], $actual->sourcePaths);
+    }
+
+    public function test_it_keeps_the_parent_directory_segments_after_a_symlink(): void
+    {
+        $fileSystem = $this->createStub(FileSystem::class);
+        $fileSystem->method('isReadableFile')->willReturnMap([['/project/src/link/../SomeFile.php', true]]);
+        $fileSystem->method('realPath')->willReturnMap([['/project/src/link/../SomeFile.php', '/project/src/pkg/SomeFile.php']]);
+
+        $classifier = new PositionalArgumentsClassifier($fileSystem, new SourceSymbolSelectorParser());
+
+        $actual = $classifier->classify(
+            ['src/link/../SomeFile.php'],
+            ResolvedSource::create(new Source(['src']), '/project'),
+        );
+
+        $this->assertSame(['/project/src/pkg/SomeFile.php'], $actual->sourcePaths);
+    }
+
     #[DataProvider('provideInvalidPaths')]
     public function test_it_rejects_invalid_paths(Scenario $scenario): void
     {
@@ -593,6 +674,36 @@ final class PositionalArgumentsClassifierTest extends TestCase
                 ->withExpected(
                     new InvalidArgumentException(
                         'Invalid positional argument "_mailer.php": expected a readable file or directory, a source path filter or a source symbol selector.',
+                    ),
+                ),
+        ];
+
+        yield 'bare file filter with a percent sign (sprintf message corruption)' => [
+            $baseScenario
+                ->withPaths(['80%.php'])
+                ->withExpected(
+                    new InvalidArgumentException(
+                        'Invalid positional argument "80%.php": expected a readable file or directory, a source path filter or a source symbol selector.',
+                    ),
+                ),
+        ];
+
+        yield 'bare file filter with a conversion specification (sprintf message corruption)' => [
+            $baseScenario
+                ->withPaths(['80%s.php'])
+                ->withExpected(
+                    new InvalidArgumentException(
+                        'Invalid positional argument "80%s.php": expected a readable file or directory, a source path filter or a source symbol selector.',
+                    ),
+                ),
+        ];
+
+        yield 'bare file filter with an escaped percent sign (sprintf message corruption)' => [
+            $baseScenario
+                ->withPaths(['80%%.php'])
+                ->withExpected(
+                    new InvalidArgumentException(
+                        'Invalid positional argument "80%%.php": expected a readable file or directory, a source path filter or a source symbol selector.',
                     ),
                 ),
         ];

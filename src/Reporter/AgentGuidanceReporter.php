@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Reporter;
 
 use Infection\Metrics\MetricsCalculator;
+use Override;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
@@ -63,6 +64,7 @@ final readonly class AgentGuidanceReporter implements Reporter
     ) {
     }
 
+    #[Override]
     public function report(): void
     {
         if ($this->metricsCalculator->getEscapedCount() === 0) {

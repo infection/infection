@@ -397,7 +397,7 @@ final class DecrementIntegerTest extends BaseMutatorTestCase
         ];
 
         foreach (DecrementInteger::NON_NEGATIVE_INT_RETURNING_FUNCTIONS as $name) {
-            yield "It does not decrement zero when it is being compared as identical with result of $name" => [sprintf('<?php if (%s() === 0) {}', $name)];
+            yield "It does not decrement zero when it is being compared as identical with result of {$name}" => [sprintf('<?php if (%s() === 0) {}', $name)];
         }
 
         yield 'It does not decrement when it is accessed zero index of an array' => [

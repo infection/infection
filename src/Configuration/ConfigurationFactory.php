@@ -60,7 +60,6 @@ use Infection\FileSystem\Locator\FileOrDirectoryNotFound;
 use Infection\FileSystem\TmpDirProvider;
 use Infection\Framework\Console\Terminal;
 use Infection\Git\Git;
-use Infection\Mutator\ConfigurableMutator;
 use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorFactory;
 use Infection\Mutator\MutatorParser;
@@ -261,7 +260,7 @@ final readonly class ConfigurationFactory
     /**
      * @param array<string, mixed> $schemaMutators
      *
-     * @return array<class-string<Mutator<Node>&ConfigurableMutator<Node>>, mixed[]>
+     * @return array<class-string<Mutator<covariant Node>>, mixed[]>
      */
     private function resolveMutators(array $schemaMutators, string $mutatorsInput): array
     {
@@ -500,10 +499,10 @@ final readonly class ConfigurationFactory
 
     private function retrieveLogs(Logs $logs, string $configDir, ?bool $useGitHubLogger, ?string $gitlabLogFilePath, ?string $htmlLogFilePath, ?string $textLogFilePath, ?string $summaryJsonLogFilePath, ?string $jsonLogFilePath): Logs
     {
-        $useGitHubLogger ??= $this->detectCiGithubActions();
-
-        if ($useGitHubLogger) {
+        if ($useGitHubLogger !== null) {
             $logs->setUseGitHubAnnotationsLogger($useGitHubLogger);
+        } elseif ($this->detectCiGithubActions()) {
+            $logs->setUseGitHubAnnotationsLogger(true);
         }
 
         if ($gitlabLogFilePath !== null) {

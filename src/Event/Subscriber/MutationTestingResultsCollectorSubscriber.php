@@ -38,13 +38,16 @@ namespace Infection\Event\Subscriber;
 use Infection\Event\Events\MutationAnalysis\MutationEvaluation\MutantProcessWasFinished;
 use Infection\Event\Events\MutationAnalysis\MutationEvaluation\MutantProcessWasFinishedSubscriber;
 use Infection\Metrics\Collector;
+use Override;
 
 /**
  * @internal
  */
 final readonly class MutationTestingResultsCollectorSubscriber implements MutantProcessWasFinishedSubscriber
 {
-    /** @var Collector[] */
+    /**
+     * @var Collector[]
+     */
     private array $collectors;
 
     public function __construct(Collector ...$collectors)
@@ -52,6 +55,7 @@ final readonly class MutationTestingResultsCollectorSubscriber implements Mutant
         $this->collectors = $collectors;
     }
 
+    #[Override]
     public function onMutantProcessWasFinished(MutantProcessWasFinished $event): void
     {
         $executionResult = $event->executionResult;

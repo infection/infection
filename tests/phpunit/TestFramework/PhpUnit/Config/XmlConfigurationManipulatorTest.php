@@ -50,6 +50,8 @@ use InvalidArgumentException;
 use function libxml_clear_errors;
 use function libxml_get_errors;
 use function libxml_use_internal_errors;
+use function ltrim;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -69,6 +71,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
     private XmlConfigurationManipulator $configManipulator;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->configManipulator = new XmlConfigurationManipulator(
@@ -995,7 +998,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
         $xPath = $this->createXPath(<<<XML
             <?xml version="1.0" encoding="UTF-8"?>
             <phpunit
-                xsi:noNamespaceSchemaLocation="$xsdSchema"
+                xsi:noNamespaceSchemaLocation="{$xsdSchema}"
                 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                 foo="bar"
             >
@@ -1047,17 +1050,19 @@ final class XmlConfigurationManipulatorTest extends TestCase
         );
     }
 
-    /**
-     * require an external connection to download the XSD
-     */
     #[DataProvider('schemaProvider')]
     #[Group('integration')]
-    public function test_it_validates_xml_by_xsd(string $xsdSchema): void
+    public function test_it_validates_xml_by_xsd(string $phpUnitConfigDir, string $xsdSchema): void
     {
+        $configManipulator = new XmlConfigurationManipulator(
+            new PathReplacer(new Filesystem()),
+            $phpUnitConfigDir,
+        );
+
         $xPath = $this->createXPath(<<<XML
             <?xml version="1.0" encoding="UTF-8"?>
             <phpunit
-                xsi:noNamespaceSchemaLocation="$xsdSchema"
+                xsi:noNamespaceSchemaLocation="{$xsdSchema}"
                 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                 foo="bar"
             >
@@ -1067,7 +1072,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
         );
 
         try {
-            $this->configManipulator->validate(
+            $configManipulator->validate(
                 '9.6',
                 '/path/to/phpunit.xml',
                 $xPath,
@@ -1101,17 +1106,19 @@ final class XmlConfigurationManipulatorTest extends TestCase
         }
     }
 
-    /**
-     * Might require an external connection to download the XSD
-     */
     #[DataProvider('schemaProvider')]
     #[Group('integration')]
-    public function test_it_passes_validation_by_xsd(string $xsdSchema): void
+    public function test_it_passes_validation_by_xsd(string $phpUnitConfigDir, string $xsdSchema): void
     {
+        $configManipulator = new XmlConfigurationManipulator(
+            new PathReplacer(new Filesystem()),
+            $phpUnitConfigDir,
+        );
+
         $xPath = $this->createXPath(<<<XML
             <?xml version="1.0" encoding="UTF-8"?>
             <phpunit
-                xsi:noNamespaceSchemaLocation="$xsdSchema"
+                xsi:noNamespaceSchemaLocation="{$xsdSchema}"
                 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
             >
             </phpunit>
@@ -1120,7 +1127,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
         $this->expectNotToPerformAssertions();
 
-        $this->configManipulator->validate(
+        $configManipulator->validate(
             '9.6',
             '/path/to/phpunit.xml',
             $xPath,
@@ -1174,7 +1181,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
         $schema = __DIR__ . '/../../../../../vendor/phpunit/phpunit/phpunit.xsd';
         $xPath = $this->createXPath(<<<XML
             <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                     xsi:noNamespaceSchemaLocation="$schema"
+                     xsi:noNamespaceSchemaLocation="{$schema}"
                      foo="bar"/>
             XML
         );
@@ -1217,7 +1224,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             false,
             <<<XML
                 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                         xsi:noNamespaceSchemaLocation="$schema"/>
+                         xsi:noNamespaceSchemaLocation="{$schema}"/>
                 XML,
             'expectedException' => null,
         ];
@@ -1226,7 +1233,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             true,
             <<<XML
                 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                         xsi:noNamespaceSchemaLocation="$schema"/>
+                         xsi:noNamespaceSchemaLocation="{$schema}"/>
                 XML,
             'expectedException' => null,
         ];
@@ -1235,7 +1242,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             false,
             <<<XML
                 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                         xsi:noNamespaceSchemaLocation="$schema"
+                         xsi:noNamespaceSchemaLocation="{$schema}"
                          foo="bar"/>
                 XML,
             'expectedException' => InvalidPhpUnitConfiguration::class,
@@ -1245,7 +1252,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             true,
             <<<XML
                 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                         xsi:noNamespaceSchemaLocation="$schema"
+                         xsi:noNamespaceSchemaLocation="{$schema}"
                          foo="bar"/>
                 XML,
             'expectedException' => InvalidPhpUnitConfiguration::class,
@@ -1387,9 +1394,18 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
     public static function schemaProvider(): iterable
     {
-        yield 'remote XSD' => ['https://raw.githubusercontent.com/sebastianbergmann/phpunit/7.4.0/phpunit.xsd'];
+        $projectDir = Path::canonicalize(__DIR__ . '/../../../../..');
 
-        yield 'local XSD' => ['./vendor/phpunit/phpunit/phpunit.xsd'];
+        // With a config directory, a URL mistaken for a path cannot be resolved.
+        yield 'XSD URL' => [
+            $projectDir,
+            'file:///' . ltrim($projectDir, '/') . '/vendor/phpunit/phpunit/phpunit.xsd',
+        ];
+
+        yield 'relative XSD path' => [
+            '',
+            './vendor/phpunit/phpunit/phpunit.xsd',
+        ];
     }
 
     public static function invalidSchemaProvider(): iterable

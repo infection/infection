@@ -48,6 +48,7 @@ use Infection\Tests\Configuration\ConfigurationBuilder;
 use Infection\Tests\Configuration\Entry\LogsBuilder;
 use Infection\Tests\Reflection\ContainerReflection;
 use InvalidArgumentException;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -67,11 +68,13 @@ final class ContainerTest extends TestCase
 {
     private static ?Container $container = null;
 
+    #[Override]
     public static function setUpBeforeClass(): void
     {
         self::$container = Container::create();
     }
 
+    #[Override]
     public static function tearDownAfterClass(): void
     {
         self::$container = null;
@@ -80,7 +83,7 @@ final class ContainerTest extends TestCase
     public function test_it_can_be_instantiated_without_any_services(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unknown service "Infection\Configuration\SourceFilter\PlainFilter"');
+        $this->expectExceptionMessage(sprintf('Unknown service "%s"', PlainFilter::class));
 
         $container = new Container([]);
 

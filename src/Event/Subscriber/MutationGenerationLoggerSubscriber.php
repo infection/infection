@@ -42,6 +42,7 @@ use Infection\Event\Events\MutationAnalysis\MutationGeneration\MutationGeneratio
 use Infection\Event\Events\MutationAnalysis\MutationGeneration\MutationGenerationWasStarted;
 use Infection\Event\Events\MutationAnalysis\MutationGeneration\MutationGenerationWasStartedSubscriber;
 use Infection\Logger\MutationGeneration\MutationGenerationLogger;
+use Override;
 
 /**
  * @internal
@@ -53,16 +54,19 @@ final readonly class MutationGenerationLoggerSubscriber implements MutableFileWa
     ) {
     }
 
+    #[Override]
     public function onMutationGenerationWasStarted(MutationGenerationWasStarted $event): void
     {
         $this->logger->start($event->mutableFilesCount);
     }
 
+    #[Override]
     public function onMutableFileWasProcessed(MutableFileWasProcessed $event): void
     {
         $this->logger->advance();
     }
 
+    #[Override]
     public function onMutationGenerationWasFinished(MutationGenerationWasFinished $event): void
     {
         $this->logger->finish();

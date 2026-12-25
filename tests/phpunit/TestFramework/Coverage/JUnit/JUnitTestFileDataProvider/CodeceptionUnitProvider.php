@@ -87,6 +87,36 @@ final class CodeceptionUnitProvider
             TestNotFound::class,
         ];
 
+        $junitXmlWithMultipleTestSuites = <<<'XML'
+            <?xml version="1.0" encoding="UTF-8"?>
+            <testsuites>
+              <testsuite name="App.unit" tests="1" assertions="1" errors="0" failures="0" skipped="0" time="0.003">
+                <testcase name="testTotal" class="App\Tests\PriceTest" file="/path/to/tests/PriceTest.php" time="0.003" assertions="1"/>
+              </testsuite>
+              <testsuite name="App.all" tests="1" assertions="1" errors="0" failures="0" skipped="0" time="0.004">
+                <testcase name="testTotal" class="App\Tests\PriceTest" file="/path/to/tests/PriceTest.php" time="0.004" assertions="1"/>
+              </testsuite>
+            </testsuites>
+            XML;
+
+        yield 'test class in multiple test suites' => [
+            $junitXmlWithMultipleTestSuites,
+            'App\Tests\PriceTest',
+            new TestFileTimeData(
+                '/path/to/tests/PriceTest.php',
+                0.003,
+            ),
+        ];
+
+        yield 'test ID of a test class in multiple test suites' => [
+            $junitXmlWithMultipleTestSuites,
+            'App\Tests\PriceTest:testTotal',
+            new TestFileTimeData(
+                '/path/to/tests/PriceTest.php',
+                0.003,
+            ),
+        ];
+
         // Codeception does not understand PHPUnit data providers.
         // Instead of having:
         //     Infection\E2ETests\PHPUnit_12_0\Tests\Covered\CalculatorTest::test_subtract#0

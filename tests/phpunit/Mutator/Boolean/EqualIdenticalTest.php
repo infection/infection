@@ -580,5 +580,31 @@ final class EqualIdenticalTest extends BaseMutatorTestCase
         yield 'It does not mutate equal operator into identical operator for comparison against non-numeric&non-empty literal string (class constant)' => [
             MutatorFixturesProvider::getFixtureFileContent(self::class, 'non-numeric-non-empty-class-const.php'),
         ];
+
+        yield 'It mutates a comparison against a constant of static' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    $a == static::FOO;
+                    PHP,
+            ),
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    $a === static::FOO;
+                    PHP,
+            ),
+        ];
+
+        yield 'It mutates a comparison against a method call on static' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    static::foo() == 1;
+                    PHP,
+            ),
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    static::foo() === 1;
+                    PHP,
+            ),
+        ];
     }
 }

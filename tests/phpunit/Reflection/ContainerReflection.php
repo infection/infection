@@ -43,7 +43,9 @@ use function str_starts_with;
 
 final readonly class ContainerReflection
 {
-    /** @var ReflectionClass<Container> */
+    /**
+     * @var ReflectionClass<Container>
+     */
     private ReflectionClass $reflection;
 
     public function __construct(Container $container)

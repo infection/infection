@@ -47,6 +47,7 @@ use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolve
 use Infection\TestFramework\PHPStan\Process\PHPStanMutantProcessFactory;
 use Infection\Testing\MutatorName;
 use Infection\Tests\Mutant\MutantBuilder;
+use Infection\Tests\TestingUtility\Mutant\InspectsMutantProcess;
 use PhpParser\Node;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -57,6 +58,8 @@ use Symfony\Component\Process\Process;
 #[CoversClass(PHPStanMutantProcessFactory::class)]
 final class PHPStanMutantProcessFactoryTest extends TestCase
 {
+    use InspectsMutantProcess;
+
     #[DataProvider('processModeProvider')]
     public function test_it_creates_a_process_with_timeout(bool $dryRun, string $expectedProcessClass): void
     {
@@ -108,8 +111,8 @@ final class PHPStanMutantProcessFactoryTest extends TestCase
             ->expects($this->once())
             ->method('build')
             ->with('/path/to/phpstan', ['-d memory_limit=-1'], [
-                "--tmp-file=$mutantFilePath",
-                "--instead-of=$originalFilePath",
+                "--tmp-file={$mutantFilePath}",
+                "--instead-of={$originalFilePath}",
                 '--configuration=/tmp/phpstan.83a21d5b6b2410a132e35273b02a3424.infection.neon',
                 '--error-format=json',
                 '--no-progress',
@@ -149,7 +152,7 @@ final class PHPStanMutantProcessFactoryTest extends TestCase
 
         $mutantProcess = $factory->create($mutant);
 
-        $process = $mutantProcess->getProcess();
+        $process = self::getConfiguredProcess($mutantProcess);
 
         $this->assertSame(100.0, $process->getTimeout());
         $this->assertSame(['SHELL_VERBOSITY' => '0'], $process->getEnv());
@@ -157,7 +160,6 @@ final class PHPStanMutantProcessFactoryTest extends TestCase
         $expectedCommandLine = (new Process(['/usr/bin/php', '/path/to/phpstan']))->getCommandLine();
         $this->assertSame($expectedCommandLine, $process->getCommandLine());
 
-        $this->assertSame($mutant, $mutantProcess->getMutant());
         $this->assertFalse($mutantProcess->isTimedOut());
     }
 
@@ -218,8 +220,8 @@ final class PHPStanMutantProcessFactoryTest extends TestCase
             ->expects($this->once())
             ->method('build')
             ->with('/path/to/phpstan', ['-d memory_limit=-1'], [
-                "--tmp-file=$mutantFilePath",
-                "--instead-of=$originalFilePath",
+                "--tmp-file={$mutantFilePath}",
+                "--instead-of={$originalFilePath}",
                 '--configuration=/tmp/phpstan.83a21d5b6b2410a132e35273b02a3424.infection.neon',
                 '--error-format=json',
                 '--no-progress',
@@ -260,12 +262,11 @@ final class PHPStanMutantProcessFactoryTest extends TestCase
 
         $mutantProcess = $factory->create($mutant);
 
-        $process = $mutantProcess->getProcess();
+        $process = self::getConfiguredProcess($mutantProcess);
 
         $this->assertSame(100.0, $process->getTimeout());
         $this->assertFalse($process->isStarted());
 
-        $this->assertSame($mutant, $mutantProcess->getMutant());
         $this->assertFalse($mutantProcess->isTimedOut());
     }
 
@@ -319,8 +320,8 @@ final class PHPStanMutantProcessFactoryTest extends TestCase
             ->expects($this->once())
             ->method('build')
             ->with('/path/to/phpstan', ['-d memory_limit=-1'], [
-                "--tmp-file=$mutantFilePath",
-                "--instead-of=$originalFilePath",
+                "--tmp-file={$mutantFilePath}",
+                "--instead-of={$originalFilePath}",
                 '--configuration=/tmp/phpstan.83a21d5b6b2410a132e35273b02a3424.infection.neon',
                 '--error-format=json',
                 '--no-progress',
@@ -348,12 +349,11 @@ final class PHPStanMutantProcessFactoryTest extends TestCase
 
         $mutantProcess = $factory->create($mutant);
 
-        $process = $mutantProcess->getProcess();
+        $process = self::getConfiguredProcess($mutantProcess);
 
         $this->assertSame(100.0, $process->getTimeout());
         $this->assertFalse($process->isStarted());
 
-        $this->assertSame($mutant, $mutantProcess->getMutant());
         $this->assertFalse($mutantProcess->isTimedOut());
     }
 

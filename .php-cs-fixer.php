@@ -117,6 +117,9 @@ return (new Config())
         'compact_nullable_type_declaration' => true,
         'concat_space' => ['spacing' => 'one'],
         'class_attributes_separation' => true,
+        'explicit_string_variable' => true,
+        // @Symfony:risky removes the declaration
+        'declare_strict_types' => true,
         'fully_qualified_strict_types' => [
             'import_symbols' => true,
         ],
@@ -138,6 +141,7 @@ return (new Config())
         ],
         'logical_operators' => true,
         'modernize_strpos' => true,
+        'multiline_promoted_properties' => true,
         'multiline_whitespace_before_semicolons' => [
             'strategy' => 'new_line_for_chained_calls',
         ],
@@ -148,6 +152,20 @@ return (new Config())
         'no_alternative_syntax' => true,
         'no_superfluous_phpdoc_tags' => true,
         'no_trailing_whitespace_in_string' => false,
+        // Same as @Symfony, without "negative_instanceof" to keep the parentheses in !($a instanceof B)
+        'no_unneeded_control_parentheses' => [
+            'statements' => [
+                'break',
+                'clone',
+                'continue',
+                'echo_print',
+                'others',
+                'return',
+                'switch_case',
+                'yield',
+                'yield_from',
+            ],
+        ],
         'no_unset_cast' => true,
         'no_useless_else' => true,
         'no_useless_return' => true,
@@ -177,6 +195,9 @@ return (new Config())
         ],
         'php_unit_test_case_static_method_calls' => [
             'call_type' => 'this',
+        ],
+        'phpdoc_line_span' => [
+            'other' => 'single',
         ],
         'phpdoc_no_empty_return' => true,
         'phpdoc_order' => true,

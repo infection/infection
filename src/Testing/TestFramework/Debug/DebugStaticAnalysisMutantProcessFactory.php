@@ -40,6 +40,7 @@ use Infection\Mutant\Mutant;
 use Infection\Process\Factory\LazyMutantProcessFactory;
 use Infection\Process\MutantProcess;
 use Infection\TestFramework\Common\Process\ProcessFactory;
+use Override;
 
 /**
  * @internal
@@ -55,6 +56,7 @@ final readonly class DebugStaticAnalysisMutantProcessFactory implements LazyMuta
     ) {
     }
 
+    #[Override]
     public function create(Mutant $mutant): MutantProcess
     {
         return new MutantProcess(
@@ -70,7 +72,6 @@ final readonly class DebugStaticAnalysisMutantProcessFactory implements LazyMuta
                 ),
                 timeout: $this->timeout,
             ),
-            $mutant,
             'PHPStan',
             new FixedMutantProcessDetectionStatusResolver(DetectionStatus::KILLED_BY_STATIC_ANALYSIS),
             includeErrorOutput: true,

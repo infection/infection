@@ -458,7 +458,7 @@ final readonly class Generator
      */
     private static function generateDiffHeader(string $filePath, bool $isNew): string
     {
-        $output = "diff --git a/$filePath b/$filePath\n";
+        $output = "diff --git a/{$filePath} b/{$filePath}\n";
 
         if ($isNew) {
             // New file
@@ -467,14 +467,14 @@ final readonly class Generator
             $hash = md5($filePath . time());
             $output .= substr($hash, 0, 7) . "\n";
             $output .= "--- /dev/null\n";
-            $output .= "+++ b/$filePath\n";
+            $output .= "+++ b/{$filePath}\n";
         } else {
             // Modified file
             $oldHash = substr(md5($filePath . 'old'), 0, 7);
             $newHash = substr(md5($filePath . 'new'), 0, 7);
-            $output .= "index $oldHash..$newHash 100644\n";
-            $output .= "--- a/$filePath\n";
-            $output .= "+++ b/$filePath\n";
+            $output .= "index {$oldHash}..{$newHash} 100644\n";
+            $output .= "--- a/{$filePath}\n";
+            $output .= "+++ b/{$filePath}\n";
         }
 
         return $output;
@@ -504,7 +504,7 @@ final readonly class Generator
                 $oldStart = 0;
                 $newStart = $currentLine;
 
-                $output .= "@@ -0,0 +$newStart,$additions @@\n";
+                $output .= "@@ -0,0 +{$newStart},{$additions} @@\n";
 
                 for ($i = 0; $i < $additions; ++$i) {
                     $output .= '+Line ' . ($currentLine + $i) . " content\n";
@@ -520,7 +520,7 @@ final readonly class Generator
                 $newStart = $currentLine;
 
                 if ($deletions > 0 && $additions > 0) {
-                    $output .= "@@ -$oldStart,$deletions +$newStart,$additions @@\n";
+                    $output .= "@@ -{$oldStart},{$deletions} +{$newStart},{$additions} @@\n";
 
                     for ($i = 0; $i < $deletions; ++$i) {
                         $output .= '-Old line ' . ($oldStart + $i) . " removed\n";
@@ -530,13 +530,13 @@ final readonly class Generator
                         $output .= '+New line ' . ($newStart + $i) . " added\n";
                     }
                 } elseif ($deletions > 0) {
-                    $output .= "@@ -$oldStart,$deletions +$newStart,0 @@\n";
+                    $output .= "@@ -{$oldStart},{$deletions} +{$newStart},0 @@\n";
 
                     for ($i = 0; $i < $deletions; ++$i) {
                         $output .= '-Old line ' . ($oldStart + $i) . " removed\n";
                     }
                 } else {
-                    $output .= "@@ -$oldStart,0 +$newStart,$additions @@\n";
+                    $output .= "@@ -{$oldStart},0 +{$newStart},{$additions} @@\n";
 
                     for ($i = 0; $i < $additions; ++$i) {
                         $output .= '+New line ' . ($newStart + $i) . " added\n";

@@ -40,6 +40,7 @@ use Infection\Mutation\Mutation;
 use Infection\Mutator\Arithmetic\Plus;
 use Infection\PhpParser\MutatedNode;
 use Infection\Testing\MutatorName;
+use Override;
 use PhpParser\Node;
 use PhpParser\ParserFactory;
 use PhpParser\PrettyPrinter\Standard;
@@ -53,6 +54,7 @@ final class MutantCodePrinterTest extends TestCase
 {
     private MutantCodePrinter $printer;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->printer = new MutantCodePrinter(new Standard());

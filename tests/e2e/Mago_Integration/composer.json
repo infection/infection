@@ -3,6 +3,13 @@
         "phpunit/phpunit": "^9.6.20",
         "carthage-software/mago": "^1.23"
     },
+    "config": {
+        "policy": {
+            "cooldown": {
+                "period": "1 day"
+            }
+        }
+    },
     "autoload": {
         "psr-4": {
             "Mago_Integration\\": "src/"

@@ -45,8 +45,9 @@ use Symfony\Component\Process\Process;
  */
 final readonly class DryRunAwareProcessFactory implements ProcessFactory
 {
-    public function __construct(private bool $isDryRun)
-    {
+    public function __construct(
+        private bool $isDryRun,
+    ) {
     }
 
     #[Override]

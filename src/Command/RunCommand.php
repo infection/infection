@@ -68,9 +68,11 @@ use Infection\StaticAnalysis\StaticAnalysisToolTypes;
 use Infection\TestFramework\AdapterInstaller;
 use Infection\TestFramework\Contracts\Throwable\InitialTestsFailed;
 use Infection\TestFramework\TestFrameworkTypes;
+use Override;
 use const PHP_SAPI;
 use Psr\Log\LoggerInterface;
 use function sprintf;
+use function str_replace;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Input\InputOption;
@@ -151,6 +153,7 @@ final class RunCommand extends BaseCommand
 
     private const string OPTION_TEAMCITY = 'teamcity';
 
+    #[Override]
     protected function configure(): void
     {
         PathsArgument::addArgument(
@@ -390,6 +393,7 @@ final class RunCommand extends BaseCommand
         ;
     }
 
+    #[Override]
     protected function executeCommand(IO $io): bool
     {
         $logger = new ConsoleLogger($io);
@@ -682,14 +686,14 @@ final class RunCommand extends BaseCommand
             $fileSystem->isAbsolutePath($canonicalDirectory),
             sprintf(
                 'Expected the path "%s" to be an absolute path.',
-                $canonicalDirectory,
+                str_replace('%', '%%', $canonicalDirectory),
             ),
         );
         Assert::true(
             $fileSystem->isReadableDirectory($canonicalDirectory),
             sprintf(
                 'Expected the path "%s" to point to a readable directory.',
-                $canonicalDirectory,
+                str_replace('%', '%%', $canonicalDirectory),
             ),
         );
         Assert::stringNotEmpty($canonicalDirectory);

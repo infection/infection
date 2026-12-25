@@ -40,6 +40,7 @@ use function array_values;
 use function count;
 use Infection\Tests\Architecture\PHPat\Selector\Support\ClassReflectionPredicates;
 use Infection\Tests\Architecture\PHPat\Selector\Support\EventArchitecture;
+use Override;
 use PHPat\Selector\SelectorInterface;
 use PHPStan\Reflection\ClassReflection;
 use ReflectionMethod;
@@ -53,11 +54,13 @@ final readonly class SingleEventSubscriberWithoutExpectedMethod implements Selec
     ) {
     }
 
+    #[Override]
     public function getName(): string
     {
         return 'single-event subscriber without expected method';
     }
 
+    #[Override]
     public function matches(ClassReflection $classReflection): bool
     {
         if (!$this->eventArchitecture->isSingleEventSubscriber($classReflection)) {
