@@ -48,6 +48,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup PHP
+        id: setup-php
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: ${{ matrix.php-version }}
@@ -62,23 +63,22 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ./var/cache/php-cs-fixer
-          # "-v2" is because the previous key was referring to a file not a directory.
-          key: "${{ matrix.php-version }}-php-cs-fixer-v2-${{ github.run_id }}"
-          restore-keys: "${{ matrix.php-version }}-php-cs-fixer-v2-"
+          key: "${{ steps.setup-php.outputs.php-version }}-php-cs-fixer-v2-${{ github.run_id }}"
+          restore-keys: "${{ steps.setup-php.outputs.php-version }}-php-cs-fixer-v2-"
 
       - name: Configure Rector GitHub Actions cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ./var/cache/rector
-          key: "${{ matrix.php-version }}-rector-${{ github.run_id }}"
-          restore-keys: "${{ matrix.php-version }}-rector"
+          key: "${{ steps.setup-php.outputs.php-version }}-rector-v2-${{ github.run_id }}"
+          restore-keys: "${{ steps.setup-php.outputs.php-version }}-rector-v2-"
 
       - name: Configure PHPStan GitHub Actions cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ./var/cache/phpstan
-          key: "${{ matrix.php-version }}-phpstan-${{ github.run_id }}"
-          restore-keys: "${{ matrix.php-version }}-phpstan"
+          key: "${{ steps.setup-php.outputs.php-version }}-phpstan-v2-${{ github.run_id }}"
+          restore-keys: "${{ steps.setup-php.outputs.php-version }}-phpstan-v2-"
 
       - name: Get composer cache directory
         id: composer-cache
