@@ -121,11 +121,6 @@ final readonly class Configuration
         Assert::greaterThanEq($dotsPerRow, 1);
     }
 
-    public function isStaticAnalysisEnabled(): bool
-    {
-        return $this->staticAnalysisTool !== null;
-    }
-
     /**
      * @return list<string>
      */
