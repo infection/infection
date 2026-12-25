@@ -1219,18 +1219,6 @@ message = "Class constant `FALLBACK_BASE` is missing a type hint."
 count = 1
 
 [[issues]]
-file = "src/Logger/ArtefactCollection/ConsoleNoProgressLogger.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\AbstractTestFramework\InvalidVersion` in `Infection\Logger\ArtefactCollection\ConsoleNoProgressLogger::start`.'
-count = 1
-
-[[issues]]
-file = "src/Logger/ArtefactCollection/ConsoleProgressBarLogger.php"
-code = "unhandled-thrown-type"
-message = 'Potentially unhandled exception `Infection\AbstractTestFramework\InvalidVersion` in `Infection\Logger\ArtefactCollection\ConsoleProgressBarLogger::start`.'
-count = 1
-
-[[issues]]
 file = "src/Logger/Console/BasicConsoleLogger.php"
 code = "mixed-argument"
 message = 'Invalid argument type for argument #2 of `Webmozart\Assert\Assert::keyExists`: expected `int|string`, but found `mixed`.'
@@ -2086,6 +2074,12 @@ count = 1
 file = "src/Process/Runner/InitialStaticAnalysisRunner.php"
 code = "unhandled-thrown-type"
 message = 'Potentially unhandled exception `Symfony\Component\Process\Exception\RuntimeException` in `Infection\Process\Runner\InitialStaticAnalysisRunner::run`.'
+count = 1
+
+[[issues]]
+file = "src/Process/Runner/InitialTestsRunner.php"
+code = "unhandled-thrown-type"
+message = 'Potentially unhandled exception `Infection\AbstractTestFramework\InvalidVersion` in `Infection\Process\Runner\InitialTestsRunner::getVersion`.'
 count = 1
 
 [[issues]]
@@ -3947,12 +3941,6 @@ file = "tests/phpunit/PhpParser/Visitor/VisitorTestCase/VisitorTestCase.php"
 code = "less-specific-nested-argument-type"
 message = 'Argument type mismatch for argument #1 of `PhpParser\NodeTraverser::traverse`: expected `array<array-key, PhpParser\Node>`, but provided type `array<array-key, mixed>` is less specific.'
 count = 2
-
-[[issues]]
-file = "tests/phpunit/Process/Runner/InitialTestsRunnerTest.php"
-code = "mixed-property-access"
-message = "Attempting to access property `$commandLine` on a non-object type (`mixed`)."
-count = 1
 
 [[issues]]
 file = "tests/phpunit/Process/Runner/MutationTestingRunnerTest.php"
