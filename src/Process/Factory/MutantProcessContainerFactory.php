@@ -80,20 +80,18 @@ class MutantProcessContainerFactory
             timeout: $timeout,
         );
 
-        $attempt = new MutantProcess(
-            $process,
-            $testFrameworkAdapter->getName(),
-            new TestSuiteMutantDetectionStatusResolver(
-                $detectionStatusResolver,
-                $mutant,
-                $process->getTimeout(),
-            ),
-            includeErrorOutput: false,
-        );
-
         return MutantProcessContainer::from(
             $mutant,
-            static fn (): MutantProcess => $attempt,
+            static fn (): MutantProcess => new MutantProcess(
+                $process,
+                $testFrameworkAdapter->getName(),
+                new TestSuiteMutantDetectionStatusResolver(
+                    $detectionStatusResolver,
+                    $mutant,
+                    $process->getTimeout(),
+                ),
+                includeErrorOutput: false,
+            ),
         );
     }
 }
