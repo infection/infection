@@ -43,7 +43,7 @@ use function is_string;
 use Override;
 use PhpParser\Node;
 use ReflectionClass;
-use ReflectionException;
+use Throwable;
 
 /**
  * @internal
@@ -104,7 +104,8 @@ final class LogicalAndAllSubExprNegation extends AbstractAllSubExprNegation
                 if (!$reflectionClass->isInterface() && !$reflectionClass->isTrait()) {
                     return false;
                 }
-            } catch (ReflectionException) {
+            } catch (Throwable) {
+                // The class does not exist, or its file cannot be loaded, e.g. because its parent class is not installed
             }
         }
 
