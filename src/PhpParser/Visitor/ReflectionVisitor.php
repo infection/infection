@@ -251,15 +251,15 @@ final class ReflectionVisitor extends NodeVisitorAbstract
             }
         }
 
-        // TODO: check against interfaces
-        Assert::isInstanceOf($node, Node\Stmt\Class_::class);
-        $extends = $node->extends;
-
-        if ($extends !== null) {
-            $name = $extends->getAttribute('resolvedName');
+        if ($node instanceof Node\Stmt\Class_ && $node->extends !== null) {
+            $name = $node->extends->getAttribute('resolvedName');
             Assert::isInstanceOf($name, Node\Name::class);
 
-            return AnonymousClassReflection::fromClassName($name->toString());
+            try {
+                return AnonymousClassReflection::fromClassName($name->toString());
+            } catch (ReflectionException) {
+                // Fallback to the workaround
+            }
         }
 
         return new NullReflection();
