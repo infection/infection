@@ -45,6 +45,7 @@ use Infection\Configuration\Entry\Logs;
 use Infection\Configuration\Entry\Mago;
 use Infection\Configuration\Entry\PhpStan;
 use Infection\Configuration\Entry\PhpUnit;
+use Infection\Configuration\Entry\Psalm;
 use Infection\Configuration\Entry\Source;
 use Infection\Configuration\Entry\StrykerConfig;
 use Infection\Configuration\PositionalArgumentsClassifier;
@@ -153,6 +154,7 @@ final class ConfigurationFactoryTest extends TestCase
             phpUnit: new PhpUnit(null, null),
             phpStan: new PhpStan(null, null),
             mago: new Mago(null, null),
+            psalm: new Psalm(null, null),
             ignoreMsiWithNoMutations: null,
             minMsi: null,
             minCoveredMsi: null,
@@ -171,7 +173,7 @@ final class ConfigurationFactoryTest extends TestCase
             debugTestFrameworkLogFile: null,
         );
 
-        $this->expectExceptionMessage('Expected one of: "phpstan", "mago", "debug". Got: "non-supported-static-analysis-tool"');
+        $this->expectExceptionMessage('Expected one of: "phpstan", "mago", "psalm", "debug". Got: "non-supported-static-analysis-tool"');
 
         $this
             ->createConfigurationFactory(
@@ -243,6 +245,7 @@ final class ConfigurationFactoryTest extends TestCase
             phpUnit: new PhpUnit(null, null),
             phpStan: new PhpStan(null, null),
             mago: new Mago(null, null),
+            psalm: new Psalm(null, null),
             ignoreMsiWithNoMutations: null,
             minMsi: null,
             minCoveredMsi: null,
@@ -315,6 +318,7 @@ final class ConfigurationFactoryTest extends TestCase
             phpUnit: new PhpUnit('/path/to', null),
             phpStan: new PhpStan('/path/to', null),
             mago: new Mago('/path/to', null),
+            psalm: new Psalm('/path/to', null),
             mutators: self::getDefaultMutators(),
             testFramework: TestFrameworkTypes::PHPUNIT,
             bootstrap: null,
@@ -1854,6 +1858,7 @@ final class ConfigurationFactoryTest extends TestCase
                     ->withPhpUnit(new PhpUnit('config/phpunit-dir', '/path/to/config/phpunit'))
                     ->withPhpStan(new PhpStan('config/phpstan-dir', '/path/to/bin/phpstan'))
                     ->withMago(new Mago('config/mago-dir', '/path/to/bin/mago'))
+                    ->withPsalm(new Psalm('config/psalm-dir', '/path/to/bin/psalm'))
                     ->withMutators(['@default' => true])
                     ->withTestFramework('phpunit')
                     ->withBootstrap(__DIR__ . '/../../Fixtures/Files/bootstrap/bootstrap.php')
@@ -1940,6 +1945,7 @@ final class ConfigurationFactoryTest extends TestCase
                     ->withPhpUnit(new PhpUnit('/path/to/config/phpunit-dir', '/path/to/config/phpunit'))
                     ->withPhpStan(new PhpStan('/path/to/config/phpstan-dir', '/path/to/bin/phpstan'))
                     ->withMago(new Mago('/path/to/config/mago-dir', '/path/to/bin/mago'))
+                    ->withPsalm(new Psalm('/path/to/config/psalm-dir', '/path/to/bin/psalm'))
                     ->withMutators([
                         'TrueValue' => new TrueValue(new TrueValueConfig([])),
                     ])

@@ -41,6 +41,7 @@ use Infection\Configuration\Entry\Logs;
 use Infection\Configuration\Entry\Mago;
 use Infection\Configuration\Entry\PhpStan;
 use Infection\Configuration\Entry\PhpUnit;
+use Infection\Configuration\Entry\Psalm;
 use Infection\Configuration\SourceFilter\SourceFilter;
 use Infection\Mutator\Mutator;
 use Infection\StaticAnalysis\StaticAnalysisToolTypes;
@@ -80,6 +81,7 @@ final readonly class Configuration
         public PhpUnit $phpUnit,
         public PhpStan $phpStan,
         public Mago $mago,
+        public Psalm $psalm,
         public array $mutators,
         public string $testFramework,
         public ?string $bootstrap,

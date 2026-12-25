@@ -48,6 +48,7 @@ use Infection\Configuration\Entry\Logs;
 use Infection\Configuration\Entry\Mago;
 use Infection\Configuration\Entry\PhpStan;
 use Infection\Configuration\Entry\PhpUnit;
+use Infection\Configuration\Entry\Psalm;
 use Infection\Configuration\ProjectDirectoryProvider\ProjectDirectoryProvider;
 use Infection\Configuration\Schema\SchemaConfiguration;
 use Infection\Configuration\SourceFilter\GitDiffFilter;
@@ -198,6 +199,7 @@ final readonly class ConfigurationFactory
             phpUnit: $this->retrievePhpUnit($schema, $configDir),
             phpStan: $this->retrievePhpStan($schema, $configDir),
             mago: $this->retrieveMago($schema, $configDir),
+            psalm: $this->retrievePsalm($schema, $configDir),
             mutators: $mutators,
             testFramework: $testFramework,
             bootstrap: $schema->bootstrap,
@@ -326,6 +328,11 @@ final readonly class ConfigurationFactory
     private function retrieveMago(SchemaConfiguration $schema, string $configDir): Mago
     {
         return $schema->mago->withAbsolutePaths($configDir);
+    }
+
+    private function retrievePsalm(SchemaConfiguration $schema, string $configDir): Psalm
+    {
+        return $schema->psalm->withAbsolutePaths($configDir);
     }
 
     private static function retrieveCoverageBasePath(

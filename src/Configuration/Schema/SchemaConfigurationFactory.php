@@ -42,6 +42,7 @@ use Infection\Configuration\Entry\Logs;
 use Infection\Configuration\Entry\Mago;
 use Infection\Configuration\Entry\PhpStan;
 use Infection\Configuration\Entry\PhpUnit;
+use Infection\Configuration\Entry\Psalm;
 use Infection\Configuration\Entry\Source;
 use Infection\Configuration\Entry\StrykerConfig;
 use Infection\StaticAnalysis\StaticAnalysisToolTypes;
@@ -64,6 +65,9 @@ class SchemaConfigurationFactory
         /** @var stdClass $mago */
         $mago = $rawConfig->mago ?? new stdClass();
 
+        /** @var stdClass $psalm */
+        $psalm = $rawConfig->psalm ?? new stdClass();
+
         // The threads value has already been validated against resources/schema.json.
         /** @var positive-int|'auto'|'max'|null $threads */
         $threads = $rawConfig->threads ?? null;
@@ -79,6 +83,7 @@ class SchemaConfigurationFactory
             phpUnit: self::createPhpUnit($rawConfig->phpUnit ?? new stdClass()),
             phpStan: self::createPhpStan($rawConfig->phpStan ?? new stdClass()),
             mago: self::createMago($mago),
+            psalm: self::createPsalm($psalm),
             ignoreMsiWithNoMutations: $rawConfig->ignoreMsiWithNoMutations ?? null,
             minMsi: $rawConfig->minMsi ?? null,
             minCoveredMsi: $rawConfig->minCoveredMsi ?? null,
@@ -227,6 +232,25 @@ class SchemaConfigurationFactory
         $configDir = $mago->configDir ?? null;
 
         return new Mago(
+            self::normalizeString($configDir),
+            self::normalizeString($customPath),
+        );
+    }
+
+    private static function createPsalm(stdClass $psalm): Psalm
+    {
+        /**
+         * Based on the schema validation this is guaranteed to be a string if it exists
+         * @var string|null $customPath
+         */
+        $customPath = $psalm->customPath ?? null;
+        /**
+         * Based on the schema validation this is guaranteed to be a string if it exists
+         * @var string|null $configDir
+         */
+        $configDir = $psalm->configDir ?? null;
+
+        return new Psalm(
             self::normalizeString($configDir),
             self::normalizeString($customPath),
         );

@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace Infection\Tests\StaticAnalysis;
 
+use Infection\Configuration\Entry\Psalm;
 use Infection\Event\EventDispatcher\EventDispatcher;
 use Infection\FileSystem\FileSystem;
 use Infection\FileSystem\Finder\StaticAnalysisToolExecutableFinder;
@@ -64,7 +65,7 @@ final class StaticAnalysisToolFactoryTest extends TestCase
         $factory = $this->createFactory();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid name of static analysis tool "Fake SA Tool". Available names are: phpstan, mago, debug');
+        $this->expectExceptionMessage('Invalid name of static analysis tool "Fake SA Tool". Available names are: phpstan, mago, psalm, debug');
 
         $factory->create('Fake SA Tool', 30);
     }
@@ -114,11 +115,31 @@ final class StaticAnalysisToolFactoryTest extends TestCase
         yield 'ordinary PHPStan process' => [StaticAnalysisToolTypes::PHPSTAN, false, Process::class];
 
         yield 'dry-run PHPStan process' => [StaticAnalysisToolTypes::PHPSTAN, true, DryRunProcess::class];
+
+        yield 'ordinary Psalm process' => [StaticAnalysisToolTypes::PSALM, false, Process::class];
+
+        yield 'dry-run Psalm process' => [StaticAnalysisToolTypes::PSALM, true, DryRunProcess::class];
     }
 
-    private function createFactory(bool $dryRun = false): StaticAnalysisToolFactory
+    public function test_it_looks_for_the_psalm_config_in_the_configured_directory(): void
     {
+        $configLocator = $this->createMock(TestFrameworkConfigLocatorInterface::class);
+        $configLocator
+            ->expects($this->once())
+            ->method('locate')
+            ->with('psalm', '/path/to/psalm-config-dir')
+            ->willReturn('/path/to/psalm-config-dir/psalm.xml')
+        ;
+
+        $this->createFactory(configLocator: $configLocator)->create(StaticAnalysisToolTypes::PSALM, 30);
+    }
+
+    private function createFactory(
+        bool $dryRun = false,
+        ?TestFrameworkConfigLocatorInterface $configLocator = null,
+    ): StaticAnalysisToolFactory {
         $configuration = ConfigurationBuilder::withMinimalTestData()
+            ->withPsalm(new Psalm('/path/to/psalm-config-dir', null))
             ->withDryRun($dryRun)
             ->build()
         ;
@@ -128,8 +149,10 @@ final class StaticAnalysisToolFactoryTest extends TestCase
         $phpExecutableFinder = $this->createStub(PhpExecutableFinder::class);
         $phpExecutableFinder->method('find')->willReturn('/path/to/php');
 
-        $configLocator = $this->createStub(TestFrameworkConfigLocatorInterface::class);
-        $configLocator->method('locate')->willReturn('/path/to/config');
+        $configLocator ??= $this->createConfiguredStub(
+            TestFrameworkConfigLocatorInterface::class,
+            ['locate' => '/path/to/config'],
+        );
 
         return new StaticAnalysisToolFactory(
             $configuration,

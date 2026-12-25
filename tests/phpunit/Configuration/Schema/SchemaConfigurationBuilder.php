@@ -39,6 +39,7 @@ use Infection\Configuration\Entry\Logs;
 use Infection\Configuration\Entry\Mago;
 use Infection\Configuration\Entry\PhpStan;
 use Infection\Configuration\Entry\PhpUnit;
+use Infection\Configuration\Entry\Psalm;
 use Infection\Configuration\Entry\Source;
 use Infection\Configuration\Entry\StrykerConfig;
 use Infection\Configuration\Schema\SchemaConfiguration;
@@ -64,6 +65,7 @@ final class SchemaConfigurationBuilder
         private PhpUnit $phpUnit,
         private PhpStan $phpStan,
         private Mago $mago,
+        private Psalm $psalm,
         private ?bool $ignoreMsiWithNoMutations,
         private ?float $minMsi,
         private ?float $minCoveredMsi,
@@ -94,6 +96,7 @@ final class SchemaConfigurationBuilder
             phpUnit: $schema->phpUnit,
             phpStan: $schema->phpStan,
             mago: $schema->mago,
+            psalm: $schema->psalm,
             ignoreMsiWithNoMutations: $schema->ignoreMsiWithNoMutations,
             minMsi: $schema->minMsi,
             minCoveredMsi: $schema->minCoveredMsi,
@@ -124,6 +127,7 @@ final class SchemaConfigurationBuilder
             phpUnit: new PhpUnit(null, null),
             phpStan: new PhpStan(null, null),
             mago: new Mago(null, null),
+            psalm: new Psalm(null, null),
             ignoreMsiWithNoMutations: null,
             minMsi: null,
             minCoveredMsi: null,
@@ -166,6 +170,7 @@ final class SchemaConfigurationBuilder
             phpUnit: new PhpUnit('/config/phpunit', '/custom/phpunit'),
             phpStan: new PhpStan('/config/phpstan', '/custom/phpstan'),
             mago: new Mago('/config/mago', '/custom/mago'),
+            psalm: new Psalm('/config/psalm', '/custom/psalm'),
             ignoreMsiWithNoMutations: true,
             minMsi: 80.0,
             minCoveredMsi: 90.0,
@@ -248,6 +253,14 @@ final class SchemaConfigurationBuilder
     {
         $clone = clone $this;
         $clone->mago = $mago;
+
+        return $clone;
+    }
+
+    public function withPsalm(Psalm $psalm): self
+    {
+        $clone = clone $this;
+        $clone->psalm = $psalm;
 
         return $clone;
     }
@@ -398,6 +411,7 @@ final class SchemaConfigurationBuilder
             phpUnit: $this->phpUnit,
             phpStan: $this->phpStan,
             mago: $this->mago,
+            psalm: $this->psalm,
             ignoreMsiWithNoMutations: $this->ignoreMsiWithNoMutations,
             minMsi: $this->minMsi,
             minCoveredMsi: $this->minCoveredMsi,
