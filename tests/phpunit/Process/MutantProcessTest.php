@@ -35,13 +35,19 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Process;
 
+use Closure;
 use Infection\Mutant\DetectionStatus;
+use Infection\Mutant\TestSuiteMutantDetectionStatusResolver;
+use Infection\Process\DryRunProcess;
 use Infection\Process\MutantProcess;
 use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
+use Infection\Testing\TestFramework\Debug\FixedMutantProcessDetectionStatusResolver;
+use Infection\Tests\Mutant\MutantBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Process\Process;
+use WeakReference;
 use Webmozart\Assert\InvalidArgumentException;
 
 #[CoversClass(MutantProcess::class)]
@@ -77,6 +83,33 @@ final class MutantProcessTest extends TestCase
 
         $mutantProcess->checkTimeout();
         $this->assertFalse($mutantProcess->isRunning());
+    }
+
+    /**
+     * @param Closure(MutantProcess): void $operation
+     */
+    #[DataProvider('operationProvider')]
+    public function test_it_rejects_changes_after_completion(Closure $operation): void
+    {
+        $mutantProcess = MutantProcessBuilder::withCompleteTestData()->build();
+        $mutantProcess->markAsFinished(2.0);
+
+        $this->expectExceptionObject(
+            new InvalidArgumentException('The mutant process has already finished.'),
+        );
+
+        $operation($mutantProcess);
+    }
+
+    public static function operationProvider(): iterable
+    {
+        yield 'restart' => [static fn (MutantProcess $mutantProcess) => $mutantProcess->start([])];
+
+        yield 'check timeout' => [static fn (MutantProcess $mutantProcess) => $mutantProcess->checkTimeout()];
+
+        yield 'mark as timed out' => [static fn (MutantProcess $mutantProcess) => $mutantProcess->markAsTimedOut()];
+
+        yield 'finish again' => [static fn (MutantProcess $mutantProcess) => $mutantProcess->markAsFinished(3.0)];
     }
 
     public function test_it_exposes_its_state(): void
@@ -201,5 +234,39 @@ final class MutantProcessTest extends TestCase
         $mutantProcess->markAsFinished(100.25);
 
         $this->assertSame(100.25, $mutantProcess->getFinishedAt());
+    }
+
+    public function test_it_releases_execution_resources_while_preserving_the_completed_evaluation_attempt(): void
+    {
+        $process = DryRunProcessBuilder::withCompleteTestData()->build();
+        $mutant = MutantBuilder::withCompleteTestData()->build();
+        $resolver = new TestSuiteMutantDetectionStatusResolver(
+            new FixedMutantProcessDetectionStatusResolver(DetectionStatus::ESCAPED),
+            $mutant,
+            $process->getTimeout(),
+        );
+
+        $mutantProcess = MutantProcessBuilder::withMinimalTestData()
+            ->withProcess($process)
+            ->withDetectionStatusResolver($resolver)
+            ->build()
+        ;
+
+        $processReference = WeakReference::create($process);
+        $resolverReference = WeakReference::create($resolver);
+        $mutantReference = WeakReference::create($mutant);
+        $command = $process->getCommandLine();
+        unset($process, $resolver, $mutant);
+
+        $mutantProcess->markAsFinished(2.0);
+
+        $this->assertNull($processReference->get());
+        $this->assertNull($resolverReference->get());
+        $this->assertNull($mutantReference->get());
+        $this->assertSame($command, $mutantProcess->getCommandLine());
+        $this->assertSame(DryRunProcess::PASSING_TEST_OUTPUT, $mutantProcess->getResultOutput());
+        $this->assertSame(DetectionStatus::ESCAPED, $mutantProcess->getResult());
+        $this->assertSame(0.0, $mutantProcess->getWallTimeInSeconds());
+        $this->assertFalse($mutantProcess->isRunning());
     }
 }
