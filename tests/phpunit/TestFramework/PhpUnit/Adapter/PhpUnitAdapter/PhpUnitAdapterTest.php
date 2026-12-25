@@ -37,6 +37,7 @@ namespace Infection\Tests\TestFramework\PhpUnit\Adapter\PhpUnitAdapter;
 
 use function array_map;
 use function array_slice;
+use Closure;
 use function implode;
 use Infection\AbstractTestFramework\Coverage\TestLocation;
 use Infection\AbstractTestFramework\InvalidVersion;
@@ -46,14 +47,13 @@ use Infection\Configuration\Configuration;
 use Infection\FileSystem\FileSystem;
 use Infection\Process\Factory\MutantProcessContainerFactory;
 use Infection\Process\MutantProcessContainer;
-use Infection\Process\Runner\InitialTestsRunner;
 use Infection\TestFramework\Common\CommandLineBuilder;
+use Infection\TestFramework\Common\InitialTestsRunner;
 use Infection\TestFramework\Common\Throwable\InitialTestsFailed;
 use Infection\TestFramework\Common\VersionParser;
 use Infection\TestFramework\Contracts\InitialRunResults;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
 use Infection\TestFramework\Contracts\TestFramework;
-use Infection\TestFramework\Contracts\TestFrameworkLogger;
 use Infection\TestFramework\Contracts\Throwable\InitialTestsFailed as InitialTestsFailedContract;
 use Infection\TestFramework\Contracts\Throwable\RequirementChecksFailed;
 use Infection\TestFramework\Coverage\CoverageCheckerFactory;
@@ -183,13 +183,22 @@ final class PhpUnitAdapterTest extends TestCase
             initialTestsRunner: $initialTestsRunner,
         );
 
+        $expectedCommand = [
+            self::PHP_EXECUTABLE,
+            '-d',
+            'memory_limit=1G',
+            '/path/to/phpunit',
+            '--configuration',
+            '/tmp/phpunitConfiguration.initial.infection.xml',
+            '--verbose',
+            '--warn-when-php-is-not-configured-for-development',
+        ];
         $initialTestsRunner
             ->expects($this->once())
             ->method('run')
             ->with(
                 $adapter,
-                '--verbose --warn-when-php-is-not-configured-for-development',
-                ['-d', 'memory_limit=1G'],
+                $expectedCommand,
                 true,
             )
             ->willReturn($process)
@@ -249,39 +258,47 @@ final class PhpUnitAdapterTest extends TestCase
             ->withExitCode(1)
             ->build()
         ;
-        $commandLine = 'phpunit --coverage-xml coverage';
+        $commandLine = $process->commandLine;
 
         $initialTestsRunner = $this->createMock(InitialTestsRunner::class);
-        $initialTestsRunner
-            ->expects($this->once())
-            ->method('formatCommandLine')
-            ->with($process->command)
-            ->willReturn($commandLine)
-        ;
         $adapter = $this->createAdapter(
             '<phpunit/>',
             initialTestsRunner: $initialTestsRunner,
         );
+        $recommendations = $adapter->getInitialTestsFailRecommendations($commandLine);
+        $failure = InitialTestsFailed::fromCompletedProcess($process, 'PHPUnit', 'tests', $recommendations);
         $initialTestsRunner
             ->expects($this->once())
             ->method('run')
             ->with(
                 $adapter,
-                '',
-                [''],
+                [
+                    self::PHP_EXECUTABLE,
+                    '/path/to/phpunit',
+                    '--configuration',
+                    '/tmp/phpunitConfiguration.initial.infection.xml',
+                    '--coverage-xml=/tmp/coverage-xml',
+                    '--log-junit=/tmp/infection/junit.xml',
+                ],
                 false,
+                'tests',
+                $this->callback(function (Closure $getRecommendations) use ($commandLine, $recommendations): bool {
+                    $this->assertSame(
+                        $recommendations,
+                        $getRecommendations($commandLine),
+                    );
+
+                    return true;
+                }),
             )
-            ->willReturn($process)
+            ->willThrowException($failure)
         ;
         $this->fileSystemMock
             ->expects($this->never())
             ->method('isReadableFile')
         ;
 
-        $this->expectException(InitialTestsFailed::class);
-        $this->expectExceptionMessage(
-            $adapter->getInitialTestsFailRecommendations($commandLine),
-        );
+        $this->expectExceptionObject($failure);
 
         $adapter->executeInitialRun();
     }
@@ -319,12 +336,7 @@ final class PhpUnitAdapterTest extends TestCase
 
     public function test_it_escapes_the_positional_test_paths_for_the_initial_run(): void
     {
-        $process = $this->createStub(Process::class);
-        $process
-            ->method('isSuccessful')
-            ->willReturn(true)
-        ;
-
+        $process = CompletedProcessBuilder::withMinimalTestData()->build();
         $initialTestsRunner = $this->createMock(InitialTestsRunner::class);
         $adapter = $this->createAdapter(
             '<phpunit/>',
@@ -332,13 +344,20 @@ final class PhpUnitAdapterTest extends TestCase
             initialTestsRunner: $initialTestsRunner,
         );
 
+        $expectedCommand = [
+            self::PHP_EXECUTABLE,
+            '/path/to/phpunit',
+            '--configuration',
+            '/tmp/phpunitConfiguration.initial.infection.xml',
+            'tests/my dir/FooTest.php',
+            'tests/it\'s/a\b',
+        ];
         $initialTestsRunner
             ->expects($this->once())
             ->method('run')
             ->with(
                 $adapter,
-                'tests/my\\ dir/FooTest.php tests/it\\\'s/a\\\\b',
-                [''],
+                $expectedCommand,
                 true,
             )
             ->willReturn($process)
@@ -765,7 +784,7 @@ final class PhpUnitAdapterTest extends TestCase
         $initialTestsRunner = $this->createMock(InitialTestsRunner::class);
         $configuration = ConfigurationBuilder::withMinimalTestData()->withSkipCoverage(true)->build();
         $this->fileSystemMock->expects($this->exactly(2))->method('isReadableFile')->willReturn(true);
-        $this->fileSystemMock->expects($this->exactly(2))->method('dumpFile');
+        $this->fileSystemMock->expects($this->exactly(3))->method('dumpFile');
         $environment = $this->createMock(MemoryLimiterEnvironment::class);
         $environment->expects($this->once())->method('hasMemoryLimitSet')->willReturn(false);
         $memoryLimiter = new MemoryLimiter($environment);
@@ -781,7 +800,11 @@ final class PhpUnitAdapterTest extends TestCase
         $initialTestsRunner
             ->expects($this->once())
             ->method('run')
-            ->with($adapter, $configuration->testFrameworkExtraOptions, [''], true)
+            ->with(
+                $adapter,
+                [self::PHP_EXECUTABLE, '/path/to/phpunit', '--configuration', '/tmp/phpunitConfiguration.initial.infection.xml'],
+                true,
+            )
             ->willReturn($process)
         ;
         $adapter->executeInitialRun();
@@ -2267,7 +2290,6 @@ final class PhpUnitAdapterTest extends TestCase
             $processFactory ?? $this->createStub(MutantProcessContainerFactory::class),
             new TestFrameworkExtraOptionsFilter(),
             $memoryLimiter ?? new MemoryLimiter($this->createStub(MemoryLimiterEnvironment::class)),
-            $this->createStub(TestFrameworkLogger::class),
             $version,
         );
     }
