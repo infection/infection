@@ -157,7 +157,6 @@ final class PHPStanMutantProcessFactoryTest extends TestCase
         $expectedCommandLine = (new Process(['/usr/bin/php', '/path/to/phpstan']))->getCommandLine();
         $this->assertSame($expectedCommandLine, $process->getCommandLine());
 
-        $this->assertSame($mutant, $mutantProcess->getMutant());
         $this->assertFalse($mutantProcess->isTimedOut());
     }
 
@@ -265,7 +264,6 @@ final class PHPStanMutantProcessFactoryTest extends TestCase
         $this->assertSame(100.0, $process->getTimeout());
         $this->assertFalse($process->isStarted());
 
-        $this->assertSame($mutant, $mutantProcess->getMutant());
         $this->assertFalse($mutantProcess->isTimedOut());
     }
 
@@ -353,7 +351,6 @@ final class PHPStanMutantProcessFactoryTest extends TestCase
         $this->assertSame(100.0, $process->getTimeout());
         $this->assertFalse($process->isStarted());
 
-        $this->assertSame($mutant, $mutantProcess->getMutant());
         $this->assertFalse($mutantProcess->isTimedOut());
     }
 

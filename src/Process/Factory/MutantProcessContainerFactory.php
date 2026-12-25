@@ -84,7 +84,6 @@ class MutantProcessContainerFactory
             $mutant,
             static fn (): MutantProcess => new MutantProcess(
                 $process,
-                $mutant,
                 $testFrameworkAdapter->getName(),
                 new TestSuiteMutantDetectionStatusResolver(
                     $detectionStatusResolver,
