@@ -1,0 +1,7 @@
+<?php
+
+try {
+    throw new LogicException();
+} catch (LogicException) {
+    throw new RuntimeException();
+}

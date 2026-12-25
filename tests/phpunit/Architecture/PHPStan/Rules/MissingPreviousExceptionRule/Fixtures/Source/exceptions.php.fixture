@@ -1,0 +1,58 @@
+<?php
+
+function wrap(bool $retry, Throwable $other): void
+{
+    try {
+        throw new LogicException();
+    } catch (LogicException) {
+        throw new RuntimeException('Missing cause');
+    } catch (Throwable $caught) {
+        if ($retry) {
+            throw new RuntimeException($caught->getMessage(), previous: $other);
+        }
+
+        throw Failure::create($caught->getMessage());
+    }
+}
+
+function preserve(int $mode): void
+{
+    try {
+        throw new RuntimeException();
+    } catch (Throwable $caught) {
+        $later = static fn () => throw new RuntimeException();
+
+        try {
+            match ($mode) {
+                1 => throw $caught,
+                2 => throw new RuntimeException(previous: $caught),
+                3 => throw new RuntimeException('Failed', 0, $caught),
+                4 => throw $caught->appendHint('Retry'),
+                default => throw Failure::create($caught),
+            };
+        } catch (Throwable $inner) {
+            throw new RuntimeException(previous: $inner);
+        }
+    }
+}
+
+function nested(bool $retry): void
+{
+    try {
+        throw new LogicException();
+    } catch (Throwable $outer) {
+        $later = static function (): void {
+            throw new RuntimeException();
+        };
+
+        try {
+            $later();
+        } catch (Throwable $inner) {
+            if ($retry) {
+                throw new RuntimeException(previous: $outer);
+            }
+        }
+
+        throw new RuntimeException(previous: $inner);
+    }
+}
