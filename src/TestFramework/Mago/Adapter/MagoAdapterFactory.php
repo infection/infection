@@ -42,8 +42,10 @@ use Infection\TestFramework\Common\CommandLineBuilder;
 use Infection\TestFramework\Common\Process\ProcessFactory;
 use Infection\TestFramework\Common\VersionParser;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
+use Infection\TestFramework\Mago\Logger\PsrMagoLogger;
 use Infection\TestFramework\Mago\Mutant\MagoMutantDetectionStatusResolver;
 use Override;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Process\PhpExecutableFinder;
 
 /**
@@ -65,6 +67,7 @@ final class MagoAdapterFactory implements StaticAnalysisToolAdapterFactory
         string $tmpDir,
         array $staticAnalysisToolOptions,
         ShellCommandRunner $shellCommandRunner,
+        LoggerInterface $logger,
     ): StaticAnalysisToolAdapter {
         return new MagoAdapter(
             $processFactory,
@@ -74,10 +77,11 @@ final class MagoAdapterFactory implements StaticAnalysisToolAdapterFactory
             new CommandLineBuilder(
                 new PhpExecutableFinder(),
             ),
-            new VersionParser(),
+            new VersionParser('Mago'),
             $timeout,
             $staticAnalysisToolOptions,
             $shellCommandRunner,
+            new PsrMagoLogger($logger),
         );
     }
 }
