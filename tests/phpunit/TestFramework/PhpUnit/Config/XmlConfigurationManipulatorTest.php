@@ -50,6 +50,7 @@ use InvalidArgumentException;
 use function libxml_clear_errors;
 use function libxml_get_errors;
 use function libxml_use_internal_errors;
+use function ltrim;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -1049,9 +1050,6 @@ final class XmlConfigurationManipulatorTest extends TestCase
         );
     }
 
-    /**
-     * require an external connection to download the XSD
-     */
     #[DataProvider('schemaProvider')]
     #[Group('integration')]
     public function test_it_validates_xml_by_xsd(string $xsdSchema): void
@@ -1103,9 +1101,6 @@ final class XmlConfigurationManipulatorTest extends TestCase
         }
     }
 
-    /**
-     * Might require an external connection to download the XSD
-     */
     #[DataProvider('schemaProvider')]
     #[Group('integration')]
     public function test_it_passes_validation_by_xsd(string $xsdSchema): void
@@ -1389,9 +1384,11 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
     public static function schemaProvider(): iterable
     {
-        yield 'remote XSD' => ['https://raw.githubusercontent.com/sebastianbergmann/phpunit/7.4.0/phpunit.xsd'];
+        yield 'XSD URL' => [
+            'file:///' . ltrim(Path::canonicalize(__DIR__ . '/../../../../../vendor/phpunit/phpunit/phpunit.xsd'), '/'),
+        ];
 
-        yield 'local XSD' => ['./vendor/phpunit/phpunit/phpunit.xsd'];
+        yield 'relative XSD path' => ['./vendor/phpunit/phpunit/phpunit.xsd'];
     }
 
     public static function invalidSchemaProvider(): iterable
