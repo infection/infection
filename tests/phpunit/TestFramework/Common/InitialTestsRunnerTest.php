@@ -47,17 +47,21 @@ use Infection\TestFramework\Contracts\ShellCommandRunner;
 use Infection\TestFramework\Contracts\TestFramework;
 use Infection\TestFramework\Contracts\TestFrameworkLogger;
 use Infection\Tests\TestFramework\Contracts\CompletedProcessBuilder;
+use Infection\Tests\TestingUtility\PHPUnit\ExpectsThrowables;
 use Override;
 use const PHP_SAPI;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Process\Exception\RuntimeException;
 use Symfony\Component\Process\Process;
 
 #[CoversClass(InitialTestsRunner::class)]
 final class InitialTestsRunnerTest extends TestCase
 {
+    use ExpectsThrowables;
+
     private ShellCommandRunner&MockObject $shellCommandRunner;
 
     private TestFrameworkLogger&MockObject $logger;
@@ -90,10 +94,13 @@ final class InitialTestsRunnerTest extends TestCase
 
         $versionExpectation = $this->testFramework
             ->expects($this->once())
-            ->method('getVersion');
+            ->method('getVersion')
+        ;
 
         if ($version === null) {
-            $versionExpectation->willThrowException(new InvalidVersion('Invalid version output.'));
+            $versionExpectation->willThrowException(
+                new InvalidVersion('Invalid version output.'),
+            );
         } else {
             $versionExpectation->willReturn($version);
         }
@@ -165,6 +172,7 @@ final class InitialTestsRunnerTest extends TestCase
         $commandLine = OperatingSystem::isWindows()
             ? '/usr/bin/php "/path with spaces/phpunit"'
             : "'/usr/bin/php' '/path with spaces/phpunit'";
+
         $process = CompletedProcessBuilder::withMinimalTestData()
             ->withCommand($executedCommand)
             ->withExitCode(3)
@@ -172,18 +180,26 @@ final class InitialTestsRunnerTest extends TestCase
             ->withStderr('diagnostic')
             ->build()
         ;
-        $this->testFramework->expects($this->once())->method('getName')->willReturn('Framework');
+
+        $this->testFramework
+            ->expects($this->once())
+            ->method('getName')
+            ->willReturn('Framework')
+        ;
+
         $this->shellCommandRunner
             ->expects($this->once())
             ->method('run')
             ->with($command, $this->isInstanceOf(Closure::class), null, [], null, null, null, false)
             ->willReturn($process)
         ;
+
         $this->logger
             ->expects($this->once())
             ->method('initialRunFinished')
             ->with('Framework', $executedCommand, 'failed tests')
         ;
+
         $getFailureRecommendations = $recommendations === null
             ? null
             : function (string $actualCommandLine) use ($commandLine, $recommendations): string {
@@ -191,6 +207,7 @@ final class InitialTestsRunnerTest extends TestCase
 
                 return $recommendations;
             };
+
         $expectedMessage = <<<MESSAGE
             Project {$testFrameworkType} must be in a passing state before running Infection.
             {$recommendations}
@@ -213,15 +230,82 @@ final class InitialTestsRunnerTest extends TestCase
         );
     }
 
+    public function test_it_reports_process_errors_as_initial_test_failures(): void
+    {
+        $command = ['phpunit'];
+        $failure = new RuntimeException('The process could not be started.', 17);
+
+        $this->testFramework
+            ->expects($this->once())
+            ->method('getName')
+            ->willReturn('PHPUnit')
+        ;
+        $this->testFramework
+            ->expects($this->once())
+            ->method('getVersion')
+            ->willReturn('6.5.4')
+        ;
+
+        $this->logger
+            ->expects($this->once())
+            ->method('initialRunStarted')
+            ->with('PHPUnit', '6.5.4')
+        ;
+        $this->logger
+            ->expects($this->never())
+            ->method('initialRunProgressed')
+        ;
+        $this->logger
+            ->expects($this->never())
+            ->method('initialRunFinished')
+        ;
+
+        $this->shellCommandRunner
+            ->expects($this->once())
+            ->method('run')
+            ->with(
+                $command,
+                $this->isInstanceOf(Closure::class),
+                null,
+                [],
+                null,
+                null,
+                null,
+                false,
+            )
+            ->willThrowException($failure)
+        ;
+
+        $exception = $this->expectToThrow(
+            fn (): CompletedProcess => $this->runner->run($this->testFramework, $command),
+        );
+
+        $this->assertInstanceOf(InitialTestsFailed::class, $exception);
+        $this->assertSame('The process could not be started.', $exception->getMessage());
+        $this->assertSame(17, $exception->getCode());
+        $this->assertSame($failure, $exception->getPrevious());
+    }
+
     public function test_it_does_not_request_failure_recommendations_for_successful_runs(): void
     {
-        $this->testFramework->expects($this->once())->method('getName')->willReturn('Framework');
+        $this->testFramework
+            ->expects($this->once())
+            ->method('getName')
+            ->willReturn('Framework')
+        ;
+
         $this->logger
             ->expects($this->once())
             ->method('initialRunStarted')
         ;
+
         $process = CompletedProcessBuilder::withMinimalTestData()->build();
-        $this->shellCommandRunner->expects($this->once())->method('run')->willReturn($process);
+
+        $this->shellCommandRunner
+            ->expects($this->once())
+            ->method('run')
+            ->willReturn($process)
+        ;
 
         $actual = $this->runner->run(
             $this->testFramework,

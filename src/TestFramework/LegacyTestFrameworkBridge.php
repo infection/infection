@@ -46,7 +46,6 @@ use Infection\Process\MutantProcessContainer;
 use Infection\TestFramework\Common\InitialTestsRunner;
 use Infection\TestFramework\Contracts\InitialRunResults;
 use Infection\TestFramework\Contracts\TestFramework;
-use Infection\TestFramework\Contracts\Throwable\InitialTestsFailed as InitialTestsFailedContract;
 use Infection\TestFramework\Coverage\CoverageChecker;
 use Infection\TestFramework\Legacy\LegacyMutantDetectionStatusResolver;
 use Infection\TestFramework\Logger\LegacyTestFrameworkLogger;
@@ -112,10 +111,6 @@ final class LegacyTestFrameworkBridge implements TestFramework
         }
     }
 
-    /**
-     * @throws InitialTestsFailedContract
-     * @throws SymfonyProcessRuntimeException When the initial command cannot complete.
-     */
     #[Override]
     public function executeInitialRun(): InitialRunResults
     {
