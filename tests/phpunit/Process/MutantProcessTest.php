@@ -91,14 +91,14 @@ final class MutantProcessTest extends TestCase
     #[DataProvider('operationProvider')]
     public function test_it_rejects_changes_after_completion(Closure $operation): void
     {
-        $attempt = MutantProcessBuilder::withCompleteTestData()->build();
-        $attempt->markAsFinished(2.0);
+        $mutantProcess = MutantProcessBuilder::withCompleteTestData()->build();
+        $mutantProcess->markAsFinished(2.0);
 
         $this->expectExceptionObject(
             new InvalidArgumentException('The mutant process has already finished.'),
         );
 
-        $operation($attempt);
+        $operation($mutantProcess);
     }
 
     public static function operationProvider(): iterable
@@ -236,7 +236,7 @@ final class MutantProcessTest extends TestCase
         $this->assertSame(100.25, $mutantProcess->getFinishedAt());
     }
 
-    public function test_it_releases_execution_resources_while_preserving_the_completed_attempt(): void
+    public function test_it_releases_execution_resources_while_preserving_the_completed_evaluation_attempt(): void
     {
         $process = DryRunProcessBuilder::withCompleteTestData()->build();
         $mutant = MutantBuilder::withCompleteTestData()->build();
@@ -245,11 +245,13 @@ final class MutantProcessTest extends TestCase
             $mutant,
             $process->getTimeout(),
         );
+
         $mutantProcess = MutantProcessBuilder::withMinimalTestData()
             ->withProcess($process)
             ->withDetectionStatusResolver($resolver)
             ->build()
         ;
+
         $processReference = WeakReference::create($process);
         $resolverReference = WeakReference::create($resolver);
         $mutantReference = WeakReference::create($mutant);
