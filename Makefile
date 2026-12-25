@@ -223,6 +223,10 @@ benchmark_mutation_generator: vendor $(BENCHMARK_MUTATION_GENERATOR_SOURCES)
 	vendor/bin/phpbench run tests/benchmark/MutationGenerator $(PHPBENCH_REPORTS)
 	composer dump
 
+.PHONY: benchmark_mutant_execution
+benchmark_mutant_execution: vendor
+	vendor/bin/phpbench run tests/benchmark/MutantExecution --report=mutant_memory
+
 .PHONY: benchmark_ast_processing
 benchmark_ast_processing: vendor $(BENCHMARK_TRACING_SUBMODULE) $(BENCHMARK_TRACING_COVERAGE_DIR)
 	composer dump --classmap-authoritative --quiet
