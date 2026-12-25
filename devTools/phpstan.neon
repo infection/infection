@@ -1,6 +1,7 @@
 includes:
     - ../vendor/phpstan/phpstan/conf/bleedingEdge.neon
     - phpstan-baseline.neon
+    - phpstan-cache.php
 
 rules:
     - Infection\Tests\Architecture\PHPStan\Rules\InfectionContainerRule
@@ -115,7 +116,6 @@ services:
 
 parameters:
     checkMissingOverrideMethodAttribute: true
-    tmpDir: ../var/cache/phpstan
     inferPrivatePropertyTypeFromConstructor: true
     sidzIgnoreMagicNumbers: [0, 0.0, 1, -1, 1.0, -1.0, 100]
     sidzIgnoreNumericStrings: true
