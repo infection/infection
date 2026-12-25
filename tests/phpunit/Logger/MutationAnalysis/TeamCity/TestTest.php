@@ -42,6 +42,7 @@ use Infection\Tests\Mutation\MutationBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use function sprintf;
 
 #[CoversClass(Test::class)]
 final class TestTest extends TestCase
@@ -69,7 +70,7 @@ final class TestTest extends TestCase
             'a93f8006e20d02d1',
             new Test(
                 'fb9282c1c4fec68667212fb805238bc9',
-                'Infection\Mutator\Boolean\LogicalOr (fb9282c1c4fec68667212fb805238bc9)',
+                sprintf('%s (fb9282c1c4fec68667212fb805238bc9)', LogicalOrMutator::class),
                 'infection:///path/to/project/src/Infrastructure/Http/Action/Greet.php::7-42',
                 '2b4aa030e4a6eead',
                 'a93f8006e20d02d1',

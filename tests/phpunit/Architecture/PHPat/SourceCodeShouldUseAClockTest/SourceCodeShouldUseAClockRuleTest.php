@@ -50,6 +50,7 @@ use PHPStan\Rules\IdentifierRuleError;
 use PHPStan\Testing\PHPStanTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use function sprintf;
 
 #[CoversClass(SourceCodeShouldUseAClockTest::class)]
 final class SourceCodeShouldUseAClockRuleTest extends PHPStanTestCase
@@ -95,13 +96,13 @@ final class SourceCodeShouldUseAClockRuleTest extends PHPStanTestCase
         yield 'mutable date-time in source code' => [
             Engine::class,
             DateTime::class,
-            ['Infection\\Engine should not construct DateTime'],
+            [sprintf('%s should not construct DateTime', Engine::class)],
         ];
 
         yield 'immutable date-time in source code' => [
             Engine::class,
             DateTimeImmutable::class,
-            ['Infection\\Engine should not construct DateTimeImmutable'],
+            [sprintf('%s should not construct DateTimeImmutable', Engine::class)],
         ];
 
         yield 'time zone in source code' => [

@@ -48,6 +48,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
+use function sprintf;
 
 #[AllowMockObjectsWithoutExpectations]
 #[CoversClass(NoopMutator::class)]
@@ -75,7 +76,7 @@ final class NoopMutatorTest extends TestCase
             $this->fail();
         } catch (DomainException $exception) {
             $this->assertSame(
-                'The class "Infection\Mutator\NoopMutator" does not have a definition',
+                sprintf('The class "%s" does not have a definition', NoopMutator::class),
                 $exception->getMessage(),
             );
         }

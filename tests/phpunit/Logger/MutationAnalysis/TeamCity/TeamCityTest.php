@@ -52,6 +52,7 @@ use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use function sprintf;
 use Symfony\Component\Process\Process;
 
 #[CoversClass(TeamCity::class)]
@@ -205,7 +206,7 @@ final class TeamCityTest extends TestCase
     {
         $nominalTest = new Test(
             id: 'mutantHash',
-            name: 'Infection\Mutator\Boolean\LogicalAnd (mutantHash)',
+            name: sprintf('%s (mutantHash)', LogicalAndMutator::class),
             locationHint: 'infection:///path/to/project/src/source.php:1-3',
             nodeId: '1A',
             parentNodeId: 'A',
