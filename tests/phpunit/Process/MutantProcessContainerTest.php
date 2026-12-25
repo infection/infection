@@ -417,10 +417,8 @@ final class MutantProcessContainerTest extends TestCase
         float $wallTimeInSeconds,
         float $finishedAt = 1.0,
     ): MutantProcess {
-        $process = $this->createStub(Process::class);
-        $process->method('getCommandLine')->willReturn($command);
         $attempt = $this->createStub(MutantProcess::class);
-        $attempt->method('getProcess')->willReturn($process);
+        $attempt->method('getCommandLine')->willReturn($command);
         $attempt->method('getResult')->willReturn($status);
         $attempt->method('getResultOutput')->willReturn($output);
         $attempt->method('getWallTimeInSeconds')->willReturn($wallTimeInSeconds);

@@ -184,14 +184,13 @@ class ParallelProcessRunner implements ProcessRunner
         foreach ($this->runningProcessContainers as $index => $indexedMutantProcess) {
             $mutantProcessContainer = $indexedMutantProcess->mutantProcessContainer;
             $mutantProcess = $mutantProcessContainer->getCurrent();
-            $process = $mutantProcess->getProcess();
 
-            $isRunning = $process->isRunning();
+            $isRunning = $mutantProcess->isRunning();
 
             try {
                 // Only check if the process has timed out if it was running in the first place.
                 if ($isRunning) {
-                    $process->checkTimeout();
+                    $mutantProcess->checkTimeout();
                 }
             } catch (ProcessTimedOutException) {
                 $mutantProcess->markAsTimedOut();
@@ -227,7 +226,7 @@ class ParallelProcessRunner implements ProcessRunner
         MutantProcess $mutantProcessAttempt,
         int $threadIndex,
     ): void {
-        $mutantProcessAttempt->getProcess()->start(null, [
+        $mutantProcessAttempt->start([
             'INFECTION' => '1',
             'TEST_TOKEN' => $threadIndex,
         ]);
