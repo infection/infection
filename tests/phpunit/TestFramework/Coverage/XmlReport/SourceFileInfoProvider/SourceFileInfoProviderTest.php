@@ -40,17 +40,21 @@ use Infection\TestFramework\Coverage\XmlReport\InvalidCoverage;
 use Infection\TestFramework\Coverage\XmlReport\SourceFileInfoProvider;
 use Infection\TestFramework\XML\InvalidXml;
 use Infection\Tests\TestingUtility\PHPUnit\DataProviderFactory;
+use Infection\Tests\TestingUtility\PHPUnit\ExpectsThrowables;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use function Safe\file_get_contents;
+use SplFileInfo;
 use Symfony\Component\Filesystem\Exception\IOException;
 
 #[Group('integration')]
 #[CoversClass(SourceFileInfoProvider::class)]
 final class SourceFileInfoProviderTest extends TestCase
 {
+    use ExpectsThrowables;
+
     #[DataProvider('fileFixturesProvider')]
     public function test_it_provides_file_info_and_xpath(
         string $coverageIndexPath,
@@ -151,11 +155,13 @@ final class SourceFileInfoProviderTest extends TestCase
                     XML,
             )
         ;
+
+        $previous = new IOException('');
         $fileSystemMock
             ->expects($this->once())
             ->method('realPath')
             ->with('/path/to/project/src/Covered/Zero/Calculator.php')
-            ->willThrowException(new IOException(''))
+            ->willThrowException($previous)
         ;
 
         $provider = new SourceFileInfoProvider(
@@ -166,13 +172,16 @@ final class SourceFileInfoProviderTest extends TestCase
             $fileSystemMock,
         );
 
-        $this->expectExceptionObject(
-            new InvalidCoverage(
-                'Could not find the source file "/path/to/project/src/Covered/Zero/Calculator.php" referred by "/path/to/project/var/coverage-xml/src/zeroLevel.php.xml". Make sure the coverage used is up to date',
-            ),
+        $exception = $this->expectToThrow(
+            static fn (): SplFileInfo => $provider->provideFileInfo(),
         );
 
-        $provider->provideFileInfo();
+        $this->assertInstanceOf(InvalidCoverage::class, $exception);
+        $this->assertSame(
+            'Could not find the source file "/path/to/project/src/Covered/Zero/Calculator.php" referred by "/path/to/project/var/coverage-xml/src/zeroLevel.php.xml". Make sure the coverage used is up to date',
+            $exception->getMessage(),
+        );
+        $this->assertSame($previous, $exception->getPrevious());
     }
 
     public function test_it_errors_when_the_xml_file_contains_invalid_xml(): void
