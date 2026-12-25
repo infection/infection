@@ -35,32 +35,43 @@ declare(strict_types=1);
 
 namespace Infection\Process;
 
-use function array_key_last;
 use Closure;
-use Infection\Mutant\DetectionStatus;
+use Infection\Mutant\EvaluationAttemptResult;
+use Infection\Mutant\EvaluationStrategy\Action\FinishEvaluation;
+use Infection\Mutant\EvaluationStrategy\Action\RunEvaluation;
+use Infection\Mutant\EvaluationStrategy\EvaluationStrategy;
+use Infection\Mutant\EvaluationStrategy\SequentialEvaluationStrategy;
 use Infection\Mutant\Mutant;
 use Infection\Mutant\MutantExecutionResult;
+use Infection\TestFramework\Contracts\Mutant\SuspiciousResult;
 use Webmozart\Assert\Assert;
 use Webmozart\Assert\InvalidArgumentException;
 
 /**
- * @phpstan-type MutantProcessFactory = Closure(): (MutantProcess|self)
+ * @phpstan-type MutantProcessFactory = Closure(): (MutantProcess|EvaluationAttemptResult|self)
  *
  * @internal
  * @final
  */
 class MutantProcessContainer
 {
+    private ?float $directResultFinishedAt = null;
+
     private ?float $scheduledAt = null;
 
-    private MutantProcess|self|null $current = null;
+    private MutantProcess|EvaluationAttemptResult|self|null $current = null;
 
     /**
-     * @var list<MutantProcess>
+     * @var list<MutantProcess|EvaluationAttemptResult>
      */
     private array $evaluationHistory = [];
 
-    private ?DetectionStatus $completedStatus = null;
+    /**
+     * @var list<EvaluationAttemptResult|SuspiciousResult>
+     */
+    private array $observations = [];
+
+    private RunEvaluation|FinishEvaluation|null $decision = null;
 
     private ?MutantExecutionResult $finalResult = null;
 
@@ -72,6 +83,7 @@ class MutantProcessContainer
     private function __construct(
         private readonly Mutant $mutant,
         private array $factories,
+        private EvaluationStrategy $strategy = new SequentialEvaluationStrategy(),
     ) {
     }
 
@@ -105,7 +117,17 @@ class MutantProcessContainer
         return $this->current === null;
     }
 
-    public function getCurrent(): MutantProcess
+    public function withStrategy(EvaluationStrategy $strategy): self
+    {
+        Assert::true($this->isCold(), 'Cannot replace an evaluation strategy after evaluation has started.');
+
+        $clone = clone $this;
+        $clone->strategy = $strategy;
+
+        return $clone;
+    }
+
+    public function getCurrent(): MutantProcess|EvaluationAttemptResult
     {
         $this->current ??= $this->evaluate(0);
 
@@ -122,10 +144,10 @@ class MutantProcessContainer
             return true;
         }
 
-        return $this->hasNextEvaluation();
+        return $this->decide() instanceof RunEvaluation;
     }
 
-    public function createNext(): MutantProcess
+    public function createNext(): MutantProcess|EvaluationAttemptResult
     {
         $this->assertResultNotRetrieved();
 
@@ -133,12 +155,17 @@ class MutantProcessContainer
             return $this->current->createNext();
         }
 
-        Assert::true($this->hasNextEvaluation(), 'Cannot start another attempt without a pending evaluation.');
+        Assert::true($this->decide() instanceof RunEvaluation, 'Cannot start another attempt without a pending evaluation.');
 
         $this->current = $this->evaluate($this->nextEvaluationIndex);
-        $this->completedStatus = null;
+        $this->decision = null;
 
         return $this->getCurrent();
+    }
+
+    public function markDirectResultFinished(float $finishedAt): void
+    {
+        $this->directResultFinishedAt = $finishedAt;
     }
 
     public function markAsScheduled(float $scheduledAt): void
@@ -157,17 +184,22 @@ class MutantProcessContainer
             throw new InvalidArgumentException('Cannot finalize a mutant evaluation that was never scheduled.');
         }
 
-        [$status, $history] = $this->recordCompletedEvaluation();
+        $decision = $this->decide();
+        Assert::isInstanceOf($decision, FinishEvaluation::class, 'Only a finish decision permits construction of a mutant result.');
+        $history = $this->evaluationHistory;
+        Assert::notEmpty($history, 'A completed evaluation must retain at least one attempt.');
 
         return $this->finalResult ??= MutantExecutionResult::createFromEvaluation(
             $this->mutant,
-            $status,
+            $decision->detectionStatus,
             $history,
             $scheduledAt,
+            $this->directResultFinishedAt,
+            $this->observations,
         );
     }
 
-    private function evaluate(int $index): MutantProcess|self
+    private function evaluate(int $index): MutantProcess|EvaluationAttemptResult|self
     {
         $attempt = ($this->factories[$index])();
         $this->nextEvaluationIndex = $index + 1;
@@ -175,69 +207,46 @@ class MutantProcessContainer
         return $attempt;
     }
 
-    /**
-     * Checks for a follow-up in this container once the current evaluator has finished.
-     */
-    private function hasNextEvaluation(): bool
+    private function decide(): RunEvaluation|FinishEvaluation
     {
-        [$status] = $this->recordCompletedEvaluation();
-
-        if ($status !== DetectionStatus::ESCAPED) {
-            return false;
-        }
-
-        return isset($this->factories[$this->nextEvaluationIndex]);
-    }
-
-    /**
-     * @return array{DetectionStatus, non-empty-list<MutantProcess>}
-     */
-    private function recordCompletedEvaluation(): array
-    {
-        $history = $this->computeHistory();
-
-        if ($this->completedStatus === null) {
-            $lastProcess = $history[array_key_last($history)];
-            $status = $lastProcess->getResult();
-
-            $this->evaluationHistory = $history;
-            $this->completedStatus = $status;
-        }
-
-        return [$this->completedStatus, $history];
-    }
-
-    /**
-     * @return non-empty-list<MutantProcess>
-     */
-    private function computeHistory(): array
-    {
-        $history = $this->evaluationHistory;
-
-        if ($this->completedStatus !== null) {
-            Assert::notEmpty($history, 'The recorded evaluation must have at least one process in the history.');
-
-            return $history;
+        if ($this->decision !== null) {
+            return $this->decision;
         }
 
         $attempt = $this->current;
         Assert::notNull($attempt, 'Cannot record an evaluation before its first attempt has been created.');
 
-        if ($attempt instanceof self) {
-            // The caller has checked for nested follow-ups, so the child's history is complete.
-            return [
-                ...$history,
-                ...$attempt->computeHistory(),
-            ];
+        // A nested container owns its follow-ups. Its complete history contributes to the outer decision.
+        $observations = [
+            ...$this->observations,
+            ...($attempt instanceof self ? $attempt->observations : [MutantExecutionResult::observe($attempt)]),
+        ];
+        Assert::notEmpty($observations, 'A completed evaluation must retain at least one observation.');
+
+        $hasNextEvaluation = isset($this->factories[$this->nextEvaluationIndex]);
+        $decision = $this->strategy->decide($observations, $hasNextEvaluation);
+        Assert::true(
+            $decision instanceof FinishEvaluation || $decision instanceof RunEvaluation,
+            'The evaluation strategy returned an unsupported action.',
+        );
+
+        if ($decision instanceof RunEvaluation) {
+            Assert::true($hasNextEvaluation, 'The strategy requested another evaluation after the configured sequence ended.');
         }
 
-        return [...$history, $attempt];
+        $this->observations = $observations;
+        $this->evaluationHistory = [
+            ...$this->evaluationHistory,
+            ...($attempt instanceof self ? $attempt->evaluationHistory : [$attempt]),
+        ];
+
+        return $this->decision = $decision;
     }
 
     private function assertCanAppend(): void
     {
         $this->assertResultNotRetrieved();
-        Assert::null($this->completedStatus, 'Cannot append an evaluation after the current evaluation has been recorded.');
+        Assert::null($this->decision, 'Cannot append an evaluation after the current evaluation has been recorded.');
     }
 
     private function assertResultNotRetrieved(): void

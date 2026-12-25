@@ -50,7 +50,7 @@ final class FixedMutantProcessDetectionStatusResolverTest extends TestCase
     {
         $resolver = new FixedMutantProcessDetectionStatusResolver($scenario->expected);
 
-        $actual = $resolver->resolve($scenario->stdout, $scenario->exitCode, $scenario->timedOut);
+        $actual = $resolver->tryToResolve($scenario->stdout, '', $scenario->exitCode, $scenario->timedOut, null);
 
         $this->assertSame($scenario->expected, $actual);
     }

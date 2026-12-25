@@ -39,6 +39,7 @@ use function array_shift;
 use function count;
 use DuoClock\DuoClock;
 use Generator;
+use Infection\Mutant\EvaluationAttemptResult;
 use Infection\Process\MutantProcess;
 use Infection\Process\MutantProcessContainer;
 use Iterator;
@@ -123,12 +124,23 @@ class ParallelProcessRunner implements ProcessRunner
 
             if (!$this->queue->isEmpty()) {
                 $mutantProcessContainer = $this->queue->dequeue();
-                $mutantProcessAttempt = $mutantProcessContainer->getCurrent();
+                $attempt = $mutantProcessContainer->getCurrent();
 
-                $threadIndex = array_shift($this->availableThreadIndexes);
-                Assert::integer($threadIndex, 'Thread index cannot be null. This indicates a bug - verify the isEmpty() check is present before dequeue().');
+                if ($attempt instanceof EvaluationAttemptResult) {
+                    if ($mutantProcessContainer->hasNext()) {
+                        $mutantProcessContainer->createNext();
+                        $this->queue->enqueue($mutantProcessContainer);
+                    } else {
+                        $mutantProcessContainer->markDirectResultFinished($this->clock->microtime());
 
-                $this->startProcess($mutantProcessContainer, $mutantProcessAttempt, $threadIndex);
+                        yield $mutantProcessContainer;
+                    }
+                } else {
+                    $threadIndex = array_shift($this->availableThreadIndexes);
+                    Assert::integer($threadIndex, 'Thread index cannot be null. This indicates a bug - verify the isEmpty() check is present before dequeue().');
+
+                    $this->startProcess($mutantProcessContainer, $attempt, $threadIndex);
+                }
             }
 
             while ($this->hasProcessesThatCouldBeFreed($threadCount)) {
@@ -184,6 +196,7 @@ class ParallelProcessRunner implements ProcessRunner
         foreach ($this->runningProcessContainers as $index => $indexedMutantProcess) {
             $mutantProcessContainer = $indexedMutantProcess->mutantProcessContainer;
             $mutantProcess = $mutantProcessContainer->getCurrent();
+            Assert::isInstanceOf($mutantProcess, MutantProcess::class, 'A running worker must retain its process-backed evaluation attempt.');
             $process = $mutantProcess->getProcess();
 
             $isRunning = $process->isRunning();

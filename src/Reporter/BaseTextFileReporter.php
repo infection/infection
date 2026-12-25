@@ -43,6 +43,7 @@ use function explode;
 use function implode;
 use Infection\Framework\Str;
 use Infection\Metrics\ResultsCollector;
+use Infection\Mutant\EvaluationAttemptResult;
 use Infection\Mutant\MutantExecutionResult;
 use Infection\Process\MutantProcess;
 use Infection\Resource\Time\TimeFormatter;
@@ -196,24 +197,34 @@ abstract readonly class BaseTextFileReporter implements LineMutationTestingResul
 
         $history = $result->getEvaluationHistory();
 
-        if (count($history) <= 1) {
+        if ($history === [] || (count($history) === 1 && $history[0] instanceof MutantProcess)) {
             return $this->getProcessLines(
                 $result->getProcessCommandLine(),
                 $result->getProcessOutput(),
             );
         }
 
-        $linesByMutantProcessAttempt = [];
+        return array_merge(...array_map($this->getAttemptLines(...), $history));
+    }
 
-        foreach ($history as $process) {
-            $linesByMutantProcessAttempt[] = $this->getProcessLines(
-                $process->getProcess()->getCommandLine(),
-                $process->getResultOutput(),
-                self::getProcessLinesHeading($process),
-            );
+    /**
+     * @return list<string>
+     */
+    private function getAttemptLines(MutantProcess|EvaluationAttemptResult $attempt): array
+    {
+        if ($attempt instanceof EvaluationAttemptResult) {
+            return [sprintf(
+                '%s: %s',
+                Str::cleanForDisplay($attempt->evaluatorName),
+                $attempt->detectionStatus->value,
+            )];
         }
 
-        return array_merge(...$linesByMutantProcessAttempt);
+        return $this->getProcessLines(
+            $attempt->getProcess()->getCommandLine(),
+            $attempt->getResultOutput(),
+            self::getProcessLinesHeading($attempt),
+        );
     }
 
     private static function getProcessLinesHeading(MutantProcess $process): string

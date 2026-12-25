@@ -41,6 +41,7 @@ use function array_sum;
 use Infection\AbstractTestFramework\Coverage\TestLocation;
 use Infection\Mutator\MutatorResolver;
 use Infection\Process\MutantProcess;
+use Infection\TestFramework\Contracts\Mutant\SuspiciousResult;
 use Later\Interfaces\Deferred;
 use RuntimeException;
 use function sprintf;
@@ -60,7 +61,8 @@ class MutantExecutionResult
      * @param Deferred<string> $mutantDiff
      * @param Deferred<string> $mutatedCode
      * @param TestLocation[] $tests
-     * @param list<MutantProcess> $evaluationHistory
+     * @param list<MutantProcess|EvaluationAttemptResult> $evaluationHistory
+     * @param list<EvaluationAttemptResult|SuspiciousResult>|null $observations
      */
     public function __construct(
         private readonly string $processCommandLine,
@@ -80,6 +82,7 @@ class MutantExecutionResult
         private readonly array $tests,
         private readonly array $evaluationHistory,
         private readonly ?float $evaluationTimeIncludingQueueTime,
+        private readonly ?array $observations = null,
     ) {
         Assert::true(MutatorResolver::isValidMutator($mutatorClass), sprintf('Unknown mutator "%s"', $mutatorClass));
 
@@ -87,23 +90,28 @@ class MutantExecutionResult
     }
 
     /**
-     * The status and process details describe the last completed evaluation.
+     * The strategy selects the status. Process details describe the last attempt only.
      *
-     * @param non-empty-list<MutantProcess> $evaluationHistory
+     * @param non-empty-list<MutantProcess|EvaluationAttemptResult> $evaluationHistory
+     * @param list<EvaluationAttemptResult|SuspiciousResult>|null $observations
      */
     public static function createFromEvaluation(
         Mutant $mutant,
         DetectionStatus $detectionStatus,
         array $evaluationHistory,
         float $scheduledAt,
+        ?float $directResultFinishedAt = null,
+        ?array $observations = null,
     ): self {
         $mutation = $mutant->getMutation();
-        $lastProcess = $evaluationHistory[array_key_last($evaluationHistory)];
-        $timeIncludingQueueTime = $lastProcess->getFinishedAt() - $scheduledAt;
+        $lastAttempt = $evaluationHistory[array_key_last($evaluationHistory)];
+        $lastProcess = $lastAttempt instanceof MutantProcess ? $lastAttempt : null;
+        $finishedAt = $lastProcess?->getFinishedAt() ?? $directResultFinishedAt;
+        $timeIncludingQueueTime = $finishedAt === null ? null : $finishedAt - $scheduledAt;
 
         return new self(
-            $lastProcess->getProcess()->getCommandLine(),
-            $lastProcess->getResultOutput(),
+            $lastProcess?->getProcess()->getCommandLine() ?? '',
+            $lastProcess?->getResultOutput() ?? '',
             $detectionStatus,
             $mutant->getDiff(),
             $mutation->getHash(),
@@ -119,7 +127,29 @@ class MutantExecutionResult
             $mutant->getTests(),
             $evaluationHistory,
             $timeIncludingQueueTime,
+            $observations,
         );
+    }
+
+    public static function observe(MutantProcess|EvaluationAttemptResult $attempt): EvaluationAttemptResult|SuspiciousResult
+    {
+        if ($attempt instanceof EvaluationAttemptResult) {
+            return $attempt;
+        }
+
+        $result = $attempt->getResult();
+
+        return $result instanceof SuspiciousResult
+            ? $result
+            : new EvaluationAttemptResult($attempt->getTestFrameworkName(), $result);
+    }
+
+    /**
+     * @return list<EvaluationAttemptResult|SuspiciousResult>
+     */
+    public function getEvaluationObservations(): array
+    {
+        return $this->observations ?? array_map(self::observe(...), $this->evaluationHistory);
     }
 
     public static function createFromNonCoveredMutant(Mutant $mutant): self
@@ -222,7 +252,9 @@ class MutantExecutionResult
     {
         return array_sum(
             array_map(
-                static fn (MutantProcess $attempt): float => $attempt->getWallTimeInSeconds(),
+                static fn (MutantProcess|EvaluationAttemptResult $attempt): float => $attempt instanceof MutantProcess
+                    ? $attempt->getWallTimeInSeconds()
+                    : 0.0,
                 $this->evaluationHistory,
             ),
         );
@@ -237,7 +269,7 @@ class MutantExecutionResult
     }
 
     /**
-     * @return list<MutantProcess>
+     * @return list<MutantProcess|EvaluationAttemptResult>
      */
     public function getEvaluationHistory(): array
     {

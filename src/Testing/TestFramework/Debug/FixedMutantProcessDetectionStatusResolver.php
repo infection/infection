@@ -50,8 +50,13 @@ final readonly class FixedMutantProcessDetectionStatusResolver implements Mutant
     }
 
     #[Override]
-    public function resolve(string $stdout, ?int $exitCode, bool $timedOut): DetectionStatus
-    {
+    public function tryToResolve(
+        string $stdout,
+        string $stderr,
+        ?int $exitCode,
+        bool $timedOut,
+        ?int $stopSignal,
+    ): DetectionStatus {
         return $this->detectionStatus;
     }
 }

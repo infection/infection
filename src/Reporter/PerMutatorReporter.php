@@ -42,6 +42,7 @@ use function count;
 use function implode;
 use Infection\Metrics\MetricsCalculator;
 use Infection\Metrics\ResultsCollector;
+use Infection\Mutant\EvaluationAttemptResult;
 use Infection\Mutant\MutantExecutionResult;
 use function ksort;
 use function max;
@@ -251,6 +252,10 @@ final readonly class PerMutatorReporter implements LineMutationTestingResultsRep
 
         foreach ($executionResults as $executionResult) {
             foreach ($executionResult->getEvaluationHistory() as $attempt) {
+                if ($attempt instanceof EvaluationAttemptResult) {
+                    continue;
+                }
+
                 $evaluatorName = $attempt->getTestFrameworkName();
                 $times = $evaluatorTimes[$evaluatorName] ??= new RunningVariance();
                 $times->observe($attempt->getWallTimeInSeconds());

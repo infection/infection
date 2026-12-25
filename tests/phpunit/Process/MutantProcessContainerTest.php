@@ -37,9 +37,15 @@ namespace Infection\Tests\Process;
 
 use ArrayObject;
 use Infection\Mutant\DetectionStatus;
+use Infection\Mutant\EvaluationAttemptResult;
+use Infection\Mutant\EvaluationStrategy\Action\Action;
+use Infection\Mutant\EvaluationStrategy\Action\FinishEvaluation;
+use Infection\Mutant\EvaluationStrategy\Action\RunEvaluation;
+use Infection\Mutant\EvaluationStrategy\EvaluationStrategy;
 use Infection\Mutant\Mutant;
 use Infection\Process\MutantProcess;
 use Infection\Process\MutantProcessContainer;
+use Infection\TestFramework\Contracts\Mutant\SuspiciousResult;
 use Infection\Testing\TestFramework\Debug\FixedMutantProcessDetectionStatusResolver;
 use Infection\Tests\Mutant\MutantBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -412,6 +418,111 @@ final class MutantProcessContainerTest extends TestCase
         $this->assertSame([$first, $last], $container->getMutantExecutionResult()->getEvaluationHistory());
     }
 
+    public function test_it_changes_strategy_on_a_cold_copy(): void
+    {
+        $mutant = MutantBuilder::withCompleteTestData()->build();
+        $attempt = new EvaluationAttemptResult('Evaluator', DetectionStatus::ESCAPED);
+        $original = MutantProcessContainer::from($mutant, static fn (): EvaluationAttemptResult => $attempt);
+        $strategy = $this->createStub(EvaluationStrategy::class);
+        $strategy->method('decide')->willReturn(new FinishEvaluation(DetectionStatus::ERROR));
+
+        $original->markAsScheduled(1.0);
+        $copy = $original->withStrategy($strategy);
+
+        $this->assertTrue($original->isCold());
+        $this->assertTrue($copy->isCold());
+        $this->assertSame($attempt, $copy->getCurrent());
+        $this->assertFalse($copy->isCold());
+        $this->assertSame($attempt, $original->getCurrent());
+        $this->assertSame(DetectionStatus::ESCAPED, $original->getMutantExecutionResult()->getDetectionStatus());
+        $this->assertSame(DetectionStatus::ERROR, $copy->getMutantExecutionResult()->getDetectionStatus());
+    }
+
+    public function test_a_strategy_cannot_request_an_evaluation_after_the_sequence_ends(): void
+    {
+        $mutant = MutantBuilder::withCompleteTestData()->build();
+        $attempt = new EvaluationAttemptResult('Evaluator', DetectionStatus::ESCAPED);
+        $strategy = $this->createMock(EvaluationStrategy::class);
+        $strategy
+            ->expects($this->once())
+            ->method('decide')
+            ->with([$attempt], false)
+            ->willReturn(new RunEvaluation())
+        ;
+        $container = MutantProcessContainer::from($mutant, static fn (): EvaluationAttemptResult => $attempt)
+            ->withStrategy($strategy)
+        ;
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('The strategy requested another evaluation after the configured sequence ended.');
+
+        $container->hasNext();
+    }
+
+    public function test_it_rejects_an_action_without_a_handler(): void
+    {
+        $mutant = MutantBuilder::withCompleteTestData()->build();
+        $attempt = new EvaluationAttemptResult('Evaluator', DetectionStatus::ESCAPED);
+        $strategy = $this->createStub(EvaluationStrategy::class);
+        $strategy->method('decide')->willReturn($this->createStub(Action::class));
+        $container = MutantProcessContainer::from($mutant, static fn (): EvaluationAttemptResult => $attempt)
+            ->withStrategy($strategy)
+        ;
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('The evaluation strategy returned an unsupported action.');
+
+        $container->hasNext();
+    }
+
+    public function test_the_strategy_can_finalize_without_running_the_remaining_evaluator(): void
+    {
+        $mutant = MutantBuilder::withCompleteTestData()->build();
+        $attempt = new EvaluationAttemptResult('Evaluator', DetectionStatus::ESCAPED);
+        $unused = function (): EvaluationAttemptResult {
+            $this->fail('The strategy has decided that no further evaluation is needed.');
+        };
+        $strategy = $this->createMock(EvaluationStrategy::class);
+        $strategy
+            ->expects($this->once())
+            ->method('decide')
+            ->with([$attempt], true)
+            ->willReturn(new FinishEvaluation(DetectionStatus::KILLED_BY_TESTS))
+        ;
+        $evaluation = MutantProcessContainer::from($mutant, static fn (): EvaluationAttemptResult => $attempt)
+            ->append($unused)
+            ->withStrategy($strategy)
+        ;
+
+        $this->assertFalse($evaluation->hasNext());
+        $this->assertFalse($evaluation->hasNext());
+        $evaluation->getCurrent();
+        $evaluation->markAsScheduled(1.0);
+        $final = $evaluation->getMutantExecutionResult();
+
+        $this->assertSame(DetectionStatus::KILLED_BY_TESTS, $final->getDetectionStatus());
+        $this->assertSame([$attempt], $final->getEvaluationHistory());
+        $this->assertSame($final, $evaluation->getMutantExecutionResult());
+    }
+
+    public function test_it_records_a_suspicious_process_as_an_error(): void
+    {
+        $mutant = MutantBuilder::withCompleteTestData()->build();
+        $process = $this->createStub(MutantProcess::class);
+        $process->method('getFinishedAt')->willReturn(2.0);
+        $suspicious = new SuspiciousResult();
+        $process->method('getResult')->willReturn($suspicious);
+        $container = MutantProcessContainer::from($mutant, static fn (): MutantProcess => $process);
+        $process->method('getProcess')->willReturn($this->createStub(Process::class));
+        $container->markAsScheduled(1.0);
+        $container->getCurrent();
+
+        $result = $container->getMutantExecutionResult();
+
+        $this->assertSame(DetectionStatus::ERROR, $result->getDetectionStatus());
+        $this->assertSame([$suspicious], $result->getEvaluationObservations());
+    }
+
     private function stubCompletedProcess(
         DetectionStatus $status,
         string $command,
@@ -439,6 +550,7 @@ final class MutantProcessContainerTest extends TestCase
             ->withDetectionStatusResolver($resolver)
             ->build()
         ;
+        $process->getProcess()->start();
         $process->markAsFinished(1.0);
 
         return $process;

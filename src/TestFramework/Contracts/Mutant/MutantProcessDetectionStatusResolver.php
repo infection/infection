@@ -44,9 +44,11 @@ use Infection\Mutant\DetectionStatus;
  */
 interface MutantProcessDetectionStatusResolver
 {
-    public function resolve(
+    public function tryToResolve(
         string $stdout,
+        string $stderr,
         ?int $exitCode,
         bool $timedOut,
-    ): DetectionStatus;
+        ?int $stopSignal,
+    ): DetectionStatus|SuspiciousResult;
 }

@@ -37,6 +37,7 @@ namespace Infection\Container\Builder;
 
 use DIContainer\Builder;
 use Infection\Configuration\Configuration;
+use Infection\Mutant\EvaluationStrategy\SequentialEvaluationStrategy;
 use Infection\TestFramework\CombinedTestFramework;
 use Infection\TestFramework\Contracts\TestFramework;
 use Infection\TestFramework\Factory;
@@ -69,6 +70,7 @@ final readonly class TestFrameworkBuilder implements Builder
         }
 
         return new CombinedTestFramework(
+            new SequentialEvaluationStrategy(),
             $testFramework,
             $this->testFrameworkFactory->create(
                 $staticAnalysisTool,
