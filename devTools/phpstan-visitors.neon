@@ -1,0 +1,5 @@
+services:
+    -
+        class: Infection\Tests\Architecture\PHPStan\Parser\CaughtExceptionVisitor
+        tags:
+            - phpstan.parser.richParserNodeVisitor

@@ -1,11 +1,18 @@
 includes:
     - ../vendor/phpstan/phpstan/conf/bleedingEdge.neon
     - phpstan-baseline.neon
+    - phpstan-visitors.neon
 
 rules:
     - Infection\Tests\Architecture\PHPStan\Rules\InfectionContainerRule
 
 services:
+    -
+        class: Infection\Tests\Architecture\PHPStan\Rules\MissingPreviousExceptionRule
+        arguments:
+            sourceDirectory: %currentWorkingDirectory%/src
+        tags:
+            - phpstan.rules.rule
     -
         class: Infection\Tests\Architecture\PHPStan\Rules\InvalidArgumentExceptionRule
         arguments:
