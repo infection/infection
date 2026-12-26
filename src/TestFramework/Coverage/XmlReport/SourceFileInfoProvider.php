@@ -123,7 +123,7 @@ class SourceFileInfoProvider
 
         try {
             $realPath = $this->fileSystem->realPath($path);
-        } catch (IOException) {
+        } catch (IOException $e) {
             $coverageFilePath = Path::canonicalize(
                 $this->coverageDir . DIRECTORY_SEPARATOR . $this->relativeCoverageFilePath,
             );
@@ -133,7 +133,7 @@ class SourceFileInfoProvider
                 . 'coverage used is up to date',
                 $path,
                 $coverageFilePath,
-            ));
+            ), previous: $e);
         }
 
         return new SplFileInfo($realPath);

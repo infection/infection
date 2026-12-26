@@ -56,11 +56,11 @@ enum DetectionStatus: string
     /**
      * @return list<DetectionStatus>
      */
-    public static function getCasesExcluding(DetectionStatus ...$excluded): array
+    public static function getCasesExcluding(self ...$excluded): array
     {
         return array_values(
             array_udiff(
-                DetectionStatus::cases(),
+                self::cases(),
                 $excluded,
                 // Equivalent mutation: only equality matters to array_udiff(), not the order.
                 // @infection-ignore Spaceship
