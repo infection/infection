@@ -46,6 +46,7 @@ use Infection\Command\Git\GitBaseReferenceCommand;
 use Infection\Command\Git\GitChangedFilesCommand;
 use Infection\Command\Git\GitChangedLinesCommand;
 use Infection\Command\Git\GitDefaultBaseCommand;
+use Infection\Command\Git\GitDiffRootCommand;
 use Infection\Command\InitialTest\InitialTestRunCommand;
 use Infection\Command\ListSourcesCommand;
 use Infection\Command\MakeCustomMutatorCommand;
@@ -90,6 +91,8 @@ final class ApplicationTest extends TestCase
         yield 'git changed lines' => [GitChangedLinesCommand::class];
 
         yield 'git default base' => [GitDefaultBaseCommand::class];
+
+        yield 'git diff root' => [GitDiffRootCommand::class];
 
         yield 'initial test run' => [InitialTestRunCommand::class];
 

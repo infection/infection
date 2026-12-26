@@ -43,6 +43,7 @@ use function dirname;
 use Infection\CI\MemoizedCiDetector;
 use Infection\Configuration\Configuration;
 use Infection\Configuration\ConfigurationFactory;
+use Infection\Configuration\GitDiffRootResolver;
 use Infection\Configuration\ProjectDirectoryProvider\ChainProjectDirectoryProvider;
 use Infection\Configuration\ProjectDirectoryProvider\CurrentWorkingDirectoryProvider;
 use Infection\Configuration\ProjectDirectoryProvider\EnvironmentVariableBasedProjectDirectoryProvider;
@@ -667,6 +668,15 @@ final class Container extends DIContainer
                 $container->getConfiguration()->configurationPathname,
                 $container->get(Terminal::class),
             ),
+            GitDiffRootResolver::class => static fn (self $container): GitDiffRootResolver => new GitDiffRootResolver(
+                gitDirectoryProvider: new GitProjectDirectoryProvider(
+                    $container->getGit(),
+                    $container->getLogger(),
+                ),
+                workingDirectoryProvider: new CurrentWorkingDirectoryProvider(),
+                fileSystem: $container->getFileSystem(),
+                logger: $container->getLogger(),
+            ),
             ProjectDirectoryProvider::class => static fn (self $container): ProjectDirectoryProvider => new ChainProjectDirectoryProvider(
                 new EnvironmentVariableBasedProjectDirectoryProvider(
                     $container->getFileSystem(),
@@ -1083,6 +1093,11 @@ final class Container extends DIContainer
     public function getShellCommandRunner(): ShellCommandRunner
     {
         return $this->get(ShellCommandRunner::class);
+    }
+
+    public function getGitDiffRootResolver(): GitDiffRootResolver
+    {
+        return $this->get(GitDiffRootResolver::class);
     }
 
     public function getGit(): Git
