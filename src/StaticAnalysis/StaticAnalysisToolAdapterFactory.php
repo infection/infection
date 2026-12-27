@@ -37,6 +37,7 @@ namespace Infection\StaticAnalysis;
 
 use Infection\TestFramework\Common\Process\ProcessFactory;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
+use Psr\Log\LoggerInterface;
 
 /**
  * @internal
@@ -54,5 +55,6 @@ interface StaticAnalysisToolAdapterFactory
         string $tmpDir,
         array $staticAnalysisToolOptions,
         ShellCommandRunner $shellCommandRunner,
+        LoggerInterface $logger,
     ): StaticAnalysisToolAdapter;
 }

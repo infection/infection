@@ -35,11 +35,11 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Process\Runner;
 
+use Infection\AbstractTestFramework\InvalidVersion;
 use Infection\AbstractTestFramework\TestFrameworkAdapter;
 use Infection\Process\Factory\InitialTestsRunProcessFactory;
 use Infection\Process\Runner\InitialTestsRunner;
 use Infection\TestFramework\Contracts\TestFrameworkLogger;
-use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -59,7 +59,7 @@ final class InitialTestsRunnerTest extends TestCase
         $versionExpectation = $adapter->method('getVersion');
 
         if ($version === null) {
-            $versionExpectation->willThrowException(new InvalidArgumentException('Invalid version output.'));
+            $versionExpectation->willThrowException(new InvalidVersion('Invalid version output.'));
         } else {
             $versionExpectation->willReturn($version);
         }
