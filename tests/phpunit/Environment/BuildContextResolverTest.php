@@ -35,8 +35,10 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Environment;
 
+use Infection\Environment\BuildContext;
 use Infection\Environment\BuildContextResolver;
 use Infection\Environment\CouldNotResolveBuildContext;
+use Infection\Tests\TestingUtility\PHPUnit\ExpectsThrowables;
 use OndraM\CiDetector\Ci\CiInterface;
 use OndraM\CiDetector\CiDetector;
 use OndraM\CiDetector\Exception\CiNotDetectedException;
@@ -48,21 +50,30 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(BuildContextResolver::class)]
 final class BuildContextResolverTest extends TestCase
 {
+    use ExpectsThrowables;
+
     public function test_resolve_throws_when_ci_could_not_be_detected(): void
     {
+        $previous = new CiNotDetectedException();
         $ciDetector = $this->createStub(CiDetector::class);
 
         $ciDetector
             ->method('detect')
-            ->willThrowException(new CiNotDetectedException())
+            ->willThrowException($previous)
         ;
 
         $buildContextResolver = new BuildContextResolver($ciDetector);
 
-        $this->expectException(CouldNotResolveBuildContext::class);
-        $this->expectExceptionMessage('The current process is not executed in a CI build');
+        $exception = $this->expectToThrow(
+            static fn (): BuildContext => $buildContextResolver->resolve(),
+        );
 
-        $buildContextResolver->resolve();
+        $this->assertInstanceOf(CouldNotResolveBuildContext::class, $exception);
+        $this->assertSame(
+            'The current process is not executed in a CI build',
+            $exception->getMessage(),
+        );
+        $this->assertSame($previous, $exception->getPrevious());
     }
 
     public function test_resolve_throws_when_ci_is_in_pull_request_context(): void
