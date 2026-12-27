@@ -92,6 +92,6 @@ final readonly class MutationAnalysisLoggerSubscriber implements MutableFileWasP
     #[Override]
     public function onMutationTestingWasFinished(MutationTestingWasFinished $event): void
     {
-        $this->logger->finishAnalysis();
+        $this->logger->finishAnalysis($event->interrupted);
     }
 }

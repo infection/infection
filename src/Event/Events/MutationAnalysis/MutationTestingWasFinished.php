@@ -40,4 +40,8 @@ namespace Infection\Event\Events\MutationAnalysis;
  */
 final readonly class MutationTestingWasFinished
 {
+    public function __construct(
+        public bool $interrupted,
+    ) {
+    }
 }

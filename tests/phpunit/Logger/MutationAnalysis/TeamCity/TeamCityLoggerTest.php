@@ -131,7 +131,7 @@ final class TeamCityLoggerTest extends TestCase
                     [$mutation->getHash()],
                 );
 
-                $logger->finishAnalysis();
+                $logger->finishAnalysis(false);
             },
             <<<'TEAM_CITY'
                 ##teamcity[testSuiteStarted name='src/Service/UserService.php' nodeId='5568c7d4af5ccc7f' parentNodeId='0' locationHint='file:///path/to/project/src/Service/UserService.php']
@@ -141,6 +141,78 @@ final class TeamCityLoggerTest extends TestCase
                 ##teamcity[testFinished name='Infection\Mutator\Boolean\LogicalOr (49a5dfcd2f4a0b33d4a02e662812af55)' nodeId='18830ccd5b35e676' duration='120']
 
                 ##teamcity[testSuiteFinished name='src/Service/UserService.php' nodeId='5568c7d4af5ccc7f']
+
+                TEAM_CITY,
+        ];
+
+        yield 'the mutation testing was stopped before all the mutations were executed' => [
+            static function (MutationAnalysisLogger $logger): void {
+                $userServicePath = '/path/to/project/src/Service/UserService.php';
+                $orderServicePath = '/path/to/project/src/Service/OrderService.php';
+                $paymentServicePath = '/path/to/project/src/Service/PaymentService.php';
+
+                $logger->startAnalysis(4);
+
+                $executedMutation = self::createMutation(
+                    $userServicePath,
+                    LogicalOrMutator::class,
+                    '49a5dfcd2f4a0b33d4a02e662812af55',
+                );
+                $startedMutation = self::createMutation(
+                    $userServicePath,
+                    LogicalAndMutator::class,
+                    'a3c8a2a5e2e0f9b7c1d4e6f8a0b2c4d6',
+                );
+                $otherStartedMutation = self::createMutation(
+                    $orderServicePath,
+                    TrueValueMutator::class,
+                    'f1e2d3c4b5a697887766554433221100',
+                );
+                $notStartedMutation = self::createMutation(
+                    $paymentServicePath,
+                    TrueValueMutator::class,
+                    '00112233445566778899aabbccddeeff',
+                );
+
+                $logger->finishMutationGenerationForFile(
+                    $userServicePath,
+                    [$executedMutation->getHash(), $startedMutation->getHash()],
+                );
+                $logger->finishMutationGenerationForFile(
+                    $orderServicePath,
+                    [$otherStartedMutation->getHash()],
+                );
+                $logger->finishMutationGenerationForFile(
+                    $paymentServicePath,
+                    [$notStartedMutation->getHash()],
+                );
+
+                $logger->startEvaluation($executedMutation);
+                $logger->startEvaluation($startedMutation);
+                $logger->startEvaluation($otherStartedMutation);
+                $logger->finishEvaluation(self::createExecutionResult($executedMutation));
+
+                $logger->finishAnalysis(true);
+            },
+            <<<'TEAM_CITY'
+                ##teamcity[testCount count='4']
+
+                ##teamcity[testSuiteStarted name='src/Service/UserService.php' nodeId='5568c7d4af5ccc7f' parentNodeId='0' locationHint='file:///path/to/project/src/Service/UserService.php']
+
+                ##teamcity[testStarted name='Infection\Mutator\Boolean\LogicalOr (49a5dfcd2f4a0b33d4a02e662812af55)' nodeId='18830ccd5b35e676' parentNodeId='5568c7d4af5ccc7f' metainfo='{"mutationId":"49a5dfcd2f4a0b33d4a02e662812af55"}' locationHint='infection:///path/to/project/src/Service/UserService.php::7-42']
+                ##teamcity[testStarted name='Infection\Mutator\Boolean\LogicalAnd (a3c8a2a5e2e0f9b7c1d4e6f8a0b2c4d6)' nodeId='e43cc52f221ad448' parentNodeId='5568c7d4af5ccc7f' metainfo='{"mutationId":"a3c8a2a5e2e0f9b7c1d4e6f8a0b2c4d6"}' locationHint='infection:///path/to/project/src/Service/UserService.php::7-42']
+
+                ##teamcity[testSuiteStarted name='src/Service/OrderService.php' nodeId='a688aa6d59fdf9c7' parentNodeId='0' locationHint='file:///path/to/project/src/Service/OrderService.php']
+
+                ##teamcity[testStarted name='Infection\Mutator\Boolean\TrueValue (f1e2d3c4b5a697887766554433221100)' nodeId='f7595007dd265854' parentNodeId='a688aa6d59fdf9c7' metainfo='{"mutationId":"f1e2d3c4b5a697887766554433221100"}' locationHint='infection:///path/to/project/src/Service/OrderService.php::7-42']
+                ##teamcity[testStdOut name='Infection\Mutator\Boolean\LogicalOr (49a5dfcd2f4a0b33d4a02e662812af55)' out='Mutator: For_|nMutation ID: 49a5dfcd2f4a0b33d4a02e662812af55|nMutation result: killed by tests']
+                ##teamcity[testFinished name='Infection\Mutator\Boolean\LogicalOr (49a5dfcd2f4a0b33d4a02e662812af55)' nodeId='18830ccd5b35e676' duration='120']
+
+                ##teamcity[testIgnored name='Infection\Mutator\Boolean\LogicalAnd (a3c8a2a5e2e0f9b7c1d4e6f8a0b2c4d6)' nodeId='e43cc52f221ad448' message='The mutation testing was stopped before this mutant was evaluated.']
+                ##teamcity[testIgnored name='Infection\Mutator\Boolean\TrueValue (f1e2d3c4b5a697887766554433221100)' nodeId='f7595007dd265854' message='The mutation testing was stopped before this mutant was evaluated.']
+
+                ##teamcity[testSuiteFinished name='src/Service/UserService.php' nodeId='5568c7d4af5ccc7f']
+                ##teamcity[testSuiteFinished name='src/Service/OrderService.php' nodeId='a688aa6d59fdf9c7']
 
                 TEAM_CITY,
         ];
@@ -166,7 +238,7 @@ final class TeamCityLoggerTest extends TestCase
                 $logger->startEvaluation($mutation);
                 $logger->finishEvaluation($executionResult);
 
-                $logger->finishAnalysis();
+                $logger->finishAnalysis(false);
             },
             <<<'TEAM_CITY'
                 ##teamcity[testSuiteStarted name='src/Service/UserService.php' nodeId='5568c7d4af5ccc7f' parentNodeId='0' locationHint='file:///path/to/project/src/Service/UserService.php']
@@ -200,7 +272,7 @@ final class TeamCityLoggerTest extends TestCase
                     [$mutation->getHash()],
                 );
 
-                $logger->finishAnalysis();
+                $logger->finishAnalysis(false);
             },
             <<<'TEAM_CITY'
                 ##teamcity[testCount count='1']
@@ -237,7 +309,7 @@ final class TeamCityLoggerTest extends TestCase
 
                 $logger->finishEvaluation($executionResult);
 
-                $logger->finishAnalysis();
+                $logger->finishAnalysis(false);
             },
             <<<'TEAM_CITY'
                 ##teamcity[testSuiteStarted name='src/Service/UserService.php' nodeId='5568c7d4af5ccc7f' parentNodeId='0' locationHint='file:///path/to/project/src/Service/UserService.php']
@@ -291,7 +363,7 @@ final class TeamCityLoggerTest extends TestCase
                     ],
                 );
 
-                $logger->finishAnalysis();
+                $logger->finishAnalysis(false);
             },
             <<<'TEAM_CITY'
                 ##teamcity[testSuiteStarted name='src/Service/UserService.php' nodeId='5568c7d4af5ccc7f' parentNodeId='0' locationHint='file:///path/to/project/src/Service/UserService.php']
@@ -360,7 +432,7 @@ final class TeamCityLoggerTest extends TestCase
                     ],
                 );
 
-                $logger->finishAnalysis();
+                $logger->finishAnalysis(false);
             },
             <<<'TEAM_CITY'
                 ##teamcity[testSuiteStarted name='src/Service/UserService.php' nodeId='5568c7d4af5ccc7f' parentNodeId='0' locationHint='file:///path/to/project/src/Service/UserService.php']
@@ -419,7 +491,7 @@ final class TeamCityLoggerTest extends TestCase
 
                 $logger->finishEvaluation($executionResult1);
 
-                $logger->finishAnalysis();
+                $logger->finishAnalysis(false);
             },
             <<<'TEAM_CITY'
                 ##teamcity[testSuiteStarted name='src/Service/UserService.php' nodeId='5568c7d4af5ccc7f' parentNodeId='0' locationHint='file:///path/to/project/src/Service/UserService.php']
@@ -475,7 +547,7 @@ final class TeamCityLoggerTest extends TestCase
                     [$mutation2->getHash()],
                 );
 
-                $logger->finishAnalysis();
+                $logger->finishAnalysis(false);
             },
             <<<'TEAM_CITY'
                 ##teamcity[testSuiteStarted name='src/Service/UserService.php' nodeId='5568c7d4af5ccc7f' parentNodeId='0' locationHint='file:///path/to/project/src/Service/UserService.php']
@@ -536,7 +608,7 @@ final class TeamCityLoggerTest extends TestCase
                     [$mutation2->getHash()],
                 );
 
-                $logger->finishAnalysis();
+                $logger->finishAnalysis(false);
             },
             <<<'TEAM_CITY'
                 ##teamcity[testSuiteStarted name='src/Service/UserService.php' nodeId='5568c7d4af5ccc7f' parentNodeId='0' locationHint='file:///path/to/project/src/Service/UserService.php']
@@ -612,7 +684,7 @@ final class TeamCityLoggerTest extends TestCase
 
                 $logger->finishEvaluation($executionResult2);
 
-                $logger->finishAnalysis();
+                $logger->finishAnalysis(false);
             },
             <<<'TEAM_CITY'
                 ##teamcity[testSuiteStarted name='src/Service/UserService.php' nodeId='5568c7d4af5ccc7f' parentNodeId='0' locationHint='file:///path/to/project/src/Service/UserService.php']
@@ -655,7 +727,7 @@ final class TeamCityLoggerTest extends TestCase
             'Expected all test suites to be closed. Found: "src/Service/UserService.php"',
         );
 
-        $this->teamCityLogger->finishAnalysis();
+        $this->teamCityLogger->finishAnalysis(false);
     }
 
     private static function createMutation(

@@ -44,6 +44,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use function sprintf;
 use Symfony\Component\Console\Input\InputInterface;
 
 #[CoversClass(RunCommandHelper::class)]
@@ -322,6 +323,56 @@ final class RunCommandHelperTest extends TestCase
             new InvalidArgumentException('The value of option `--max-timeouts` must be a non-negative integer. "10s" provided.'),
             '10s',
         ];
+    }
+
+    #[DataProvider('providesMaxEscapedMutants')]
+    public function test_it_returns_the_maximum_number_of_escaped_mutants(
+        int|InvalidArgumentException|null $expected,
+        string|false|null $optionValue,
+    ): void {
+        $this->inputMock
+            ->expects($this->once())
+            ->method('getOption')
+            ->with(RunCommand::OPTION_STOP_ON_ESCAPES)
+            ->willReturn($optionValue)
+        ;
+
+        $commandHelper = new RunCommandHelper($this->inputMock);
+
+        if ($expected instanceof InvalidArgumentException) {
+            $this->expectExceptionObject($expected);
+        }
+
+        $actual = $commandHelper->getMaxEscapedMutants();
+
+        if (!$expected instanceof InvalidArgumentException) {
+            $this->assertSame($expected, $actual);
+        }
+    }
+
+    public static function providesMaxEscapedMutants(): iterable
+    {
+        yield 'not provided' => [null, RunCommand::OPTION_VALUE_NOT_PROVIDED];
+
+        yield '--stop-on-escapes' => [1, null];
+
+        yield '--stop-on-escapes=1' => [1, '1'];
+
+        yield '--stop-on-escapes=10' => [10, '10'];
+
+        yield '--stop-on-escapes=01' => [1, '01'];
+
+        yield '--stop-on-escapes=1e3' => [1000, '1e3'];
+
+        foreach (['0', '-5', '1.9', 'foo', '', '5%'] as $invalidValue) {
+            yield '--stop-on-escapes=' . $invalidValue => [
+                new InvalidArgumentException(sprintf(
+                    'The value of option `--stop-on-escapes` must be a positive integer. "%s" provided.',
+                    $invalidValue,
+                )),
+                $invalidValue,
+            ];
+        }
     }
 
     #[DataProvider('providesGetStringOption')]

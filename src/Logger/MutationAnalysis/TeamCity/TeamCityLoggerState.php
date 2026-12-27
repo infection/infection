@@ -101,6 +101,23 @@ final class TeamCityLoggerState
         unset($this->finishedTestIdsAsKeysByTestSuiteNodeId[$testSuite->nodeId]);
     }
 
+    /**
+     * Closes the test suites of a stopped run, of which not all the tests were executed.
+     *
+     * @return array<string, TestSuite> The test suites that were still opened
+     */
+    public function closeInterruptedTestSuites(): array
+    {
+        $openedTestSuites = $this->openedTestSuitesBySourceFilePath;
+
+        $this->openedTestSuitesBySourceFilePath = [];
+        $this->openedTestSuitesByNodeId = [];
+        $this->remainingTestIdsByTestSuiteSourceFilePath = [];
+        $this->finishedTestIdsAsKeysByTestSuiteNodeId = [];
+
+        return $openedTestSuites;
+    }
+
     public function findTestSuite(string $sourceFilePath): ?TestSuite
     {
         return $this->openedTestSuitesBySourceFilePath[$sourceFilePath] ?? null;
@@ -167,6 +184,14 @@ final class TeamCityLoggerState
         if (array_key_exists($testSuite->sourceFilePath, $this->remainingTestIdsByTestSuiteSourceFilePath)) {
             unset($this->remainingTestIdsByTestSuiteSourceFilePath[$testSuite->sourceFilePath][$test->id]);
         }
+    }
+
+    /**
+     * @return array<string, Test>
+     */
+    public function getOpenedTests(): array
+    {
+        return $this->openedTestsById;
     }
 
     public function getTest(string $testId): Test

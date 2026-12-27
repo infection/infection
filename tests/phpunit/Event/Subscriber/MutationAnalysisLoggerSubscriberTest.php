@@ -49,6 +49,7 @@ use Infection\Tests\Mutant\MutantExecutionResultBuilder;
 use Infection\Tests\Mutation\MutationBuilder;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -154,13 +155,22 @@ final class MutationAnalysisLoggerSubscriberTest extends TestCase
         );
     }
 
-    public function test_it_reacts_on_mutation_testing_finished(): void
+    #[DataProvider('interruptedProvider')]
+    public function test_it_reacts_on_mutation_testing_finished(bool $interrupted): void
     {
         $this->loggerMock
             ->expects($this->once())
             ->method('finishAnalysis')
+            ->with($interrupted)
         ;
 
-        $this->dispatcher->dispatch(new MutationTestingWasFinished());
+        $this->dispatcher->dispatch(new MutationTestingWasFinished($interrupted));
+    }
+
+    public static function interruptedProvider(): iterable
+    {
+        yield 'finished' => [false];
+
+        yield 'interrupted' => [true];
     }
 }

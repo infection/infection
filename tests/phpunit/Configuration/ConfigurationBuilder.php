@@ -99,6 +99,7 @@ final class ConfigurationBuilder
         private ?float $minCoveredMsi,
         private bool $timeoutsAsEscaped,
         private ?int $maxTimeouts,
+        private ?int $maxEscapedMutants,
         private int $msiPrecision,
         private int $threadCount,
         private int $dotsPerRow,
@@ -147,6 +148,7 @@ final class ConfigurationBuilder
             minCoveredMsi: $configuration->minCoveredMsi,
             timeoutsAsEscaped: $configuration->timeoutsAsEscaped,
             maxTimeouts: $configuration->maxTimeouts,
+            maxEscapedMutants: $configuration->maxEscapedMutants,
             msiPrecision: $configuration->msiPrecision,
             threadCount: $configuration->threadCount,
             dotsPerRow: $configuration->dotsPerRow,
@@ -193,6 +195,7 @@ final class ConfigurationBuilder
             minCoveredMsi: null,
             timeoutsAsEscaped: false,
             maxTimeouts: null,
+            maxEscapedMutants: null,
             msiPrecision: 2,
             threadCount: 1,
             dotsPerRow: 50,
@@ -262,6 +265,7 @@ final class ConfigurationBuilder
             minCoveredMsi: 60.0,
             timeoutsAsEscaped: true,
             maxTimeouts: 5,
+            maxEscapedMutants: 3,
             msiPrecision: 2,
             threadCount: 4,
             dotsPerRow: 80,
@@ -541,6 +545,14 @@ final class ConfigurationBuilder
         return $clone;
     }
 
+    public function withMaxEscapedMutants(?int $maxEscapedMutants): self
+    {
+        $clone = clone $this;
+        $clone->maxEscapedMutants = $maxEscapedMutants;
+
+        return $clone;
+    }
+
     public function withMsiPrecision(int $msiPrecision): self
     {
         $clone = clone $this;
@@ -686,6 +698,7 @@ final class ConfigurationBuilder
             minCoveredMsi: $this->minCoveredMsi,
             timeoutsAsEscaped: $this->timeoutsAsEscaped,
             maxTimeouts: $this->maxTimeouts,
+            maxEscapedMutants: $this->maxEscapedMutants,
             msiPrecision: $this->msiPrecision,
             threadCount: $this->threadCount,
             dotsPerRow: $this->dotsPerRow,

@@ -120,6 +120,14 @@ final readonly class TeamCity
         );
     }
 
+    public function testIgnored(Test $test, string $message): string
+    {
+        return $this->write(
+            MessageName::TEST_IGNORED,
+            $test->toAttributes() + ['message' => $message],
+        );
+    }
+
     /**
      * @return list<string>
      */

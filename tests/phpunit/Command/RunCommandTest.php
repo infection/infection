@@ -39,6 +39,7 @@ use Infection\Command\RunCommand;
 use Infection\Console\Application;
 use Infection\Container\Container;
 use Infection\FileSystem\Locator\RootsFileOrDirectoryLocator;
+use Infection\Metrics\MaxEscapedMutantsReached;
 use Infection\Metrics\MaxTimeoutCountReached;
 use Infection\Metrics\MinMsiCheckFailed;
 use Infection\Source\Exception\NoSourceFound;
@@ -257,6 +258,10 @@ final class RunCommandTest extends TestCase
 
         yield 'too many timeouts' => [
             'failure' => MaxTimeoutCountReached::create(1, 2),
+        ];
+
+        yield 'maximum number of escaped mutants reached' => [
+            'failure' => MaxEscapedMutantsReached::create(1),
         ];
     }
 

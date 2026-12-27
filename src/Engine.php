@@ -38,6 +38,7 @@ namespace Infection;
 use Infection\Configuration\Configuration;
 use Infection\Event\EventDispatcher\EventDispatcher;
 use Infection\Event\Events\Application\ApplicationExecutionWasFinished;
+use Infection\Metrics\MaxEscapedMutantsReached;
 use Infection\Metrics\MaxTimeoutCountReached;
 use Infection\Metrics\MaxTimeoutsChecker;
 use Infection\Metrics\MetricsCalculator;
@@ -81,6 +82,7 @@ final readonly class Engine
      * @throws InitialTestsFailed
      * @throws RequirementChecksFailed
      * @throws MinMsiCheckFailed
+     * @throws MaxEscapedMutantsReached
      * @throws MaxTimeoutCountReached
      * @throws UnparsableFile
      * @throws InvalidCoverage
@@ -101,6 +103,9 @@ final readonly class Engine
         $this->runMutationAnalysis();
 
         try {
+            // Check the escape limit first to avoid evaluating the MSI and timeout thresholds against partial results.
+            $this->checkMaxEscapedMutants();
+
             $this->maxTimeoutsChecker->checkTimeouts(
                 $this->metricsCalculator->getTimedOutCount(),
             );
@@ -113,6 +118,26 @@ final readonly class Engine
         } finally {
             $this->eventDispatcher->dispatch(new ApplicationExecutionWasFinished());
         }
+    }
+
+    /**
+     * @throws MaxEscapedMutantsReached
+     */
+    private function checkMaxEscapedMutants(): void
+    {
+        $maxEscapedMutants = $this->config->maxEscapedMutants;
+
+        if ($maxEscapedMutants === null) {
+            return;
+        }
+
+        $escapedCount = $this->metricsCalculator->getEscapedCount();
+
+        if ($escapedCount < $maxEscapedMutants) {
+            return;
+        }
+
+        throw MaxEscapedMutantsReached::create($escapedCount);
     }
 
     private function runInitialTestSuite(): void

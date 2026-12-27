@@ -54,6 +54,6 @@ final class CleanUpAfterMutationTestingFinishedSubscriberTest extends TestCase
 
         $subscriber = new CleanUpAfterMutationTestingFinishedSubscriber($filesystem, sys_get_temp_dir());
 
-        $subscriber->onMutationTestingWasFinished(new MutationTestingWasFinished());
+        $subscriber->onMutationTestingWasFinished(new MutationTestingWasFinished(false));
     }
 }
