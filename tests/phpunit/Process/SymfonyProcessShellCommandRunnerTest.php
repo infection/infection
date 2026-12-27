@@ -60,6 +60,14 @@ final class SymfonyProcessShellCommandRunnerTest extends TestCase
         $this->runner = new SymfonyProcessShellCommandRunner();
     }
 
+    public function test_it_formats_the_command_line_as_symfony_would_execute_it(): void
+    {
+        $command = ['phpstan', 'analyse', '--configuration=some config.neon'];
+        $expected = (new Process($command))->getCommandLine();
+
+        $this->assertSame($expected, SymfonyProcessShellCommandRunner::formatCommandLine($command));
+    }
+
     /**
      * @param string[] $command
      */
