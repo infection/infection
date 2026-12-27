@@ -38,14 +38,18 @@ namespace Infection\TestFramework\PHPStan\Adapter;
 use function array_merge;
 use function explode;
 use Infection\AbstractTestFramework\InvalidVersion;
-use Infection\Process\Factory\LazyMutantProcessFactory;
-use Infection\StaticAnalysis\StaticAnalysisToolAdapter;
+use Infection\Mutant\Mutant;
+use Infection\Process\MutantProcess;
+use Infection\Process\MutantProcessContainer;
+use Infection\Process\Runner\InitialStaticAnalysisRunner;
 use Infection\TestFramework\Common\CommandLineBuilder;
 use Infection\TestFramework\Common\Process\ProcessFactory;
 use Infection\TestFramework\Common\Throwable\UnsupportedVersion;
 use Infection\TestFramework\Common\VersionParser;
+use Infection\TestFramework\Contracts\InitialRunResults;
 use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
 use Infection\TestFramework\Contracts\ShellCommandRunner;
+use Infection\TestFramework\Contracts\StaticAnalysisTestFramework;
 use Infection\TestFramework\Contracts\TestFramework;
 use Infection\TestFramework\PHPStan\Logger\PHPStanLogger;
 use Infection\TestFramework\PHPStan\Process\PHPStanMutantProcessFactory;
@@ -59,7 +63,7 @@ use function version_compare;
 /**
  * @internal
  */
-final class PHPStanAdapter implements StaticAnalysisToolAdapter
+final class PHPStanAdapter implements StaticAnalysisTestFramework
 {
     /**
      * At the time of writing, `-d memory_limit`, which sets the main process's memory limit, is
@@ -92,6 +96,7 @@ final class PHPStanAdapter implements StaticAnalysisToolAdapter
         private readonly string $tmpDir,
         private readonly array $staticAnalysisToolOptions,
         private readonly ShellCommandRunner $shellCommandRunner,
+        private readonly InitialStaticAnalysisRunner $initialStaticAnalysisRunner,
         private readonly PHPStanLogger $logger,
         private ?string $version = null,
     ) {
@@ -103,31 +108,16 @@ final class PHPStanAdapter implements StaticAnalysisToolAdapter
         return 'PHPStan';
     }
 
-    /**
-     * @return string[]
-     */
     #[Override]
-    public function getInitialRunCommandLine(): array
+    public function executeInitialRun(): InitialRunResults
     {
-        // we can't rely on stderr because it's used for other output (non-error)
-        // see https://github.com/phpstan/phpstan/issues/11352#issuecomment-2233403781
-
-        $options = array_merge([
-            "--configuration={$this->staticAnalysisConfigPath}",
-            // todo [phpstan-integration] add --stop-on-first-error when it's implemented on PHPStan side
-        ], $this->staticAnalysisToolOptions);
-
-        return $this->commandLineBuilder->build(
-            $this->staticAnalysisToolExecutable,
-            self::PHP_EXTRA_ARGS,
-            $options,
-        );
+        return $this->initialStaticAnalysisRunner->run($this, $this->getInitialRunCommandLine());
     }
 
     #[Override]
-    public function createMutantProcessFactory(): LazyMutantProcessFactory
+    public function test(Mutant $mutant): MutantProcessContainer
     {
-        return new PHPStanMutantProcessFactory(
+        $factory = new PHPStanMutantProcessFactory(
             $this->processFactory,
             $this->fileSystem,
             $this->detectionStatusResolver,
@@ -138,6 +128,17 @@ final class PHPStanAdapter implements StaticAnalysisToolAdapter
             $this->tmpDir,
             $this->staticAnalysisToolOptions,
         );
+
+        return MutantProcessContainer::from(
+            $mutant,
+            static fn (): MutantProcess => $factory->create($mutant),
+        );
+    }
+
+    #[Override]
+    public function hasJUnitReport(): bool
+    {
+        return false;
     }
 
     #[Override]
@@ -159,7 +160,7 @@ final class PHPStanAdapter implements StaticAnalysisToolAdapter
     }
 
     #[Override]
-    public function assertMinimumVersionSatisfied(): void
+    public function checkRequirements(): void
     {
         try {
             $version = $this->getVersion();
@@ -210,6 +211,26 @@ final class PHPStanAdapter implements StaticAnalysisToolAdapter
             'Infection requires PHPStan version >=1.12.27 or >=2.1.17, but "%s" is installed.',
             $version,
         ));
+    }
+
+    /**
+     * @return string[]
+     */
+    private function getInitialRunCommandLine(): array
+    {
+        // we can't rely on stderr because it's used for other output (non-error)
+        // see https://github.com/phpstan/phpstan/issues/11352#issuecomment-2233403781
+
+        $options = array_merge([
+            "--configuration={$this->staticAnalysisConfigPath}",
+            // todo [phpstan-integration] add --stop-on-first-error when it's implemented on PHPStan side
+        ], $this->staticAnalysisToolOptions);
+
+        return $this->commandLineBuilder->build(
+            $this->staticAnalysisToolExecutable,
+            self::PHP_EXTRA_ARGS,
+            $options,
+        );
     }
 
     /**

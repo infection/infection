@@ -35,15 +35,19 @@ declare(strict_types=1);
 
 namespace Infection\Testing\TestFramework\Debug;
 
-use Infection\Process\Factory\LazyMutantProcessFactory;
-use Infection\StaticAnalysis\StaticAnalysisToolAdapter;
+use Infection\Mutant\Mutant;
+use Infection\Process\MutantProcess;
+use Infection\Process\MutantProcessContainer;
+use Infection\Process\Runner\InitialStaticAnalysisRunner;
 use Infection\TestFramework\Common\Process\ProcessFactory;
+use Infection\TestFramework\Contracts\InitialRunResults;
+use Infection\TestFramework\Contracts\StaticAnalysisTestFramework;
 use Override;
 
 /**
  * @internal
  */
-final readonly class DebugStaticAnalysisAdapter implements StaticAnalysisToolAdapter
+final readonly class DebugStaticAnalysisAdapter implements StaticAnalysisTestFramework
 {
     public function __construct(
         private ProcessFactory $processFactory,
@@ -51,6 +55,7 @@ final readonly class DebugStaticAnalysisAdapter implements StaticAnalysisToolAda
         private string $logFile,
         private float $timeout,
         private DebugCommandLine $commandLine,
+        private InitialStaticAnalysisRunner $initialStaticAnalysisRunner,
     ) {
     }
 
@@ -61,28 +66,32 @@ final readonly class DebugStaticAnalysisAdapter implements StaticAnalysisToolAda
     }
 
     #[Override]
-    public function getInitialRunCommandLine(): array
+    public function executeInitialRun(): InitialRunResults
     {
-        return $this->commandLine->create(
-            runtime: $this->runtime,
-            phpArguments: [],
-            options: [
-                'stage' => 'static-analysis-initial',
-                'log' => $this->logFile,
-            ],
-        );
+        return $this->initialStaticAnalysisRunner->run($this, $this->getInitialRunCommandLine());
     }
 
     #[Override]
-    public function createMutantProcessFactory(): LazyMutantProcessFactory
+    public function test(Mutant $mutant): MutantProcessContainer
     {
-        return new DebugStaticAnalysisMutantProcessFactory(
+        $factory = new DebugStaticAnalysisMutantProcessFactory(
             $this->processFactory,
             $this->runtime,
             $this->logFile,
             $this->timeout,
             $this->commandLine,
         );
+
+        return MutantProcessContainer::from(
+            $mutant,
+            static fn (): MutantProcess => $factory->create($mutant),
+        );
+    }
+
+    #[Override]
+    public function hasJUnitReport(): bool
+    {
+        return false;
     }
 
     #[Override]
@@ -92,8 +101,23 @@ final readonly class DebugStaticAnalysisAdapter implements StaticAnalysisToolAda
     }
 
     #[Override]
-    public function assertMinimumVersionSatisfied(): void
+    public function checkRequirements(): void
     {
         // Nothing to do.
+    }
+
+    /**
+     * @return string[]
+     */
+    private function getInitialRunCommandLine(): array
+    {
+        return $this->commandLine->create(
+            runtime: $this->runtime,
+            phpArguments: [],
+            options: [
+                'stage' => 'static-analysis-initial',
+                'log' => $this->logFile,
+            ],
+        );
     }
 }
