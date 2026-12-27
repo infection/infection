@@ -103,6 +103,7 @@ final class MutationGeneratorTest extends TestCase
             $mutatorsByName,
             $eventDispatcherMock,
             $fileMutationGenerator,
+            [],
         );
 
         $mutations = iterator_to_array(
@@ -151,10 +152,70 @@ final class MutationGeneratorTest extends TestCase
             [],
             $eventDispatcherMock,
             $fileMutationGeneratorMock,
+            [],
         );
 
         foreach ($mutationGenerator->generate(false) as $_) {
             // We just want to iterate here to trigger the generator
         }
+    }
+
+    public function test_it_only_returns_and_dispatches_the_mutations_matching_the_mutant_ids(): void
+    {
+        $mutation0 = $this->createStub(Mutation::class);
+        $mutation0->method('getHash')->willReturn('hash0');
+        $mutation1 = $this->createStub(Mutation::class);
+        $mutation1->method('getHash')->willReturn('hash1');
+        $mutation2 = $this->createStub(Mutation::class);
+        $mutation2->method('getHash')->willReturn('hash2');
+
+        $eventDispatcherMock = $this->createMock(EventDispatcher::class);
+        $eventDispatcherMock
+            ->expects($this->exactly(4))
+            ->method('dispatch')
+            ->with(...WithConsecutive::create(
+                [new MutationGenerationWasStarted(2)],
+                [new MutableFileWasProcessed(
+                    'path/to/fileA',
+                    ['hash1'],
+                )],
+                [new MutableFileWasProcessed(
+                    'path/to/fileB',
+                    [],
+                )],
+                [new MutationGenerationWasFinished()],
+            ))
+        ;
+
+        $fileMutationGeneratorStub = $this->createStub(FileMutationGenerator::class);
+        $fileMutationGeneratorStub
+            ->method('generate')
+            ->willReturnOnConsecutiveCalls(
+                [$mutation0, $mutation1],
+                [$mutation2],
+            )
+        ;
+
+        $sourceCollector = new FixedSourceCollector(
+            [
+                new MockSplFileInfo(realPath: 'path/to/fileA'),
+                new MockSplFileInfo(realPath: 'path/to/fileB'),
+            ],
+        );
+
+        $mutationGenerator = new MutationGenerator(
+            $sourceCollector,
+            [],
+            $eventDispatcherMock,
+            $fileMutationGeneratorStub,
+            ['hash1', 'unknown-hash'],
+        );
+
+        $mutations = iterator_to_array(
+            $mutationGenerator->generate(false),
+            preserve_keys: false,
+        );
+
+        $this->assertSame([$mutation1], $mutations);
     }
 }

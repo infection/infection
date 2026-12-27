@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Mutation;
 
 use function count;
+use function in_array;
 use Infection\Event\EventDispatcher\EventDispatcher;
 use Infection\Event\Events\MutationAnalysis\MutationGeneration\MutableFileWasProcessed;
 use Infection\Event\Events\MutationAnalysis\MutationGeneration\MutationGenerationWasFinished;
@@ -60,12 +61,14 @@ class MutationGenerator
 {
     /**
      * @param array<string, Mutator<Node>> $mutatorsByName Mutators keyed by their names.
+     * @param list<non-empty-string> $mutantIds
      */
     public function __construct(
         private readonly SourceCollector $sourceCollector,
         private readonly array $mutatorsByName,
         private readonly EventDispatcher $eventDispatcher,
         private readonly FileMutationGenerator $fileMutationGenerator,
+        private readonly array $mutantIds,
     ) {
         Assert::allIsInstanceOf($mutatorsByName, Mutator::class);
     }
@@ -100,6 +103,10 @@ class MutationGenerator
             );
 
             foreach ($sourceMutations as $mutation) {
+                if (!$this->isSelectedByMutantId($mutation)) {
+                    continue;
+                }
+
                 $sourceFileMutationIds[] = $mutation->getHash();
 
                 yield $mutation;
@@ -114,5 +121,14 @@ class MutationGenerator
         }
 
         $this->eventDispatcher->dispatch(new MutationGenerationWasFinished());
+    }
+
+    private function isSelectedByMutantId(Mutation $mutation): bool
+    {
+        if ($this->mutantIds === []) {
+            return true;
+        }
+
+        return in_array($mutation->getHash(), $this->mutantIds, true);
     }
 }
