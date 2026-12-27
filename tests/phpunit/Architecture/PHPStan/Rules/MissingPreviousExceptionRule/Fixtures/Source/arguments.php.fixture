@@ -1,0 +1,49 @@
+<?php
+
+final class InfectionRuleContextFailure extends RuntimeException
+{
+    public function __construct(public Throwable $context, ?Throwable $previous = null)
+    {
+        parent::__construct('Failed', 0, $previous);
+    }
+
+    public static function wrap(Throwable $context, ?Throwable $previous = null): self
+    {
+        return new self($context, $previous);
+    }
+}
+
+function wrapInfectionRuleFailure(int $mode, Throwable $other, ContextFailureFactory $factory): void
+{
+    try {
+        throw new LogicException();
+    } catch (Throwable $caught) {
+        match ($mode) {
+            1 => throw new RuntimeException(),
+            2 => throw new RuntimeException('Failed', 0, null),
+            3 => throw new RuntimeException('Failed', 0, $other),
+            4 => throw new InfectionRuleContextFailure($other, $caught),
+            5 => throw new ErrorException('Failed', 0, E_WARNING, previous: $caught),
+            6 => throw new InfectionRuleContextFailure(context: $caught, previous: $other),
+            7 => throw new InfectionRuleContextFailure($caught, $other),
+            8 => throw new InfectionRuleContextFailure($caught),
+            9 => throw InfectionRuleContextFailure::wrap($caught, $other),
+            10 => throw InfectionRuleContextFailure::wrap($other, $caught),
+            11 => throw new InfectionRuleContextFailure(previous: $caught, context: $other),
+            12 => throw createContextFailure($caught, $other),
+            13 => throw $factory->create($caught, $other),
+            14 => throw new ErrorException('Failed', 0, E_WARNING, __FILE__, __LINE__, $caught),
+            default => throw new RuntimeException(code: 123),
+        };
+    }
+}
+
+function createContextFailure(Throwable $context, Throwable $previous): InfectionRuleContextFailure
+{
+    return new InfectionRuleContextFailure($context, $previous);
+}
+
+interface ContextFailureFactory
+{
+    public function create(Throwable $context, Throwable $previous): InfectionRuleContextFailure;
+}
