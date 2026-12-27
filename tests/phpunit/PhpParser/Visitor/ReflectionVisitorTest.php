@@ -37,7 +37,12 @@ namespace Infection\Tests\PhpParser\Visitor;
 
 use Infection\PhpParser\Visitor\MarkTraversedNodesAsVisitedVisitor;
 use Infection\PhpParser\Visitor\ReflectionVisitor;
+use Infection\Reflection\AnonymousClassReflection;
+use Infection\Reflection\ClassReflection;
+use Infection\Reflection\NullReflection;
 use Infection\Tests\PhpParser\Visitor\VisitorTestCase\VisitorTestCase;
+use PhpParser\Node;
+use PhpParser\NodeFinder;
 use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\NodeVisitor\ParentConnectingVisitor;
@@ -1317,6 +1322,64 @@ final class ReflectionVisitorTest extends VisitorTestCase
                     )
                 )
                 AST,
+        ];
+    }
+
+    /**
+     * @param class-string<ClassReflection> $expected
+     */
+    #[DataProvider('nonAutoloadableClassProvider')]
+    public function test_it_supports_classes_that_cannot_be_autoloaded(string $code, string $expected): void
+    {
+        $nodes = $this->parse($code);
+
+        (new NodeTraverser(
+            new ParentConnectingVisitor(),
+            self::createNameResolver(),
+            new ReflectionVisitor(),
+        ))->traverse($nodes);
+
+        $method = (new NodeFinder())->findFirstInstanceOf($nodes, Node\Stmt\ClassMethod::class);
+
+        $this->assertNotNull($method);
+        $this->assertInstanceOf($expected, ReflectionVisitor::findReflectionClass($method));
+    }
+
+    public static function nonAutoloadableClassProvider(): iterable
+    {
+        yield 'class' => [
+            '<?php class UnknownClass { function foo() {} }',
+            NullReflection::class,
+        ];
+
+        yield 'class with a parent' => [
+            '<?php class UnknownClass extends ArrayObject { function foo() {} }',
+            AnonymousClassReflection::class,
+        ];
+
+        yield 'class with a parent that cannot be autoloaded' => [
+            '<?php class UnknownClass extends UnknownParent { function foo() {} }',
+            NullReflection::class,
+        ];
+
+        yield 'anonymous class with a parent that cannot be autoloaded' => [
+            '<?php new class extends UnknownParent { function foo() {} };',
+            NullReflection::class,
+        ];
+
+        yield 'enum' => [
+            '<?php enum UnknownEnum { function foo() {} }',
+            NullReflection::class,
+        ];
+
+        yield 'trait' => [
+            '<?php trait UnknownTrait { function foo() {} }',
+            NullReflection::class,
+        ];
+
+        yield 'interface' => [
+            '<?php interface UnknownInterface { function foo(); }',
+            NullReflection::class,
         ];
     }
 
