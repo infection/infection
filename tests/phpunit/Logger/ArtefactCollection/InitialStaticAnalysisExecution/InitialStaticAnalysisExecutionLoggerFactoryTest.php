@@ -38,7 +38,6 @@ namespace Infection\Tests\Logger\ArtefactCollection\InitialStaticAnalysisExecuti
 use Infection\Logger\ArtefactCollection\ConsoleNoProgressLogger;
 use Infection\Logger\ArtefactCollection\ConsoleProgressBarLogger;
 use Infection\Logger\ArtefactCollection\InitialStaticAnalysisExecution\InitialStaticAnalysisExecutionLoggerFactory;
-use Infection\TestFramework\Contracts\TestFramework;
 use Override;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -51,19 +50,11 @@ use Symfony\Component\Console\Output\OutputInterface;
 #[CoversClass(InitialStaticAnalysisExecutionLoggerFactory::class)]
 final class InitialStaticAnalysisExecutionLoggerFactoryTest extends TestCase
 {
-    private TestFramework&MockObject $testFrameworkMock;
-
     private OutputInterface&MockObject $outputMock;
 
     #[Override]
     protected function setUp(): void
     {
-        $this->testFrameworkMock = $this->createMock(TestFramework::class);
-        $this->testFrameworkMock
-            ->expects($this->never())
-            ->method($this->anything())
-        ;
-
         $this->outputMock = $this->createMock(OutputInterface::class);
         // We don't explicitly rely on this; this is only necessary for the
         // ProgressBar used internally.
@@ -113,7 +104,6 @@ final class InitialStaticAnalysisExecutionLoggerFactoryTest extends TestCase
         return new InitialStaticAnalysisExecutionLoggerFactory(
             $skipProgressBar,
             $debug,
-            $this->testFrameworkMock,
             $this->outputMock,
         );
     }

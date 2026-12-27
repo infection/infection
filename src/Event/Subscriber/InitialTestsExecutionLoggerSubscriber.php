@@ -57,7 +57,10 @@ final readonly class InitialTestsExecutionLoggerSubscriber implements InitialTes
     #[Override]
     public function onInitialTestSuiteWasStarted(InitialTestSuiteWasStarted $event): void
     {
-        $this->logger->start();
+        $this->logger->start(
+            $event->testFrameworkName,
+            $event->testFrameworkVersion,
+        );
     }
 
     #[Override]
