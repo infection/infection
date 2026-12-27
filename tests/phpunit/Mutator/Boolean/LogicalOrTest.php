@@ -1031,5 +1031,18 @@ final class LogicalOrTest extends BaseMutatorTestCase
                     PHP,
             ),
         ];
+
+        yield 'It mutates instanceof comparisons with a class that cannot be loaded' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    $a instanceof \Infection\Tests\Fixtures\Mutator\ClassWithMissingParent || $a instanceof \Countable;
+                    PHP,
+            ),
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    $a instanceof \Infection\Tests\Fixtures\Mutator\ClassWithMissingParent && $a instanceof \Countable;
+                    PHP,
+            ),
+        ];
     }
 }

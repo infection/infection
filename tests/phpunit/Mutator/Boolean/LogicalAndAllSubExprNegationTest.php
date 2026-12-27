@@ -306,5 +306,18 @@ final class LogicalAndAllSubExprNegationTest extends BaseMutatorTestCase
                     PHP,
             ),
         ];
+
+        yield 'It mutates instanceof comparisons with a class that cannot be loaded' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    $var = !$a instanceof \Infection\Tests\Fixtures\Mutator\ClassWithMissingParent && !$a instanceof \Countable;
+                    PHP,
+            ),
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    $var = $a instanceof \Infection\Tests\Fixtures\Mutator\ClassWithMissingParent && $a instanceof \Countable;
+                    PHP,
+            ),
+        ];
     }
 }

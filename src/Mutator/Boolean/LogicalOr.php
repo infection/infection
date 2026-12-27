@@ -48,7 +48,7 @@ use LogicException;
 use Override;
 use PhpParser\Node;
 use ReflectionClass;
-use ReflectionException;
+use Throwable;
 
 /**
  * @internal
@@ -252,7 +252,8 @@ final class LogicalOr implements Mutator
                 if (!$reflectionClass->isInterface() && !$reflectionClass->isTrait()) {
                     return false;
                 }
-            } catch (ReflectionException) {
+            } catch (Throwable) {
+                // The class does not exist, or its file cannot be loaded, e.g. because its parent class is not installed
             }
         }
 

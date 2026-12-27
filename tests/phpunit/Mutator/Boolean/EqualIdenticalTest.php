@@ -606,5 +606,44 @@ final class EqualIdenticalTest extends BaseMutatorTestCase
                     PHP,
             ),
         ];
+
+        yield 'It mutates a comparison against a method call on a class that cannot be loaded' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    \Infection\Tests\Fixtures\Mutator\ClassWithMissingParent::foo() == 1;
+                    PHP,
+            ),
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    \Infection\Tests\Fixtures\Mutator\ClassWithMissingParent::foo() === 1;
+                    PHP,
+            ),
+        ];
+
+        yield 'It mutates a comparison against a constant of a class that cannot be loaded' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    $a == \Infection\Tests\Fixtures\Mutator\ClassWithMissingParent::FOO;
+                    PHP,
+            ),
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    $a === \Infection\Tests\Fixtures\Mutator\ClassWithMissingParent::FOO;
+                    PHP,
+            ),
+        ];
+
+        yield 'It mutates a comparison against a constant that cannot be evaluated' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    $a == \Infection\Tests\Fixtures\Mutator\ClassWithConstantOfMissingClass::FOO;
+                    PHP,
+            ),
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    $a === \Infection\Tests\Fixtures\Mutator\ClassWithConstantOfMissingClass::FOO;
+                    PHP,
+            ),
+        ];
     }
 }

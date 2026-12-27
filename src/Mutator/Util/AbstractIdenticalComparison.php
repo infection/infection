@@ -51,6 +51,7 @@ use ReflectionMethod;
 use ReflectionNamedType;
 use ReflectionType;
 use ReflectionUnionType;
+use Throwable;
 
 /**
  * @internal
@@ -245,8 +246,8 @@ abstract class AbstractIdenticalComparison implements Mutator
             $reflection = new ReflectionMethod($class->toString(), $method->toString());
 
             return $reflection->getReturnType();
-        } catch (ReflectionException) {
-            // If the method does not exist, we cannot determine the return type
+        } catch (Throwable) {
+            // If the method does not exist or the file of the class cannot be loaded, we cannot determine the return type
             return null;
         }
     }
@@ -273,8 +274,8 @@ abstract class AbstractIdenticalComparison implements Mutator
             $reflection = new ReflectionClassConstant($class->toString(), $name->toString());
 
             return $reflection->getValue();
-        } catch (ReflectionException) {
-            // If the no reflection info exist, we cannot determine the return type
+        } catch (Throwable) {
+            // If the constant does not exist or its value cannot be evaluated, we cannot determine the value
             return null;
         }
     }
