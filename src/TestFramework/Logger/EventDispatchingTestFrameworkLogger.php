@@ -39,6 +39,7 @@ use Infection\Event\EventDispatcher\EventDispatcher;
 use Infection\Event\Events\ArtefactCollection\InitialTestExecution\InitialTestCaseWasCompleted;
 use Infection\Event\Events\ArtefactCollection\InitialTestExecution\InitialTestSuiteWasFinished;
 use Infection\Event\Events\ArtefactCollection\InitialTestExecution\InitialTestSuiteWasStarted;
+use Infection\Process\SymfonyProcessShellCommandRunner;
 use Infection\TestFramework\Contracts\TestFrameworkLogger;
 use Override;
 
@@ -56,11 +57,9 @@ final readonly class EventDispatchingTestFrameworkLogger implements TestFramewor
     public function initialRunStarted(
         string $testFrameworkName,
         string $testFrameworkVersion,
-        string $commandLine,
     ): void {
         $this->eventDispatcher->dispatch(
             new InitialTestSuiteWasStarted(
-                $commandLine,
                 $testFrameworkName,
                 $testFrameworkVersion,
             ),
@@ -75,12 +74,19 @@ final readonly class EventDispatchingTestFrameworkLogger implements TestFramewor
         );
     }
 
+    /**
+     * @param string[] $command
+     */
     #[Override]
-    public function initialRunFinished(string $testFrameworkName, string $executionOutput): void
-    {
+    public function initialRunFinished(
+        string $testFrameworkName,
+        array $command,
+        string $executionOutput,
+    ): void {
         $this->eventDispatcher->dispatch(
             new InitialTestSuiteWasFinished(
                 $testFrameworkName,
+                SymfonyProcessShellCommandRunner::formatCommandLine($command),
                 $executionOutput,
             ),
         );
