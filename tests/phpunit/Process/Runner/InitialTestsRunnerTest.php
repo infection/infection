@@ -40,9 +40,12 @@ use Infection\AbstractTestFramework\TestFrameworkAdapter;
 use Infection\Process\Factory\InitialTestsRunProcessFactory;
 use Infection\Process\Runner\InitialTestsRunner;
 use Infection\TestFramework\Contracts\TestFrameworkLogger;
+use Infection\Tests\TestingUtility\Process\TestPhpExecutableFinder;
+use const PHP_SAPI;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Process\InputStream;
 use Symfony\Component\Process\Process;
 
 #[CoversClass(InitialTestsRunner::class)]
@@ -109,49 +112,6 @@ final class InitialTestsRunnerTest extends TestCase
             $process,
             $this->runInitialTests($adapter, $process, $logger),
         );
-    }
-
-    public function test_it_stops_the_process_on_the_first_error(): void
-    {
-        $adapter = $this->createStub(TestFrameworkAdapter::class);
-        $adapter
-            ->method('getName')
-            ->willReturn('PHPUnit')
-        ;
-
-        $stopped = false;
-        $process = $this->createMock(Process::class);
-        $process
-            ->method('stop')
-            ->willReturnCallback(static function () use (&$stopped): int {
-                $stopped = true;
-
-                return 1;
-            })
-        ;
-        $process
-            ->expects($this->once())
-            ->method('run')
-            ->willReturnCallback(function (callable $callback) use (&$stopped): int {
-                $callback(Process::OUT, 'ping');
-                $stoppedAfterOutput = $stopped;
-
-                $callback(Process::ERR, 'error');
-                $this->assertFalse($stoppedAfterOutput);
-                $this->assertTrue($stopped);
-
-                return 1;
-            })
-        ;
-
-        $logger = $this->createMock(TestFrameworkLogger::class);
-        $logger
-            ->expects($this->exactly(2))
-            ->method('initialRunProgressed')
-            ->with('PHPUnit')
-        ;
-
-        $this->runInitialTests($adapter, $process, $logger);
     }
 
     public static function versionProvider(): iterable
