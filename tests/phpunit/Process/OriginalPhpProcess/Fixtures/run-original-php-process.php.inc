@@ -15,7 +15,7 @@ echo XdebugHandler::getSkippedVersion() !== '' ? 'Xdebug skipped' : 'Xdebug not 
 
 $phpConfiguration = [getenv('PHPRC'), getenv('PHP_INI_SCAN_DIR')];
 $process = new OriginalPhpProcess([PHP_BINARY, '-r', $argv[1]]);
-$process->mustRun();
+$process->mustRun(env: isset($argv[2]) ? ['XDEBUG_MODE' => $argv[2]] : []);
 
 if ($phpConfiguration !== [getenv('PHPRC'), getenv('PHP_INI_SCAN_DIR')]) {
     throw new RuntimeException('The parent PHP configuration was not restored after starting the child.');

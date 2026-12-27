@@ -35,12 +35,8 @@ declare(strict_types=1);
 
 namespace Infection\Process;
 
-use function array_merge;
 use Composer\XdebugHandler\PhpConfig;
-use Composer\XdebugHandler\XdebugHandler;
-use function extension_loaded;
 use Override;
-use const PHP_SAPI;
 use Symfony\Component\Process\Process;
 
 /**
@@ -63,33 +59,8 @@ final class OriginalPhpProcess extends Process
         $phpConfig = new PhpConfig();
         $phpConfig->useOriginal();
 
-        if (self::shallExtendEnvironmentWithXdebugMode()) {
-            $env = array_merge($env ?? [], [
-                'XDEBUG_MODE' => 'coverage',
-            ]);
-        }
-
         parent::start($callback, $env ?? []);
 
         $phpConfig->usePersistent();
-    }
-
-    private static function shallExtendEnvironmentWithXdebugMode(): bool
-    {
-        // Prefer PCOV or phpdbg when either is available for coverage.
-        if (extension_loaded('pcov') || PHP_SAPI === 'phpdbg') {
-            return false;
-        }
-
-        // Xdebug can be loaded in a mode such as develop or off.
-        if (extension_loaded('xdebug')) {
-            return true;
-        }
-
-        // Composer records the Xdebug version it unloaded so we can enable coverage
-        // when the child restores the original PHP configuration.
-        // Users who load Xdebug only through the initial test PHP options can set
-        // XDEBUG_MODE=coverage explicitly.
-        return XdebugHandler::getSkippedVersion() !== '';
     }
 }
