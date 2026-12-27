@@ -55,12 +55,6 @@ parameters:
 			path: ../src/Command/Option/ConfigurationOption.php
 
 		-
-			rawMessage: Infection\Command\Option\SourceFilterOptions should not exist
-			identifier: phpat.testConcreteSourceClassesHaveTests
-			count: 1
-			path: ../src/Command/Option/SourceFilterOptions.php
-
-		-
 			rawMessage: Short ternary operator is not allowed. Use null coalesce operator if applicable or consider using long ternary.
 			identifier: ternary.shortNotAllowed
 			count: 1
