@@ -46,7 +46,7 @@ use Infection\TestFramework\Contracts\TestFramework;
 use Infection\TestFramework\Contracts\TestFrameworkLogger;
 use const PHP_SAPI;
 use Stringable;
-use Symfony\Component\Process\Exception\RuntimeException;
+use Symfony\Component\Process\Exception\RuntimeException as ProcessException;
 
 /**
  * @internal
@@ -65,7 +65,6 @@ readonly class InitialTestsRunner
      * @param (Closure(string): string)|null $buildFailureRecommendations
      *
      * @throws InitialTestsFailed
-     * @throws RuntimeException When the initial command cannot complete.
      */
     public function run(
         TestFramework $testFramework,
@@ -81,13 +80,7 @@ readonly class InitialTestsRunner
             $this->getVersion($testFramework),
         );
 
-        $result = $this->shellCommandRunner->run(
-            command: $command,
-            callback: fn () => $this->testFrameworkLogger->initialRunProgressed($testFrameworkName),
-            env: $this->buildProcessEnvironmentOverrides($skipCoverage),
-            timeout: null,
-            useOriginalPhpConfiguration: !$skipCoverage,
-        );
+        $result = $this->runCommand($command, $testFrameworkName, $skipCoverage);
 
         $this->testFrameworkLogger->initialRunFinished(
             $testFrameworkName,
@@ -117,6 +110,33 @@ readonly class InitialTestsRunner
         return !$skipCoverage && self::shouldEnableXdebugCoverage()
             ? ['XDEBUG_MODE' => 'coverage']
             : [];
+    }
+
+    /**
+     * @param string[] $command
+     *
+     * @throws InitialTestsFailed
+     */
+    private function runCommand(
+        array $command,
+        string $testFrameworkName,
+        bool $skipCoverage,
+    ): CompletedProcess {
+        try {
+            return $this->shellCommandRunner->run(
+                command: $command,
+                callback: fn () => $this->testFrameworkLogger->initialRunProgressed($testFrameworkName),
+                env: $this->buildProcessEnvironmentOverrides($skipCoverage),
+                timeout: null,
+                useOriginalPhpConfiguration: !$skipCoverage,
+            );
+        } catch (ProcessException $exception) {
+            throw new InitialTestsFailed(
+                $exception->getMessage(),
+                $exception->getCode(),
+                previous: $exception,
+            );
+        }
     }
 
     private function getVersion(TestFramework $testFramework): string
