@@ -35,31 +35,46 @@ declare(strict_types=1);
 
 namespace Infection\Tests\Process\Runner;
 
+use Closure;
+use Composer\XdebugHandler\XdebugHandler;
+use function extension_loaded;
 use Infection\AbstractTestFramework\InvalidVersion;
 use Infection\AbstractTestFramework\TestFrameworkAdapter;
-use Infection\Process\Factory\InitialTestsRunProcessFactory;
+use Infection\Framework\OperatingSystem;
 use Infection\Process\Runner\InitialTestsRunner;
+use Infection\TestFramework\Contracts\CompletedProcess;
+use Infection\TestFramework\Contracts\ShellCommandRunner;
 use Infection\TestFramework\Contracts\TestFrameworkLogger;
-use Infection\Tests\TestingUtility\Process\TestPhpExecutableFinder;
+use Infection\Tests\TestFramework\Contracts\CompletedProcessBuilder;
 use const PHP_SAPI;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Process\InputStream;
 use Symfony\Component\Process\Process;
 
 #[CoversClass(InitialTestsRunner::class)]
 final class InitialTestsRunnerTest extends TestCase
 {
-    #[DataProvider('versionProvider')]
-    public function test_it_reports_the_initial_run_to_the_logger(?string $version, string $expectedVersion): void
-    {
-        $adapter = $this->createStub(TestFrameworkAdapter::class);
-        $adapter
+    #[DataProvider('initialRunProvider')]
+    public function test_it_runs_the_command_and_reports_progress(
+        ?string $version,
+        string $expectedVersion,
+        bool $skipCoverage,
+        int $exitCode,
+    ): void {
+        $shellCommandRunner = $this->createMock(ShellCommandRunner::class);
+        $runner = new InitialTestsRunner($shellCommandRunner);
+        $testFrameworkAdapter = $this->createMock(TestFrameworkAdapter::class);
+
+        $testFrameworkAdapter
+            ->expects($this->once())
             ->method('getName')
             ->willReturn('PHPUnit')
         ;
-        $versionExpectation = $adapter->method('getVersion');
+
+        $versionExpectation = $testFrameworkAdapter
+            ->expects($this->once())
+            ->method('getVersion');
 
         if ($version === null) {
             $versionExpectation->willThrowException(new InvalidVersion('Invalid version output.'));
@@ -67,35 +82,44 @@ final class InitialTestsRunnerTest extends TestCase
             $versionExpectation->willReturn($version);
         }
 
-        $process = $this->createMock(Process::class);
-        $process
-            ->method('getCommandLine')
-            ->willReturn('phpunit --stop-on-failure')
-        ;
-        $process
-            ->method('getOutput')
-            ->willReturn('pingpong')
-        ;
-        $process
-            ->expects($this->once())
-            ->method('run')
-            ->willReturnCallback(static function (callable $callback): int {
-                $callback(Process::OUT, 'ping');
-                $callback(Process::OUT, 'pong');
+        $testFrameworkExtraOptions = '--stop-on-failure';
+        $phpExtraOptions = ['-d', 'memory_limit=-1'];
+        $command = ['./php', '-d', 'memory_limit=-1', 'phpunit', '--configuration=some config.xml'];
+        $commandLine = OperatingSystem::isWindows()
+            ? './php -d "memory_limit=-1" phpunit "--configuration=some config.xml"'
+            : "'./php' '-d' 'memory_limit=-1' 'phpunit' '--configuration=some config.xml'";
 
-                return 0;
-            })
+        $expected = CompletedProcessBuilder::withMinimalTestData()
+            ->withCommand($command)
+            ->withExitCode($exitCode)
+            ->withStdout('pingpong')
+            ->withStderr('warning')
+            ->build()
         ;
+
+        $testFrameworkAdapter
+            ->expects($this->once())
+            ->method('getInitialTestRunCommandLine')
+            ->with($testFrameworkExtraOptions, $phpExtraOptions, $skipCoverage)
+            ->willReturn($command)
+        ;
+
+        $expectedEnv = $skipCoverage
+            || extension_loaded('pcov')
+            || PHP_SAPI === 'phpdbg'
+            || (!extension_loaded('xdebug') && XdebugHandler::getSkippedVersion() === '')
+            ? []
+            : ['XDEBUG_MODE' => 'coverage'];
 
         $logger = $this->createMock(TestFrameworkLogger::class);
         $logger
             ->expects($this->once())
             ->id('started')
             ->method('initialRunStarted')
-            ->with('PHPUnit', $expectedVersion, 'phpunit --stop-on-failure')
+            ->with('PHPUnit', $expectedVersion, $commandLine)
         ;
         $logger
-            ->expects($this->exactly(2))
+            ->expects($this->exactly(3))
             ->after('started')
             ->id('progressed')
             ->method('initialRunProgressed')
@@ -108,37 +132,52 @@ final class InitialTestsRunnerTest extends TestCase
             ->with('PHPUnit', 'pingpong')
         ;
 
-        $this->assertSame(
-            $process,
-            $this->runInitialTests($adapter, $process, $logger),
-        );
-    }
-
-    public static function versionProvider(): iterable
-    {
-        yield 'known version' => ['6.5.4', '6.5.4'];
-
-        yield 'unknown version' => [null, 'unknown'];
-    }
-
-    private function runInitialTests(TestFrameworkAdapter $adapter, Process $process, TestFrameworkLogger $logger): Process
-    {
-        $factory = $this->createMock(InitialTestsRunProcessFactory::class);
-        $factory
+        $shellCommandRunner
             ->expects($this->once())
-            ->method('createProcess')
-            ->with($adapter, '--stop-on-failure', ['-d memory_limit=-1'], false)
-            ->willReturn($process)
+            ->method('run')
+            ->with($command, $this->isInstanceOf(Closure::class), null, $expectedEnv, null, null, null, !$skipCoverage)
+            ->willReturnCallback(static function (array $_command, Closure $callback) use ($expected): CompletedProcess {
+                $callback(Process::OUT, 'ping');
+                $callback(Process::ERR, 'warning');
+                $callback(Process::OUT, 'pong');
+
+                return $expected;
+            })
         ;
 
-        $runner = new InitialTestsRunner($factory);
-
-        return $runner->run(
-            $adapter,
-            '--stop-on-failure',
-            ['-d memory_limit=-1'],
-            false,
+        $actual = $runner->run(
+            $testFrameworkAdapter,
+            $testFrameworkExtraOptions,
+            $phpExtraOptions,
+            $skipCoverage,
             $logger,
         );
+
+        $this->assertSame($expected, $actual);
+    }
+
+    public function test_it_formats_the_command_line_for_the_test_framework_adapter(): void
+    {
+        $command = ['./phpunit', '--configuration=some config.xml'];
+        $expected = OperatingSystem::isWindows()
+            ? './phpunit "--configuration=some config.xml"'
+            : "'./phpunit' '--configuration=some config.xml'";
+
+        $runner = new InitialTestsRunner($this->createStub(ShellCommandRunner::class));
+
+        $actual = $runner->formatCommandLine($command);
+
+        $this->assertSame($expected, $actual);
+    }
+
+    public static function initialRunProvider(): iterable
+    {
+        yield 'coverage with a known version' => ['6.5.4', '6.5.4', false, 0];
+
+        yield 'coverage with an unknown version' => [null, 'unknown', false, 0];
+
+        yield 'coverage skipped' => ['6.5.4', '6.5.4', true, 0];
+
+        yield 'unsuccessful command' => ['6.5.4', '6.5.4', false, 3];
     }
 }

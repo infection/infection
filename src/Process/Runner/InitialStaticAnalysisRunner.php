@@ -67,10 +67,8 @@ readonly class InitialStaticAnalysisRunner
      */
     public function run(TestFramework $testFramework, array $command): InitialRunResults
     {
-        // TODO: unlike InitialTestsRunner, we do not use InitialTestsRunProcessFactory
-        //  here and we use ShellCommandRunner, resulting in requiring this
-        //  new Process to get the actual command line used. This should be normalized/fixed
-        //  but will be done in a future PR.
+        // TODO: Both initial runners create a separate Process just to format the command line.
+        // Use the command line from the process that actually runs.
         $commandLine = SymfonyProcessShellCommandRunner::formatCommandLine($command);
 
         $testFrameworkName = $testFramework->getName();

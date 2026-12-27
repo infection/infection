@@ -137,21 +137,23 @@ final class PhpUnitAdapter implements SyntaxErrorAware, TestFramework, TestFrame
             $this->testFrameworkLogger,
         );
 
+        $commandLine = $this->initialTestsRunner->formatCommandLine($initialTestSuiteProcess->command);
+
         if (!$initialTestSuiteProcess->isSuccessful()) {
-            throw InitialTestsFailed::fromProcess(
+            throw InitialTestsFailed::fromCompletedProcess(
                 $initialTestSuiteProcess,
                 $this->getName(),
                 'tests',
                 $this->getInitialTestsFailRecommendations(
-                    $initialTestSuiteProcess->getCommandLine(),
+                    $commandLine,
                 ),
             );
         }
 
-        $output = $initialTestSuiteProcess->getOutput();
+        $output = $initialTestSuiteProcess->stdout;
 
         $this->coverageChecker->checkCoverageHasBeenGenerated(
-            $initialTestSuiteProcess->getCommandLine(),
+            $commandLine,
             $output,
         );
 
