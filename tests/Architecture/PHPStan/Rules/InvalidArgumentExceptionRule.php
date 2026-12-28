@@ -42,6 +42,7 @@ use PHPStan\Analyser\Scope;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 use Symfony\Component\Filesystem\Path;
+use Webmozart\Assert\Assert;
 
 /**
  * Enforces ADR 0014's preference for Webmozart Assert by reporting direct construction
@@ -79,7 +80,7 @@ final readonly class InvalidArgumentExceptionRule implements Rule
         }
 
         return [RuleErrorBuilder::message(
-            'Use Webmozart\\Assert\\Assert instead of instantiating InvalidArgumentException.',
+            'Use ' . Assert::class . ' instead of instantiating InvalidArgumentException.',
         )->identifier('infection.invalidArgumentException')->build()];
     }
 }

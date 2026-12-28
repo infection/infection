@@ -39,6 +39,7 @@ use Override;
 use PHPStan\Testing\RuleTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Webmozart\Assert\Assert;
 
 /**
  * @extends RuleTestCase<InvalidArgumentExceptionRule>
@@ -67,9 +68,9 @@ final class InvalidArgumentExceptionRuleTest extends RuleTestCase
         yield 'production code' => [
             'Source/exceptions.php.fixture',
             [
-                ['Use Webmozart\\Assert\\Assert instead of instantiating InvalidArgumentException.', 10],
-                ['Use Webmozart\\Assert\\Assert instead of instantiating InvalidArgumentException.', 11],
-                ['Use Webmozart\\Assert\\Assert instead of instantiating InvalidArgumentException.', 12],
+                ['Use ' . Assert::class . ' instead of instantiating InvalidArgumentException.', 10],
+                ['Use ' . Assert::class . ' instead of instantiating InvalidArgumentException.', 11],
+                ['Use ' . Assert::class . ' instead of instantiating InvalidArgumentException.', 12],
             ],
         ];
 
