@@ -110,5 +110,12 @@ final class MutationAttributeKeysTest extends TestCase
                 'Expected all the mutation attributes to be found. Missing the following attribute(s): "startLine", "endFilePos".',
             ),
         ];
+
+        yield 'without any attribute' => [
+            [],
+            new UnexpectedValueException(
+                'Expected all the mutation attributes to be found. Missing the following attribute(s): "startLine", "endLine", "startTokenPos", "endTokenPos", "startFilePos", "endFilePos".',
+            ),
+        ];
     }
 }

@@ -80,7 +80,7 @@ enum MutationAttributeKeys: string
     {
         return array_flip(
             array_map(
-                static fn (self $case) => $case->value,
+                static fn (self $case): string => $case->value,
                 self::cases(),
             ),
         );
