@@ -49,6 +49,7 @@ use Infection\Tests\Configuration\Entry\LogsBuilder;
 use Infection\Tests\Reflection\ContainerReflection;
 use InvalidArgumentException;
 use Override;
+use PhpParser\ParserFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -125,6 +126,16 @@ final class ContainerTest extends TestCase
         $container = SingletonContainer::getContainer();
 
         $container->getFileSystem();
+    }
+
+    public function test_it_provides_a_shared_parser_for_the_host_php_version(): void
+    {
+        $container = Container::create();
+
+        $parser = $container->getParser();
+
+        $this->assertEquals((new ParserFactory())->createForHostVersion(), $parser);
+        $this->assertSame($parser, $container->getParser());
     }
 
     public function test_it_can_build_lazy_source_file_data_factory_that_fails_on_use(): void

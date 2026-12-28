@@ -367,7 +367,7 @@ final class Container extends DIContainer
             MemoizedTestFileDataProvider::class => static fn (self $container): TestFileDataProvider => new MemoizedTestFileDataProvider(
                 new JUnitTestFileDataProvider($container->getJUnitReportLocator()),
             ),
-            Parser::class => static fn (): Parser => (new ParserFactory())->createForHostVersion(),
+            Parser::class => (new ParserFactory())->createForHostVersion(...),
             PrettyPrinterAbstract::class => InfectionPrettyPrinter::class,
             MetricsCalculator::class => static fn (self $container): MetricsCalculator => new MetricsCalculator(
                 $container->getConfiguration()->msiPrecision,
