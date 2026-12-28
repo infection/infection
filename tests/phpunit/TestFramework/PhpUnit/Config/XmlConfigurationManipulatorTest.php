@@ -62,7 +62,6 @@ use function Safe\set_include_path;
 use function set_error_handler;
 use function sprintf;
 use function str_replace;
-use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Filesystem\Path;
 
 #[Group('integration')]
@@ -112,7 +111,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
     protected function setUp(): void
     {
         $this->configManipulator = new XmlConfigurationManipulator(
-            new PathReplacer(new Filesystem()),
+            new PathReplacer('', '/'),
             '',
         );
     }
@@ -148,8 +147,8 @@ final class XmlConfigurationManipulatorTest extends TestCase
                 >
                     <testsuites>
                         <testsuite name="Application Test Suite">
-                            <directory>/*Bundle</directory>
-                            <exclude>/*Bundle/Fixtures</exclude>
+                            <directory>/./*Bundle</directory>
+                            <exclude>/./*Bundle/Fixtures</exclude>
                         </testsuite>
                     </testsuites>
                     <filter>
@@ -180,7 +179,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
                 <phpunit cacheTokens="true">
                   <testsuites>
                     <testsuite name="All Tests">
-                      <directory suffix="UnitTest.php">/Tests</directory>
+                      <directory suffix="UnitTest.php">/./Tests</directory>
                     </testsuite>
                   </testsuites>
                 </phpunit>
@@ -1367,7 +1366,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
     public function test_it_validates_xml_by_xsd(string $phpUnitConfigDir, string $xsdSchema): void
     {
         $configManipulator = new XmlConfigurationManipulator(
-            new PathReplacer(new Filesystem()),
+            new PathReplacer('', '/'),
             $phpUnitConfigDir,
         );
 
@@ -1423,7 +1422,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
     public function test_it_passes_validation_by_xsd(string $phpUnitConfigDir, string $xsdSchema): void
     {
         $configManipulator = new XmlConfigurationManipulator(
-            new PathReplacer(new Filesystem()),
+            new PathReplacer('', '/'),
             $phpUnitConfigDir,
         );
 
@@ -1594,7 +1593,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
         $this->expectNotToPerformAssertions();
 
         $configManipulator = new XmlConfigurationManipulator(
-            new PathReplacer(new Filesystem()),
+            new PathReplacer('', '/'),
             __DIR__ . '/../../../../..',
         );
 

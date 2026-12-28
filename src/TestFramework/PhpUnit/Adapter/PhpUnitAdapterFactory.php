@@ -37,6 +37,7 @@ namespace Infection\TestFramework\PhpUnit\Adapter;
 
 use function array_map;
 use function array_values;
+use function dirname;
 use Infection\CannotBeInstantiated;
 use Infection\Config\ValueProvider\PCOVDirectoryProvider;
 use Infection\Configuration\Configuration;
@@ -107,7 +108,7 @@ final class PhpUnitAdapterFactory implements TestFrameworkFactory
         $testFrameworkConfigContent = $fileSystem->readFile($testFrameworkConfigPath);
 
         $configManipulator = new XmlConfigurationManipulator(
-            new PathReplacer($fileSystem, $testFrameworkConfigDir),
+            new PathReplacer(dirname($testFrameworkConfigPath)),
             $testFrameworkConfigDir,
         );
 
@@ -118,6 +119,8 @@ final class PhpUnitAdapterFactory implements TestFrameworkFactory
             $tmpDir,
             $jUnitFilePath,
             new PCOVDirectoryProvider(
+                // PHPStan requires a list here. Reindexing the directories does not change their common base path.
+                // @infection-ignore UnwrapArrayValues
                 array_values($sourceDirectories),
             ),
             TurbocovCollectPathsProvider::create(

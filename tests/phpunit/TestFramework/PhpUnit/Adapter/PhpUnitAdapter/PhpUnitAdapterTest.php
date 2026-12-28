@@ -2071,10 +2071,7 @@ final class PhpUnitAdapterTest extends TestCase
         );
 
         $configManipulator = new XmlConfigurationManipulator(
-            new PathReplacer(
-                $this->fileSystemMock,
-                $testFrameworkConfigDir,
-            ),
+            new PathReplacer($testFrameworkConfigDir, '/'),
             $testFrameworkConfigDir,
         );
 
