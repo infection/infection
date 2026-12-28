@@ -53,8 +53,8 @@ final class MutatorProviderTest extends TestCase
     public function test_mutator_class_provider_is_valid(string $className): void
     {
         $this->assertTrue(
-            class_exists($className, true)
-            && in_array(Mutator::class, class_implements($className), true),
+            class_exists($className, autoload: true)
+            && in_array(Mutator::class, class_implements($className), strict: true),
             sprintf(
                 'The "%s" class was picked up by the mutator class finder, but it is not a '
                 . '"%s".',

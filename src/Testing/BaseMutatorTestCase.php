@@ -162,7 +162,7 @@ abstract class BaseMutatorTestCase extends TestCase
             ->getMutatorFactory()
             ->create([
                 $mutatorClassName => ['settings' => $settings],
-            ], false)
+            ], useNoopMutators: false)
         ;
 
         $mutator = array_shift($mutatorsByName);

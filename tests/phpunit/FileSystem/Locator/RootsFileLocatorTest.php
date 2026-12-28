@@ -292,7 +292,7 @@ final class RootsFileLocatorTest extends TestCase
         }
 
         foreach ($generators as $generator) {
-            yield from iterator_to_array($generator(), true);
+            yield from iterator_to_array($generator(), preserve_keys: true);
         }
     }
 

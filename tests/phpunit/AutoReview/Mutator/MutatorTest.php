@@ -79,7 +79,7 @@ final class MutatorTest extends TestCase
 
         $knownMutatorPublicMethodNames = self::KNOWN_MUTATOR_PUBLIC_METHODS;
 
-        if (in_array(ConfigurableMutator::class, class_implements($className), true)) {
+        if (in_array(ConfigurableMutator::class, class_implements($className), strict: true)) {
             $knownMutatorPublicMethodNames[] = 'getConfigClassName';
         }
 
@@ -130,7 +130,7 @@ final class MutatorTest extends TestCase
         $isConfigurable = in_array(
             ConfigurableMutator::class,
             class_implements($className),
-            true,
+            strict: true,
         );
         $configClassName = $isConfigurable ? $className::getConfigClassName() : null;
 

@@ -56,6 +56,6 @@ final readonly class IdNodeIgnorer implements NodeIgnorer
     {
         $id = AddIdToTraversedNodesVisitor::getNodeId($node);
 
-        return in_array($id, $this->ignoredNodeIds, true);
+        return in_array($id, $this->ignoredNodeIds, strict: true);
     }
 }

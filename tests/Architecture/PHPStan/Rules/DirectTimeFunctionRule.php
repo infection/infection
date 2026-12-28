@@ -114,7 +114,7 @@ final readonly class DirectTimeFunctionRule implements Rule
     private static function isTimeFunction(?string $function): bool
     {
         return $function !== null
-            && in_array(strtolower($function), self::TIME_FUNCTIONS, true);
+            && in_array(strtolower($function), self::TIME_FUNCTIONS, strict: true);
     }
 
     private static function createTimeFunctionError(string $function): IdentifierRuleError

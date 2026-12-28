@@ -73,7 +73,7 @@ final class TestLocationBucketSorterTest extends TestCase
 
         $sortedTestLocations = iterator_to_array(
             TestLocationBucketSorter::bucketSort([$testLocation]),
-            false,
+            preserve_keys: false,
         );
 
         $this->assertSame([$testLocation], $sortedTestLocations);
@@ -94,7 +94,7 @@ final class TestLocationBucketSorterTest extends TestCase
 
         $sortedTestLocations = iterator_to_array(
             TestLocationBucketSorter::bucketSort(array_reverse($testLocations)),
-            false,
+            preserve_keys: false,
         );
 
         $this->assertSame($testLocations, $sortedTestLocations);
@@ -107,7 +107,7 @@ final class TestLocationBucketSorterTest extends TestCase
 
         $sortedTestLocations = iterator_to_array(
             TestLocationBucketSorter::bucketSort([$testLocation2, $testLocation1]),
-            false,
+            preserve_keys: false,
         );
 
         $this->assertSame([$testLocation1, $testLocation2], $sortedTestLocations);
@@ -177,7 +177,7 @@ final class TestLocationBucketSorterTest extends TestCase
 
         $sortedTestLocations = iterator_to_array(
             TestLocationBucketSorter::bucketSort([$testLocation1, $testLocation2]),
-            false,
+            preserve_keys: false,
         );
 
         $this->assertSame([$testLocation1, $testLocation2], $sortedTestLocations);
@@ -194,7 +194,7 @@ final class TestLocationBucketSorterTest extends TestCase
 
         $sortedTestLocations = iterator_to_array(
             TestLocationBucketSorter::bucketSort($uniqueTestLocations),
-            false,
+            preserve_keys: false,
         );
 
         $this->assertTrue(
@@ -247,23 +247,23 @@ final class TestLocationBucketSorterTest extends TestCase
         $totalBucketSort = 0;
 
         for ($i = 0; $i < $tries; ++$i) {
-            $start = microtime(true);
+            $start = microtime(as_float: true);
             $dummy = iterator_to_array(
                 TestLocationBucketSorter::bucketSort($uniqueTestLocations),
-                false,
+                preserve_keys: false,
             );
-            $totalBucketSort += microtime(true) - $start;
+            $totalBucketSort += microtime(as_float: true) - $start;
         }
 
         // Benchmark quicksort
         $totalQuickSort = 0;
 
         for ($i = 0; $i < $tries; ++$i) {
-            $start = microtime(true);
+            $start = microtime(as_float: true);
             // Updates by reference
             $locationsCopy = $uniqueTestLocations;
             self::quicksort($locationsCopy);
-            $totalQuickSort += microtime(true) - $start;
+            $totalQuickSort += microtime(as_float: true) - $start;
         }
 
         $this->assertGreaterThanOrEqual(self::EPSILON, self::getRelativeError($totalQuickSort, $totalBucketSort));

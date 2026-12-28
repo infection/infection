@@ -145,7 +145,7 @@ final class MutatorCategoryTest extends TestCase
     ): void {
         foreach (array_keys($constants) as $constantName) {
             if ($constantName !== self::ALL_CONSTANT_KEY
-                && !in_array($constants[$constantName], $constants[self::ALL_CONSTANT_KEY], true)
+                && !in_array($constants[$constantName], $constants[self::ALL_CONSTANT_KEY], strict: true)
             ) {
                 continue;
             }

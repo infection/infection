@@ -96,9 +96,9 @@ final class SpreadOneItem implements Mutator
                 NodeAttributes::getAllExceptOriginalNode($node->value),
             ),
             null,
-            false,
-            NodeAttributes::getAllExceptOriginalNode($node),
-            false,
+            byRef: false,
+            attributes: NodeAttributes::getAllExceptOriginalNode($node),
+            unpack: false,
         );
     }
 

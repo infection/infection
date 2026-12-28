@@ -85,7 +85,7 @@ final class MutationCollectorVisitorTest extends BaseVisitorTestCase
                 // generator can produce _more_ mutations, we only call it as many times as we need
                 // it, not as many times it can create mutations
             ],
-            iterator_to_array($visitor->getMutations(), false),
+            iterator_to_array($visitor->getMutations(), preserve_keys: false),
         );
     }
 
@@ -122,7 +122,7 @@ final class MutationCollectorVisitorTest extends BaseVisitorTestCase
                 $mutation1,
                 $mutation2,
             ],
-            iterator_to_array($visitor->getMutations(), false),
+            iterator_to_array($visitor->getMutations(), preserve_keys: false),
         );
 
         $this->traverse(
@@ -135,7 +135,7 @@ final class MutationCollectorVisitorTest extends BaseVisitorTestCase
                 $mutation3,
                 $mutation4,
             ],
-            iterator_to_array($visitor->getMutations(), false),
+            iterator_to_array($visitor->getMutations(), preserve_keys: false),
         );
     }
 }

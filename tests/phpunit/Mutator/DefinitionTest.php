@@ -273,7 +273,7 @@ final class DefinitionTest extends TestCase
                 ProfileList::ALL_MUTATORS,
                 [],
             ),
-            false,
+            useNoopMutators: false,
         );
 
         $checkedMutators = array_diff_key(

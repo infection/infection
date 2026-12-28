@@ -113,7 +113,7 @@ final class VisitorTestCaseTest extends TestCase
         foreach ($nodesById as $id => $node) {
             $isEligible = LabelNodesAsEligibleVisitor::isEligible($node);
 
-            if (in_array($id, $eligibleNodeIds, true)) {
+            if (in_array($id, $eligibleNodeIds, strict: true)) {
                 $this->assertTrue($isEligible);
             } else {
                 $this->assertFalse($isEligible);

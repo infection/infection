@@ -75,160 +75,160 @@ final class ExcludeNonMutableCodeVisitorTest extends TestCase
         yield 'no state' => [$scenario];
 
         yield 'eligible' => [
-            $scenario->withIsEligible(true),
+            $scenario->withIsEligible(isEligible: true),
         ];
 
         yield 'ineligible' => [
-            $scenario->withIsEligible(false),
+            $scenario->withIsEligible(isEligible: false),
         ];
 
         yield 'on function signature' => [
-            $scenario->withIsOnFunctionSignature(true),
+            $scenario->withIsOnFunctionSignature(isOnFunctionSignature: true),
         ];
 
         yield 'not on function signature' => [
-            $scenario->withIsOnFunctionSignature(false),
+            $scenario->withIsOnFunctionSignature(isOnFunctionSignature: false),
         ];
 
         yield 'eligible on function signature' => [
             $scenario
-                ->withIsEligible(true)
-                ->withIsOnFunctionSignature(true)
-                ->withExpected(true),
+                ->withIsEligible(isEligible: true)
+                ->withIsOnFunctionSignature(isOnFunctionSignature: true)
+                ->withExpected(expected: true),
         ];
 
         yield 'eligible not on function signature' => [
             $scenario
-                ->withIsEligible(true)
-                ->withIsOnFunctionSignature(false),
+                ->withIsEligible(isEligible: true)
+                ->withIsOnFunctionSignature(isOnFunctionSignature: false),
         ];
 
         yield 'ineligible on function signature' => [
             $scenario
-                ->withIsEligible(false)
-                ->withIsOnFunctionSignature(true),
+                ->withIsEligible(isEligible: false)
+                ->withIsOnFunctionSignature(isOnFunctionSignature: true),
         ];
 
         yield 'ineligible not on function signature' => [
             $scenario
-                ->withIsEligible(false)
-                ->withIsOnFunctionSignature(false),
+                ->withIsEligible(isEligible: false)
+                ->withIsOnFunctionSignature(isOnFunctionSignature: false),
         ];
 
         yield 'inside function signature' => [
-            $scenario->withIsInsideFunctionSignature(true),
+            $scenario->withIsInsideFunctionSignature(isInsideFunctionSignature: true),
         ];
 
         yield 'not inside function signature' => [
-            $scenario->withIsInsideFunctionSignature(false),
+            $scenario->withIsInsideFunctionSignature(isInsideFunctionSignature: false),
         ];
 
         yield 'eligible inside function signature' => [
             $scenario
-                ->withIsEligible(true)
-                ->withIsInsideFunctionSignature(true)
-                ->withExpected(true),
+                ->withIsEligible(isEligible: true)
+                ->withIsInsideFunctionSignature(isInsideFunctionSignature: true)
+                ->withExpected(expected: true),
         ];
 
         yield 'eligible not inside function signature' => [
             $scenario
-                ->withIsEligible(true)
-                ->withIsInsideFunctionSignature(false),
+                ->withIsEligible(isEligible: true)
+                ->withIsInsideFunctionSignature(isInsideFunctionSignature: false),
         ];
 
         yield 'ineligible inside function signature' => [
             $scenario
-                ->withIsEligible(false)
-                ->withIsInsideFunctionSignature(true),
+                ->withIsEligible(isEligible: false)
+                ->withIsInsideFunctionSignature(isInsideFunctionSignature: true),
         ];
 
         yield 'ineligible not inside function signature' => [
             $scenario
-                ->withIsEligible(false)
-                ->withIsInsideFunctionSignature(false),
+                ->withIsEligible(isEligible: false)
+                ->withIsInsideFunctionSignature(isInsideFunctionSignature: false),
         ];
 
         yield 'on function signature and inside function signature' => [
             $scenario
-                ->withIsOnFunctionSignature(true)
-                ->withIsInsideFunctionSignature(true),
+                ->withIsOnFunctionSignature(isOnFunctionSignature: true)
+                ->withIsInsideFunctionSignature(isInsideFunctionSignature: true),
         ];
 
         yield 'not on function signature and inside function signature' => [
             $scenario
-                ->withIsOnFunctionSignature(false)
-                ->withIsInsideFunctionSignature(true),
+                ->withIsOnFunctionSignature(isOnFunctionSignature: false)
+                ->withIsInsideFunctionSignature(isInsideFunctionSignature: true),
         ];
 
         yield 'on function signature and not inside function signature' => [
             $scenario
-                ->withIsOnFunctionSignature(true)
-                ->withIsInsideFunctionSignature(false),
+                ->withIsOnFunctionSignature(isOnFunctionSignature: true)
+                ->withIsInsideFunctionSignature(isInsideFunctionSignature: false),
         ];
 
         yield 'not on function signature and not inside function signature' => [
             $scenario
-                ->withIsOnFunctionSignature(false)
-                ->withIsInsideFunctionSignature(false),
+                ->withIsOnFunctionSignature(isOnFunctionSignature: false)
+                ->withIsInsideFunctionSignature(isInsideFunctionSignature: false),
         ];
 
         yield 'eligible on function signature and inside function signature' => [
             $scenario
-                ->withIsEligible(true)
-                ->withIsOnFunctionSignature(true)
-                ->withIsInsideFunctionSignature(true)
-                ->withExpected(true),
+                ->withIsEligible(isEligible: true)
+                ->withIsOnFunctionSignature(isOnFunctionSignature: true)
+                ->withIsInsideFunctionSignature(isInsideFunctionSignature: true)
+                ->withExpected(expected: true),
         ];
 
         yield 'eligible not on function signature and inside function signature' => [
             $scenario
-                ->withIsEligible(true)
-                ->withIsOnFunctionSignature(false)
-                ->withIsInsideFunctionSignature(true)
-                ->withExpected(true),
+                ->withIsEligible(isEligible: true)
+                ->withIsOnFunctionSignature(isOnFunctionSignature: false)
+                ->withIsInsideFunctionSignature(isInsideFunctionSignature: true)
+                ->withExpected(expected: true),
         ];
 
         yield 'eligible on function signature and not inside function signature' => [
             $scenario
-                ->withIsEligible(true)
-                ->withIsOnFunctionSignature(true)
-                ->withIsInsideFunctionSignature(false)
-                ->withExpected(true),
+                ->withIsEligible(isEligible: true)
+                ->withIsOnFunctionSignature(isOnFunctionSignature: true)
+                ->withIsInsideFunctionSignature(isInsideFunctionSignature: false)
+                ->withExpected(expected: true),
         ];
 
         yield 'eligible not on function signature and not inside function signature' => [
             $scenario
-                ->withIsEligible(true)
-                ->withIsOnFunctionSignature(false)
-                ->withIsInsideFunctionSignature(false),
+                ->withIsEligible(isEligible: true)
+                ->withIsOnFunctionSignature(isOnFunctionSignature: false)
+                ->withIsInsideFunctionSignature(isInsideFunctionSignature: false),
         ];
 
         yield 'ineligible on function signature and inside function signature' => [
             $scenario
-                ->withIsEligible(false)
-                ->withIsOnFunctionSignature(true)
-                ->withIsInsideFunctionSignature(true),
+                ->withIsEligible(isEligible: false)
+                ->withIsOnFunctionSignature(isOnFunctionSignature: true)
+                ->withIsInsideFunctionSignature(isInsideFunctionSignature: true),
         ];
 
         yield 'ineligible not on function signature and inside function signature' => [
             $scenario
-                ->withIsEligible(false)
-                ->withIsOnFunctionSignature(false)
-                ->withIsInsideFunctionSignature(true),
+                ->withIsEligible(isEligible: false)
+                ->withIsOnFunctionSignature(isOnFunctionSignature: false)
+                ->withIsInsideFunctionSignature(isInsideFunctionSignature: true),
         ];
 
         yield 'ineligible on function signature and not inside function signature' => [
             $scenario
-                ->withIsEligible(false)
-                ->withIsOnFunctionSignature(true)
-                ->withIsInsideFunctionSignature(false),
+                ->withIsEligible(isEligible: false)
+                ->withIsOnFunctionSignature(isOnFunctionSignature: true)
+                ->withIsInsideFunctionSignature(isInsideFunctionSignature: false),
         ];
 
         yield 'ineligible not on function signature and not inside function signature' => [
             $scenario
-                ->withIsEligible(false)
-                ->withIsOnFunctionSignature(false)
-                ->withIsInsideFunctionSignature(false),
+                ->withIsEligible(isEligible: false)
+                ->withIsOnFunctionSignature(isOnFunctionSignature: false)
+                ->withIsInsideFunctionSignature(isInsideFunctionSignature: false),
         ];
     }
 

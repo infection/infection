@@ -51,9 +51,9 @@ final class ProjectCodeProviderTest extends TestCase
     public function test_source_classes_provider_is_valid(string $className): void
     {
         $this->assertTrue(
-            class_exists($className, true)
-                || interface_exists($className, true)
-                || trait_exists($className, true),
+            class_exists($className, autoload: true)
+                || interface_exists($className, autoload: true)
+                || trait_exists($className, autoload: true),
             sprintf(
                 'Expected "%s" to be a class, an interface, or a trait.',
                 $className,

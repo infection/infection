@@ -46,7 +46,7 @@ final class DryRunAwareProcessFactoryTest extends TestCase
 {
     public function test_it_creates_an_unstarted_process(): void
     {
-        $factory = new DryRunAwareProcessFactory(false);
+        $factory = new DryRunAwareProcessFactory(isDryRun: false);
 
         $process = $factory->create(['php', 'tests with spaces.php'], 20.0);
 
@@ -59,7 +59,7 @@ final class DryRunAwareProcessFactoryTest extends TestCase
     public function test_it_creates_an_unstarted_dry_run_process(): void
     {
         $command = ['php', 'tests with spaces.php'];
-        $factory = new DryRunAwareProcessFactory(true);
+        $factory = new DryRunAwareProcessFactory(isDryRun: true);
         $expectedCommandLine = (new Process($command))->getCommandLine();
 
         $process = $factory->create($command, 20.0);

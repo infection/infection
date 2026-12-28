@@ -89,9 +89,9 @@ final class SpreadRemoval implements Mutator
         yield new Node\Expr\ArrayItem(
             $node->value,
             null,
-            false,
-            NodeAttributes::getAllExceptOriginalNode($node),
-            false,
+            byRef: false,
+            attributes: NodeAttributes::getAllExceptOriginalNode($node),
+            unpack: false,
         );
     }
 

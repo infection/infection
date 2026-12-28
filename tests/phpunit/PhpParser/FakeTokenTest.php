@@ -88,7 +88,7 @@ final class FakeTokenTest extends TestCase
 
             if (array_key_exists($methodName, $predefinedMethods)) {
                 yield $methodName => [$predefinedMethods[$methodName]];
-            } elseif (in_array($methodName, $skippedMethods, true)) {
+            } elseif (in_array($methodName, $skippedMethods, strict: true)) {
                 continue;
             } else {
                 yield $methodName => [$methodName];

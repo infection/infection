@@ -271,7 +271,7 @@ final readonly class StrykerHtmlReportBuilder
                     MutatorFactory::getMutatorNameForClassName(ProtectedVisibility::class),
                 ];
 
-                $endingLine = in_array($result->getMutatorName(), $methodSignatureMutators, true)
+                $endingLine = in_array($result->getMutatorName(), $methodSignatureMutators, strict: true)
                     ? $result->getOriginalStartingLine()
                     : $result->getOriginalEndingLine();
 

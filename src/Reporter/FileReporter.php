@@ -71,7 +71,7 @@ final class FileReporter implements Reporter
 
         // If the output should be written to a stream then just write it directly
         if (str_starts_with($this->filePath, 'php://')) {
-            if (in_array($this->filePath, self::ALLOWED_PHP_STREAMS, true)) {
+            if (in_array($this->filePath, self::ALLOWED_PHP_STREAMS, strict: true)) {
                 file_put_contents($this->filePath, $content);
             } else {
                 // The Symfony filesystem component doesn't support using streams so provide a

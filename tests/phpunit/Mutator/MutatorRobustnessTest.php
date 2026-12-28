@@ -120,7 +120,7 @@ final class MutatorRobustnessTest extends TestCase
 
                 yield $title => [
                     $fileInfo,
-                    $mutatorFactory->create([$mutatorClassName => []], false)[MutatorName::getName($mutatorClassName)],
+                    $mutatorFactory->create([$mutatorClassName => []], useNoopMutators: false)[MutatorName::getName($mutatorClassName)],
                 ];
             }
         }

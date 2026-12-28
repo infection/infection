@@ -230,7 +230,7 @@ final class ConfigurationFactoryTest extends TestCase
     public static function valueProvider(): iterable
     {
         $defaultLogsBuilder = LogsBuilder::withMinimalTestData()
-            ->withUseGitHubAnnotationsLogger(true)
+            ->withUseGitHubAnnotationsLogger(useGitHubAnnotationsLogger: true)
         ;
         $defaultLogs = $defaultLogsBuilder->build();
 
@@ -1844,7 +1844,7 @@ final class ConfigurationFactoryTest extends TestCase
                             ->withGitlabLogFilePath('/gitlab.log')
                             ->withDebugLogFilePath('/debug.log')
                             ->withPerMutatorFilePath('/mutator.log')
-                            ->withUseGitHubAnnotationsLogger(true)
+                            ->withUseGitHubAnnotationsLogger(useGitHubAnnotationsLogger: true)
                             ->withStrykerConfig(StrykerConfig::forFullReport('master'))
                             ->withSummaryJsonLogFilePath('/summary.json')
                             ->withDebugEventsLogFilePath('/debug-events.jsonl')
@@ -1928,7 +1928,7 @@ final class ConfigurationFactoryTest extends TestCase
                             ->withGitlabLogFilePath('/gitlab.log')
                             ->withDebugLogFilePath('/debug.log')
                             ->withPerMutatorFilePath('/mutator.log')
-                            ->withUseGitHubAnnotationsLogger(false)
+                            ->withUseGitHubAnnotationsLogger(useGitHubAnnotationsLogger: false)
                             ->withStrykerConfig(StrykerConfig::forFullReport('master'))
                             ->withSummaryJsonLogFilePath('/summary.json')
                             ->withDebugEventsLogFilePath('/debug-events.jsonl')
@@ -1946,23 +1946,23 @@ final class ConfigurationFactoryTest extends TestCase
                     ->withTestFramework('phpspec')
                     ->withBootstrap(__DIR__ . '/../../Fixtures/Files/bootstrap/bootstrap.php')
                     ->withInitialTestsPhpOptions('-d zend_extension=xdebug.so')
-                    ->withSkipInitialTests(false)
+                    ->withSkipInitialTests(skipInitialTests: false)
                     ->withTestFrameworkExtraOptions('--stop-on-failure')
                     ->withStaticAnalysisToolOptions('--memory-limit=-1')
                     ->withCoveragePath('/path/to/dist/coverage')
-                    ->withSkipCoverage(true)
-                    ->withDebug(true)
-                    ->withUncovered(true)
-                    ->withNoProgress(true)
-                    ->withIgnoreMsiWithNoMutations(true)
+                    ->withSkipCoverage(skipCoverage: true)
+                    ->withDebug(debug: true)
+                    ->withUncovered(uncovered: true)
+                    ->withNoProgress(noProgress: true)
+                    ->withIgnoreMsiWithNoMutations(ignoreMsiWithNoMutations: true)
                     ->withMinMsi(72.3)
                     ->withNumberOfShownMutations(20)
                     ->withMinCoveredMsi(81.5)
                     ->withMsiPrecision(2)
                     ->withThreadCount(4)
-                    ->withDryRun(true)
+                    ->withDryRun(dryRun: true)
                     ->withIgnoreSourceCodeMutatorsMap([])
-                    ->withExecuteOnlyCoveringTestCases(false)
+                    ->withExecuteOnlyCoveringTestCases(executeOnlyCoveringTestCases: false)
                     ->withMapSourceClassToTestStrategy(MapSourceClassToTestStrategy::SIMPLE)
                     ->withProjectDirectory('/path/to/project')
                     ->withStaticAnalysisTool(StaticAnalysisToolTypes::PHPSTAN)
@@ -1982,7 +1982,7 @@ final class ConfigurationFactoryTest extends TestCase
                 )
                 ->withInput(
                     $defaultInputBuilder
-                        ->withUseGitHubLogger(false),
+                        ->withUseGitHubLogger(useGitHubLogger: false),
                 )
                 ->withExpected(
                     $defaultConfigurationBuilder
@@ -2007,7 +2007,7 @@ final class ConfigurationFactoryTest extends TestCase
                 SingletonContainer::getContainer()
                     ->getMutatorResolver()
                     ->resolve(['@default' => true]),
-                false,
+                useNoopMutators: false,
             )
         ;
 

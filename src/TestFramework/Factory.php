@@ -134,8 +134,8 @@ final readonly class Factory
             Assert::classExists($factory);
 
             if (
-                !is_a($factory, TestFrameworkFactory::class, true)
-                && !is_a($factory, TestFrameworkAdapterFactory::class, true)
+                !is_a($factory, TestFrameworkFactory::class, allow_string: true)
+                && !is_a($factory, TestFrameworkAdapterFactory::class, allow_string: true)
             ) {
                 continue;
             }
@@ -150,7 +150,7 @@ final readonly class Factory
                 $customPath = $isPhpUnit ? (string) $configuration->phpUnit->customPath : '';
                 $configDir = $isPhpUnit ? (string) $configuration->phpUnit->configDir : null;
 
-                return is_a($factory, TestFrameworkFactory::class, true)
+                return is_a($factory, TestFrameworkFactory::class, allow_string: true)
                     ? $factory::create(
                         $this->testFrameworkFinder->find(
                             $executableName,

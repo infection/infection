@@ -62,9 +62,9 @@ final class CleanUpAfterMutationTestingFinishedSubscriberFactoryTest extends Tes
     public function test_it_creates_a_cleanup_subscriber_if_debug_is_disabled(): void
     {
         $factory = new CleanUpAfterMutationTestingFinishedSubscriberFactory(
-            false,
-            $this->fileSystemMock,
-            '/path/to/tmp',
+            debug: false,
+            fileSystem: $this->fileSystemMock,
+            tmpDir: '/path/to/tmp',
         );
 
         $subscriber = $factory->create();
@@ -75,9 +75,9 @@ final class CleanUpAfterMutationTestingFinishedSubscriberFactoryTest extends Tes
     public function test_it_creates_an_null_subscriber_if_debug_is_enabled(): void
     {
         $factory = new CleanUpAfterMutationTestingFinishedSubscriberFactory(
-            true,
-            $this->fileSystemMock,
-            '/path/to/tmp',
+            debug: true,
+            fileSystem: $this->fileSystemMock,
+            tmpDir: '/path/to/tmp',
         );
 
         $subscriber = $factory->create();

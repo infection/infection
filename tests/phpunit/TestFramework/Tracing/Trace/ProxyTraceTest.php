@@ -111,7 +111,7 @@ final class ProxyTraceTest extends TestCase
 
         $trace = new ProxyTrace($fileInfoMock, '');
 
-        $this->assertCount(0, $trace->getAllTestsForMutation(new NodeLineRangeData(1, 2), false));
+        $this->assertCount(0, $trace->getAllTestsForMutation(new NodeLineRangeData(1, 2), isOnFunctionSignature: false));
     }
 
     public function test_it_exposes_its_test_locations(): void
@@ -145,7 +145,7 @@ final class ProxyTraceTest extends TestCase
             0,
             [...$trace->getAllTestsForMutation(
                 new NodeLineRangeData(1, 1),
-                false,
+                isOnFunctionSignature: false,
             )],
         );
 
@@ -153,7 +153,7 @@ final class ProxyTraceTest extends TestCase
             1,
             [...$trace->getAllTestsForMutation(
                 new NodeLineRangeData(20, 21),
-                false,
+                isOnFunctionSignature: false,
             )],
         );
 
@@ -162,7 +162,7 @@ final class ProxyTraceTest extends TestCase
             0,
             [...$trace->getAllTestsForMutation(
                 new NodeLineRangeData(1, 1),
-                true,
+                isOnFunctionSignature: true,
             )],
         );
 
@@ -170,7 +170,7 @@ final class ProxyTraceTest extends TestCase
             1,
             [...$trace->getAllTestsForMutation(
                 new NodeLineRangeData(19, 19),
-                true,
+                isOnFunctionSignature: true,
             )],
         );
     }

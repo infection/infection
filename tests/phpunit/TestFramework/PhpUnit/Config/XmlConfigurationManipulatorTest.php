@@ -1186,7 +1186,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             XML
         );
 
-        $restoreOriginalLibxmlInternalErrors = self::setLibxmlInternalErrors(true);
+        $restoreOriginalLibxmlInternalErrors = self::setLibxmlInternalErrors(internalErrors: true);
 
         try {
             $document = new DOMDocument();

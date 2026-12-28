@@ -67,7 +67,7 @@ final class FixedMutantProcessDetectionStatusResolverTest extends TestCase
             $baseScenario
                 ->withStdout('output')
                 ->withExitCode(null)
-                ->withTimedOut(true)
+                ->withTimedOut(timedOut: true)
                 ->withExpected(DetectionStatus::KILLED_BY_STATIC_ANALYSIS),
         ];
 

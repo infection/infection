@@ -107,7 +107,7 @@ final class ProfileListProvider
             $shortClassName = substr($file->getFilename(), 0, -4);
             $className = self::getMutatorClassNameFromPath($file->getPathname());
 
-            if (in_array($className, [IgnoreMutator::class, NoopMutator::class, SyntaxError::class], true)) {
+            if (in_array($className, [IgnoreMutator::class, NoopMutator::class, SyntaxError::class], strict: true)) {
                 continue;
             }
 

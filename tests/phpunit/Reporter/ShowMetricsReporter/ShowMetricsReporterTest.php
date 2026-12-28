@@ -147,7 +147,7 @@ final class ShowMetricsReporterTest extends TestCase
         yield 'no metrics' => $emptyScenario->build();
 
         yield 'no metrics with MSI ignored' => $emptyScenario
-            ->withIgnoreMsiWithNoMutations(true)
+            ->withIgnoreMsiWithNoMutations(ignoreMsiWithNoMutations: true)
             ->withoutMinimumMsiAdviceInExpected()
             ->build()
         ;
@@ -218,7 +218,7 @@ final class ShowMetricsReporterTest extends TestCase
         ;
 
         yield 'no metrics with uncovered' => $emptyScenario
-            ->withUncovered(true)
+            ->withUncovered(withUncovered: true)
             ->withExpected(
                 <<<'DISPLAY'
 
@@ -242,7 +242,7 @@ final class ShowMetricsReporterTest extends TestCase
         yield 'all metrics' => $completeScenario->build();
 
         yield 'all metrics with uncovered' => $completeScenario
-            ->withUncovered(true)
+            ->withUncovered(withUncovered: true)
             ->withExpected(
                 <<<'DISPLAY'
 
@@ -269,7 +269,7 @@ final class ShowMetricsReporterTest extends TestCase
         ;
 
         yield 'it marks all percentages as low if bellow the low threshold' => $emptyScenario
-            ->withUncovered(true)
+            ->withUncovered(withUncovered: true)
             ->withMutationScoreIndicator(49)
             ->withCoverageRate(49)
             ->withCoveredCodeMutationScoreIndicator(49)
@@ -294,7 +294,7 @@ final class ShowMetricsReporterTest extends TestCase
         ;
 
         yield 'it marks all percentages as meidum if above the low threshold' => $emptyScenario
-            ->withUncovered(true)
+            ->withUncovered(withUncovered: true)
             ->withMutationScoreIndicator(50)
             ->withCoverageRate(50)
             ->withCoveredCodeMutationScoreIndicator(50)
@@ -319,7 +319,7 @@ final class ShowMetricsReporterTest extends TestCase
         ;
 
         yield 'it marks all percentages as medium if bellow the high threshold' => $emptyScenario
-            ->withUncovered(true)
+            ->withUncovered(withUncovered: true)
             ->withMutationScoreIndicator(89)
             ->withCoverageRate(89)
             ->withCoveredCodeMutationScoreIndicator(89)
@@ -344,7 +344,7 @@ final class ShowMetricsReporterTest extends TestCase
         ;
 
         yield 'it marks all percentages as high if above the high threshold' => $emptyScenario
-            ->withUncovered(true)
+            ->withUncovered(withUncovered: true)
             ->withMutationScoreIndicator(90)
             ->withCoverageRate(90)
             ->withCoveredCodeMutationScoreIndicator(90)
@@ -369,7 +369,7 @@ final class ShowMetricsReporterTest extends TestCase
         ;
 
         yield 'it marks all percentages based on their respective values' => $emptyScenario
-            ->withUncovered(true)
+            ->withUncovered(withUncovered: true)
             ->withMutationScoreIndicator(40)
             ->withCoverageRate(60)
             ->withCoveredCodeMutationScoreIndicator(95)
@@ -394,7 +394,7 @@ final class ShowMetricsReporterTest extends TestCase
         ;
 
         yield 'it rounds all percentages to the next lowest integer' => $emptyScenario
-            ->withUncovered(true)
+            ->withUncovered(withUncovered: true)
             ->withMutationScoreIndicator(40.55555555)
             ->withCoverageRate(60.55555555)
             ->withCoveredCodeMutationScoreIndicator(95.5555)

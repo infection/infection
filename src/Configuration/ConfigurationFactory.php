@@ -562,7 +562,7 @@ final readonly class ConfigurationFactory
             return null;
         }
 
-        if (in_array($path, FileReporter::ALLOWED_PHP_STREAMS, true)) {
+        if (in_array($path, FileReporter::ALLOWED_PHP_STREAMS, strict: true)) {
             return $path;
         }
 

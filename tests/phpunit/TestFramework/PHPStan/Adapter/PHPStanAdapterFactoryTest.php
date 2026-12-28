@@ -50,7 +50,7 @@ final class PHPStanAdapterFactoryTest extends TestCase
     public function test_it_can_create_an_adapter(): void
     {
         $adapter = PHPStanAdapterFactory::create(
-            new DryRunAwareProcessFactory(false),
+            new DryRunAwareProcessFactory(isDryRun: false),
             '/path/to/phpstan-config-path',
             '/path/to/phpstan',
             32.3,

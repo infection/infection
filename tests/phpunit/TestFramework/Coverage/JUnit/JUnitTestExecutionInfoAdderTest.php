@@ -148,7 +148,7 @@ final class JUnitTestExecutionInfoAdderTest extends TestCase
             ),
         );
 
-        $completedTraces = iterator_to_array($this->infoAdder->addTestExecutionInfo([$proxyTrace]), false);
+        $completedTraces = iterator_to_array($this->infoAdder->addTestExecutionInfo([$proxyTrace]), preserve_keys: false);
 
         $this->assertCount(1, $completedTraces);
         $this->assertArrayHasKey(0, $completedTraces);
@@ -182,7 +182,7 @@ final class JUnitTestExecutionInfoAdderTest extends TestCase
             })()),
         );
 
-        $completedTraces = iterator_to_array($this->infoAdder->addTestExecutionInfo([$proxyTrace]), false);
+        $completedTraces = iterator_to_array($this->infoAdder->addTestExecutionInfo([$proxyTrace]), preserve_keys: false);
 
         $this->assertCount(1, $completedTraces);
         $this->assertArrayHasKey(0, $completedTraces);

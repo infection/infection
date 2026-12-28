@@ -71,6 +71,6 @@ final class SkipNodesVisitor extends NodeVisitorAbstract
     {
         $id = AddIdToTraversedNodesVisitor::getNodeId($node);
 
-        return in_array($id, $this->nodeIds, true);
+        return in_array($id, $this->nodeIds, strict: true);
     }
 }

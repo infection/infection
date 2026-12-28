@@ -69,7 +69,7 @@ final class InfectionContainerRule implements Rule
         if (
             $node->class instanceof Node\Name
             && $node->class->toString() === Container::class
-            && !in_array($scope->getFile(), $this->getContainerFiles(), true)
+            && !in_array($scope->getFile(), $this->getContainerFiles(), strict: true)
         ) {
             return [RuleErrorBuilder::message(
                 sprintf(

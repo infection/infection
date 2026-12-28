@@ -90,9 +90,9 @@ final class GitHubActionsLogTextFileReporterTest extends TestCase
     {
         $reporter = new GitHubActionsLogTextFileReporter(
             self::createEvaluationHistoryResultsCollector(status: DetectionStatus::KILLED_BY_STATIC_ANALYSIS),
-            true,
-            false,
-            true,
+            debugVerbosity: true,
+            onlyCoveredMode: false,
+            debugMode: true,
         );
 
         $expected = <<<'TXT'

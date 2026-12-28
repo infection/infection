@@ -174,7 +174,7 @@ final class PhpUnitAdapterTest extends TestCase
         $configuration = ConfigurationBuilder::withMinimalTestData()
             ->withInitialTestsPhpOptions('-d memory_limit=1G')
             ->withTestFrameworkExtraOptions('--verbose --warn-when-php-is-not-configured-for-development')
-            ->withSkipCoverage(true)
+            ->withSkipCoverage(skipCoverage: true)
             ->build()
         ;
         $adapter = $this->createAdapter(
@@ -378,7 +378,7 @@ final class PhpUnitAdapterTest extends TestCase
         $adapter = $this->createAdapter(
             '<phpunit/>',
             configuration: ConfigurationBuilder::withMinimalTestData()
-                ->withSkipCoverage(true)
+                ->withSkipCoverage(skipCoverage: true)
                 ->withSkipInitialTests($skipInitialTests)
                 ->build(),
             logger: $logger,
@@ -658,7 +658,7 @@ final class PhpUnitAdapterTest extends TestCase
         $process->method('isSuccessful')->willReturn(true);
         $process->method('getOutput')->willReturn('Memory: 12.50MB');
         $initialTestsRunner = $this->createMock(InitialTestsRunner::class);
-        $configuration = ConfigurationBuilder::withMinimalTestData()->withSkipCoverage(true)->build();
+        $configuration = ConfigurationBuilder::withMinimalTestData()->withSkipCoverage(skipCoverage: true)->build();
         $this->fileSystemMock->expects($this->exactly(2))->method('isReadableFile')->willReturn(true);
         $this->fileSystemMock->expects($this->exactly(2))->method('dumpFile');
         $environment = $this->createMock(MemoryLimiterEnvironment::class);
@@ -1084,7 +1084,7 @@ final class PhpUnitAdapterTest extends TestCase
         yield 'without generated coverage options when coverage is skipped' => [
             $default
                 ->withExtraOptions('')
-                ->withSkipCoverage(true)
+                ->withSkipCoverage(skipCoverage: true)
                 ->withExpected([
                     self::PHP_EXECUTABLE,
                     '/path/to/phpunit',
@@ -1096,7 +1096,7 @@ final class PhpUnitAdapterTest extends TestCase
         yield 'without generated coverage args when coverage is skipped' => [
             $default
                 ->withExtraArgs('')
-                ->withSkipCoverage(true)
+                ->withSkipCoverage(skipCoverage: true)
                 ->withExpected([
                     self::PHP_EXECUTABLE,
                     '/path/to/phpunit',
@@ -1470,7 +1470,7 @@ final class PhpUnitAdapterTest extends TestCase
 
         yield 'with skipped coverage and PCOV directory' => [
             $default
-                ->withSkipCoverage(true)
+                ->withSkipCoverage(skipCoverage: true)
                 ->withPcovDirectory('.')
                 ->withExpected([
                     self::PHP_EXECUTABLE,
@@ -1482,7 +1482,7 @@ final class PhpUnitAdapterTest extends TestCase
 
         yield 'with skipped coverage: no turbocov collect paths added' => [
             $default
-                ->withSkipCoverage(true)
+                ->withSkipCoverage(skipCoverage: true)
                 ->withTurbocovCollectPaths('/path/to/project/src')
                 ->withExpected([
                     self::PHP_EXECUTABLE,
@@ -1495,7 +1495,7 @@ final class PhpUnitAdapterTest extends TestCase
         yield 'with skipped coverage for PHPUnit 12.5 and above' => [
             $default
                 ->withVersion('12.5')
-                ->withSkipCoverage(true)
+                ->withSkipCoverage(skipCoverage: true)
                 ->withExpected([
                     self::PHP_EXECUTABLE,
                     '/path/to/phpunit',
@@ -1850,7 +1850,7 @@ final class PhpUnitAdapterTest extends TestCase
 
         yield 'with empty coverage tests and only covering test cases enabled' => [
             $default
-                ->withExecuteOnlyCoveringTestCases(true)
+                ->withExecuteOnlyCoveringTestCases(executeOnlyCoveringTestCases: true)
                 ->withCoverageTests([])
                 ->withExpected([
                     self::PHP_EXECUTABLE,
@@ -1862,7 +1862,7 @@ final class PhpUnitAdapterTest extends TestCase
 
         yield 'with only covering test cases disabled' => [
             $default
-                ->withExecuteOnlyCoveringTestCases(false)
+                ->withExecuteOnlyCoveringTestCases(executeOnlyCoveringTestCases: false)
                 ->withCoverageTests([
                     new TestLocation('App\ServiceTest::test_case1', '/path/to/tests/ServiceTest.php', 0.1),
                 ])
@@ -1876,7 +1876,7 @@ final class PhpUnitAdapterTest extends TestCase
 
         yield 'with single covering test case' => [
             $default
-                ->withExecuteOnlyCoveringTestCases(true)
+                ->withExecuteOnlyCoveringTestCases(executeOnlyCoveringTestCases: true)
                 ->withCoverageTests([
                     new TestLocation('App\ServiceTest::test_case1', '/path/to/tests/ServiceTest.php', 0.1),
                 ])
@@ -1892,7 +1892,7 @@ final class PhpUnitAdapterTest extends TestCase
 
         yield 'with multiple covering test cases' => [
             $default
-                ->withExecuteOnlyCoveringTestCases(true)
+                ->withExecuteOnlyCoveringTestCases(executeOnlyCoveringTestCases: true)
                 ->withCoverageTests([
                     new TestLocation('App\ServiceUnitTest::test_case1', '/path/to/tests/ServiceUnitTest.php', 0.1),
                     new TestLocation('App\ServiceUnitTest::test_case2', '/path/to/tests/ServiceUnitTest.php', 0.2),
@@ -1910,7 +1910,7 @@ final class PhpUnitAdapterTest extends TestCase
 
         yield 'with duplicate covering test cases' => [
             $default
-                ->withExecuteOnlyCoveringTestCases(true)
+                ->withExecuteOnlyCoveringTestCases(executeOnlyCoveringTestCases: true)
                 ->withCoverageTests([
                     new TestLocation('App\ServiceTest::test_case1', '/path/to/tests/ServiceTest.php', 0.1),
                     new TestLocation('App\ServiceTest::test_case1', '/path/to/tests/ServiceTest.php', 0.2),
@@ -1927,7 +1927,7 @@ final class PhpUnitAdapterTest extends TestCase
 
         yield 'with covering data provider test for PHPUnit 9' => [
             $default
-                ->withExecuteOnlyCoveringTestCases(true)
+                ->withExecuteOnlyCoveringTestCases(executeOnlyCoveringTestCases: true)
                 ->withCoverageTests([
                     new TestLocation('App\ServiceTest::test_case1 with data set "#1"', '/path/to/tests/ServiceTest.php', 0.1),
                 ])
@@ -1944,7 +1944,7 @@ final class PhpUnitAdapterTest extends TestCase
         yield 'with covering data provider test for PHPUnit 10' => [
             $default
                 ->withVersion('10.1')
-                ->withExecuteOnlyCoveringTestCases(true)
+                ->withExecuteOnlyCoveringTestCases(executeOnlyCoveringTestCases: true)
                 ->withCoverageTests([
                     new TestLocation('App\ServiceTest::test_case1##1', '/path/to/tests/ServiceTest.php', 0.1),
                 ])
@@ -1960,7 +1960,7 @@ final class PhpUnitAdapterTest extends TestCase
 
         yield 'with covering test containing special characters' => [
             $default
-                ->withExecuteOnlyCoveringTestCases(true)
+                ->withExecuteOnlyCoveringTestCases(executeOnlyCoveringTestCases: true)
                 ->withCoverageTests([
                     new TestLocation('App\ServiceTest::test_case1 with data set "With special character >@&\::"', '/path/to/tests/ServiceTest.php', 0.1),
                     new TestLocation('App\ServiceTest::test_case2', '/path/to/tests/ServiceTest.php', 0.2),
@@ -1977,7 +1977,7 @@ final class PhpUnitAdapterTest extends TestCase
 
         yield 'with extra options and generated covering test filter' => [
             $default
-                ->withExecuteOnlyCoveringTestCases(true)
+                ->withExecuteOnlyCoveringTestCases(executeOnlyCoveringTestCases: true)
                 ->withExtraOptions('--group=default')
                 ->withCoverageTests([
                     new TestLocation('App\ServiceTest::test_case1', '/path/to/tests/ServiceTest.php', 0.1),
@@ -1995,7 +1995,7 @@ final class PhpUnitAdapterTest extends TestCase
 
         yield 'with extra args and generated covering test filter' => [
             $default
-                ->withExecuteOnlyCoveringTestCases(true)
+                ->withExecuteOnlyCoveringTestCases(executeOnlyCoveringTestCases: true)
                 ->withExtraArgs('--group=default')
                 ->withCoverageTests([
                     new TestLocation('App\ServiceTest::test_case1', '/path/to/tests/ServiceTest.php', 0.1),
@@ -2073,7 +2073,7 @@ final class PhpUnitAdapterTest extends TestCase
         return ConfigurationBuilder::withMinimalTestData()
             ->withClassifiedPositionalArguments(new ClassifiedPositionalArguments([], $testPaths, []))
             ->withTestFrameworkExtraOptions(implode(' ', $testPaths))
-            ->withSkipCoverage(true)
+            ->withSkipCoverage(skipCoverage: true)
             ->build()
         ;
     }
@@ -2139,7 +2139,7 @@ final class PhpUnitAdapterTest extends TestCase
                 $executeOnlyCoveringTestCases,
                 $filteredSourceFilesToMutate,
                 $mapSourceClassToTestStrategy,
-                false,
+                useWindowsFilterLimit: false,
             ),
             $shellCommandRunner ?? $this->createStub(ShellCommandRunner::class),
             new VersionParser(),    // won't be used since we pass the version

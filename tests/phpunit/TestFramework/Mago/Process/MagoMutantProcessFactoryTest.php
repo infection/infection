@@ -225,7 +225,7 @@ final class MagoMutantProcessFactoryTest extends TestCase
         ;
 
         $factory = new MagoMutantProcessFactory(
-            new DryRunAwareProcessFactory(false),
+            new DryRunAwareProcessFactory(isDryRun: false),
             $detectionStatusResolver,
             '/path/to/mago',
             $commandLineBuilder,
@@ -312,7 +312,7 @@ final class MagoMutantProcessFactoryTest extends TestCase
         ;
 
         $factory = new MagoMutantProcessFactory(
-            new DryRunAwareProcessFactory(false),
+            new DryRunAwareProcessFactory(isDryRun: false),
             $detectionStatusResolver,
             '/path/to/mago',
             $commandLineBuilder,

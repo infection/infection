@@ -77,7 +77,7 @@ final class MutatorParser
             $mutatorShortName = array_search(
                 $profileOrMutator,
                 ProfileList::ALL_MUTATORS,
-                true,
+                strict: true,
             );
 
             if ($mutatorShortName !== false) {

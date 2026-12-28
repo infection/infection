@@ -56,7 +56,7 @@ final class ChainSubscriberFactoryTest extends TestCase
         $this->assertCount(
             0,
             $subscribers instanceof Traversable
-                ? iterator_to_array($subscribers, false)
+                ? iterator_to_array($subscribers, preserve_keys: false)
                 : $subscribers,
         );
     }
@@ -78,7 +78,7 @@ final class ChainSubscriberFactoryTest extends TestCase
         $subscribers = $factory->create();
 
         if ($subscribers instanceof Traversable) {
-            $subscribers = iterator_to_array($subscribers, false);
+            $subscribers = iterator_to_array($subscribers, preserve_keys: false);
         }
 
         $this->assertSame(

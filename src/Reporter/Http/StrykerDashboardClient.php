@@ -65,7 +65,7 @@ class StrykerDashboardClient
 
         $statusCode = $response->statusCode;
 
-        if (!in_array($statusCode, [Response::HTTP_OK, Response::HTTP_CREATED], true)) {
+        if (!in_array($statusCode, [Response::HTTP_OK, Response::HTTP_CREATED], strict: true)) {
             $this->logger->warning(sprintf(
                 'Stryker dashboard returned an unexpected response code: %s',
                 $statusCode),

@@ -166,7 +166,7 @@ final class GitLabCodeQualityReporterTest extends TestCase
      */
     private function assertReportedContentIs(array $expectedJson, GitLabCodeQualityReporter $reporter): void
     {
-        $this->assertSame($expectedJson, json_decode($reporter->getLines()[0], true, JSON_THROW_ON_ERROR));
+        $this->assertSame($expectedJson, json_decode($reporter->getLines()[0], associative: true, depth: JSON_THROW_ON_ERROR));
     }
 
     private static function createNonUtf8CharactersCollector(): ResultsCollector
@@ -178,7 +178,7 @@ final class GitLabCodeQualityReporterTest extends TestCase
                 0,
                 For_::class,
                 DetectionStatus::ESCAPED,
-                base64_decode('abc', true), // produces non UTF-8 character
+                base64_decode('abc', strict: true), // produces non UTF-8 character
             ),
         );
 

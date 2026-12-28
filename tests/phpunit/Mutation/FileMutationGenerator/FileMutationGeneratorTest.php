@@ -196,7 +196,7 @@ final class FileMutationGeneratorTest extends TestCase
         // Instead, we limit ourselves to check that the traverser is called.
         $this->assertCount(
             0,
-            iterator_to_array($mutations, false),
+            iterator_to_array($mutations, preserve_keys: false),
         );
     }
 
@@ -286,7 +286,7 @@ final class FileMutationGeneratorTest extends TestCase
 
         // See the test description: we do not check the result itself only the mocks
         // expectations.
-        $mutations = iterator_to_array($mutations, false);
+        $mutations = iterator_to_array($mutations, preserve_keys: false);
         $this->assertSame([], $mutations);
     }
 
@@ -303,33 +303,33 @@ final class FileMutationGeneratorTest extends TestCase
 
         yield 'onlyCovered=true: skip generation if no tests' => [
             $nominalScenario
-                ->withTraceHasTests(false)
-                ->withExpected(false),
+                ->withTraceHasTests(traceHasTests: false)
+                ->withExpected(expected: false),
         ];
 
         yield 'onlyCovered=true: skip generation if no trace' => [
             $nominalScenario
-                ->withHasTrace(false)
-                ->withExpected(false),
+                ->withHasTrace(hasTrace: false)
+                ->withExpected(expected: false),
         ];
 
         yield 'onlyCovered=false: do not skip generation if no tests' => [
             $nominalScenario
-                ->withOnlyCovered(false)
-                ->withTraceHasTests(false),
+                ->withOnlyCovered(onlyCovered: false)
+                ->withTraceHasTests(traceHasTests: false),
         ];
 
         yield 'onlyCovered=false: do not skip generation if no trace' => [
             $nominalScenario
-                ->withOnlyCovered(false)
-                ->withHasTrace(false),
+                ->withOnlyCovered(onlyCovered: false)
+                ->withHasTrace(hasTrace: false),
         ];
 
         yield 'onlyCovered=false: do not skip generation if no trace and no tests' => [
             $nominalScenario
-                ->withOnlyCovered(false)
-                ->withHasTrace(false)
-                ->withTraceHasTests(false),
+                ->withOnlyCovered(onlyCovered: false)
+                ->withHasTrace(hasTrace: false)
+                ->withTraceHasTests(traceHasTests: false),
         ];
     }
 }

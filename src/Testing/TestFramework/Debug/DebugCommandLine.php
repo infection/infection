@@ -122,7 +122,7 @@ final class DebugCommandLine
         return str_starts_with($runtime, 'phar://')
             ? [
                 '-r',
-                sprintf('require %s;', var_export($runtime, true)),
+                sprintf('require %s;', var_export($runtime, return: true)),
                 '--',
             ]
             : [$runtime];

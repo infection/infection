@@ -95,8 +95,8 @@ final class TextFileReporterTest extends TestCase
         $reporter = new TextFileReporter(
             self::createEvaluationHistoryResultsCollector($withTestAttempt),
             $debugVerbosity,
-            false,
-            $debugMode,
+            onlyCoveredMode: false,
+            debugMode: $debugMode,
         );
 
         $sections = array_map(

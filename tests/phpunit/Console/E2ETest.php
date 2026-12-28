@@ -375,7 +375,7 @@ final class E2ETest extends TestCase
         $output = new BufferedOutput();
 
         $application = new Application($container);
-        $application->setAutoExit(false);
+        $application->setAutoExit(boolean: false);
 
         $exitCode = $application->run($input, $output);
 

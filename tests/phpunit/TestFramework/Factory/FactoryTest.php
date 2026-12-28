@@ -80,7 +80,7 @@ final class FactoryTest extends TestCase
             ),
         );
 
-        $factory->create('Fake Test Framework', false);
+        $factory->create('Fake Test Framework', skipCoverage: false);
     }
 
     public function test_it_uses_installed_test_framework_adapters(): void
@@ -93,7 +93,7 @@ final class FactoryTest extends TestCase
             ],
         ]);
 
-        $adapter = $factory->create('dummy', false);
+        $adapter = $factory->create('dummy', skipCoverage: false);
 
         $this->assertInstanceOf(TestFramework::class, $adapter);
     }
@@ -116,7 +116,7 @@ final class FactoryTest extends TestCase
             ],
         ]);
 
-        $testFramework = $factory->create('dummy', false);
+        $testFramework = $factory->create('dummy', skipCoverage: false);
 
         $this->assertSame($expectedTestFramework, $testFramework);
     }
@@ -147,7 +147,7 @@ final class FactoryTest extends TestCase
             testFrameworkFinder: $testFrameworkFinder,
         );
 
-        $this->assertSame('PHPUnit', $factory->create('phpunit', false)->getName());
+        $this->assertSame('PHPUnit', $factory->create('phpunit', skipCoverage: false)->getName());
     }
 
     /**

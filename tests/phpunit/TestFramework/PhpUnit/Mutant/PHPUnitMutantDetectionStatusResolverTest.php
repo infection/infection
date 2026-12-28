@@ -62,7 +62,7 @@ final class PHPUnitMutantDetectionStatusResolverTest extends TestCase
         yield 'timeout takes precedence over a process error' => [
             $baseScenario
                 ->withExitCode(101)
-                ->withTimedOut(true)
+                ->withTimedOut(timedOut: true)
                 ->withExpected(DetectionStatus::TIMED_OUT),
         ];
 

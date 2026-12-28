@@ -121,7 +121,7 @@ final class InfectionSelector
     {
         return Selector::AllOf(
             self::testCode(),
-            Selector::withFilepath('#/tests/phpunit/#', true),
+            Selector::withFilepath('#/tests/phpunit/#', regex: true),
         );
     }
 
@@ -137,7 +137,7 @@ final class InfectionSelector
 
     public static function selectorFixtures(): SelectorInterface
     {
-        return Selector::withFilepath('#/tests/phpunit/Architecture/PHPat/Selector/.+?/Fixture(s)?#', true);
+        return Selector::withFilepath('#/tests/phpunit/Architecture/PHPat/Selector/.+?/Fixture(s)?#', regex: true);
     }
 
     public static function extensionPoint(): SelectorInterface
@@ -266,7 +266,7 @@ final class InfectionSelector
 
     public static function implementsAnyInterface(): SelectorInterface
     {
-        return Selector::implements('/.*/', true);
+        return Selector::implements('/.*/', regex: true);
     }
 
     private static function eventArchitecture(): EventArchitecture

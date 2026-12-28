@@ -59,7 +59,7 @@ final class ConsoleProgressBarLoggerTest extends TestCase
             $outputMock,
             new PsrMutationGenerationDiagnosticLogger(
                 new NullLogger(),
-                true,
+                bufferMessages: true,
             ),
         );
 
@@ -92,7 +92,7 @@ final class ConsoleProgressBarLoggerTest extends TestCase
                     $output,
                 ),
             ),
-            true,
+            bufferMessages: true,
         );
 
         $logger = new ConsoleProgressBarLogger(

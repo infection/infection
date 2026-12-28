@@ -152,7 +152,7 @@ final class SummaryJsonReporterTest extends TestCase
      */
     private function assertReportedContentIs(array $expectedJson, SummaryJsonReporter $reporter): void
     {
-        $this->assertSame($expectedJson, json_decode($reporter->getLines()[0], true, JSON_THROW_ON_ERROR));
+        $this->assertSame($expectedJson, json_decode($reporter->getLines()[0], associative: true, depth: JSON_THROW_ON_ERROR));
     }
 
     private static function createUncoveredMetricsCalculator(): MetricsCalculator

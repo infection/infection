@@ -81,7 +81,7 @@ final class LogVerbosity
     {
         $verbosityLevel = $input->getOption('log-verbosity');
 
-        if (in_array($verbosityLevel, self::ALLOWED_OPTIONS, true)) {
+        if (in_array($verbosityLevel, self::ALLOWED_OPTIONS, strict: true)) {
             return;
         }
 

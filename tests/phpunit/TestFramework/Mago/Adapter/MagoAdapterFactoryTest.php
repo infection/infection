@@ -47,7 +47,7 @@ final class MagoAdapterFactoryTest extends TestCase
     public function test_it_can_create_an_adapter(): void
     {
         $adapter = MagoAdapterFactory::create(
-            new DryRunAwareProcessFactory(false),
+            new DryRunAwareProcessFactory(isDryRun: false),
             '/path/to/mago-config-path',
             '/path/to/mago',
             32.3,

@@ -84,7 +84,7 @@ class SourceDirGuesser
         $dirs = $this->parsePsrSection((array) $this->composerJsonContent->autoload->{$psr});
 
         // we don't want to mix different framework's folders like "app" for Symfony
-        if (in_array('src', $dirs, true)) {
+        if (in_array('src', $dirs, strict: true)) {
             return ['src'];
         }
 

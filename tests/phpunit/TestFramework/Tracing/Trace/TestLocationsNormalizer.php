@@ -57,7 +57,7 @@ final class TestLocationsNormalizer
     public static function normalize(iterable $value): array
     {
         if ($value instanceof Traversable) {
-            $value = iterator_to_array($value, false);
+            $value = iterator_to_array($value, preserve_keys: false);
         }
 
         return self::serializeValue($value);

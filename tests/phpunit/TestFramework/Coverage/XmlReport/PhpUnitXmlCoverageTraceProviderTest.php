@@ -88,6 +88,6 @@ final class PhpUnitXmlCoverageTraceProviderTest extends FileSystemTestCase
 
         $traces = $provider->provideTraces();
 
-        $this->assertSame([$traceMock], iterator_to_array($traces, true));
+        $this->assertSame([$traceMock], iterator_to_array($traces, preserve_keys: true));
     }
 }

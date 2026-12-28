@@ -148,8 +148,8 @@ final class LogicalOr implements Mutator
         $compareSigils = ['>', '<', '>=', '<='];
 
         if (
-            in_array($leftSigil, $compareSigils, true)
-            && in_array($rightSigil, $compareSigils, true)
+            in_array($leftSigil, $compareSigils, strict: true)
+            && in_array($rightSigil, $compareSigils, strict: true)
         ) {
             $varNameLeft = null;
             $valueLeft = null;

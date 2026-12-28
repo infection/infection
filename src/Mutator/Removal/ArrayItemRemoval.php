@@ -156,7 +156,7 @@ final readonly class ArrayItemRemoval implements ConfigurableMutator
             if (
                 $grandParent instanceof Node\Expr\FuncCall
                 && $grandParent->name instanceof Node\Name
-                && in_array($grandParent->name->toString(), ['in_array', 'array_key_exists'], true)
+                && in_array($grandParent->name->toString(), ['in_array', 'array_key_exists'], strict: true)
             ) {
                 return false;
             }

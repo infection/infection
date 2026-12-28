@@ -68,7 +68,7 @@ final class MagoAdapterTest extends TestCase
         $this->shellCommandRunner = $this->createStub(ShellCommandRunner::class);
 
         $this->adapter = new MagoAdapter(
-            new DryRunAwareProcessFactory(false),
+            new DryRunAwareProcessFactory(isDryRun: false),
             $this->createStub(MutantProcessDetectionStatusResolver::class),
             '/path/to/mago-config-path',
             '/path/to/mago',
@@ -105,7 +105,7 @@ final class MagoAdapterTest extends TestCase
     public function test_it_builds_initial_run_command_line_with_single_option(): void
     {
         $adapter = new MagoAdapter(
-            new DryRunAwareProcessFactory(false),
+            new DryRunAwareProcessFactory(isDryRun: false),
             $this->createStub(MutantProcessDetectionStatusResolver::class),
             '/path/to/mago-config-path',
             '/path/to/mago',
@@ -138,7 +138,7 @@ final class MagoAdapterTest extends TestCase
     public function test_it_builds_initial_run_command_line_with_multiple_options(): void
     {
         $adapter = new MagoAdapter(
-            new DryRunAwareProcessFactory(false),
+            new DryRunAwareProcessFactory(isDryRun: false),
             $this->createStub(MutantProcessDetectionStatusResolver::class),
             '/path/to/mago-config-path',
             '/path/to/mago',
@@ -172,7 +172,7 @@ final class MagoAdapterTest extends TestCase
     public function test_it_builds_initial_run_command_line_with_complex_options(): void
     {
         $adapter = new MagoAdapter(
-            new DryRunAwareProcessFactory(false),
+            new DryRunAwareProcessFactory(isDryRun: false),
             $this->createStub(MutantProcessDetectionStatusResolver::class),
             '/path/to/mago-config-path',
             '/path/to/mago',
@@ -229,7 +229,7 @@ final class MagoAdapterTest extends TestCase
         ;
 
         $adapter = new MagoAdapter(
-            new DryRunAwareProcessFactory(false),
+            new DryRunAwareProcessFactory(isDryRun: false),
             $this->createStub(MutantProcessDetectionStatusResolver::class),
             '/path/to/mago-config-path',
             '/path/to/mago',
@@ -257,7 +257,7 @@ final class MagoAdapterTest extends TestCase
         $this->expectNotToPerformAssertions();
 
         $adapter = new MagoAdapter(
-            new DryRunAwareProcessFactory(false),
+            new DryRunAwareProcessFactory(isDryRun: false),
             $this->createStub(MutantProcessDetectionStatusResolver::class),
             '/path/to/mago-config-path',
             '/path/to/mago',
@@ -277,7 +277,7 @@ final class MagoAdapterTest extends TestCase
     public function test_it_rejects_invalid_versions(string $version): void
     {
         $adapter = new MagoAdapter(
-            new DryRunAwareProcessFactory(false),
+            new DryRunAwareProcessFactory(isDryRun: false),
             $this->createStub(MutantProcessDetectionStatusResolver::class),
             '/path/to/mago-config-path',
             '/path/to/mago',

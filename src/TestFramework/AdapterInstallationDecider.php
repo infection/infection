@@ -76,7 +76,7 @@ final readonly class AdapterInstallationDecider
                     TEXT,
                 AdapterInstaller::OFFICIAL_ADAPTERS_MAP[$adapterName],
             ),
-            true,
+            default: true,
         );
 
         return $this->questionHelper->ask(

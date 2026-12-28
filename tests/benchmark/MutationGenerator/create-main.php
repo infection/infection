@@ -67,7 +67,7 @@ if (!function_exists('Infection\Benchmark\MutationGenerator\collectSources')) {
     }
 }
 
-if (!class_exists(EmptyTraceTracer::class, false)) {
+if (!class_exists(EmptyTraceTracer::class, autoload: false)) {
     final readonly class EmptyTraceTracer implements Tracer
     {
         public function trace(SplFileInfo $fileInfo): Trace
@@ -99,7 +99,7 @@ return static function (int $maxCount): Closure {
 
     $sources = iterator_to_array(
         collectSources(),
-        false,
+        preserve_keys: false,
     );
 
     $mutators = $container->getMutatorFactory()->create(

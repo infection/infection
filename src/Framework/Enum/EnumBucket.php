@@ -113,7 +113,7 @@ final class EnumBucket
      */
     public function take(mixed $value): mixed
     {
-        $index = array_search($value, $this->values, true);
+        $index = array_search($value, $this->values, strict: true);
 
         if ($index === false) {
             $this->throwValueNotAvailable($value);

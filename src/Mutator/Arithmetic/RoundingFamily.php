@@ -110,6 +110,6 @@ final class RoundingFamily implements Mutator
         }
 
         return $node->name instanceof Node\Name
-            && in_array($node->name->toLowerString(), self::MUTATORS_MAP, true);
+            && in_array($node->name->toLowerString(), self::MUTATORS_MAP, strict: true);
     }
 }

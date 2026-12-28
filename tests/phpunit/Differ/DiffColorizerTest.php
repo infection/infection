@@ -289,7 +289,7 @@ final class DiffColorizerTest extends TestCase
 
     private function assertFormatterAcceptsOutput(string $colorizedDiff): void
     {
-        $output = new BufferedOutput(OutputInterface::VERBOSITY_NORMAL, true);
+        $output = new BufferedOutput(OutputInterface::VERBOSITY_NORMAL, decorated: true);
         OutputFormatterStyleConfigurator::configure($output);
 
         // throws on an incorrectly nested style tag

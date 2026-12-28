@@ -183,7 +183,7 @@ final class EngineTest extends TestCase
         $config = ConfigurationBuilder::withMinimalTestData()
             ->withSkipInitialTests($skipInitialTests)
             ->withStaticAnalysisTool(StaticAnalysisToolTypes::PHPSTAN)
-            ->withUncovered(true)
+            ->withUncovered(uncovered: true)
             ->build()
         ;
 
@@ -321,8 +321,8 @@ final class EngineTest extends TestCase
     public function test_it_runs_mutation_testing_when_initial_tests_are_skipped(): void
     {
         $config = ConfigurationBuilder::withMinimalTestData()
-            ->withSkipInitialTests(true)
-            ->withUncovered(true)
+            ->withSkipInitialTests(skipInitialTests: true)
+            ->withUncovered(uncovered: true)
             ->build()
         ;
 
@@ -360,8 +360,8 @@ final class EngineTest extends TestCase
     public function test_max_timeouts_checker_receives_correct_timed_out_count(): void
     {
         $config = ConfigurationBuilder::withMinimalTestData()
-            ->withSkipInitialTests(true)
-            ->withUncovered(true)
+            ->withSkipInitialTests(skipInitialTests: true)
+            ->withUncovered(uncovered: true)
             ->build()
         ;
 
@@ -400,8 +400,8 @@ final class EngineTest extends TestCase
     public function test_application_execution_was_finished_is_dispatched_when_max_timeouts_checker_throws(): void
     {
         $config = ConfigurationBuilder::withMinimalTestData()
-            ->withSkipInitialTests(true)
-            ->withUncovered(true)
+            ->withSkipInitialTests(skipInitialTests: true)
+            ->withUncovered(uncovered: true)
             ->build()
         ;
 
@@ -434,8 +434,8 @@ final class EngineTest extends TestCase
     public function test_application_execution_was_finished_is_dispatched_when_min_msi_checker_throws(): void
     {
         $config = ConfigurationBuilder::withMinimalTestData()
-            ->withSkipInitialTests(true)
-            ->withUncovered(true)
+            ->withSkipInitialTests(skipInitialTests: true)
+            ->withUncovered(uncovered: true)
             ->build()
         ;
 
@@ -490,8 +490,8 @@ final class EngineTest extends TestCase
     ): Engine {
         return new Engine(
             config: $config ?? ConfigurationBuilder::withMinimalTestData()
-                ->withSkipInitialTests(false)
-                ->withUncovered(true)
+                ->withSkipInitialTests(skipInitialTests: false)
+                ->withUncovered(uncovered: true)
                 ->build(),
             testFramework: $this->testFramework,
             eventDispatcher: $this->eventDispatcher,

@@ -55,7 +55,7 @@ final class DebugStaticAnalysisAdapterTest extends TestCase
         ;
 
         $adapter = new DebugStaticAnalysisAdapter(
-            new DryRunAwareProcessFactory(false),
+            new DryRunAwareProcessFactory(isDryRun: false),
             '/debug.php',
             '/tmp/infection',
             10.,

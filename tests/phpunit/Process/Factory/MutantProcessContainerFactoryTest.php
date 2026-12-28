@@ -183,7 +183,7 @@ final class MutantProcessContainerFactoryTest extends TestCase
 
     public function test_the_container_releases_the_subprocess_when_the_attempt_finishes(): void
     {
-        $factory = new MutantProcessContainerFactory(30.0, new DryRunAwareProcessFactory(true));
+        $factory = new MutantProcessContainerFactory(30.0, new DryRunAwareProcessFactory(isDryRun: true));
 
         $container = $factory->create(
             $this->createStub(TestFrameworkAdapter::class),

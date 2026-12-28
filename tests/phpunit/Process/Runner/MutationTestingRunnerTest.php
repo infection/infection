@@ -115,9 +115,9 @@ final class MutationTestingRunnerTest extends TestCase
             $this->eventDispatcher,
             $this->fileSystemMock,
             $this->diffSourceCodeMatcher,
-            false,
-            self::TIMEOUT,
-            [],
+            runConcurrently: false,
+            timeout: self::TIMEOUT,
+            ignoreSourceCodeMutatorsMap: [],
         );
     }
 
@@ -371,10 +371,10 @@ final class MutationTestingRunnerTest extends TestCase
             $this->eventDispatcher,
             $this->fileSystemMock,
             $this->diffSourceCodeMatcher,
-            false,
-            self::TIMEOUT,
-            [],
-            ['fd952823181329ed33260b45eb3aa956'], // mutation with index 0
+            runConcurrently: false,
+            timeout: self::TIMEOUT,
+            ignoreSourceCodeMutatorsMap: [],
+            mutantIds: ['fd952823181329ed33260b45eb3aa956'], // mutation with index 0
         );
 
         $this->runner->run($mutations);
@@ -458,10 +458,10 @@ final class MutationTestingRunnerTest extends TestCase
             $this->eventDispatcher,
             $this->fileSystemMock,
             $this->diffSourceCodeMatcher,
-            false,
-            self::TIMEOUT,
-            [],
-            $mutantIds,
+            runConcurrently: false,
+            timeout: self::TIMEOUT,
+            ignoreSourceCodeMutatorsMap: [],
+            mutantIds: $mutantIds,
         );
 
         $this->runner->run($mutations);
@@ -544,9 +544,9 @@ final class MutationTestingRunnerTest extends TestCase
             $this->eventDispatcher,
             $this->fileSystemMock,
             new DiffSourceCodeMatcher(),
-            true,
-            100.0,
-            [],
+            runConcurrently: true,
+            timeout: 100.0,
+            ignoreSourceCodeMutatorsMap: [],
         );
 
         $this->runner->run($mutations);
@@ -607,9 +607,9 @@ final class MutationTestingRunnerTest extends TestCase
             $this->eventDispatcher,
             $this->fileSystemMock,
             new DiffSourceCodeMatcher(),
-            true,
-            100.0,
-            [
+            runConcurrently: true,
+            timeout: 100.0,
+            ignoreSourceCodeMutatorsMap: [
                 'For_' => ['Assert::.*'],
             ],
         );
@@ -672,12 +672,12 @@ final class MutationTestingRunnerTest extends TestCase
             $this->eventDispatcher,
             $this->fileSystemMock,
             new DiffSourceCodeMatcher(),
-            true,
-            100.0,
-            [
+            runConcurrently: true,
+            timeout: 100.0,
+            ignoreSourceCodeMutatorsMap: [
                 'For_' => ['Assert::.*'],
             ],
-            ['mutant-id-1'],
+            mutantIds: ['mutant-id-1'],
         );
 
         $this->runner->run($mutations);
@@ -706,9 +706,9 @@ final class MutationTestingRunnerTest extends TestCase
             $this->eventDispatcher,
             $this->fileSystemMock,
             $this->diffSourceCodeMatcher,
-            true,
-            100.0,
-            [
+            runConcurrently: true,
+            timeout: 100.0,
+            ignoreSourceCodeMutatorsMap: [
                 'For_' => ['Assert::.*'],
             ],
         );
@@ -754,9 +754,9 @@ final class MutationTestingRunnerTest extends TestCase
             $this->eventDispatcher,
             $this->fileSystemMock,
             new DiffSourceCodeMatcher(),
-            true,
-            100.0,
-            [],
+            runConcurrently: true,
+            timeout: 100.0,
+            ignoreSourceCodeMutatorsMap: [],
         );
 
         $this->runner->run($mutations);
@@ -885,9 +885,9 @@ final class MutationTestingRunnerTest extends TestCase
             $this->eventDispatcher,
             $this->fileSystemMock,
             $this->diffSourceCodeMatcher,
-            false,
-            self::TIMEOUT,
-            [],
+            runConcurrently: false,
+            timeout: self::TIMEOUT,
+            ignoreSourceCodeMutatorsMap: [],
         );
 
         $runner->run([$mutation]);

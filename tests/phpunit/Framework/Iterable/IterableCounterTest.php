@@ -48,7 +48,7 @@ final class IterableCounterTest extends TestCase
     {
         $iterator = new ArrayIterator();
 
-        $count = IterableCounter::bufferAndCountIfNeeded($iterator, true);
+        $count = IterableCounter::bufferAndCountIfNeeded($iterator, runConcurrently: true);
 
         $this->assertSame(0, $count);
         $this->assertInstanceOf(Iterator::class, $iterator);
@@ -58,7 +58,7 @@ final class IterableCounterTest extends TestCase
     {
         $array = [1, 2, 3];
 
-        $count = IterableCounter::bufferAndCountIfNeeded($array, false);
+        $count = IterableCounter::bufferAndCountIfNeeded($array, runConcurrently: false);
 
         $this->assertSame(3, $count);
         $this->assertSame([1, 2, 3], $array);
@@ -70,7 +70,7 @@ final class IterableCounterTest extends TestCase
             yield from [1 => 1, 2, 3];
         })();
 
-        $count = IterableCounter::bufferAndCountIfNeeded($generator, false);
+        $count = IterableCounter::bufferAndCountIfNeeded($generator, runConcurrently: false);
 
         $this->assertSame(3, $count);
         $this->assertIsArray($generator);

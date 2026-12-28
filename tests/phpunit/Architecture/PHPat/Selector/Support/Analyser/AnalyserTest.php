@@ -190,7 +190,7 @@ final class AnalyserTest extends SelectorTestCase
 
         $actual = $this->analyser->analyse(
             $this->createClassReflection(CannotBeInstantiated::class),
-            true,
+            analyseNonConcreteClasses: true,
         );
 
         $this->assertFalse($actual->hasTrivialImplementation);

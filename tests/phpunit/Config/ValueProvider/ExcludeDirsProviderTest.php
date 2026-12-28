@@ -62,8 +62,8 @@ final class ExcludeDirsProviderTest extends BaseProviderTestCase
     #[Override]
     protected function setUp(): void
     {
-        $this->workspace = sys_get_temp_dir() . '/exclude' . microtime(true) . random_int(100, 999);
-        mkdir($this->workspace, 0777, true);
+        $this->workspace = sys_get_temp_dir() . '/exclude' . microtime(as_float: true) . random_int(100, 999);
+        mkdir($this->workspace, 0777, recursive: true);
 
         $this->fileSystem = new Filesystem();
 

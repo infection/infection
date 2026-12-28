@@ -110,6 +110,6 @@ final class FunctionCallRemoval implements Mutator
             return true;
         }
 
-        return !in_array($name->toLowerString(), $this->doNotRemoveFunctions, true);
+        return !in_array($name->toLowerString(), $this->doNotRemoveFunctions, strict: true);
     }
 }

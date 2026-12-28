@@ -181,8 +181,8 @@ final class ApplicationTest extends TestCase
     public function test_it_does_not_alter_routing_for_known_commands(): void
     {
         $application = new Application(SingletonContainer::getContainer());
-        $application->setAutoExit(false);
-        $application->setCatchExceptions(true);
+        $application->setAutoExit(boolean: false);
+        $application->setCatchExceptions(boolean: true);
 
         $output = new BufferedOutput();
         $application->run(new StringInput('run --help'), $output);
@@ -216,7 +216,7 @@ final class ApplicationTest extends TestCase
     private function runApplication(Command $command, array $arguments): void
     {
         $application = new Application(SingletonContainer::getContainer());
-        $application->setAutoExit(false);
+        $application->setAutoExit(boolean: false);
         $application->addCommands([$command]);
 
         $argv = $_SERVER['argv'];

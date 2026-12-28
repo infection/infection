@@ -70,7 +70,7 @@ final class ListSymbolsCommandTest extends TestCase
         );
 
         $application = new Application($container);
-        $application->setAutoExit(false);
+        $application->setAutoExit(boolean: false);
 
         $tester = new ApplicationTester($application);
 

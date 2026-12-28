@@ -59,7 +59,7 @@ final readonly class SourceClassWithPublicNonReadonlyProperty implements Selecto
         return InfectionSelector::sourceCode()->matches($classReflection)
             && $this->analyser->analyse(
                 $classReflection,
-                true,
+                analyseNonConcreteClasses: true,
             )->declaresPublicNonReadonlyProperty;
     }
 }

@@ -125,7 +125,7 @@ class MutationTestingRunner
             return true;
         }
 
-        return in_array($mutation->getHash(), $this->mutantIds, true);
+        return in_array($mutation->getHash(), $this->mutantIds, strict: true);
     }
 
     private function ignoredByRegex(Mutant $mutant): bool

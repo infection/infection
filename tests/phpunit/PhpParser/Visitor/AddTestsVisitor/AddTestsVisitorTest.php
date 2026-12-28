@@ -127,17 +127,17 @@ final class AddTestsVisitorTest extends TestCase
 
         yield 'eligible' => [
             $scenario
-                ->withIsEligible(true)
+                ->withIsEligible(isEligible: true)
                 ->withExpectedTraceCallCount(1),
         ];
 
         yield 'ineligible' => [
-            $scenario->withIsEligible(false),
+            $scenario->withIsEligible(isEligible: false),
         ];
 
         yield 'eligible with tests' => [
             $scenario
-                ->withIsEligible(true)
+                ->withIsEligible(isEligible: true)
                 ->withTraceTests([$testA, $testB])
                 ->withExpectedTraceCallCount(1)
                 ->withExpectedTests([$testA, $testB]),
@@ -145,7 +145,7 @@ final class AddTestsVisitorTest extends TestCase
 
         yield 'eligible with single test' => [
             $scenario
-                ->withIsEligible(true)
+                ->withIsEligible(isEligible: true)
                 ->withTraceTests([$testA])
                 ->withExpectedTraceCallCount(1)
                 ->withExpectedTests([$testA]),
@@ -153,14 +153,14 @@ final class AddTestsVisitorTest extends TestCase
 
         yield 'ineligible with tests' => [
             $scenario
-                ->withIsEligible(false)
+                ->withIsEligible(isEligible: false)
                 ->withTraceTests([$testA]),
         ];
 
         yield 'eligible on function signature' => [
             $scenario
-                ->withIsEligible(true)
-                ->withIsOnFunctionSignature(true)
+                ->withIsEligible(isEligible: true)
+                ->withIsOnFunctionSignature(isOnFunctionSignature: true)
                 ->withTraceTests([$testA])
                 ->withExpectedTraceCallCount(1)
                 ->withExpectedTests([$testA]),
@@ -168,8 +168,8 @@ final class AddTestsVisitorTest extends TestCase
 
         yield 'eligible not on function signature' => [
             $scenario
-                ->withIsEligible(true)
-                ->withIsOnFunctionSignature(false)
+                ->withIsEligible(isEligible: true)
+                ->withIsOnFunctionSignature(isOnFunctionSignature: false)
                 ->withTraceTests([$testA])
                 ->withExpectedTraceCallCount(1)
                 ->withExpectedTests([$testA]),

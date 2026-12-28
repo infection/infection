@@ -68,7 +68,7 @@ final class PhpUnitAdapterFactoryTest extends TestCase
             '/path/to/junit.xml',
             '/path/to/project',
             ['/path/to/project/src'],
-            true,
+            skipCoverage: true,
             executeOnlyCoveringTestCases: false,
             filteredSourceFilesToMutate: [],
             mapSourceClassToTestStrategy: null,

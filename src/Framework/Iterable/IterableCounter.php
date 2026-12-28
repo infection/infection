@@ -66,7 +66,7 @@ final class IterableCounter
             return count($subjects);
         }
 
-        $subjects = iterator_to_array($subjects, false);
+        $subjects = iterator_to_array($subjects, preserve_keys: false);
 
         return count($subjects);
     }

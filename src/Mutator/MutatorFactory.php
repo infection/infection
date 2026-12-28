@@ -60,7 +60,7 @@ final class MutatorFactory
 
             /** @var Mutator<Node> $mutator */
             $mutator
-                = is_a($mutatorClassName, ConfigurableMutator::class, true)
+                = is_a($mutatorClassName, ConfigurableMutator::class, allow_string: true)
                     ? self::getConfigurableMutator($mutatorClassName, $settings)
                     // The type cannot exclude the Mutator interface itself.
                     // @mago-expect analysis:unsafe-instantiation

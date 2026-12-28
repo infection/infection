@@ -55,7 +55,7 @@ final class ExtensionPoint implements SelectorInterface
         return in_array(
             $classReflection->getName(),
             ProjectCodeProvider::EXTENSION_POINTS,
-            true,
+            strict: true,
         );
     }
 }

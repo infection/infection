@@ -290,7 +290,7 @@ final class ParallelProcessRunnerTest extends TestCase
         $this->assertContains('isEmpty', $callSequence, 'isEmpty must be called during loop');
 
         // Find the first isEmpty call
-        $firstIsEmptyIndex = array_search('isEmpty', $callSequence, true);
+        $firstIsEmptyIndex = array_search('isEmpty', $callSequence, strict: true);
         $this->assertNotFalse($firstIsEmptyIndex, 'isEmpty must be called');
         $this->assertGreaterThan(0, $firstIsEmptyIndex, 'enqueueFrom must be called before isEmpty');
     }
@@ -524,7 +524,7 @@ final class ParallelProcessRunnerTest extends TestCase
 
         $method = $reflection->getMethod('tryToFreeNotRunningProcess');
 
-        $this->assertSame([$finishedMutantProcessContainer], iterator_to_array($method->invokeArgs($runner, []), false));
+        $this->assertSame([$finishedMutantProcessContainer], iterator_to_array($method->invokeArgs($runner, []), preserve_keys: false));
         $this->assertSame([2], $availableThreadIndexes->getValue($runner));
         $this->assertSame([0 => $runningContainer], $runningProcessContainers->getValue($runner));
     }
@@ -608,7 +608,7 @@ final class ParallelProcessRunnerTest extends TestCase
             $mutantProcess = new DummyMutantProcess(
                 $process,
                 new FixedMutantProcessDetectionStatusResolver(DetectionStatus::KILLED_BY_TESTS),
-                false,
+                expectTimeOut: false,
             );
 
             $processes[] = MutantProcessContainer::from(
@@ -676,7 +676,7 @@ final class ParallelProcessRunnerTest extends TestCase
             $mutantProcess = new DummyMutantProcess(
                 $process,
                 new FixedMutantProcessDetectionStatusResolver(DetectionStatus::KILLED_BY_TESTS),
-                false,
+                expectTimeOut: false,
             );
 
             $processes[] = MutantProcessContainer::from(
@@ -997,7 +997,7 @@ final class ParallelProcessRunnerTest extends TestCase
             static fn (): MutantProcess => new DummyMutantProcess(
                 $processMock,
                 new FixedMutantProcessDetectionStatusResolver(DetectionStatus::KILLED_BY_TESTS),
-                false,
+                expectTimeOut: false,
             ),
         );
     }
@@ -1031,7 +1031,7 @@ final class ParallelProcessRunnerTest extends TestCase
             static fn (): MutantProcess => new DummyMutantProcess(
                 $phpUnitProcessMock,
                 $resolver,
-                false,
+                expectTimeOut: false,
             ),
         )
             ->append($nextMutantProcessBuilder->build(...))
@@ -1062,7 +1062,7 @@ final class ParallelProcessRunnerTest extends TestCase
             static fn (): MutantProcess => new DummyMutantProcess(
                 $processMock,
                 new FixedMutantProcessDetectionStatusResolver(DetectionStatus::KILLED_BY_TESTS),
-                true,
+                expectTimeOut: true,
             ),
         );
     }

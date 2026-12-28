@@ -322,7 +322,7 @@ final readonly class XmlConfigurationManipulator
         DOMDocument $document,
         ?string $schema,
     ): void {
-        $original = libxml_use_internal_errors(true);
+        $original = libxml_use_internal_errors(use_errors: true);
 
         try {
             libxml_clear_errors();
@@ -460,7 +460,7 @@ final readonly class XmlConfigurationManipulator
 
         $orders = array_filter(
             explode(',', (string) $node->nodeValue),
-            static fn (string $order): bool => !in_array($order, self::EXECUTION_ORDERS_REQUIRING_TEST_RUN_HISTORY, true),
+            static fn (string $order): bool => !in_array($order, self::EXECUTION_ORDERS_REQUIRING_TEST_RUN_HISTORY, strict: true),
         );
 
         $node->nodeValue = $orders === [] ? 'default' : implode(',', $orders);

@@ -87,7 +87,7 @@ final class FileMutationGeneratorIntegrationTest extends TestCase
             $mutatorsByName,
         );
 
-        $mutations = iterator_to_array($mutations, false);
+        $mutations = iterator_to_array($mutations, preserve_keys: false);
 
         $this->assertContainsOnlyInstancesOf(Mutation::class, $mutations);
 

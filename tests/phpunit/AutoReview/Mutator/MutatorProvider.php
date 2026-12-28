@@ -75,7 +75,7 @@ final class MutatorProvider
     public static function provideMutatorClasses(): iterable
     {
         self::$mutatorClasses ??= array_column(
-            iterator_to_array(ProfileListProvider::mutatorNameAndClassProvider(), true),
+            iterator_to_array(ProfileListProvider::mutatorNameAndClassProvider(), preserve_keys: true),
             1,
         );
 
@@ -88,7 +88,7 @@ final class MutatorProvider
     public static function provideConcreteMutatorClasses(): iterable
     {
         self::$concreteMutatorClasses ??= ConcreteClassReflector::filterByConcreteClasses(
-            iterator_to_array(self::provideMutatorClasses(), false),
+            iterator_to_array(self::provideMutatorClasses(), preserve_keys: false),
         );
 
         yield from self::$concreteMutatorClasses;
@@ -100,7 +100,7 @@ final class MutatorProvider
             $configurableMutatorClasses = [];
 
             foreach (self::provideConcreteMutatorClasses() as $mutatorClassName) {
-                if (in_array(ConfigurableMutator::class, class_implements($mutatorClassName), true)) {
+                if (in_array(ConfigurableMutator::class, class_implements($mutatorClassName), strict: true)) {
                     $configurableMutatorClasses[] = $mutatorClassName;
                 }
             }

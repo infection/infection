@@ -96,7 +96,7 @@ final class DebugEventsDataProducerTest extends TestCase
             ->cast(
                 static fn (string $record): mixed => json_decode(
                     $record,
-                    true,
+                    associative: true,
                 ),
             )
             ->toList()

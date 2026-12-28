@@ -60,6 +60,6 @@ final readonly class ClassNamedAny implements SelectorInterface
     #[Override]
     public function matches(ClassReflection $classReflection): bool
     {
-        return in_array($classReflection->getName(), $this->classNames, true);
+        return in_array($classReflection->getName(), $this->classNames, strict: true);
     }
 }

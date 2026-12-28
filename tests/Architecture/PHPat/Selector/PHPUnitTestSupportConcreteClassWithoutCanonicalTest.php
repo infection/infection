@@ -120,7 +120,7 @@ final class PHPUnitTestSupportConcreteClassWithoutCanonicalTest implements Selec
     {
         $className = $classReflection->getName();
 
-        return in_array($className, self::PHPUNIT_DATA_PROVIDER_CLASSES, true)
+        return in_array($className, self::PHPUNIT_DATA_PROVIDER_CLASSES, strict: true)
             || self::isInRegisteredNamespace($className, self::PHPUNIT_DATA_PROVIDER_NAMESPACES);
     }
 
@@ -133,7 +133,7 @@ final class PHPUnitTestSupportConcreteClassWithoutCanonicalTest implements Selec
     {
         $className = $classReflection->getName();
 
-        return in_array($className, self::PHPUNIT_TEST_FIXTURE_CLASSES, true)
+        return in_array($className, self::PHPUNIT_TEST_FIXTURE_CLASSES, strict: true)
             || self::isInRegisteredNamespace($className, self::PHPUNIT_TEST_FIXTURE_NAMESPACES);
     }
 

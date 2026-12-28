@@ -141,7 +141,7 @@ abstract class AbstractAllSubExprNegation implements Mutator
 
     private function isBoolean(Node\Expr $node): bool
     {
-        return $node instanceof Node\Expr\ConstFetch && in_array($node->name->toLowerString(), self::BOOLEANS, true);
+        return $node instanceof Node\Expr\ConstFetch && in_array($node->name->toLowerString(), self::BOOLEANS, strict: true);
     }
 
     /**

@@ -152,7 +152,7 @@ final class ProfileListTest extends TestCase
     private static function isMutatorInAtLeastOneProfile(string $className): bool
     {
         foreach (ProfileListProvider::getProfiles() as $profileOrMutators) {
-            if (in_array($className, $profileOrMutators, true)) {
+            if (in_array($className, $profileOrMutators, strict: true)) {
                 return true;
             }
         }

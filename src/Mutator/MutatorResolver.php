@@ -139,7 +139,7 @@ final class MutatorResolver
      */
     public static function isValidMutator(string $mutatorClass): bool
     {
-        return class_exists($mutatorClass, true) && is_subclass_of($mutatorClass, Mutator::class);
+        return class_exists($mutatorClass, autoload: true) && is_subclass_of($mutatorClass, Mutator::class);
     }
 
     /**
@@ -164,7 +164,7 @@ final class MutatorResolver
         $resultSettings = array_merge_recursive($globalSettings, (array) $settings);
 
         foreach ($resultSettings as $key => &$settingValues) {
-            if (in_array($key, [self::IGNORE_SETTING, self::IGNORE_SOURCE_CODE_BY_REGEX_SETTING], true)) {
+            if (in_array($key, [self::IGNORE_SETTING, self::IGNORE_SOURCE_CODE_BY_REGEX_SETTING], strict: true)) {
                 $settingValues = array_values(array_unique($settingValues));
             }
         }

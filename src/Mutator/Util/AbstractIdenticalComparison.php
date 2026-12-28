@@ -130,7 +130,7 @@ abstract class AbstractIdenticalComparison implements Mutator
         }
 
         if ($expr instanceof Node\Expr\ConstFetch) {
-            if (in_array($expr->name->toString(), ['true', 'false'], true)) {
+            if (in_array($expr->name->toString(), ['true', 'false'], strict: true)) {
                 return $narrowed === 'bool';
             }
 

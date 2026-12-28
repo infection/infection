@@ -251,7 +251,7 @@ final class PHPStanMutantProcessFactoryTest extends TestCase
         ;
 
         $factory = new PHPStanMutantProcessFactory(
-            new DryRunAwareProcessFactory(false),
+            new DryRunAwareProcessFactory(isDryRun: false),
             $filesystem,
             $detectionStatusResolver,
             '/path/to/phpstan-config-folder',
@@ -338,7 +338,7 @@ final class PHPStanMutantProcessFactoryTest extends TestCase
         ;
 
         $factory = new PHPStanMutantProcessFactory(
-            new DryRunAwareProcessFactory(false),
+            new DryRunAwareProcessFactory(isDryRun: false),
             $filesystem,
             $detectionStatusResolver,
             '/path/to/phpstan-config-folder',

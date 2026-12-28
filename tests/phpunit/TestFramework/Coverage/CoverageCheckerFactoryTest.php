@@ -51,8 +51,8 @@ final class CoverageCheckerFactoryTest extends TestCase
     public function test_it_creates_a_coverage_checker_for_the_adapter(): void
     {
         $configuration = ConfigurationBuilder::withMinimalTestData()
-            ->withSkipCoverage(true)
-            ->withSkipInitialTests(true)
+            ->withSkipCoverage(skipCoverage: true)
+            ->withSkipInitialTests(skipInitialTests: true)
             ->withInitialTestsPhpOptions('-d memory_limit=1G')
             ->withCoveragePath('coverage')
             ->build()
@@ -72,14 +72,14 @@ final class CoverageCheckerFactoryTest extends TestCase
 
         $this->assertEquals(
             new CoverageChecker(
-                true,
-                true,
-                '-d memory_limit=1G',
-                'coverage',
-                true,
-                $jUnitReportLocator,
-                'framework',
-                $indexXmlCoverageLocator,
+                skipCoverage: true,
+                skipInitialTests: true,
+                initialTestPhpOptions: '-d memory_limit=1G',
+                coveragePath: 'coverage',
+                jUnitReport: true,
+                jUnitReportLocator: $jUnitReportLocator,
+                testFrameworkAdapterName: 'framework',
+                indexXmlCoverageLocator: $indexXmlCoverageLocator,
             ),
             $factory->create($adapter),
         );

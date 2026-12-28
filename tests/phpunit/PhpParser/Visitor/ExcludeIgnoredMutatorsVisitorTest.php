@@ -74,7 +74,7 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
             new ExcludeIgnoredMutatorsVisitor(
                 new PsrMutationGenerationDiagnosticLogger(
                     $logger,
-                    false,
+                    bufferMessages: false,
                 ),
                 '/source.php',
                 ['CustomAlias'],
@@ -972,7 +972,7 @@ final class ExcludeIgnoredMutatorsVisitorTest extends VisitorTestCase
             new ExcludeIgnoredMutatorsVisitor(
                 new PsrMutationGenerationDiagnosticLogger(
                     new TestLogger(),
-                    false,
+                    bufferMessages: false,
                 ),
                 '/source.php',
                 [],

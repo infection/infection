@@ -88,7 +88,7 @@ final class NodeTraverserFactoryTest extends TestCase
             onlyCovered: false,
             diagnosticLogger: new PsrMutationGenerationDiagnosticLogger(
                 $logger,
-                false,
+                bufferMessages: false,
             ),
             knownMutatorNames: ['CustomAlias'],
             sourceSymbolSelectors: [],
@@ -230,7 +230,7 @@ final class NodeTraverserFactoryTest extends TestCase
 
     public function test_it_can_create_a_traverser_for_generating_mutations(): void
     {
-        $traverser = self::createTraverserFactory(true)->createMutationTraverser(
+        $traverser = self::createTraverserFactory(onlyCovered: true)->createMutationTraverser(
             new FakeVisitor(),
         );
 
@@ -291,7 +291,7 @@ final class NodeTraverserFactoryTest extends TestCase
             onlyCovered: $onlyCovered,
             diagnosticLogger: new PsrMutationGenerationDiagnosticLogger(
                 new NullLogger(),
-                false,
+                bufferMessages: false,
             ),
             knownMutatorNames: [],
             sourceSymbolSelectors: $sourceSymbolSelectors,

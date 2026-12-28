@@ -60,7 +60,7 @@ final readonly class FilteringResultsCollector implements Collector
     {
         $filteredExecutionResults = array_filter(
             $executionResults,
-            fn (MutantExecutionResult $executionResult): bool => in_array($executionResult->getDetectionStatus(), $this->targetDetectionStatuses, true),
+            fn (MutantExecutionResult $executionResult): bool => in_array($executionResult->getDetectionStatus(), $this->targetDetectionStatuses, strict: true),
         );
 
         if ($filteredExecutionResults !== []) {

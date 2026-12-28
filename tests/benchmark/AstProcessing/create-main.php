@@ -63,7 +63,7 @@ use Webmozart\Assert\Assert;
 
 require_once __DIR__ . '/../../../vendor/autoload.php';
 
-if (!class_exists(NodeCountingVisitor::class, false)) {
+if (!class_exists(NodeCountingVisitor::class, autoload: false)) {
     final class NodeCountingVisitor extends NodeVisitorAbstract
     {
         private int $count = 0;

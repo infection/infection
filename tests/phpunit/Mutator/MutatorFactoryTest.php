@@ -71,7 +71,7 @@ final class MutatorFactoryTest extends TestCase
 
     public function test_it_creates_no_mutator_if_no_profile_or_mutator_is_passed(): void
     {
-        $mutators = $this->mutatorFactory->create([], false);
+        $mutators = $this->mutatorFactory->create([], useNoopMutators: false);
 
         $this->assertSame([], $mutators);
     }
@@ -81,7 +81,7 @@ final class MutatorFactoryTest extends TestCase
         $mutators = $this->mutatorFactory->create(array_fill_keys(
             ProfileList::ALL_MUTATORS,
             [],
-        ), false);
+        ), useNoopMutators: false);
 
         $this->assertSameMutatorsByClass(
             array_values(ProfileList::ALL_MUTATORS),
@@ -95,7 +95,7 @@ final class MutatorFactoryTest extends TestCase
             TrueValue::class => [
                 'ignore' => ['A::B'],
             ],
-        ], false);
+        ], useNoopMutators: false);
 
         $this->assertContainsOnlyInstancesOf(IgnoreMutator::class, $mutators);
         $this->assertSameMutatorsByClass([TrueValue::class], $mutators);
@@ -123,7 +123,7 @@ final class MutatorFactoryTest extends TestCase
     {
         $mutators = $this->mutatorFactory->create([
             Plus::class => ['unknown' => 'dunno'],
-        ], false);
+        ], useNoopMutators: false);
 
         $this->assertSameMutatorsByClass([Plus::class], $mutators);
     }
@@ -135,7 +135,7 @@ final class MutatorFactoryTest extends TestCase
 
         $mutators = $this->mutatorFactory->create([
             TrueValue::class => ['settings' => $settings],
-        ], false);
+        ], useNoopMutators: false);
 
         $this->assertSameMutatorsByClass([TrueValue::class], $mutators);
     }

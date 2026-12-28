@@ -82,7 +82,7 @@ final class BuildContextResolverTest extends TestCase
 
         $ci
             ->method('isPullRequest')
-            ->willReturn(TrinaryLogic::createFromBoolean(true))
+            ->willReturn(TrinaryLogic::createFromBoolean(value: true))
         ;
 
         $ciDetector = $this->createStub(CiDetector::class);
@@ -133,7 +133,7 @@ final class BuildContextResolverTest extends TestCase
 
         $ci
             ->method('isPullRequest')
-            ->willReturn(TrinaryLogic::createFromBoolean(false))
+            ->willReturn(TrinaryLogic::createFromBoolean(value: false))
         ;
 
         $ci
@@ -170,7 +170,7 @@ final class BuildContextResolverTest extends TestCase
 
         $ci
             ->method('isPullRequest')
-            ->willReturn(TrinaryLogic::createFromBoolean(false))
+            ->willReturn(TrinaryLogic::createFromBoolean(value: false))
         ;
 
         $ci
@@ -214,7 +214,7 @@ final class BuildContextResolverTest extends TestCase
 
         $ci
             ->method('isPullRequest')
-            ->willReturn(TrinaryLogic::createFromBoolean(false))
+            ->willReturn(TrinaryLogic::createFromBoolean(value: false))
         ;
 
         $ci

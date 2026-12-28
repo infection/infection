@@ -72,7 +72,7 @@ final class MakefileTest extends BaseMakefileTestCase
     {
         $testRuleTargets = array_map(
             static fn (Rule $rule): string => $rule->getTarget(),
-            self::getTestRules(false),
+            self::getTestRules(dockerTargets: false),
         );
 
         $this->assertArrayContains(
@@ -89,7 +89,7 @@ final class MakefileTest extends BaseMakefileTestCase
     {
         $testRuleTargets = array_map(
             static fn (Rule $rule): string => $rule->getTarget(),
-            self::getTestRules(true),
+            self::getTestRules(dockerTargets: true),
         );
 
         $this->assertArrayContains(
@@ -114,7 +114,7 @@ final class MakefileTest extends BaseMakefileTestCase
     ): void {
         $subTestTargets = self::getDockerSubTestTargets(
             $target,
-            self::getTestRules(true),
+            self::getTestRules(dockerTargets: true),
         );
 
         $this->assertArrayContains(
@@ -189,7 +189,7 @@ final class MakefileTest extends BaseMakefileTestCase
 
     public function test_all_docker_test_targets_are_properly_declared(): void
     {
-        $testRules = self::getTestRules(true);
+        $testRules = self::getTestRules(dockerTargets: true);
 
         foreach ($testRules as $rule) {
             $target = $rule->getTarget();
@@ -220,7 +220,7 @@ final class MakefileTest extends BaseMakefileTestCase
 
     public function test_the_test_target_runs_all_the_tests(): void
     {
-        $testRules = self::getTestRules(false);
+        $testRules = self::getTestRules(dockerTargets: false);
 
         // Exclude itself
         $testPrerequisites = array_shift($testRules)->getPrerequisites();
@@ -233,7 +233,7 @@ final class MakefileTest extends BaseMakefileTestCase
 
     public function test_the_docker_test_target_runs_all_the_tests(): void
     {
-        $testRules = self::getTestRules(true);
+        $testRules = self::getTestRules(dockerTargets: true);
 
         // Exclude itself
         $testPrerequisites = array_shift($testRules)->getPrerequisites();

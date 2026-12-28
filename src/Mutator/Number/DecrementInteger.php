@@ -175,7 +175,7 @@ final class DecrementInteger extends AbstractNumberMutator
             && in_array(
                 $parentNode->left->name->toLowerString(),
                 self::NON_NEGATIVE_INT_RETURNING_FUNCTIONS,
-                true,
+                strict: true,
             )
         ) {
             return false;
@@ -185,7 +185,7 @@ final class DecrementInteger extends AbstractNumberMutator
             && in_array(
                 $parentNode->right->name->toLowerString(),
                 self::NON_NEGATIVE_INT_RETURNING_FUNCTIONS,
-                true,
+                strict: true,
             )
         ) {
             return false;

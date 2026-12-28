@@ -61,7 +61,7 @@ abstract class BaseProviderTestCase extends TestCase
      */
     final protected function getInputStream(string $input)
     {
-        $stream = fopen('php://memory', 'rb+', false);
+        $stream = fopen('php://memory', 'rb+', use_include_path: false);
         fwrite($stream, $input);
         rewind($stream);
 
@@ -70,7 +70,7 @@ abstract class BaseProviderTestCase extends TestCase
 
     final protected function createStreamOutput(): StreamOutput
     {
-        return new StreamOutput(fopen('php://memory', 'rb+', false));
+        return new StreamOutput(fopen('php://memory', 'rb+', use_include_path: false));
     }
 
     /**

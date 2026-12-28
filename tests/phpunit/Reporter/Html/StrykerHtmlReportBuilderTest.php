@@ -83,7 +83,7 @@ final class StrykerHtmlReportBuilderTest extends TestCase
     ): void {
         $report = (new StrykerHtmlReportBuilder($metricsCalculator, $resultsCollector))->build();
 
-        $this->assertSame($expectedReport, json_decode(json_encode($report), true));
+        $this->assertSame($expectedReport, json_decode(json_encode($report), associative: true));
         $this->assertJsonDocumentMatchesSchema($report);
     }
 
@@ -489,7 +489,7 @@ final class StrykerHtmlReportBuilderTest extends TestCase
                 [
                     new TestLocation('TestClass::test_method1', '/infection/path/to/TestClass.php', 0.123),
                 ],
-                'Output without ability to detect the number of executed tests' . base64_decode('abc', true), // produces non UTF-8 character
+                'Output without ability to detect the number of executed tests' . base64_decode('abc', strict: true), // produces non UTF-8 character
             ),
         );
     }

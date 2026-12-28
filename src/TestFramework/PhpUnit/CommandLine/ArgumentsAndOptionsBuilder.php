@@ -73,7 +73,7 @@ final readonly class ArgumentsAndOptionsBuilder
 
         if ($this->filteredSourceFilesToMutate !== []
             && $this->mapSourceClassToTestStrategy !== null
-            && !in_array('--filter', $options, true)
+            && !in_array('--filter', $options, strict: true)
         ) {
             $options[] = '--filter';
 

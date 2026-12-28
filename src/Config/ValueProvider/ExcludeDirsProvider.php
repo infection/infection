@@ -94,7 +94,7 @@ final readonly class ExcludeDirsProvider
 
         if ($sourceDirs === ['.']) {
             foreach (self::EXCLUDED_ROOT_DIRS as $dir) {
-                if (in_array($dir, $dirsInCurrentDir, true)) {
+                if (in_array($dir, $dirsInCurrentDir, strict: true)) {
                     $excludedDirs[] = $dir;
                 }
             }

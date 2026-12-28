@@ -85,8 +85,8 @@ final class TestFrameworkTypes
 
             Assert::classExists($factory);
 
-            if (!is_a($factory, TestFrameworkFactory::class, true)
-                && !is_a($factory, TestFrameworkAdapterFactory::class, true)
+            if (!is_a($factory, TestFrameworkFactory::class, allow_string: true)
+                && !is_a($factory, TestFrameworkAdapterFactory::class, allow_string: true)
             ) {
                 continue;
             }

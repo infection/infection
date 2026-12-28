@@ -70,14 +70,14 @@ final class CoverageCheckerTest extends TestCase
     public function test_it_needs_coverage_to_be_provided_if_initial_tests_are_skipped_without_junit_report(): void
     {
         $checker = new CoverageChecker(
-            false,
-            true,
-            '',
-            '',
-            false,
-            new FakeLocator(),
-            'unknown',
-            new FakeLocator(),
+            skipCoverage: false,
+            skipInitialTests: true,
+            initialTestPhpOptions: '',
+            coveragePath: '',
+            jUnitReport: false,
+            jUnitReportLocator: new FakeLocator(),
+            testFrameworkAdapterName: 'unknown',
+            indexXmlCoverageLocator: new FakeLocator(),
         );
 
         $this->expectException(CoverageNotFound::class);
@@ -92,14 +92,14 @@ final class CoverageCheckerTest extends TestCase
     public function test_it_needs_coverage_to_be_provided_if_initial_tests_are_skipped_with_junit_report(): void
     {
         $checker = new CoverageChecker(
-            false,
-            true,
-            '',
-            '',
-            true,
-            new FixedLocator(self::JUNIT_PATH),
-            'unknown',
-            new FakeLocator(),
+            skipCoverage: false,
+            skipInitialTests: true,
+            initialTestPhpOptions: '',
+            coveragePath: '',
+            jUnitReport: true,
+            jUnitReportLocator: new FixedLocator(self::JUNIT_PATH),
+            testFrameworkAdapterName: 'unknown',
+            indexXmlCoverageLocator: new FakeLocator(),
         );
 
         $this->expectException(CoverageNotFound::class);
@@ -119,14 +119,14 @@ final class CoverageCheckerTest extends TestCase
         $this->requireNoTurbocov();
 
         $checker = new CoverageChecker(
-            false,
-            false,
-            '',
-            '',
-            false,
-            new FakeLocator(),
-            'unknown',
-            new FakeLocator(),
+            skipCoverage: false,
+            skipInitialTests: false,
+            initialTestPhpOptions: '',
+            coveragePath: '',
+            jUnitReport: false,
+            jUnitReportLocator: new FakeLocator(),
+            testFrameworkAdapterName: 'unknown',
+            indexXmlCoverageLocator: new FakeLocator(),
         );
 
         $this->expectException(CoverageNotFound::class);
@@ -154,14 +154,14 @@ final class CoverageCheckerTest extends TestCase
         $this->requireNoTurbocov();
 
         $checker = new CoverageChecker(
-            false,
-            false,
-            $initialTestPhpOptions,
-            '',
-            false,
-            new FakeLocator(),
-            'unknown',
-            new FakeLocator(),
+            skipCoverage: false,
+            skipInitialTests: false,
+            initialTestPhpOptions: $initialTestPhpOptions,
+            coveragePath: '',
+            jUnitReport: false,
+            jUnitReportLocator: new FakeLocator(),
+            testFrameworkAdapterName: 'unknown',
+            indexXmlCoverageLocator: new FakeLocator(),
         );
 
         $this->expectNotToPerformAssertions();
@@ -185,14 +185,14 @@ final class CoverageCheckerTest extends TestCase
         $this->expectNotToPerformAssertions();
 
         $checker = new CoverageChecker(
-            false,
-            false,
-            '',
-            '/path/to/coverage-xml',
-            true,
-            new FixedLocator(self::JUNIT_PATH),
-            'unknown',
-            new FixedLocator(self::COVERAGE_DIR_PATH . '/index.xml'),
+            skipCoverage: false,
+            skipInitialTests: false,
+            initialTestPhpOptions: '',
+            coveragePath: '/path/to/coverage-xml',
+            jUnitReport: true,
+            jUnitReportLocator: new FixedLocator(self::JUNIT_PATH),
+            testFrameworkAdapterName: 'unknown',
+            indexXmlCoverageLocator: new FixedLocator(self::COVERAGE_DIR_PATH . '/index.xml'),
         );
 
         $checker->checkCoverageExists();
@@ -201,14 +201,14 @@ final class CoverageCheckerTest extends TestCase
     public function test_it_does_not_pass_existence_check_if_xml_index_is_missing_with_lambda_test_framework_adapter(): void
     {
         $checker = new CoverageChecker(
-            false,
-            false,
-            '',
-            '/nowhere',
-            true,
-            new FixedLocator(self::JUNIT_PATH),
-            'unknown',
-            $this->createInvalidIndexLocatorStub(),
+            skipCoverage: false,
+            skipInitialTests: false,
+            initialTestPhpOptions: '',
+            coveragePath: '/nowhere',
+            jUnitReport: true,
+            jUnitReportLocator: new FixedLocator(self::JUNIT_PATH),
+            testFrameworkAdapterName: 'unknown',
+            indexXmlCoverageLocator: $this->createInvalidIndexLocatorStub(),
         );
 
         try {
@@ -229,14 +229,14 @@ final class CoverageCheckerTest extends TestCase
     public function test_it_does_not_pass_existence_check_if_xml_index_is_missing_with_phpunit(): void
     {
         $checker = new CoverageChecker(
-            false,
-            false,
-            '',
-            '/nowhere',
-            true,
-            new FixedLocator(self::JUNIT_PATH),
-            'phpunit',
-            $this->createInvalidIndexLocatorStub(),
+            skipCoverage: false,
+            skipInitialTests: false,
+            initialTestPhpOptions: '',
+            coveragePath: '/nowhere',
+            jUnitReport: true,
+            jUnitReportLocator: new FixedLocator(self::JUNIT_PATH),
+            testFrameworkAdapterName: 'phpunit',
+            indexXmlCoverageLocator: $this->createInvalidIndexLocatorStub(),
         );
 
         try {
@@ -258,14 +258,14 @@ final class CoverageCheckerTest extends TestCase
     public function test_it_does_not_pass_existence_check_if_xml_index_is_missing_with_codeception(): void
     {
         $checker = new CoverageChecker(
-            false,
-            false,
-            '',
-            '/nowhere',
-            true,
-            new FixedLocator(self::JUNIT_PATH),
-            'codeception',
-            $this->createInvalidIndexLocatorStub(),
+            skipCoverage: false,
+            skipInitialTests: false,
+            initialTestPhpOptions: '',
+            coveragePath: '/nowhere',
+            jUnitReport: true,
+            jUnitReportLocator: new FixedLocator(self::JUNIT_PATH),
+            testFrameworkAdapterName: 'codeception',
+            indexXmlCoverageLocator: $this->createInvalidIndexLocatorStub(),
         );
 
         try {
@@ -289,14 +289,14 @@ final class CoverageCheckerTest extends TestCase
         $this->expectNotToPerformAssertions();
 
         $checker = new CoverageChecker(
-            false,
-            false,
-            '',
-            self::COVERAGE_DIR_PATH,
-            false,
-            new FakeLocator(),
-            'unknown',
-            new FixedLocator(self::COVERAGE_DIR_PATH . '/index.xml'),
+            skipCoverage: false,
+            skipInitialTests: false,
+            initialTestPhpOptions: '',
+            coveragePath: self::COVERAGE_DIR_PATH,
+            jUnitReport: false,
+            jUnitReportLocator: new FakeLocator(),
+            testFrameworkAdapterName: 'unknown',
+            indexXmlCoverageLocator: new FixedLocator(self::COVERAGE_DIR_PATH . '/index.xml'),
         );
 
         $checker->checkCoverageExists();
@@ -305,14 +305,14 @@ final class CoverageCheckerTest extends TestCase
     public function test_it_does_not_pass_existence_check_if_junit_file_is_missing_with_junit_report_with_lambda_test_framework_adapter(): void
     {
         $checker = new CoverageChecker(
-            false,
-            false,
-            '',
-            self::COVERAGE_DIR_PATH,
-            true,
-            $this->createInvalidJUnitReportLocatorStub(),
-            'unknown',
-            new FixedLocator(self::COVERAGE_DIR_PATH . '/index.xml'),
+            skipCoverage: false,
+            skipInitialTests: false,
+            initialTestPhpOptions: '',
+            coveragePath: self::COVERAGE_DIR_PATH,
+            jUnitReport: true,
+            jUnitReportLocator: $this->createInvalidJUnitReportLocatorStub(),
+            testFrameworkAdapterName: 'unknown',
+            indexXmlCoverageLocator: new FixedLocator(self::COVERAGE_DIR_PATH . '/index.xml'),
         );
 
         try {
@@ -333,14 +333,14 @@ final class CoverageCheckerTest extends TestCase
     public function test_it_does_not_pass_existence_check_if_junit_file_is_missing_with_junit_report_with_phpunit_test_framework_adapter(): void
     {
         $checker = new CoverageChecker(
-            false,
-            false,
-            '',
-            self::COVERAGE_DIR_PATH,
-            true,
-            $this->createInvalidJUnitReportLocatorStub(),
-            'phpunit',
-            new FixedLocator(self::COVERAGE_DIR_PATH . '/index.xml'),
+            skipCoverage: false,
+            skipInitialTests: false,
+            initialTestPhpOptions: '',
+            coveragePath: self::COVERAGE_DIR_PATH,
+            jUnitReport: true,
+            jUnitReportLocator: $this->createInvalidJUnitReportLocatorStub(),
+            testFrameworkAdapterName: 'phpunit',
+            indexXmlCoverageLocator: new FixedLocator(self::COVERAGE_DIR_PATH . '/index.xml'),
         );
 
         try {
@@ -365,14 +365,14 @@ final class CoverageCheckerTest extends TestCase
     public function test_it_does_not_pass_existence_check_if_junit_file_is_missing_with_junit_report_with_codeception_test_framework_adapter(): void
     {
         $checker = new CoverageChecker(
-            false,
-            false,
-            '',
-            self::COVERAGE_DIR_PATH,
-            true,
-            $this->createInvalidJUnitReportLocatorStub(),
-            'codeception',
-            new FixedLocator(self::COVERAGE_DIR_PATH . '/index.xml'),
+            skipCoverage: false,
+            skipInitialTests: false,
+            initialTestPhpOptions: '',
+            coveragePath: self::COVERAGE_DIR_PATH,
+            jUnitReport: true,
+            jUnitReportLocator: $this->createInvalidJUnitReportLocatorStub(),
+            testFrameworkAdapterName: 'codeception',
+            indexXmlCoverageLocator: new FixedLocator(self::COVERAGE_DIR_PATH . '/index.xml'),
         );
 
         try {
@@ -396,14 +396,14 @@ final class CoverageCheckerTest extends TestCase
         $this->expectNotToPerformAssertions();
 
         $checker = new CoverageChecker(
-            false,
-            false,
-            '',
-            self::COVERAGE_DIR_PATH,
-            true,
-            new FixedLocator(self::JUNIT_PATH),
-            'unknown',
-            new FixedLocator(self::COVERAGE_DIR_PATH . '/index.xml'),
+            skipCoverage: false,
+            skipInitialTests: false,
+            initialTestPhpOptions: '',
+            coveragePath: self::COVERAGE_DIR_PATH,
+            jUnitReport: true,
+            jUnitReportLocator: new FixedLocator(self::JUNIT_PATH),
+            testFrameworkAdapterName: 'unknown',
+            indexXmlCoverageLocator: new FixedLocator(self::COVERAGE_DIR_PATH . '/index.xml'),
         );
 
         $checker->checkCoverageHasBeenGenerated(
@@ -417,14 +417,14 @@ final class CoverageCheckerTest extends TestCase
         $this->expectNotToPerformAssertions();
 
         $checker = new CoverageChecker(
-            false,
-            false,
-            '',
-            self::COVERAGE_DIR_PATH,
-            true,
-            new FixedLocator(self::JUNIT_PATH),
-            'unknown',
-            new FixedLocator(self::COVERAGE_DIR_PATH . '/index.xml'),
+            skipCoverage: false,
+            skipInitialTests: false,
+            initialTestPhpOptions: '',
+            coveragePath: self::COVERAGE_DIR_PATH,
+            jUnitReport: true,
+            jUnitReportLocator: new FixedLocator(self::JUNIT_PATH),
+            testFrameworkAdapterName: 'unknown',
+            indexXmlCoverageLocator: new FixedLocator(self::COVERAGE_DIR_PATH . '/index.xml'),
         );
 
         $checker->checkCoverageHasBeenGenerated(
@@ -436,14 +436,14 @@ final class CoverageCheckerTest extends TestCase
     public function test_it_does_not_pass_existence_check_if_xml_index_is_missing_after_tests_run(): void
     {
         $checker = new CoverageChecker(
-            false,
-            false,
-            '',
-            '/nowhere',
-            true,
-            new FixedLocator(self::JUNIT_PATH),
-            'unknown',
-            $this->createInvalidIndexLocatorStub(),
+            skipCoverage: false,
+            skipInitialTests: false,
+            initialTestPhpOptions: '',
+            coveragePath: '/nowhere',
+            jUnitReport: true,
+            jUnitReportLocator: new FixedLocator(self::JUNIT_PATH),
+            testFrameworkAdapterName: 'unknown',
+            indexXmlCoverageLocator: $this->createInvalidIndexLocatorStub(),
         );
 
         $this->expectException(CoverageNotFound::class);
@@ -472,14 +472,14 @@ final class CoverageCheckerTest extends TestCase
         $coveragePath = Path::canonicalize(self::COVERAGE_DIR_PATH);
 
         $checker = new CoverageChecker(
-            false,
-            false,
-            '',
-            $coveragePath,
-            true,
-            $this->createInvalidJUnitReportLocatorStub(),
-            'unknown',
-            new FixedLocator(self::COVERAGE_DIR_PATH . '/index.xml'),
+            skipCoverage: false,
+            skipInitialTests: false,
+            initialTestPhpOptions: '',
+            coveragePath: $coveragePath,
+            jUnitReport: true,
+            jUnitReportLocator: $this->createInvalidJUnitReportLocatorStub(),
+            testFrameworkAdapterName: 'unknown',
+            indexXmlCoverageLocator: new FixedLocator(self::COVERAGE_DIR_PATH . '/index.xml'),
         );
 
         $this->expectException(CoverageNotFound::class);
@@ -508,14 +508,14 @@ final class CoverageCheckerTest extends TestCase
         $this->expectNotToPerformAssertions();
 
         $checker = new CoverageChecker(
-            false,
-            false,
-            '',
-            self::COVERAGE_DIR_PATH,
-            false,
-            new FakeLocator(),
-            'unknown',
-            new FixedLocator(self::COVERAGE_DIR_PATH . '/index.xml'),
+            skipCoverage: false,
+            skipInitialTests: false,
+            initialTestPhpOptions: '',
+            coveragePath: self::COVERAGE_DIR_PATH,
+            jUnitReport: false,
+            jUnitReportLocator: new FakeLocator(),
+            testFrameworkAdapterName: 'unknown',
+            indexXmlCoverageLocator: new FixedLocator(self::COVERAGE_DIR_PATH . '/index.xml'),
         );
 
         $checker->checkCoverageHasBeenGenerated(

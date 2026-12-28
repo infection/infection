@@ -469,7 +469,7 @@ final class JsonReporterTest extends TestCase
      */
     private function assertReportedContentIs(array $expectedJson, JsonReporter $reporter): void
     {
-        $this->assertSame($expectedJson, json_decode($reporter->getLines()[0], true, JSON_THROW_ON_ERROR));
+        $this->assertSame($expectedJson, json_decode($reporter->getLines()[0], associative: true, depth: JSON_THROW_ON_ERROR));
     }
 
     private static function createUncoveredMetricsCalculator(): MetricsCalculator
@@ -535,7 +535,7 @@ final class JsonReporterTest extends TestCase
     private static function createNonUtf8CharactersCollector(): ResultsCollector
     {
         $collector = new ResultsCollector();
-        $nonUtf8String = base64_decode('abc', true);
+        $nonUtf8String = base64_decode('abc', strict: true);
 
         $collector->collect(
             self::createMutantExecutionResult(

@@ -52,7 +52,7 @@ final class Stopwatch
     {
         Assert::null($this->microTime, 'Timer can not be started again without stopping.');
 
-        $this->microTime = microtime(true);
+        $this->microTime = microtime(as_float: true);
     }
 
     public function stop(): float
@@ -62,6 +62,6 @@ final class Stopwatch
         $microTime = $this->microTime;
         $this->microTime = null;
 
-        return microtime(true) - $microTime;
+        return microtime(as_float: true) - $microTime;
     }
 }
