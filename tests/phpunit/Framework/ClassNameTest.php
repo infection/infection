@@ -195,7 +195,7 @@ final class ClassNameTest extends TestCase
         yield 'third-party code' => [
             \Symfony\Component\Console\Application::class,
             new InvalidArgumentException(
-                'Expected source fully-qualified class name to be a source file from Infection. Got "Symfony\Component\Console\Application".',
+                'Expected source fully-qualified class name to be a source file from Infection. Got "' . \Symfony\Component\Console\Application::class . '".',
             ),
         ];
     }
