@@ -102,7 +102,9 @@ final class PathReplacerTest extends TestCase
 
         yield 'Windows drive on Unix' => ['C:/tests', '/project/config/C:/tests'];
 
-        yield 'relative path on Windows' => ['tests/Unit', '/project/config\\tests/Unit', '\\'];
+        yield 'relative path with a slash on Windows' => ['tests/Unit', '/project/config\\tests/Unit', '\\'];
+
+        yield 'relative path with a backslash on Windows' => ['tests\\Unit', '/project/config\\tests\\Unit', '\\'];
 
         yield 'Windows root' => ['\\tests', '\\tests', '\\'];
 

@@ -44,8 +44,6 @@ use function Safe\preg_match;
 use function Safe\stream_resolve_include_path;
 use function str_contains;
 use function str_starts_with;
-use function strlen;
-use function substr;
 use function trim;
 
 /**
@@ -53,8 +51,6 @@ use function trim;
  */
 final readonly class PathReplacer
 {
-    private const int WINDOWS_DRIVE_PREFIX_LENGTH = 3;
-
     public function __construct(
         private string $phpUnitConfigDir,
         private string $directorySeparator = DIRECTORY_SEPARATOR,
@@ -90,14 +86,7 @@ final readonly class PathReplacer
         // Infection specific: use the same separator for Windows detection and path construction.
         if (
             $this->directorySeparator === '\\'
-            && $path !== ''
-            && (
-                $path[0] === '\\'
-                || (
-                    strlen($path) >= self::WINDOWS_DRIVE_PREFIX_LENGTH
-                    && preg_match('#^[A-Z]:[/\\\]#i', substr($path, 0, self::WINDOWS_DRIVE_PREFIX_LENGTH)) === 1
-                )
-            )
+            && preg_match('#^(?:[A-Z]:)?[/\\\\]#i', $path) === 1
         ) {
             return $path;
         }
