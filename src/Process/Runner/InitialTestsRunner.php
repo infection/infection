@@ -63,6 +63,7 @@ class InitialTestsRunner
         string $testFrameworkExtraOptions,
         array $phpExtraOptions,
         bool $skipCoverage,
+        bool $outputOnStderr = false,
     ): Process {
         $process = $this->processBuilder->createProcess(
             $testFrameworkAdapter,
@@ -73,8 +74,8 @@ class InitialTestsRunner
 
         $this->eventDispatcher->dispatch(new InitialTestSuiteWasStarted($process->getCommandLine()));
 
-        $process->run(function (string $type) use ($process): void {
-            if ($type === Process::ERR) {
+        $process->run(function (string $type) use ($process, $outputOnStderr): void {
+            if (!$outputOnStderr && $type === Process::ERR) {
                 // Stop on the first error encountered
                 $process->stop();
             }
@@ -82,7 +83,9 @@ class InitialTestsRunner
             $this->eventDispatcher->dispatch(new InitialTestCaseWasCompleted());
         });
 
-        $this->eventDispatcher->dispatch(new InitialTestSuiteWasFinished($process->getOutput()));
+        $this->eventDispatcher->dispatch(new InitialTestSuiteWasFinished(
+            $outputOnStderr ? $process->getErrorOutput() : $process->getOutput(),
+        ));
 
         return $process;
     }
