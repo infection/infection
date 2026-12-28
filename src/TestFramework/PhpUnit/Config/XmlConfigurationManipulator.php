@@ -283,6 +283,8 @@ final readonly class XmlConfigurationManipulator
             return;
         }
 
+        // TODO: On PHPUnit 13.5+, compare --json observations with the initial run to detect
+        //   new risky tests and warnings without changing the project's failOn* settings.
         $this->addAttributeIfNotSet('failOnRisky', 'true', $xPath);
         $this->addAttributeIfNotSet('failOnWarning', 'true', $xPath);
     }
