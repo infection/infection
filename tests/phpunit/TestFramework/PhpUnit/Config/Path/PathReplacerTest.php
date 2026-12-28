@@ -41,6 +41,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
+use function Safe\set_include_path;
 use Symfony\Component\Filesystem\Filesystem;
 
 #[Group('integration')]
@@ -110,5 +111,39 @@ final class PathReplacerTest extends TestCase
             $path,
             (new Filesystem())->isAbsolutePath($path) ? $path : '/project/config/autoload.php',
         ];
+    }
+
+    #[DataProvider('includePathProvider')]
+    public function test_it_resolves_files_relative_to_the_configuration_before_the_include_path(
+        string $file,
+        bool $useIncludePath,
+        string $expectedFile,
+    ): void {
+        $fixtures = Path::canonicalize(__DIR__ . '/../../../../Fixtures/ConfigLocator');
+        $replacer = new PathReplacer(new Filesystem(), $fixtures . '/XmlFile');
+        $node = new DOMText($file);
+        $previousIncludePath = set_include_path($fixtures . '/BothXmlAndDist');
+
+        try {
+            $replacer->replaceInNode($node, $useIncludePath);
+        } finally {
+            set_include_path($previousIncludePath);
+        }
+
+        $this->assertSame(
+            $fixtures . '/' . $expectedFile,
+            Path::normalize($node->data),
+        );
+    }
+
+    public static function includePathProvider(): iterable
+    {
+        yield 'configuration directory takes precedence' => ['phpunit.xml', true, 'XmlFile/phpunit.xml'];
+
+        yield 'only the include path contains the file' => ['phpunit.xml.dist', true, 'BothXmlAndDist/phpunit.xml.dist'];
+
+        yield 'include path lookup is disabled' => ['phpunit.xml.dist', false, 'XmlFile/phpunit.xml.dist'];
+
+        yield 'neither directory contains the file' => ['missing.php', true, 'XmlFile/missing.php'];
     }
 }

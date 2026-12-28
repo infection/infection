@@ -37,7 +37,10 @@ namespace Infection\TestFramework\PhpUnit\Config\Path;
 
 use DOMNameSpaceNode;
 use DOMNode;
+use function is_file;
 use function ltrim;
+use Safe\Exceptions\StreamException;
+use function Safe\stream_resolve_include_path;
 use function sprintf;
 use function str_replace;
 use Symfony\Component\Filesystem\Filesystem;
@@ -54,7 +57,11 @@ final readonly class PathReplacer
     ) {
     }
 
-    public function replaceInNode(DOMNameSpaceNode|DOMNode $domElement): void
+    /**
+     * @param bool $useIncludePath Only PHPUnit 9 searches PHP's include_path when it cannot find
+     *                             an extension or listener's file relative to the configuration directory.
+     */
+    public function replaceInNode(DOMNameSpaceNode|DOMNode $domElement, bool $useIncludePath = false): void
     {
         $path = trim((string) $domElement->nodeValue);
 
@@ -68,7 +75,20 @@ final readonly class PathReplacer
             // remove all occurrences of "/./". realpath can't be used because of glob patterns
             $newPath = str_replace('/./', '/', $newPath);
 
+            if ($useIncludePath && !is_file($newPath)) {
+                $newPath = self::findInIncludePath($path) ?? $newPath;
+            }
+
             $domElement->nodeValue = $newPath;
+        }
+    }
+
+    private static function findInIncludePath(string $path): ?string
+    {
+        try {
+            return stream_resolve_include_path($path);
+        } catch (StreamException) {
+            return null;
         }
     }
 }
