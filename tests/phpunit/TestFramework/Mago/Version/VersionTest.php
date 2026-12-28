@@ -40,52 +40,31 @@ use Infection\TestFramework\Mago\Version\Version;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use RuntimeException;
-use function sprintf;
 
 #[CoversClass(BaseVersion::class)]
 #[CoversClass(Version::class)]
 final class VersionTest extends TestCase
 {
-    #[DataProvider('provideValidVersions')]
-    public function test_it_accepts_valid_versions(string $version): void
+    #[DataProvider('versionProvider')]
+    public function test_it_reports_whether_the_version_is_supported(string $version, bool $expected): void
     {
-        $this->expectNotToPerformAssertions();
-
-        (new Version($version))->assertMinimumVersionSatisfied();
+        $this->assertSame($expected, (new Version($version))->isSupported());
     }
 
-    #[DataProvider('provideInvalidVersions')]
-    public function test_it_rejects_invalid_versions(string $version): void
+    public static function versionProvider(): iterable
     {
-        $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(sprintf(
-            'Infection requires Mago version >=1.23.0, but "%s" is installed.',
-            $version,
-        ));
+        yield 'major version 0' => ['0.12.0', false];
 
-        (new Version($version))->assertMinimumVersionSatisfied();
-    }
+        yield 'development version' => ['1.0.x-dev@cfa0299', false];
 
-    public static function provideValidVersions(): iterable
-    {
-        yield 'major version 1 with valid minor' => ['1.23.0'];
+        yield 'earlier minor version' => ['1.22.0', false];
 
-        yield 'major version 1 with valid patch' => ['1.23.1'];
+        yield 'release candidate of the minimum version' => ['1.23.0-RC1', false];
 
-        yield 'major version 2' => ['2.0.0'];
-    }
+        yield 'minimum version' => ['1.23.0', true];
 
-    public static function provideInvalidVersions(): iterable
-    {
-        yield 'major version 1 with too low minor' => ['1.19.0'];
+        yield 'later patch version' => ['1.23.1', true];
 
-        yield 'major version 1 with too low patch' => ['1.12.26'];
-
-        yield 'major version 1 with too low minor and patch' => ['1.11.0'];
-
-        yield 'major version 0' => ['0.12.0'];
-
-        yield 'dev version 1.0.x' => ['1.0.x-dev@cfa0299'];
+        yield 'later major version' => ['2.0.0', true];
     }
 }

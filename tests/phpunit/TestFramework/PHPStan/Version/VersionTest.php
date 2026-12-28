@@ -40,74 +40,57 @@ use Infection\TestFramework\PHPStan\Version\Version;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use RuntimeException;
-use function sprintf;
 
 #[CoversClass(BaseVersion::class)]
 #[CoversClass(Version::class)]
 final class VersionTest extends TestCase
 {
-    #[DataProvider('provideValidVersions')]
-    public function test_it_accepts_valid_versions(string $version): void
+    #[DataProvider('versionProvider')]
+    public function test_it_reports_whether_the_version_is_supported(string $version, bool $expected): void
     {
-        $this->expectNotToPerformAssertions();
-
-        (new Version($version))->assertMinimumVersionSatisfied();
+        $this->assertSame($expected, (new Version($version))->isSupported());
     }
 
-    #[DataProvider('provideInvalidVersions')]
-    public function test_it_rejects_invalid_versions(string $version): void
+    public static function versionProvider(): iterable
     {
-        $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(sprintf(
-            'Infection requires PHPStan version >=1.12.27 or >=2.1.17, but "%s" is installed.',
-            $version,
-        ));
+        yield 'version 0.12.0' => ['0.12.0', false];
 
-        (new Version($version))->assertMinimumVersionSatisfied();
-    }
+        yield 'version 1.0.x-dev' => ['1.0.x-dev@cfa0299', false];
 
-    public static function provideValidVersions(): iterable
-    {
-        yield 'major version 3' => ['3.0.0'];
+        yield 'version 1.11.0' => ['1.11.0', false];
 
-        yield 'major version 2 with valid patch' => ['2.1.17'];
+        yield 'version 1.12.26' => ['1.12.26', false];
 
-        yield 'major version 2 with higher minor' => ['2.2.0'];
+        yield 'version 1.12.x-dev' => ['1.12.x-dev@asgar3', true];
 
-        yield 'major version 1 with valid patch' => ['1.12.27'];
+        yield 'version 1.12.27' => ['1.12.27', true];
 
-        yield 'major version 1 with valid patch 2' => ['1.12.28'];
+        yield 'version 1.12.28' => ['1.12.28', true];
 
-        yield 'major version 1 with higher minor' => ['1.13.0'];
+        yield 'version 1.13.0' => ['1.13.0', true];
 
-        yield 'dev version 1.12.x' => ['1.12.x-dev@asgar3'];
+        yield 'version 1.13.x-dev' => ['1.13.x-dev@cfa0299', true];
 
-        yield 'dev version 1.13.x' => ['1.13.x-dev@cfa0299'];
+        yield 'version 2.0.0' => ['2.0.0', false];
 
-        yield 'dev version 2.1.x' => ['2.1.x-dev@cfa0299'];
+        yield 'version 2.0.17' => ['2.0.17', false];
 
-        yield 'dev version 2.2.x' => ['2.2.x-dev@cfa0299'];
+        yield 'version 2.0.x-dev' => ['2.0.x-dev@cfa0299', false];
 
-        yield 'PHPStan-src dev' => ['dev-648dbd911cef28707338fe5c25875d50e7875391@648dbd9'];
-    }
+        yield 'version 2.1.1' => ['2.1.1', false];
 
-    public static function provideInvalidVersions(): iterable
-    {
-        yield 'major version 2 with too low minor' => ['2.0.17'];
+        yield 'version 2.1.16' => ['2.1.16', false];
 
-        yield 'major version 2 with too low patch' => ['2.1.1'];
+        yield 'version 2.1.x-dev' => ['2.1.x-dev@cfa0299', true];
 
-        yield 'major version 2 with too low minor and patch' => ['2.0.0'];
+        yield 'version 2.1.17' => ['2.1.17', true];
 
-        yield 'major version 1 with too low patch' => ['1.12.26'];
+        yield 'version 2.2.0' => ['2.2.0', true];
 
-        yield 'major version 1 with too low minor and patch' => ['1.11.0'];
+        yield 'version 2.2.x-dev' => ['2.2.x-dev@cfa0299', true];
 
-        yield 'major version 0' => ['0.12.0'];
+        yield 'version 3.0.0' => ['3.0.0', true];
 
-        yield 'dev version 1.0.x' => ['1.0.x-dev@cfa0299'];
-
-        yield 'dev version 2.0.x' => ['2.0.x-dev@cfa0299'];
+        yield 'phpstan-src development build' => ['dev-648dbd911cef28707338fe5c25875d50e7875391@648dbd9', true];
     }
 }

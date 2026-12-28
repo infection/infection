@@ -232,7 +232,7 @@ final class PHPStanAdapterTest extends TestCase
         ;
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Infection requires PHPStan version');
+        $this->expectExceptionMessage('Infection requires PHPStan version >=1.12.27 or >=2.1.17, but "0.12.0" is installed.');
 
         $this->adapter->assertMinimumVersionSatisfied();
     }

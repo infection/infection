@@ -47,6 +47,7 @@ use Infection\TestFramework\Mago\Process\MagoMutantProcessFactory;
 use Infection\TestFramework\Mago\Version\Version;
 use Override;
 use RuntimeException;
+use function sprintf;
 
 /**
  * @internal
@@ -108,9 +109,6 @@ final class MagoAdapter implements StaticAnalysisToolAdapter
         );
     }
 
-    /**
-     * @throws InvalidVersion
-     */
     #[Override]
     public function getVersion(): string
     {
@@ -123,7 +121,19 @@ final class MagoAdapter implements StaticAnalysisToolAdapter
     #[Override]
     public function assertMinimumVersionSatisfied(): void
     {
-        $this->getDetectedVersion()->assertMinimumVersionSatisfied();
+        $version = $this->getDetectedVersion();
+
+        if ($version->isSupported()) {
+            return;
+        }
+
+        throw new RuntimeException(
+            sprintf(
+                'Infection requires Mago version >=%s, but "%s" is installed.',
+                Version::MINIMUM_VERSION_SUPPORTED,
+                $version->value,
+            ),
+        );
     }
 
     /**

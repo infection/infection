@@ -36,28 +36,16 @@ declare(strict_types=1);
 namespace Infection\TestFramework\Mago\Version;
 
 use Infection\TestFramework\Common\Version\BaseVersion;
-use RuntimeException;
-use function sprintf;
 
 /**
  * @internal
  */
 final class Version extends BaseVersion
 {
-    /**
-     * @throws RuntimeException
-     */
-    public function assertMinimumVersionSatisfied(): void
-    {
-        if ($this->isAtLeast('1.23.0')) {
-            return;
-        }
+    public const string MINIMUM_VERSION_SUPPORTED = '1.23.0';
 
-        throw new RuntimeException(
-            sprintf(
-                'Infection requires Mago version >=1.23.0, but "%s" is installed.',
-                $this->value,
-            ),
-        );
+    public function isSupported(): bool
+    {
+        return $this->isAtLeast(self::MINIMUM_VERSION_SUPPORTED);
     }
 }

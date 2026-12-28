@@ -37,8 +37,6 @@ namespace Infection\TestFramework\PHPStan\Version;
 
 use function explode;
 use Infection\TestFramework\Common\Version\BaseVersion;
-use RuntimeException;
-use function sprintf;
 use function str_starts_with;
 
 /**
@@ -46,54 +44,38 @@ use function str_starts_with;
  */
 final class Version extends BaseVersion
 {
+    public const string MINIMUM_VERSION_SUPPORTED_1_X = '1.12.27';
+
+    public const string MINIMUM_VERSION_SUPPORTED_2_X = '2.1.17';
+
     private const int VERSION_1 = 1;
 
     private const int VERSION_2 = 2;
 
-    /**
-     * @throws RuntimeException
-     */
-    public function assertMinimumVersionSatisfied(): void
+    public function isSupported(): bool
     {
         $version = $this->value;
 
-        // running on phpstan-src itself
+        // Allow development builds when running on phpstan-src itself.
         if (str_starts_with($version, 'dev-')) {
-            return;
+            return true;
         }
 
         $majorVersion = (int) explode('.', $version)[0];
 
-        // we assume all versions greater than 2.1.17 have needed functionality
         if ($majorVersion > self::VERSION_2) {
-            return;
+            return true;
         }
 
-        if (
-            $majorVersion === self::VERSION_2
+        if ($majorVersion === self::VERSION_2) {
+            return $this->isAtLeast(self::MINIMUM_VERSION_SUPPORTED_2_X)
+                || str_starts_with($version, '2.1.x-dev');
+        }
+
+        return $majorVersion === self::VERSION_1
             && (
-                $this->isAtLeast('2.1.17')
-                || str_starts_with($version, '2.1.x-dev') // allow dev versions for development
-            )
-        ) {
-            return;
-        }
-
-        if (
-            $majorVersion === self::VERSION_1
-            && (
-                $this->isAtLeast('1.12.27')
-                || str_starts_with($version, '1.12.x-dev') // allow dev versions for development
-            )
-        ) {
-            return;
-        }
-
-        throw new RuntimeException(
-            sprintf(
-                'Infection requires PHPStan version >=1.12.27 or >=2.1.17, but "%s" is installed.',
-                $version,
-            ),
-        );
+                $this->isAtLeast(self::MINIMUM_VERSION_SUPPORTED_1_X)
+                || str_starts_with($version, '1.12.x-dev')
+            );
     }
 }

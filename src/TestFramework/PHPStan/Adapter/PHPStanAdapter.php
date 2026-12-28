@@ -47,6 +47,7 @@ use Infection\TestFramework\PHPStan\Process\PHPStanMutantProcessFactory;
 use Infection\TestFramework\PHPStan\Version\Version;
 use Override;
 use RuntimeException;
+use function sprintf;
 use Symfony\Component\Filesystem\Filesystem;
 
 /**
@@ -129,9 +130,6 @@ final class PHPStanAdapter implements StaticAnalysisToolAdapter
         );
     }
 
-    /**
-     * @throws InvalidVersion
-     */
     #[Override]
     public function getVersion(): string
     {
@@ -144,7 +142,20 @@ final class PHPStanAdapter implements StaticAnalysisToolAdapter
     #[Override]
     public function assertMinimumVersionSatisfied(): void
     {
-        $this->getDetectedVersion()->assertMinimumVersionSatisfied();
+        $version = $this->getDetectedVersion();
+
+        if ($version->isSupported()) {
+            return;
+        }
+
+        throw new RuntimeException(
+            sprintf(
+                'Infection requires PHPStan version >=%s or >=%s, but "%s" is installed.',
+                Version::MINIMUM_VERSION_SUPPORTED_1_X,
+                Version::MINIMUM_VERSION_SUPPORTED_2_X,
+                $version->value,
+            ),
+        );
     }
 
     /**

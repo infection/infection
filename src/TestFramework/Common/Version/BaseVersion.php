@@ -38,6 +38,12 @@ namespace Infection\TestFramework\Common\Version;
 use function version_compare;
 
 /**
+ * Represents the detected version of a test framework.
+ *
+ * Provides a more expressive alternative to `version_compare()` and memoises
+ * each comparison result. Concrete subclasses define the version checks
+ * specific to each test framework.
+ *
  * @internal
  */
 abstract class BaseVersion
@@ -54,7 +60,8 @@ abstract class BaseVersion
 
     final protected function isAtLeast(string $minimum): bool
     {
-        // PHPUnit repeats these checks for each covering test when building filters.
+        // It is a performance optimisation.
+        // @infection-ignore AssignCoalesce
         return $this->comparisons[$minimum] ??= version_compare($this->value, $minimum, '>=');
     }
 }

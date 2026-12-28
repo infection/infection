@@ -221,7 +221,7 @@ final class MagoAdapterTest extends TestCase
         ;
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Infection requires Mago version');
+        $this->expectExceptionMessage('Infection requires Mago version >=1.23.0, but "0.12.0" is installed.');
 
         $this->adapter->assertMinimumVersionSatisfied();
     }
