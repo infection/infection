@@ -56,6 +56,7 @@ use function libxml_use_internal_errors;
 use LibXMLError;
 use LogicException;
 use function sprintf;
+use function strtolower;
 use Webmozart\Assert\Assert;
 
 /**
@@ -174,14 +175,50 @@ final readonly class XmlConfigurationManipulator
 
     public function setStopOnFailureOrDefect(Version $version, SafeDOMXPath $xPath): void
     {
-        // with phpunit 10.0  we need to use stopOnDefect instead: https://github.com/sebastianbergmann/phpunit/blob/10.0.0/ChangeLog-10.0.md
-        if ($version->supportsStopOnDefect()) {
-            $this->setAttributeValue($xPath, 'stopOnDefect', 'true');
+        $root = $xPath->getElement('/phpunit');
+        $failOnAllIssues = self::isEnabled($root, 'failOnAllIssues');
+        $failOnRisky = $failOnAllIssues || self::isEnabled($root, 'failOnRisky');
 
-            return;
+        // PHPUnit stops on both PHP and PHPUnit warnings, even when only one fails the run.
+        $failOnWarnings = $failOnAllIssues || (
+            self::isEnabled($root, 'failOnWarning')
+            && (
+                !$root->hasAttribute('failOnPhpunitWarning')
+                || self::isEnabled($root, 'failOnPhpunitWarning')
+            )
+        );
+
+        // Before PHPUnit 10, stopOnFailure also stopped on errors.
+        $separateErrors = $version->requiresSeparateStopOnError();
+        $stopOnDefect = $separateErrors && $failOnRisky && $failOnWarnings;
+        $stopOnDeprecations = $failOnAllIssues
+            || (
+                self::isEnabled($root, 'failOnDeprecation')
+                && (
+                    !$version->requiresBothDeprecationFlagsToStop()
+                    || self::isEnabled($root, 'failOnPhpunitDeprecation')
+                )
+            );
+
+        $conditions = [
+            'stopOnDefect' => $stopOnDefect,
+            'stopOnFailure' => !$stopOnDefect,
+            'stopOnError' => !$stopOnDefect && $separateErrors,
+            'stopOnRisky' => !$stopOnDefect && $failOnRisky,
+            'stopOnWarning' => !$stopOnDefect && $failOnWarnings,
+            'stopOnIncomplete' => $failOnAllIssues || self::isEnabled($root, 'failOnIncomplete'),
+            'stopOnSkipped' => $failOnAllIssues || self::isEnabled($root, 'failOnSkipped'),
+            'stopOnNotice' => $failOnAllIssues || self::isEnabled($root, 'failOnNotice'),
+            'stopOnDeprecation' => $stopOnDeprecations,
+        ];
+
+        foreach ($conditions as $attribute => $enabled) {
+            if ($enabled) {
+                $root->setAttribute($attribute, 'true');
+            } else {
+                $root->removeAttribute($attribute);
+            }
         }
-
-        $this->setAttributeValue($xPath, 'stopOnFailure', 'true');
     }
 
     public function deactivateColours(SafeDOMXPath $xPath): void
@@ -287,6 +324,11 @@ final readonly class XmlConfigurationManipulator
         //   new risky tests and warnings without changing the project's failOn* settings.
         $this->addAttributeIfNotSet('failOnRisky', 'true', $xPath);
         $this->addAttributeIfNotSet('failOnWarning', 'true', $xPath);
+    }
+
+    private static function isEnabled(DOMElement $root, string $attribute): bool
+    {
+        return strtolower($root->getAttribute($attribute)) === 'true';
     }
 
     /**
