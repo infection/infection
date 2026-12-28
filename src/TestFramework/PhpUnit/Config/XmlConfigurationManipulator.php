@@ -116,12 +116,7 @@ final readonly class XmlConfigurationManipulator
      */
     public function removeExistingLoggers(SafeDOMXPath $xPath): void
     {
-        foreach ($xPath->queryList('/phpunit/logging') as $node) {
-            Assert::isInstanceOf($node, DOMNode::class);
-            $node->parentNode?->removeChild($node);
-        }
-
-        foreach ($xPath->queryList('/phpunit/coverage/report') as $node) {
+        foreach ($xPath->queryList('/phpunit/logging|/phpunit/coverage/report') as $node) {
             Assert::isInstanceOf($node, DOMNode::class);
             $node->parentNode?->removeChild($node);
         }
