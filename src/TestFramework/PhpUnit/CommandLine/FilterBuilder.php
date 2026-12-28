@@ -41,10 +41,10 @@ use function explode;
 use Infection\AbstractTestFramework\Coverage\TestLocation;
 use Infection\CannotBeInstantiated;
 use Infection\Framework\ClassName;
+use Infection\TestFramework\PhpUnit\Version\Version;
 use function preg_quote;
 use function sprintf;
 use function strlen;
-use function version_compare;
 
 /**
  * @internal
@@ -82,7 +82,7 @@ final class FilterBuilder
      */
     public static function createFilters(
         array $tests,
-        string $testFrameworkVersion,
+        Version $version,
         bool $useWindowsFilterLimit = false,
         int $optimizationLevel = self::NO_OPTIMIZATION_LEVEL,
     ): array {
@@ -107,7 +107,7 @@ final class FilterBuilder
                 [$testCaseClassName, $rawTestMethod] = $partsDelimitedByColons;
 
                 // This may or not have the provider key.
-                $testMethod = self::getMethod($rawTestMethod, $testFrameworkVersion, $optimizationLevel);
+                $testMethod = self::getMethod($rawTestMethod, $version, $optimizationLevel);
                 $shortClassName = ClassName::getShortClassName($testCaseClassName);
 
                 $test = $optimizationLevel >= self::DROP_TEST_CASE_OPTIMIZATION_LEVEL
@@ -132,7 +132,7 @@ final class FilterBuilder
             if ($totalFilterLength > $maxFilterLength) {
                 return self::createFilters(
                     $tests,
-                    $testFrameworkVersion,
+                    $version,
                     $useWindowsFilterLimit,
                     $optimizationLevel + 1,
                 );
@@ -153,12 +153,12 @@ final class FilterBuilder
      */
     private static function getMethod(
         string $rawTestMethod,
-        string $testFrameworkVersion,
+        Version $version,
         int $optimizationLevel,
     ): string {
         if ($optimizationLevel >= self::DROP_DATA_PROVIDER_KEY_OPTIMIZATION_LEVEL) {
             // Drop the data provider key when there is one.
-            [$testMethod] = self::splitMethodNameFromProviderKey($rawTestMethod, $testFrameworkVersion);
+            [$testMethod] = self::splitMethodNameFromProviderKey($rawTestMethod, $version);
 
             return $testMethod;
         }
@@ -169,8 +169,8 @@ final class FilterBuilder
          *
          * Translate coverage IDs to the test names that PHPUnit matches with `--filter`.
          */
-        if (self::isPhpUnit10OrHigher($testFrameworkVersion)) {
-            $methodNameParts = self::splitMethodNameFromProviderKey($rawTestMethod, $testFrameworkVersion);
+        if ($version->usesHashForDataSets()) {
+            $methodNameParts = self::splitMethodNameFromProviderKey($rawTestMethod, $version);
 
             if (count($methodNameParts) > 1) {
                 [$methodName, $dataProviderKey] = $methodNameParts;
@@ -178,7 +178,7 @@ final class FilterBuilder
                 return self::formatMethodWithDataSet(
                     $methodName,
                     $dataProviderKey,
-                    $testFrameworkVersion,
+                    $version,
                 );
             }
         }
@@ -189,7 +189,7 @@ final class FilterBuilder
     private static function formatMethodWithDataSet(
         string $methodName,
         string $dataProviderKey,
-        string $testFrameworkVersion,
+        Version $version,
     ): string {
         if (self::isIntegerKey($dataProviderKey)) {
             return sprintf(
@@ -199,11 +199,7 @@ final class FilterBuilder
             );
         }
 
-        // PHPUnit 12.3 added an @ prefix to named data sets. 12.4.1 restored the
-        // previous filter format: https://github.com/sebastianbergmann/phpunit/pull/6364
-        if (self::isPhpUnit123OrHigher($testFrameworkVersion)
-            && !self::isPhpUnit1241OrHigher($testFrameworkVersion)
-        ) {
+        if ($version->prefixesNamedDataSets()) {
             $dataProviderKey = '@' . $dataProviderKey;
         }
 
@@ -227,43 +223,10 @@ final class FilterBuilder
      */
     private static function splitMethodNameFromProviderKey(
         string $testMethod,
-        string $testFrameworkVersion,
+        Version $version,
     ): array {
-        return self::isPhpUnit10OrHigher($testFrameworkVersion)
+        return $version->usesHashForDataSets()
             ? explode('#', $testMethod, self::MAX_EXPLODE_PARTS)
             : explode(' with data set ', $testMethod, self::MAX_EXPLODE_PARTS);
-    }
-
-    private static function isPhpUnit10OrHigher(string $testFrameworkVersion): bool
-    {
-        static $versions = [];
-
-        if (!array_key_exists($testFrameworkVersion, $versions)) {
-            $versions[$testFrameworkVersion] = version_compare($testFrameworkVersion, '10', '>=');
-        }
-
-        return $versions[$testFrameworkVersion];
-    }
-
-    private static function isPhpUnit123OrHigher(string $testFrameworkVersion): bool
-    {
-        static $versions = [];
-
-        if (!array_key_exists($testFrameworkVersion, $versions)) {
-            $versions[$testFrameworkVersion] = version_compare($testFrameworkVersion, '12.3.0', '>=');
-        }
-
-        return $versions[$testFrameworkVersion];
-    }
-
-    private static function isPhpUnit1241OrHigher(string $testFrameworkVersion): bool
-    {
-        static $versions = [];
-
-        if (!array_key_exists($testFrameworkVersion, $versions)) {
-            $versions[$testFrameworkVersion] = version_compare($testFrameworkVersion, '12.4.1', '>=');
-        }
-
-        return $versions[$testFrameworkVersion];
     }
 }
