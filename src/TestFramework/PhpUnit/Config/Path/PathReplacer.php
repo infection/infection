@@ -45,6 +45,7 @@ use function Safe\stream_resolve_include_path;
 use function str_contains;
 use function str_starts_with;
 use function trim;
+use Webmozart\Assert\Assert;
 
 /**
  * @internal
@@ -63,7 +64,9 @@ final readonly class PathReplacer
      */
     public function replaceInNode(DOMNameSpaceNode|DOMNode $domElement, bool $useIncludePath = false): void
     {
-        $domElement->nodeValue = $this->toAbsolutePath(
+        Assert::isInstanceOf($domElement, DOMNode::class, 'Expected a path node, got an XML namespace.');
+
+        $domElement->textContent = $this->toAbsolutePath(
             (string) $domElement->nodeValue,
             $useIncludePath,
         );
