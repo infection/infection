@@ -1648,7 +1648,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
         yield 'alternate prefix for the XML Schema instance namespace' => [
             <<<XML
                 <phpunit xmlns:schema="http://www.w3.org/2001/XMLSchema-instance"
-                         schema:noNamespaceSchemaLocation="$schema"
+                         schema:noNamespaceSchemaLocation="{$schema}"
                          foo="bar"/>
                 XML,
             true,
@@ -1657,7 +1657,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
         yield 'xsi prefix for an unrelated namespace' => [
             <<<XML
                 <phpunit xmlns:xsi="urn:example"
-                         xsi:noNamespaceSchemaLocation="$schema"
+                         xsi:noNamespaceSchemaLocation="{$schema}"
                          foo="bar"/>
                 XML,
             false,
@@ -1713,7 +1713,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
             '9.6',
             <<<XML
                 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                         xsi:noNamespaceSchemaLocation="$absoluteSchema"/>
+                         xsi:noNamespaceSchemaLocation="{$absoluteSchema}"/>
                 XML,
         ];
 

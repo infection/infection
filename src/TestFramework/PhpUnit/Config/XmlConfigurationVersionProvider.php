@@ -108,9 +108,12 @@ final class XmlConfigurationVersionProvider
 
     public static function getSchemaURI(DOMElement $root): ?string
     {
-        return $root->getAttributeNodeNS(
-            'http://www.w3.org/2001/XMLSchema-instance',
-            'noNamespaceSchemaLocation',
-        )?->nodeValue;
+        return $root
+            ->getAttributeNodeNS(
+                'http://www.w3.org/2001/XMLSchema-instance',
+                'noNamespaceSchemaLocation',
+            )
+            ?->nodeValue
+        ;
     }
 }

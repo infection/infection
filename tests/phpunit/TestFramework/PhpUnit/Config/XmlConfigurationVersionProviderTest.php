@@ -100,6 +100,21 @@ final class XmlConfigurationVersionProviderTest extends TestCase
         $this->assertSame($mainline, version_compare($version, '9.3', '>='));
     }
 
+    public function test_it_returns_the_schema_location_as_declared(): void
+    {
+        $xPath = SafeDOMXPath::fromString(
+            <<<'XML'
+                <phpunit xmlns:schema="http://www.w3.org/2001/XMLSchema-instance"
+                         schema:noNamespaceSchemaLocation="./phpunit.xsd"/>
+                XML,
+        );
+        $expected = './phpunit.xsd';
+
+        $actual = XmlConfigurationVersionProvider::getSchemaURI($xPath->getElement('/phpunit'));
+
+        $this->assertSame($expected, $actual);
+    }
+
     private static function legacyConfigurationsProvider(): iterable
     {
         yield <<<'XML'
