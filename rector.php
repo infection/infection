@@ -41,6 +41,7 @@ use Rector\CodeQuality\Rector\Include_\AbsolutizeRequireAndIncludePathRector;
 use Rector\CodingStyle\Rector\String_\SimplifyQuoteEscapeRector;
 use Rector\CodingStyle\Rector\String_\UseClassKeywordForClassNameResolutionRector;
 use Rector\Config\RectorConfig;
+use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedConstructorParamRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPrivateMethodParameterRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPublicMethodParameterRector;
 use Rector\DeadCode\Rector\If_\RemoveAlwaysTrueIfConditionRector;
@@ -163,6 +164,9 @@ $config = RectorConfig::configure()
             __DIR__ . '/tests/phpunit/Fixtures/',
         ],
         RemoveDuplicatedCaseInSwitchRector::class => [
+            __DIR__ . '/tests/phpunit/Fixtures/',
+        ],
+        RemoveUnusedConstructorParamRector::class => [
             __DIR__ . '/tests/phpunit/Fixtures/',
         ],
         RemoveUnusedPrivateMethodParameterRector::class => [
