@@ -108,7 +108,8 @@
             "cooldown": {
                 "period": "7 days",
                 "ignore": {
-                    "infection/*": "Our own packages"
+                    "infection/*": "Our own packages",
+                    "nette/utils": "Security fix for PKSA-n1cr-865k-z8y6, older versions are blocked by the advisory"
                 }
             }
         },
