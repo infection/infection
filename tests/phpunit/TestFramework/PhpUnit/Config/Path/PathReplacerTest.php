@@ -42,7 +42,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
-use Symfony\Component\Filesystem\Path;
 
 #[Group('integration')]
 #[CoversClass(PathReplacer::class)]
@@ -101,9 +100,15 @@ final class PathReplacerTest extends TestCase
         // TODO Trim absolute paths.
         yield 'absolute path with whitespace' => ["\t/tests\n", "\t/tests\n"];
 
-        if (!Path::isAbsolute('\\autoload.php')) {
-            // TODO Preserve the leading backslash on Unix.
-            yield 'relative path starting with a backslash' => ['\\autoload.php', '/project/config/autoload.php'];
-        }
+        // Symfony 6.4 treats a leading backslash as absolute even on Unix.
+        // Replace (new Filesystem())->isAbsolutePath($path) by Path::isAbsolute
+        // once we drop support for Symfony 6.4
+        $path = '\\autoload.php';
+
+        // TODO Preserve the leading backslash on Unix for relative paths.
+        yield 'path starting with a backslash' => [
+            $path,
+            (new Filesystem())->isAbsolutePath($path) ? $path : '/project/config/autoload.php',
+        ];
     }
 }
