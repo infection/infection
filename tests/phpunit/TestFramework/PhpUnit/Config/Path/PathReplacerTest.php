@@ -42,6 +42,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Filesystem\Path;
 
 #[Group('integration')]
 #[CoversClass(PathReplacer::class)]
@@ -100,7 +101,7 @@ final class PathReplacerTest extends TestCase
         // TODO Trim absolute paths.
         yield 'absolute path with whitespace' => ["\t/tests\n", "\t/tests\n"];
 
-        if (!(new Filesystem())->isAbsolutePath('\\autoload.php')) {
+        if (!Path::isAbsolute('\\autoload.php')) {
             // TODO Preserve the leading backslash on Unix.
             yield 'relative path starting with a backslash' => ['\\autoload.php', '/project/config/autoload.php'];
         }
