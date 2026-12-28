@@ -61,8 +61,8 @@ final class GreaterThanNegotiation implements Mutator
                 Replaces a greater-than operator (`>`) with the less-than-or-equal-to operator (`<=`).
                 TXT,
             MutatorCategory::ORTHOGONAL_REPLACEMENT,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $a = $b > $c;
                 + $a = $b <= $c;
                 DIFF,

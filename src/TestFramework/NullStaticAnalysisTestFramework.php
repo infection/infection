@@ -70,7 +70,7 @@ final readonly class NullStaticAnalysisTestFramework implements StaticAnalysisTe
     #[Override]
     public function executeInitialRun(): InitialRunResults
     {
-        return new InitialRunResults('', null);
+        return new InitialRunResults('', memoryUsage: null);
     }
 
     #[Override]

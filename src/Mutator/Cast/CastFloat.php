@@ -51,8 +51,8 @@ final class CastFloat extends AbstractCastMutator
         return new Definition(
             'Removes a float cast operator (`(float)`).',
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $a = (float) $value;
                 + $a = $value;
                 DIFF,

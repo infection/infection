@@ -80,8 +80,8 @@ final class UnwrapArrayUintersectUassoc extends AbstractFunctionUnwrapMutator
 
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $x = array_uintersect_uassoc(
                 -     ['foo' => 'bar'],
                 -     ['baz' => 'bar'],

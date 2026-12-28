@@ -70,8 +70,8 @@ final class Concat implements Mutator
                 ```
                 TXT,
             MutatorCategory::ORTHOGONAL_REPLACEMENT,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - 'foo' . 'bar';
                 + 'bar' . 'foo';
                 DIFF,

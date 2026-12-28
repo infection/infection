@@ -70,8 +70,8 @@ final class PregQuote implements Mutator
 
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $x = preg_quote($string, $delimiter);
                 + $x = $string;
                 DIFF,

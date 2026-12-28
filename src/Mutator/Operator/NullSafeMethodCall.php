@@ -60,8 +60,8 @@ final class NullSafeMethodCall implements Mutator
                 Replaces the nullsafe method call operator (`?->`) with (`->`).
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $object?->getObject();
                 + $object->getObject();
                 DIFF,

@@ -60,8 +60,8 @@ final class Continue_ implements Mutator
                 Replaces a continue statement (`continue`) with its counterpart break statement (`break`).
                 TXT,
             MutatorCategory::ORTHOGONAL_REPLACEMENT,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 foreach ($collection as $item) {
                     if ($condition) {
                 -       continue;

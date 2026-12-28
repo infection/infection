@@ -85,8 +85,8 @@ final readonly class BCMath implements ConfigurableMutator
                 ```
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $x = bcadd($a, $b);
                 + $x = (string) ($a + $b);
                 DIFF,

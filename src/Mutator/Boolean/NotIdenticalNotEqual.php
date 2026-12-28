@@ -63,8 +63,8 @@ final class NotIdenticalNotEqual implements Mutator
                 inequality comparison (using a not-equal operator (`!=`)).
                 TXT,
             MutatorCategory::SEMANTIC_ADDITION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $a = $b !== $c;
                 + $a = $b != $c;
                 DIFF,

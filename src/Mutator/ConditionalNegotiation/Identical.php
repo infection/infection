@@ -61,8 +61,8 @@ final class Identical implements Mutator
                 Replaces an identical operator (`===`) with its counterpart the not identical operator (`!==`).
                 TXT,
             MutatorCategory::ORTHOGONAL_REPLACEMENT,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $a = $b === $c;
                 + $a = $b !== $c;
                 DIFF,

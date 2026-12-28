@@ -60,8 +60,8 @@ final class MinusEqual implements Mutator
                 Replaces a subtraction assignment operator (`-=`) with an addition assignment operator (`+=`).
                 TXT,
             MutatorCategory::ORTHOGONAL_REPLACEMENT,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $a -= $b;
                 + $a += $b;
                 DIFF,

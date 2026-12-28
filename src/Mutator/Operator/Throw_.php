@@ -71,8 +71,8 @@ final class Throw_ implements Mutator
 
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - throw new Exception();
                 + new Exception();
                 DIFF,

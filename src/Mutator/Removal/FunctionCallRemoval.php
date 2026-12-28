@@ -73,8 +73,8 @@ final class FunctionCallRemoval implements Mutator
         return new Definition(
             'Removes the function call.',
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - fooBar();
                 DIFF,
         );

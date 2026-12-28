@@ -119,7 +119,7 @@ final class PHPUnitMutantDetectionStatusResolverTest extends TestCase
         yield 'passing output without an exit code' => [
             $baseScenario
                 ->withStdout('OK (5 tests, 3 assertions)')
-                ->withExitCode(null)
+                ->withExitCode(exitCode: null)
                 ->withExpected(DetectionStatus::KILLED_BY_TESTS),
         ];
 
@@ -133,7 +133,7 @@ final class PHPUnitMutantDetectionStatusResolverTest extends TestCase
         yield 'syntax error with a different case and without an exit code' => [
             $baseScenario
                 ->withStdout('ParseError: Syntax error')
-                ->withExitCode(null)
+                ->withExitCode(exitCode: null)
                 ->withExpected(DetectionStatus::SYNTAX_ERROR),
         ];
 

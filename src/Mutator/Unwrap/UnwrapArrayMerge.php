@@ -71,8 +71,8 @@ final class UnwrapArrayMerge extends AbstractFunctionUnwrapMutator
 
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $x = array_merge(['foo', 'bar', 'baz'], ['oof']);
                 # Mutation 1
                 + $x = ['foo', 'bar', 'baz'];

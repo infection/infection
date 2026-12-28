@@ -61,7 +61,7 @@ final class NullStaticAnalysisTestFrameworkTest extends TestCase
 
         $this->assertSame('None', $this->testFramework->getName());
         $this->assertSame('', $this->testFramework->getVersion());
-        $this->assertEquals(new InitialRunResults('', null), $this->testFramework->executeInitialRun());
+        $this->assertEquals(new InitialRunResults('', memoryUsage: null), $this->testFramework->executeInitialRun());
     }
 
     public function test_it_cannot_create_a_mutant_process(): void

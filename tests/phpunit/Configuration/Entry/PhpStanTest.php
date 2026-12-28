@@ -61,11 +61,11 @@ final class PhpStanTest extends TestCase
     public static function basePathProvider(): iterable
     {
         yield 'minimal' => [
-            new PhpStan(null, null),
+            new PhpStan(configDir: null, customPath: null),
             '/path/to/project',
             new PhpStan(
                 '/path/to/project',
-                null,
+                customPath: null,
             ),
         ];
 

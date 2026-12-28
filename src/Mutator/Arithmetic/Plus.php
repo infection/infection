@@ -60,8 +60,8 @@ final class Plus implements Mutator
                 Replaces an addition operator (`+`) with a subtraction operator (`-`).
                 TXT,
             MutatorCategory::ORTHOGONAL_REPLACEMENT,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $a = $b + $c;
                 + $a = $b - $c;
                 DIFF,

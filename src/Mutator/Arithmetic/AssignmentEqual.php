@@ -60,8 +60,8 @@ final class AssignmentEqual implements Mutator
                 Replaces an equal (`==`) or identical (`===`) comparison operator with an assignment operator (`=`).
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - if ($a === self::VALUE);
                 + if ($a = self::VALUE);
                 DIFF,

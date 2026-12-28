@@ -64,7 +64,7 @@ final class ChainProjectDirectoryProviderTest extends TestCase
 
         yield 'single provider returning null' => [
             null,
-            new FixedProjectDirectoryProvider(null),
+            new FixedProjectDirectoryProvider(projectDirectory: null),
         ];
 
         yield 'single provider returning a value' => [
@@ -80,14 +80,14 @@ final class ChainProjectDirectoryProviderTest extends TestCase
 
         yield 'first provider returns null, second returns a value' => [
             '/second/path',
-            new FixedProjectDirectoryProvider(null),
+            new FixedProjectDirectoryProvider(projectDirectory: null),
             new FixedProjectDirectoryProvider('/second/path'),
         ];
 
         yield 'all providers return null' => [
             null,
-            new FixedProjectDirectoryProvider(null),
-            new FixedProjectDirectoryProvider(null),
+            new FixedProjectDirectoryProvider(projectDirectory: null),
+            new FixedProjectDirectoryProvider(projectDirectory: null),
         ];
     }
 }

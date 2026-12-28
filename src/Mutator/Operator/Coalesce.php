@@ -61,8 +61,8 @@ final class Coalesce implements Mutator
                 e.g. replaces `$a ?? $b` with `$b ?? $a` or `$a ?? $b ?? $c` with `$b ?? $a ?? $c` and `$a ?? $c ?? $b`.
                 TXT,
             MutatorCategory::ORTHOGONAL_REPLACEMENT,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $d = $a ?? $b ?? $c;
                 # Mutation 1
                 + $d = $b ?? $a ?? $c;

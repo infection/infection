@@ -68,8 +68,8 @@ final class RoundingFamily implements Mutator
                 Replaces rounding operations. For example `floor()` will be replaced with `ceil()` and `round()`.
                 TXT,
             MutatorCategory::ORTHOGONAL_REPLACEMENT,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $a = floor($b);
                 # Mutation 1
                 + $a = ceil($b);

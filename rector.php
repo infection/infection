@@ -36,6 +36,7 @@ declare(strict_types=1);
 use Infection\Tests\AutoReview\Rector\CountArrayToEmptyArrayComparisonRector\CountArrayToEmptyArrayComparisonRector;
 use Infection\Tests\AutoReview\Rector\VarTagOnParameterToParamTagRector\VarTagOnParameterToParamTagRector;
 use Rector\Caching\ValueObject\Storage\FileCacheStorage;
+use Rector\CodeQuality\Rector\CallLike\AddNameToNullArgumentRector;
 use Rector\CodeQuality\Rector\FunctionLike\SimplifyUselessVariableRector;
 use Rector\CodeQuality\Rector\If_\ExplicitNullableObjectInstanceRector;
 use Rector\CodeQuality\Rector\If_\SimplifyIfReturnBoolRector;
@@ -118,6 +119,7 @@ $config = RectorConfig::configure()
         partialImports: ['PhpParser\Node'],
     )
     ->withRules([
+        AddNameToNullArgumentRector::class,
         AddParamArrayDocblockFromAssignsParamToParamReferenceRector::class,
         AddReturnDocblockForArrayDimAssignedObjectRector::class,
         AddReturnDocblockForCommonObjectDenominatorRector::class,
@@ -152,6 +154,10 @@ $config = RectorConfig::configure()
         'Rector\PHPUnit\CodeQuality\Rector\ClassMethod\BareCreateMockAssignToDirectUseRector',
         AbsolutizeRequireAndIncludePathRector::class,
         AddInstanceofAssertForNullableInstanceRector::class,
+        AddNameToNullArgumentRector::class => [
+            // The template is copied to user projects, do not tie them to our parameter names.
+            __DIR__ . '/src/CustomMutator/templates/__Name__.php',
+        ],
         AddReturnTypeDeclarationBasedOnParentClassMethodRector::class => [
             __DIR__ . '/tests/phpunit/Fixtures/Console/FakeOutputSymfony5.php',
         ],

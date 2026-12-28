@@ -60,8 +60,8 @@ final class LessThanOrEqualTo implements Mutator
                 Replaces a greater-than-or-equal-to operator (`<=`) with the greater-than operator (`<`).
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $a = $b <= $c;
                 + $a = $b < $c;
                 DIFF,

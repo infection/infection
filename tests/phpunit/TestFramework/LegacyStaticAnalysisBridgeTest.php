@@ -76,7 +76,7 @@ final class LegacyStaticAnalysisBridgeTest extends TestCase
             ->method('run')
         ;
 
-        $this->assertEquals(new InitialRunResults('', null), $this->bridge->executeInitialRun());
+        $this->assertEquals(new InitialRunResults('', memoryUsage: null), $this->bridge->executeInitialRun());
     }
 
     public function test_it_preserves_initial_run_failures(): void

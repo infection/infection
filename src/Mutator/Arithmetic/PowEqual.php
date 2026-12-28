@@ -60,8 +60,8 @@ final class PowEqual implements Mutator
                 Replaces an exponentiation assignment operator (`**=`) with a division assignment operator (`/=`).
                 TXT,
             MutatorCategory::ORTHOGONAL_REPLACEMENT,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $a **= $b;
                 + $a /= $b;
                 DIFF,

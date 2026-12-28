@@ -75,8 +75,8 @@ final class Foreach_ implements Mutator
                 ```
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - foreach ($a as $b) {
                 + for ([] as $b]) {
                       // ...

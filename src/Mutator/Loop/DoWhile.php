@@ -79,8 +79,8 @@ final class DoWhile implements Mutator
                 ```
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 do {
                     // ...
                 - } while ($condition);

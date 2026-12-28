@@ -61,8 +61,8 @@ final class Spaceship implements Mutator
                 Swaps the spaceship operator (`<=>`) operands, e.g. replaces `$a <=> $b` with `$b <=> $a`.
                 TXT,
             MutatorCategory::ORTHOGONAL_REPLACEMENT,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $a = $b <=> $c;
                 + $a = $c <=> $b;
                 DIFF,

@@ -61,8 +61,8 @@ final class LogicalAndNegation implements Mutator
                 Negates a whole AND expression (`&&`).
                 TXT,
             MutatorCategory::ORTHOGONAL_REPLACEMENT,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $a = $b && $c;
                 + $a = !($b && $c);
                 DIFF,

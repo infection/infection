@@ -69,8 +69,8 @@ final class UnwrapArrayReduce extends AbstractFunctionUnwrapMutator
                 ```
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $x = array_reduce(
                 -     ['foo', 'bar', 'baz'],
                 -     static function ($carry, $item) {

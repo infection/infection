@@ -62,8 +62,8 @@ final class UnwrapArrayUdiff extends AbstractFunctionUnwrapMutator
                 ```
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $x = array_udiff(['foo' => 'bar'], ['baz' => 'bar'], $value_compare_func);
                 + $x = ['foo => 'bar'];
                 DIFF,

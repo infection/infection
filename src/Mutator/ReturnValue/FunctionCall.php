@@ -79,8 +79,8 @@ final class FunctionCall extends AbstractValueToNullReturnValue
 
                 TXT,
             MutatorCategory::ORTHOGONAL_REPLACEMENT,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 class X {
                     function foo()
                     {

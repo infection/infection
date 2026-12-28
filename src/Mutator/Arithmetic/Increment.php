@@ -62,8 +62,8 @@ final class Increment implements Mutator
                 (`--`).
                 TXT,
             MutatorCategory::ORTHOGONAL_REPLACEMENT,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $a++;
                 + $a--;
                 DIFF,

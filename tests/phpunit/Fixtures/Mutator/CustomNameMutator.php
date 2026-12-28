@@ -13,7 +13,7 @@ final class CustomNameMutator implements Mutator
 {
     public static function getDefinition(): Definition
     {
-        return new Definition('Custom Name Mutator Description', MutatorCategory::ORTHOGONAL_REPLACEMENT, null, 'diff');
+        return new Definition('Custom Name Mutator Description', MutatorCategory::ORTHOGONAL_REPLACEMENT, remedies: null, diff: 'diff');
     }
 
     public function getName(): string

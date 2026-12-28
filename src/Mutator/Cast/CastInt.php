@@ -51,8 +51,8 @@ final class CastInt extends AbstractCastMutator
         return new Definition(
             'Removes an integer cast operator (`(int)`).',
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $a = (int) $value;
                 + $a = $value;
                 DIFF,

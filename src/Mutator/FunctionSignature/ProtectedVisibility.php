@@ -61,8 +61,8 @@ final class ProtectedVisibility implements Mutator
         return new Definition(
             'Replaces the `protected` method visibility keyword with `private`.',
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - protected function foo() {
                 + private function foo() {
                 DIFF,

@@ -51,8 +51,8 @@ final class CastObject extends AbstractCastMutator
         return new Definition(
             'Removes an object cast operator (`(object)`).',
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $a = (object) $value;
                 + $a = $value;
                 DIFF,

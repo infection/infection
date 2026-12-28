@@ -83,7 +83,7 @@ final readonly class LegacyStaticAnalysisBridge implements StaticAnalysisTestFra
     {
         $this->initialStaticAnalysisRunner->run();
 
-        return new InitialRunResults('', null);
+        return new InitialRunResults('', memoryUsage: null);
     }
 
     #[Override]

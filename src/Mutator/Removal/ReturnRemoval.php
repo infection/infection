@@ -59,8 +59,8 @@ final class ReturnRemoval implements Mutator
         return new Definition(
             'Removes a return statement.',
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - return $foo;
                 DIFF,
         );

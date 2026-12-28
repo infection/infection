@@ -141,7 +141,7 @@ final class LegacyMutantDetectionStatusResolverTest extends TestCase
 
         $resolver = new LegacyMutantDetectionStatusResolver($adapter);
 
-        $detectionStatus = $resolver->resolve('output', null, false);
+        $detectionStatus = $resolver->resolve('output', exitCode: null, timedOut: false);
 
         $this->assertSame($expected, $detectionStatus);
     }

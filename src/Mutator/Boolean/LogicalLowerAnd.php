@@ -58,8 +58,8 @@ final class LogicalLowerAnd implements Mutator
         return new Definition(
             'Replaces an AND logical operator (`and`) with an OR logical operator (`or`).',
             MutatorCategory::ORTHOGONAL_REPLACEMENT,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $a = $b and $c;
                 + $a = $b or $c;
                 DIFF,

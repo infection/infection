@@ -364,7 +364,7 @@ final class IoCodeDetectorVisitor extends NodeVisitorAbstract
     public function enterNode(Node $node): ?int
     {
         if ($node instanceof Node\Stmt\Use_) {
-            $this->enterUseStatement($node->type, null);
+            $this->enterUseStatement($node->type, prefix: null);
 
             return null;
         }

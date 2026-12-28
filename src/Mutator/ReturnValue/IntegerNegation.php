@@ -60,8 +60,8 @@ final class IntegerNegation implements Mutator
                 Replaces an integer value with its negated value. For example will replace `-5` with `5`.
                 TXT,
             MutatorCategory::ORTHOGONAL_REPLACEMENT,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $a = -5;
                 + $a = 5;
                 DIFF,

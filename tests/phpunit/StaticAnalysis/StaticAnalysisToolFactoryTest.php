@@ -74,7 +74,7 @@ final class StaticAnalysisToolFactoryTest extends TestCase
 
     public function test_it_creates_a_null_framework_when_static_analysis_is_disabled(): void
     {
-        $this->assertInstanceOf(NullStaticAnalysisTestFramework::class, $this->createFactory()->create(null, 30));
+        $this->assertInstanceOf(NullStaticAnalysisTestFramework::class, $this->createFactory()->create(adapterName: null, timeout: 30));
     }
 
     public function test_it_wraps_the_static_analysis_adapter_in_a_test_framework(): void

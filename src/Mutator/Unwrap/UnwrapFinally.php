@@ -58,8 +58,8 @@ final class UnwrapFinally implements Mutator
         return new Definition(
             'Replaces `try-catch-finally` block with try-catch or try-finally with simple statements.',
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 $check = true;
                 - try {
                 -     $callback();

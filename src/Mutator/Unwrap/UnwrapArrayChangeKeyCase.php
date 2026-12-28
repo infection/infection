@@ -62,8 +62,8 @@ final class UnwrapArrayChangeKeyCase extends AbstractFunctionUnwrapMutator
                 ```
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $x = array_change_key_case($array, CASE_UPPER);
                 + $x = $array;
                 DIFF,

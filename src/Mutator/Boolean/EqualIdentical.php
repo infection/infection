@@ -61,8 +61,8 @@ final class EqualIdentical extends AbstractIdenticalComparison
                 identical operator (`===`)).
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $a = $b == $c;
                 + $a = $b === $c;
                 DIFF,

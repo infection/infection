@@ -62,8 +62,8 @@ final class UnwrapRtrim extends AbstractFunctionUnwrapMutator
                 ```
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $x = rtrim('Hello! ');
                 + $x = 'Hello! ';
                 DIFF,

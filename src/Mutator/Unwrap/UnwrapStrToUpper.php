@@ -62,8 +62,8 @@ final class UnwrapStrToUpper extends AbstractFunctionUnwrapMutator
                 ```
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $x = strtoupper('Hello!');
                 + $x = 'Hello!';
                 DIFF,

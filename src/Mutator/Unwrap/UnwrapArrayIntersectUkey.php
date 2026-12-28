@@ -73,8 +73,8 @@ final class UnwrapArrayIntersectUkey extends AbstractFunctionUnwrapMutator
 
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $x = array_intersect_ukey($array1, $array2, $keyCompareFunc);
                 # Mutation 1
                 + $x = $array1;

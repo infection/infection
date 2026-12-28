@@ -240,7 +240,7 @@ final class CollectSourceSymbolsVisitorTest extends VisitorTestCase
         $class->namespacedName = new Node\Name('App\Outer');
 
         $method = new Node\Stmt\ClassMethod('run');
-        $anonymousClass = new Node\Stmt\Class_(null);
+        $anonymousClass = new Node\Stmt\Class_(name: null);
         $anonymousMethod = new Node\Stmt\ClassMethod('hidden');
 
         $visitor->beforeTraverse([]);

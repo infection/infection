@@ -60,8 +60,8 @@ final class AssignCoalesce implements Mutator
                 Replaces the null coalescing assignment operator (`??=`) with a plain assignment (`=`).
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $this->request->data['comments']['user_id'] ??= 'value';
                 + $this->request->data['comments']['user_id'] = 'value';
                 DIFF,

@@ -64,7 +64,7 @@ final class MagoMutantDetectionStatusResolverTest extends TestCase
 
         yield 'unknown exit code' => [
             $baseScenario
-                ->withExitCode(null)
+                ->withExitCode(exitCode: null)
                 ->withExpected(DetectionStatus::KILLED_BY_STATIC_ANALYSIS),
         ];
 

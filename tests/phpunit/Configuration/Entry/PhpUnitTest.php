@@ -61,11 +61,11 @@ final class PhpUnitTest extends TestCase
     public static function basePathProvider(): iterable
     {
         yield 'minimal' => [
-            new PhpUnit(null, null),
+            new PhpUnit(configDir: null, customPath: null),
             '/path/to/project',
             new PhpUnit(
                 '/path/to/project',
-                null,
+                customPath: null,
             ),
         ];
 

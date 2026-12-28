@@ -371,7 +371,7 @@ final class InitialTestRunCommandTest extends TestCase
                 static function () use ($eventDispatcher): InitialRunResults {
                     $eventDispatcher->dispatch(new InitialTestSuiteWasStarted('test-framework initialConfig'));
 
-                    return new InitialRunResults('', null);
+                    return new InitialRunResults('', memoryUsage: null);
                 },
             );
         }

@@ -61,8 +61,8 @@ final class PublicVisibility implements Mutator
         return new Definition(
             'Replaces the `public` method visibility keyword with `protected`.',
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - public function foo() {
                 + protected function foo() {
                 DIFF,

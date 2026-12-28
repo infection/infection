@@ -61,8 +61,8 @@ final class Assignment implements Mutator
                 assignment operators, i.e. `+=`, `*=`, `.=`, etc., with a plain assignment operator `=`.
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $a += $b;
                 + $a = $b;
                 DIFF,

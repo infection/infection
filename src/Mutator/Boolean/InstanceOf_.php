@@ -59,8 +59,8 @@ final class InstanceOf_ implements Mutator
         return new Definition(
             'Replaces an `instanceof` comparison with its negated counterpart.',
             MutatorCategory::ORTHOGONAL_REPLACEMENT,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $a = $b instanceof User;
                 # Mutation 1
                 + $a = !$b instanceof User;

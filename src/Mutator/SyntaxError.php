@@ -53,8 +53,8 @@ final class SyntaxError implements Mutator
         return new Definition(
             'Replaces a `$this` with `false` to produce a syntax error. Internal usage only.',
             MutatorCategory::ORTHOGONAL_REPLACEMENT,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 class X {
                     function foo()
                     {

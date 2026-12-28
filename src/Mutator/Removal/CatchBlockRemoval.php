@@ -61,8 +61,8 @@ final class CatchBlockRemoval implements Mutator
         return new Definition(
             'Removes `catch` block when more than one defined in `try-catch`.',
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 try {
                     $callback();
                 - } catch (\DomainException $ex) {

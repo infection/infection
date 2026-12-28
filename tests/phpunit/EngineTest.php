@@ -221,7 +221,7 @@ final class EngineTest extends TestCase
             ->willReturnCallback(static function () use (&$callOrder): InitialRunResults {
                 $callOrder[] = 'staticAnalysis';
 
-                return new InitialRunResults('static analysis output', null);
+                return new InitialRunResults('static analysis output', memoryUsage: null);
             })
         ;
 

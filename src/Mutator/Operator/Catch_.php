@@ -59,8 +59,8 @@ final class Catch_ implements Mutator
         return new Definition(
             'Removes exception types in `catch` block.',
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 try {
                     $fn();
                 - } catch (\Exception | \DomainException $e) {

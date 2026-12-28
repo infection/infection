@@ -62,8 +62,8 @@ final class UnwrapUcFirst extends AbstractFunctionUnwrapMutator
                 ```
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $x = ucfirst('Hello!');
                 + $x = 'Hello!';
                 DIFF,

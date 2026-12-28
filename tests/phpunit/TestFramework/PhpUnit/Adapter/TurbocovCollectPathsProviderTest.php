@@ -171,7 +171,7 @@ final class TurbocovCollectPathsProviderTest extends TestCase
     #[RequiresPhpExtension('turbocov')]
     public function test_it_reads_the_collect_paths_of_the_infection_process_when_turbocov_is_loaded(): void
     {
-        $provider = TurbocovCollectPathsProvider::create(['/project/src'], null);
+        $provider = TurbocovCollectPathsProvider::create(['/project/src'], initialTestsPhpOptions: null);
 
         // `turbocov.collect_paths` is applied when PHP compiles a file, so it
         // cannot be set at runtime: the expected value depends on the PHP configuration.
@@ -189,7 +189,7 @@ final class TurbocovCollectPathsProviderTest extends TestCase
             $this->markTestSkipped('Test requires turbocov to be disabled to run.');
         }
 
-        $provider = TurbocovCollectPathsProvider::create(['/project/src'], null);
+        $provider = TurbocovCollectPathsProvider::create(['/project/src'], initialTestsPhpOptions: null);
 
         $this->assertFalse($provider->shouldProvide());
     }

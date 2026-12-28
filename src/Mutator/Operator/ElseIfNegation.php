@@ -60,8 +60,8 @@ final class ElseIfNegation implements Mutator
         return new Definition(
             'Negates an elseif expression.',
             MutatorCategory::ORTHOGONAL_REPLACEMENT,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 if ($this->foo()) {
                 - } elseif ($this->bar()) {
                 + } elseif (!$this->bar()) {

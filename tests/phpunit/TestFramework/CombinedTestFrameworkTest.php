@@ -66,7 +66,7 @@ final class CombinedTestFrameworkTest extends TestCase
             ->willReturn($firstEvaluation)
         ;
 
-        $framework = new CombinedTestFramework($firstTestFramework, null);
+        $framework = new CombinedTestFramework($firstTestFramework, followUpTestFramework: null);
 
         $evaluation = $framework->test($mutant);
 
@@ -139,7 +139,7 @@ final class CombinedTestFrameworkTest extends TestCase
     {
         $framework = new CombinedTestFramework(
             $this->createStub(TestFramework::class),
-            null,
+            followUpTestFramework: null,
         );
 
         $this->expectExceptionObject(

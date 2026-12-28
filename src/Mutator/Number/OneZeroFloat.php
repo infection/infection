@@ -58,8 +58,8 @@ final class OneZeroFloat extends AbstractNumberMutator
                 Replaces a zero float value (`0.0`) with a non-zero float value (`1.0`) and vice-versa.
                 TXT,
             MutatorCategory::ORTHOGONAL_REPLACEMENT,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $a = 0.0;
                 + $a = 1.0;
                 DIFF,

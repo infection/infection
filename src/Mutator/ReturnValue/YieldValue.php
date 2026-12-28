@@ -62,8 +62,8 @@ final class YieldValue implements Mutator
                 For example `yield $value;`.
                 TXT,
             MutatorCategory::ORTHOGONAL_REPLACEMENT,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - yield $key => $value;
                 + yield $value;
                 DIFF,

@@ -61,8 +61,8 @@ final class NotEqual implements Mutator
                 Replaces a not equal operator (`!=`) with its counterpart the not equal operator (`==`).
                 TXT,
             MutatorCategory::ORTHOGONAL_REPLACEMENT,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $a = $b != $c;
                 + $a = $b == $c;
                 DIFF,

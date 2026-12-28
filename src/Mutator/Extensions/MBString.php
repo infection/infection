@@ -93,8 +93,8 @@ final readonly class MBString implements ConfigurableMutator
                 ```
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $x = mb_strlen($str) < 10;
                 + $x = strlen($str) < 10;
                 DIFF,

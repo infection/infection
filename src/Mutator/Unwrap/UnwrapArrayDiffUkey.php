@@ -63,8 +63,8 @@ final class UnwrapArrayDiffUkey extends AbstractFunctionUnwrapMutator
 
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $x = array_diff_ukey($array1, $array2, $keyCompareFunc);
                 + $x = $array1;
                 DIFF,

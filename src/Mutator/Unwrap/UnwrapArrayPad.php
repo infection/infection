@@ -62,8 +62,8 @@ final class UnwrapArrayPad extends AbstractFunctionUnwrapMutator
                 ```
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $x = array_pad(['foo'], 2, ' ');
                 + $x = ['foo'];
                 DIFF,

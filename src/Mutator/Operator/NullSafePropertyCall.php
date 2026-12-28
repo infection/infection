@@ -60,8 +60,8 @@ final class NullSafePropertyCall implements Mutator
                 Replaces the nullsafe property call operator (`?->`) with (`->`).
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $object?->property;
                 + $object->property;
                 DIFF,

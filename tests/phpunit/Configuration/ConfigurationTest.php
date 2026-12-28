@@ -60,7 +60,7 @@ final class ConfigurationTest extends TestCase
     {
         yield 'no option' => [
             ConfigurationBuilder::withMinimalTestData()
-                ->withStaticAnalysisToolOptions(null)
+                ->withStaticAnalysisToolOptions(staticAnalysisToolOptions: null)
                 ->build(),
             [],
         ];

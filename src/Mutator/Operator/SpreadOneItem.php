@@ -70,8 +70,8 @@ final class SpreadOneItem implements Mutator
                 ```
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $x = [...$collection, 4, 5];
                 + $x = [[...$collection][0], 4, 5];
                 DIFF,

@@ -58,8 +58,8 @@ final class BitwiseOr implements Mutator
         return new Definition(
             'Replaces a bitwise OR operator (`|`) with a bitwise AND operator (`&`).',
             MutatorCategory::ORTHOGONAL_REPLACEMENT,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $a = $b | $c;
                 + $a = $b & $c;
                 DIFF,

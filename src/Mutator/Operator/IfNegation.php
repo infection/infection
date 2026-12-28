@@ -60,8 +60,8 @@ final class IfNegation implements Mutator
         return new Definition(
             'Negates an expression in if statement.',
             MutatorCategory::ORTHOGONAL_REPLACEMENT,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - if ($this->fooBar()) {
                 + if (!$this->fooBar()) {
                 }

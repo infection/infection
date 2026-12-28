@@ -62,8 +62,8 @@ final class UnwrapLcFirst extends AbstractFunctionUnwrapMutator
                 ```
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $x = lcfirst('Hello!');
                 + $x = 'Hello!';
                 DIFF,

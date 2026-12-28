@@ -60,8 +60,8 @@ final class DivEqual implements Mutator
                 Replaces a division assignment operator (`/=`) with a multiplication assignment operator (`*=`).
                 TXT,
             MutatorCategory::ORTHOGONAL_REPLACEMENT,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $a /= $b;
                 + $a *= $b;
                 DIFF,

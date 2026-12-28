@@ -50,7 +50,7 @@ final class InitialRunResultsTest extends TestCase
             memoryUsage: null,
         );
 
-        $actual = new InitialRunResults('output', null);
+        $actual = new InitialRunResults('output', memoryUsage: null);
 
         $this->assertEquals($expected, $actual);
     }

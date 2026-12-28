@@ -71,8 +71,8 @@ final class UnwrapArrayIntersectAssoc extends AbstractFunctionUnwrapMutator
 
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $x = array_intersect_assoc($array1, $array2);
                 # Mutation 1
                 + $x = $array1;

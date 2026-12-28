@@ -97,8 +97,8 @@ final readonly class ArrayItemRemoval implements ConfigurableMutator
 
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $x = [0, 1, 2];
                 # Mutation 1
                 + $x = [1, 2];

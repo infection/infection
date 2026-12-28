@@ -84,7 +84,7 @@ final class GitProjectDirectoryProviderTest extends TestCase
 
     public function test_it_returns_null_and_logs_when_no_git_project_is_found(): void
     {
-        $exception = NoGitProjectFound::create(null);
+        $exception = NoGitProjectFound::create(previous: null);
 
         $this->gitMock
             ->expects($this->once())

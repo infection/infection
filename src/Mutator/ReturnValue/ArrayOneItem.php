@@ -75,8 +75,8 @@ final class ArrayOneItem implements Mutator
 
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - return $array;
                 + return count($array) > 1 ? array_slice($array, 0, 1, true) : $array;
                 DIFF,

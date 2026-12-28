@@ -62,8 +62,8 @@ final class LogicalAndAllSubExprNegation extends AbstractAllSubExprNegation
                 Negates all sub-expressions of an AND expression (`&&`).
                 TXT,
             MutatorCategory::ORTHOGONAL_REPLACEMENT,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $a = $b && $c;
                 + $a = !$b && !$c;
                 DIFF,

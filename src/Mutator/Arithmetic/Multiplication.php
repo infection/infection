@@ -63,8 +63,8 @@ final class Multiplication implements Mutator
                 Replaces a multiplication operator (`*`) with a division assignment operator (`/`).
                 TXT,
             MutatorCategory::ORTHOGONAL_REPLACEMENT,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $a = $b * $c;
                 + $a = $b / $c;
                 DIFF,

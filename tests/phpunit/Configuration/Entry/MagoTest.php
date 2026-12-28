@@ -61,11 +61,11 @@ final class MagoTest extends TestCase
     public static function basePathProvider(): iterable
     {
         yield 'minimal' => [
-            new Mago(null, null),
+            new Mago(configDir: null, customPath: null),
             '/path/to/project',
             new Mago(
                 '/path/to/project',
-                null,
+                customPath: null,
             ),
         ];
 

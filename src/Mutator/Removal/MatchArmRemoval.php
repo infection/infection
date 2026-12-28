@@ -93,8 +93,8 @@ final class MatchArmRemoval implements Mutator
                 ```
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 match ($x) {
                 -   0 => false,
                     1 => true,

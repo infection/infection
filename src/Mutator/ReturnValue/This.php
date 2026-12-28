@@ -54,8 +54,8 @@ final class This extends AbstractValueToNullReturnValue
         return new Definition(
             'Replaces a `return $this` statement with `return null` instead.',
             MutatorCategory::ORTHOGONAL_REPLACEMENT,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 class X {
                     function foo()
                     {

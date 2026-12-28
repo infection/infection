@@ -79,8 +79,8 @@ final class While_ implements Mutator
                 ```
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - while ($condition) {
                 + while (false) {
                       // ...

@@ -50,7 +50,7 @@ final class IndexXmlCoverageParserBuilderTest extends TestCase
     public function test_it_builds_with_source_filtered_false_when_no_filter(): void
     {
         $configuration = ConfigurationBuilder::withMinimalTestData()
-            ->withSourceFilter(null)
+            ->withSourceFilter(sourceFilter: null)
             ->build()
         ;
 

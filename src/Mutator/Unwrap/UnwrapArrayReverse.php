@@ -62,8 +62,8 @@ final class UnwrapArrayReverse extends AbstractFunctionUnwrapMutator
                 ```
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $x = array_reverse(['foo', 'bar', 'baz'], 1);
                 + $x = ['foo', 'bar', 'baz'];
                 DIFF,

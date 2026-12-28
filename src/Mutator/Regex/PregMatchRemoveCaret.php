@@ -67,8 +67,8 @@ final class PregMatchRemoveCaret extends AbstractPregMatch
 
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - preg_match('/^test/', $string);
                 + preg_match('/test/', $string);
                 DIFF,

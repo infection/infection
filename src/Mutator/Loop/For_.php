@@ -75,8 +75,8 @@ final class For_ implements Mutator
                 ```
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - for ($i=0; $i<10; $i++) {
                 + for ($i=0; false; $i++) {
                       // ...

@@ -391,11 +391,11 @@ final class ConfigurationFactoryScenario
         return $this
             ->withSchema(
                 $this->schemaBuilder
-                    ->withPhpUnit(new PhpUnit($phpUnitConfigDir, null)),
+                    ->withPhpUnit(new PhpUnit($phpUnitConfigDir, customPath: null)),
             )
             ->withExpected(
                 ConfigurationBuilder::from($previousExpected)
-                    ->withPhpUnit(new PhpUnit($expectedPhpUnitConfigDir, null))
+                    ->withPhpUnit(new PhpUnit($expectedPhpUnitConfigDir, customPath: null))
                     ->build(),
             )
         ;
@@ -471,8 +471,8 @@ final class ConfigurationFactoryScenario
         return $this
             ->withSchema(
                 $this->schemaBuilder
-                    ->withPhpUnit(new PhpUnit('/path/to', null))
-                    ->withPhpStan(new PhpStan('/path/to', null))
+                    ->withPhpUnit(new PhpUnit('/path/to', customPath: null))
+                    ->withPhpStan(new PhpStan('/path/to', customPath: null))
                     ->withIgnoreMsiWithNoMutations($ignoreMsiWithNoMutationsFromSchemaConfiguration),
             )
             ->withInput(
@@ -481,8 +481,8 @@ final class ConfigurationFactoryScenario
             )
             ->withExpected(
                 ConfigurationBuilder::from($previousExpected)
-                    ->withPhpUnit(new PhpUnit('/path/to', null))
-                    ->withPhpStan(new PhpStan('/path/to', null))
+                    ->withPhpUnit(new PhpUnit('/path/to', customPath: null))
+                    ->withPhpStan(new PhpStan('/path/to', customPath: null))
                     ->withIgnoreMsiWithNoMutations($expectedIgnoreMsiWithNoMutations)
                     ->build(),
             )
@@ -500,8 +500,8 @@ final class ConfigurationFactoryScenario
         return $this
             ->withSchema(
                 $this->schemaBuilder
-                    ->withPhpUnit(new PhpUnit('/path/to', null))
-                    ->withPhpStan(new PhpStan('/path/to', null))
+                    ->withPhpUnit(new PhpUnit('/path/to', customPath: null))
+                    ->withPhpStan(new PhpStan('/path/to', customPath: null))
                     ->withMinMsi($minMsiFromSchemaConfiguration),
             )
             ->withInput(
@@ -510,8 +510,8 @@ final class ConfigurationFactoryScenario
             )
             ->withExpected(
                 ConfigurationBuilder::from($previousExpected)
-                    ->withPhpUnit(new PhpUnit('/path/to', null))
-                    ->withPhpStan(new PhpStan('/path/to', null))
+                    ->withPhpUnit(new PhpUnit('/path/to', customPath: null))
+                    ->withPhpStan(new PhpStan('/path/to', customPath: null))
                     ->withMinMsi($expectedMinMsi)
                     ->build(),
             )
@@ -563,8 +563,8 @@ final class ConfigurationFactoryScenario
         return $this
             ->withSchema(
                 $this->schemaBuilder
-                    ->withPhpUnit(new PhpUnit('/path/to', null))
-                    ->withPhpStan(new PhpStan('/path/to', null))
+                    ->withPhpUnit(new PhpUnit('/path/to', customPath: null))
+                    ->withPhpStan(new PhpStan('/path/to', customPath: null))
                     ->withMinCoveredMsi($minCoveredMsiFromSchemaConfiguration),
             )
             ->withInput(
@@ -573,8 +573,8 @@ final class ConfigurationFactoryScenario
             )
             ->withExpected(
                 ConfigurationBuilder::from($previousExpected)
-                    ->withPhpUnit(new PhpUnit('/path/to', null))
-                    ->withPhpStan(new PhpStan('/path/to', null))
+                    ->withPhpUnit(new PhpUnit('/path/to', customPath: null))
+                    ->withPhpStan(new PhpStan('/path/to', customPath: null))
                     ->withMinCoveredMsi($expectedMinCoveredMsi)
                     ->build(),
             )

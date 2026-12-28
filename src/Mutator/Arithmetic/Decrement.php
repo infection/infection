@@ -62,8 +62,8 @@ final class Decrement implements Mutator
                 (`++`).
                 TXT,
             MutatorCategory::ORTHOGONAL_REPLACEMENT,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $a--;
                 + $a++;
                 DIFF,

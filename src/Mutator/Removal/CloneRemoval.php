@@ -57,8 +57,8 @@ final class CloneRemoval implements Mutator
         return new Definition(
             'Removes the clone keyword, e.g. replacing `clone $x` with `$x`.',
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $a = clone $x;
                 + $a = $x;
                 DIFF,

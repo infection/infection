@@ -62,8 +62,8 @@ final class UnwrapArrayUnique extends AbstractFunctionUnwrapMutator
                 ```
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $x = array_unique(['a', 'a', 'b']);
                 + $x = ['a', 'a', 'b'];
                 DIFF,

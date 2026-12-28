@@ -56,8 +56,8 @@ final class LogicalOrAllSubExprNegation extends AbstractAllSubExprNegation
                 Negates all sub-expressions at once in OR (`||`).
                 TXT,
             MutatorCategory::ORTHOGONAL_REPLACEMENT,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $a = $b || $c;
                 + $a = !$b || !$c;
                 DIFF,

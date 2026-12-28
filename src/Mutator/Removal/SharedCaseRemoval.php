@@ -58,8 +58,8 @@ final class SharedCaseRemoval implements Mutator
         return new Definition(
             'Removes `case`s from `switch`.',
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 switch ($x) {
                 -   case 1:
                     case 2:

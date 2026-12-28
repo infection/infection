@@ -162,7 +162,7 @@ final class TestTotalTimeCalculatorTest extends TestCase
             new TestLocation(
                 'BarTest::testMethod2',
                 '/path/to/test-file-2',
-                null,
+                executionTime: null,
             ),
         ];
 

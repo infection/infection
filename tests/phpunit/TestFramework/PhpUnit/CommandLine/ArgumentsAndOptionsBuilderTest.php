@@ -57,7 +57,7 @@ final class ArgumentsAndOptionsBuilderTest extends TestCase
 {
     public function test_it_can_build_the_command_without_extra_options(): void
     {
-        $builder = new ArgumentsAndOptionsBuilder(false, [], null, false);
+        $builder = new ArgumentsAndOptionsBuilder(false, [], mapSourceClassToTestStrategy: null, useWindowsFilterLimit: false);
         $configPath = '/config/path';
 
         $this->assertSame(
@@ -71,7 +71,7 @@ final class ArgumentsAndOptionsBuilderTest extends TestCase
 
     public function test_it_can_build_the_command_with_extra_options(): void
     {
-        $builder = new ArgumentsAndOptionsBuilder(false, [], null, false);
+        $builder = new ArgumentsAndOptionsBuilder(false, [], mapSourceClassToTestStrategy: null, useWindowsFilterLimit: false);
         $configPath = '/config/path';
 
         $this->assertSame(
@@ -87,7 +87,7 @@ final class ArgumentsAndOptionsBuilderTest extends TestCase
 
     public function test_it_can_build_the_command_with_raw_extra_args(): void
     {
-        $builder = new ArgumentsAndOptionsBuilder(false, [], null, false);
+        $builder = new ArgumentsAndOptionsBuilder(false, [], mapSourceClassToTestStrategy: null, useWindowsFilterLimit: false);
         $configPath = '/config/path';
 
         $this->assertSame(
@@ -132,7 +132,7 @@ final class ArgumentsAndOptionsBuilderTest extends TestCase
 
     public function test_it_can_build_the_command_with_extra_options_that_contains_spaces(): void
     {
-        $builder = new ArgumentsAndOptionsBuilder(false, [], null, false);
+        $builder = new ArgumentsAndOptionsBuilder(false, [], mapSourceClassToTestStrategy: null, useWindowsFilterLimit: false);
         $configPath = '/the config/path';
 
         $this->assertSame(
@@ -163,8 +163,8 @@ final class ArgumentsAndOptionsBuilderTest extends TestCase
         $builder = new ArgumentsAndOptionsBuilder(
             $executeOnlyCoveringTestCases,
             [],
-            null,
-            $useWindowsFilterLimit,
+            mapSourceClassToTestStrategy: null,
+            useWindowsFilterLimit: $useWindowsFilterLimit,
         );
 
         $expectedArgumentsAndOptions = [

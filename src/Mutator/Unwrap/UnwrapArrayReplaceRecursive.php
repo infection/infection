@@ -64,8 +64,8 @@ final class UnwrapArrayReplaceRecursive extends AbstractFunctionUnwrapMutator
                 ```
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $x = array_replace_recursive(['foo', 'bar', 'baz'], ['oof']);
                 + $x = ['foo', 'bar', 'baz'];
                 DIFF,

@@ -75,8 +75,8 @@ final class ConcatOperandRemoval implements Mutator
 
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $x = 'foo' . 'bar';
                 # Mutation 1
                 + $x = 'foo';

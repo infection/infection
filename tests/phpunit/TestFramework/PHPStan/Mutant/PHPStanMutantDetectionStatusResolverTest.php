@@ -88,7 +88,7 @@ final class PHPStanMutantDetectionStatusResolverTest extends TestCase
         yield 'unknown exit code' => [
             $baseScenario
                 ->withStdout(self::JSON_REPORT)
-                ->withExitCode(null)
+                ->withExitCode(exitCode: null)
                 ->withExpected(DetectionStatus::KILLED_BY_STATIC_ANALYSIS),
         ];
 

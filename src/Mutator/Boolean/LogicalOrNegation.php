@@ -61,8 +61,8 @@ final class LogicalOrNegation implements Mutator
                 Negates a whole OR expression (`||`).
                 TXT,
             MutatorCategory::ORTHOGONAL_REPLACEMENT,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $a = $b || $c;
                 + $a = !($b || $c);
                 DIFF,

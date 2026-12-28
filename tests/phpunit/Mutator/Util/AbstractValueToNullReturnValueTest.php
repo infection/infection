@@ -60,7 +60,7 @@ final class AbstractValueToNullReturnValueTest extends TestCase
 
     public function test_attribute_not_found(): void
     {
-        $this->assertTrue($this->invokeMethod($this->createNodeStub(null)));
+        $this->assertTrue($this->invokeMethod($this->createNodeStub(returnValue: null)));
     }
 
     public function test_return_type_is_node_identifier(): void

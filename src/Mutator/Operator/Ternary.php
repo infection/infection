@@ -60,8 +60,8 @@ final class Ternary implements Mutator
                 Swaps the ternary operator operands, e.g. replaces `true ? true : false` with `true ? false : true`.
                 TXT,
             MutatorCategory::ORTHOGONAL_REPLACEMENT,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $x = true ? true : false;
                 + $x = true ? false : true;
                 DIFF,

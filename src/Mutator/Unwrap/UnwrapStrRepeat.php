@@ -62,8 +62,8 @@ final class UnwrapStrRepeat extends AbstractFunctionUnwrapMutator
                 ```
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $x = str_repeat('Hello!');
                 + $x = 'Hello!';
                 DIFF,

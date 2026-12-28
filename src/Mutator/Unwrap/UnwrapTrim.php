@@ -62,8 +62,8 @@ final class UnwrapTrim extends AbstractFunctionUnwrapMutator
                 ```
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $x = trim('Hello!');
                 + $x = 'Hello!';
                 DIFF,

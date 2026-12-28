@@ -61,8 +61,8 @@ final class NotIdentical implements Mutator
                 Replaces a not identical operator (`!==`) with its counterpart the not identical operator (`===`).
                 TXT,
             MutatorCategory::ORTHOGONAL_REPLACEMENT,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $a = $b !== $c;
                 + $a = $b === $c;
                 DIFF,

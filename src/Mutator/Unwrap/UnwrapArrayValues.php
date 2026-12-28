@@ -62,8 +62,8 @@ final class UnwrapArrayValues extends AbstractFunctionUnwrapMutator
                 ```
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $x = array_values([10 => 'Hello!']);
                 + $x = [10 => 'Hello!'];
                 DIFF,

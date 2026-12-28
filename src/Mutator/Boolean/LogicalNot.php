@@ -58,8 +58,8 @@ final class LogicalNot implements Mutator
         return new Definition(
             'Removes a negation operator (`!`), e.g. transforms `!$foo` with `$foo`.',
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $a = !$b;
                 + $a = $b;
                 DIFF,

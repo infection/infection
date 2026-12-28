@@ -150,9 +150,9 @@ final class ConfigurationFactoryTest extends TestCase
             source: new Source([], []),
             logs: Logs::createEmpty(),
             tmpDir: '',
-            phpUnit: new PhpUnit(null, null),
-            phpStan: new PhpStan(null, null),
-            mago: new Mago(null, null),
+            phpUnit: new PhpUnit(configDir: null, customPath: null),
+            phpStan: new PhpStan(configDir: null, customPath: null),
+            mago: new Mago(configDir: null, customPath: null),
             ignoreMsiWithNoMutations: null,
             minMsi: null,
             minCoveredMsi: null,
@@ -240,9 +240,9 @@ final class ConfigurationFactoryTest extends TestCase
             source: new Source([], []),
             logs: Logs::createEmpty(),
             tmpDir: '',
-            phpUnit: new PhpUnit(null, null),
-            phpStan: new PhpStan(null, null),
-            mago: new Mago(null, null),
+            phpUnit: new PhpUnit(configDir: null, customPath: null),
+            phpStan: new PhpStan(configDir: null, customPath: null),
+            mago: new Mago(configDir: null, customPath: null),
             ignoreMsiWithNoMutations: null,
             minMsi: null,
             minCoveredMsi: null,
@@ -312,9 +312,9 @@ final class ConfigurationFactoryTest extends TestCase
             logs: $defaultLogs,
             logVerbosity: LogVerbosity::NONE,
             tmpDir: Path::normalize(sys_get_temp_dir() . '/infection'),
-            phpUnit: new PhpUnit('/path/to', null),
-            phpStan: new PhpStan('/path/to', null),
-            mago: new Mago('/path/to', null),
+            phpUnit: new PhpUnit('/path/to', customPath: null),
+            phpStan: new PhpStan('/path/to', customPath: null),
+            mago: new Mago('/path/to', customPath: null),
             mutators: self::getDefaultMutators(),
             testFramework: TestFrameworkTypes::PHPUNIT,
             bootstrap: null,
@@ -1603,7 +1603,7 @@ final class ConfigurationFactoryTest extends TestCase
         yield 'no explicit base branch for the Git diff filter' => [
             $defaultScenario
                 ->forSourceFilter(
-                    sourceFilter: new IncompleteGitDiffFilter('AD', null),
+                    sourceFilter: new IncompleteGitDiffFilter('AD', base: null),
                     expectedSourceFilter: new GitDiffFilter('AD', 'reference(test/default)'),
                 ),
         ];
@@ -1685,7 +1685,7 @@ final class ConfigurationFactoryTest extends TestCase
                 )
                 ->withExpected(
                     $defaultConfigurationBuilder
-                        ->withSourceFilter(null)
+                        ->withSourceFilter(sourceFilter: null)
                         ->withTestFrameworkExtraOptions('tests/FooTest.php tests/BarTest.php')
                         ->withClassifiedPositionalArguments(
                             new ClassifiedPositionalArguments(

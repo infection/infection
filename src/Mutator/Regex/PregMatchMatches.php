@@ -77,8 +77,8 @@ final class PregMatchMatches implements Mutator
 
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - preg_match('/pattern/', $subject, $matches, $flags);
                 + (int) $matches = [];
                 DIFF,

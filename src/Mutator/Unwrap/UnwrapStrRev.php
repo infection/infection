@@ -62,8 +62,8 @@ final class UnwrapStrRev extends AbstractFunctionUnwrapMutator
                 ```
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $x = strrev('Hello!');
                 + $x = 'Hello!';
                 DIFF,

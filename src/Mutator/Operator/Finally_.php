@@ -60,8 +60,8 @@ final class Finally_ implements Mutator
         return new Definition(
             'Removes the `finally` block.',
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 try {
                     // do smth
                 + }

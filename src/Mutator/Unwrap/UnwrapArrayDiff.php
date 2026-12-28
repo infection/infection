@@ -63,8 +63,8 @@ final class UnwrapArrayDiff extends AbstractFunctionUnwrapMutator
 
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $x = array_diff($array1, $array2);
                 + $x = $array1;
                 DIFF,

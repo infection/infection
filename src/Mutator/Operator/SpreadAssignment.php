@@ -71,8 +71,8 @@ final class SpreadAssignment implements Mutator
                 ```
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $x = [...$collection];
                 + $x = $collection;
                 DIFF,

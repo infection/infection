@@ -63,8 +63,8 @@ final class UnwrapStrIreplace extends AbstractFunctionUnwrapMutator
                 ```
                 TXT,
             MutatorCategory::SEMANTIC_REDUCTION,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $x = str_ireplace('%body%', 'black', '<body text=%BODY%>');
                 + $x = '<body text=%BODY%>';
                 DIFF,

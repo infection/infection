@@ -58,8 +58,8 @@ final class Minus implements Mutator
         return new Definition(
             'Replaces a subtraction operator (`-`) with an addition operator (`+`).',
             MutatorCategory::ORTHOGONAL_REPLACEMENT,
-            null,
-            <<<'DIFF'
+            remedies: null,
+            diff: <<<'DIFF'
                 - $a = $b - $c;
                 + $a = $b + $c;
                 DIFF,
