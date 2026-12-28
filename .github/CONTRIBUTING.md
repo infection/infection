@@ -111,6 +111,28 @@ A basic helper script is available:
 Read the [Benchmark documentation].
 
 
+## Choosing a tool to enforce a coding convention
+
+When adding a coding convention to `make autoreview`, first check whether an existing
+rule covers it. If the tool can safely apply the same fix every time, use an automatic
+fixer. For example, PHP-CS-Fixer can sort imports without changing what the code does.
+
+If the tool can detect a violation but cannot safely choose a fix, use a rule that
+points to the offending code and explains what to change.
+
+For example, Infection uses an injected clock so tests can control time. For a direct
+call to `usleep()` in `src/`, [PHPStan](../tests/Architecture/PHPStan/Rules/DirectTimeFunctionRule.php)
+reports `Inject a clock instead of using usleep().`.
+
+| Tool                                 | When to use it                                                                                                 | Example in Infection                                                                                                                  | Check               |
+|--------------------------------------|----------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------|---------------------|
+| [PHP-CS-Fixer](../.php-cs-fixer.php) | A style fix can be made from PHP tokens alone.                                                                 | Sort `use` statements.                                                                                                                | `make cs-check`     |
+| [Rector](../rector.php)              | A safe rewrite depends on the structure or types of expressions.                                               | Replace `count($items) === 0` with `$items === []` when `$items` is known to be an array. A `Countable` object still needs `count()`. | `make rector-check` |
+| [Mago](../mago.toml)                 | A built-in analyser check covers the convention.                                                               | Report a missing `@throws` tag for a checked exception.                                                                               | `make mago`         |
+| [PHPStan](../devTools/phpstan.neon)  | An existing extension fits, or a custom check needs the type or context of a specific expression or statement. | Flag direct calls to `usleep()` in production code.                                                                                   | `make phpstan`      |
+| [PHPat](../tests/Architecture/PHPat) | The rule describes a group of classes, their properties or their dependencies.                                 | Prevent production classes from depending on tests or benchmarks.                                                                     | `make phpstan`      |
+
+
 <br />
 <hr />
 
