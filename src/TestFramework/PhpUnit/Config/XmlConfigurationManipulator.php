@@ -57,6 +57,7 @@ use LibXMLError;
 use LogicException;
 use function sprintf;
 use function strtolower;
+use Symfony\Component\Filesystem\Path;
 use Webmozart\Assert\Assert;
 
 /**
@@ -451,7 +452,7 @@ final readonly class XmlConfigurationManipulator
             return $nodeValue;
         }
 
-        if ($this->phpUnitConfigDir === '') {
+        if ($this->phpUnitConfigDir === '' || Path::isAbsolute($nodeValue)) {
             $schemaPath = $nodeValue;
         } else {
             $schemaPath = sprintf('%s/%s', $this->phpUnitConfigDir, $nodeValue);
