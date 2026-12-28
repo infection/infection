@@ -36,31 +36,24 @@ declare(strict_types=1);
 use Infection\Tests\AutoReview\Rector\CountArrayToEmptyArrayComparisonRector\CountArrayToEmptyArrayComparisonRector;
 use Infection\Tests\AutoReview\Rector\VarTagOnParameterToParamTagRector\VarTagOnParameterToParamTagRector;
 use Rector\Caching\ValueObject\Storage\FileCacheStorage;
-use Rector\CodeQuality\Rector\FunctionLike\SimplifyUselessVariableRector;
 use Rector\CodeQuality\Rector\If_\ExplicitNullableObjectInstanceRector;
-use Rector\CodeQuality\Rector\If_\SimplifyIfReturnBoolRector;
 use Rector\CodeQuality\Rector\Include_\AbsolutizeRequireAndIncludePathRector;
 use Rector\CodingStyle\Rector\String_\SimplifyQuoteEscapeRector;
 use Rector\CodingStyle\Rector\String_\UseClassKeywordForClassNameResolutionRector;
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedConstructorParamRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPrivateMethodParameterRector;
-use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPrivateMethodRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPublicMethodParameterRector;
 use Rector\DeadCode\Rector\If_\RemoveAlwaysTrueIfConditionRector;
-use Rector\DeadCode\Rector\Stmt\RemoveUnreachableStatementRector;
 use Rector\DeadCode\Rector\Switch_\RemoveDuplicatedCaseInSwitchRector;
 use Rector\Instanceof_\Rector\Ternary\FlipNegatedTernaryInstanceofRector;
 use Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector;
-use Rector\Php81\Rector\Property\ReadOnlyPropertyRector;
 use Rector\PHPUnit\CodeQuality\Rector\ClassMethod\AddInstanceofAssertForNullableInstanceRector;
 use Rector\PHPUnit\CodeQuality\Rector\ClassMethod\DataProviderArrayItemsNewLinedRector;
 use Rector\PHPUnit\CodeQuality\Rector\ClassMethod\NoSetupWithParentCallOverrideRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertCompareOnCountableWithMethodToAssertCountRector;
-use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertComparisonToSpecificMethodRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertEmptyNullableObjectToAssertInstanceofRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\FlipAssertRector;
-use Rector\PHPUnit\CodeQuality\Rector\MethodCall\MergeWithCallableAndWillReturnRector;
 use Rector\PHPUnit\PHPUnit120\Rector\Class_\AllowMockObjectsForDataProviderRector;
 use Rector\Privatization\Rector\ClassMethod\PrivatizeFinalClassMethodRector;
 use Rector\Privatization\Rector\MethodCall\PrivatizeLocalGetterToPropertyRector;
@@ -157,10 +150,6 @@ $config = RectorConfig::configure()
         ],
         ExplicitNullableObjectInstanceRector::class,
         AssertCompareOnCountableWithMethodToAssertCountRector::class,
-        AssertComparisonToSpecificMethodRector::class => [
-            // The e2e fixtures use various PHPUnit versions and their asserts are written on purpose.
-            __DIR__ . '/tests/e2e/',
-        ],
         AssertEmptyNullableObjectToAssertInstanceofRector::class,
         CountArrayToEmptyArrayComparisonRector::class => [
             // Keep cosmetic differences from the vendored sebastian/diff implementation to a minimum.
@@ -170,28 +159,15 @@ $config = RectorConfig::configure()
         // The rule's heuristic is generally incorrect because a literal can be the actual value.
         FlipAssertRector::class,
         FlipNegatedTernaryInstanceofRector::class,
-        MergeWithCallableAndWillReturnRector::class => [
-            __DIR__ . '/tests/phpunit/Mutation/FileMutationGeneratorTest.php',
-        ],
         NoSetupWithParentCallOverrideRector::class,
-        ReadOnlyPropertyRector::class => [
-            // property can't be readonly as it's returned by reference and may be updated
-            __DIR__ . '/src/TestFramework/Tracing/Trace/TestLocations.php',
-        ],
         RemoveAlwaysTrueIfConditionRector::class => [
             __DIR__ . '/tests/phpunit/Fixtures/',
         ],
         RemoveDuplicatedCaseInSwitchRector::class => [
             __DIR__ . '/tests/phpunit/Fixtures/',
         ],
-        RemoveUnreachableStatementRector::class => [
-            __DIR__ . '/tests/phpunit/TestFramework/Coverage/JUnit/JUnitTestExecutionInfoAdderTest.php',
-        ],
         RemoveUnusedConstructorParamRector::class => [
             __DIR__ . '/tests/phpunit/Fixtures/',
-        ],
-        RemoveUnusedPrivateMethodRector::class => [
-            __DIR__ . '/src/Git/CommandLineGit.php',
         ],
         RemoveUnusedPrivateMethodParameterRector::class => [
             __DIR__ . '/tests/phpunit/Fixtures/',
@@ -200,15 +176,9 @@ $config = RectorConfig::configure()
             __DIR__ . '/src/StaticAnalysis/StaticAnalysisToolTypes.php',
             __DIR__ . '/tests/phpunit/Fixtures/',
         ],
-        SimplifyIfReturnBoolRector::class => [
-            __DIR__ . '/src/Process/OriginalPhpProcess.php',
-        ],
         SimplifyQuoteEscapeRector::class => [
             // Keep the quote pairs written in the same style.
             __DIR__ . '/src/TestFramework/PhpUnit/CommandLine/TestFrameworkExtraArgs.php',
-        ],
-        SimplifyUselessVariableRector::class => [
-            __DIR__ . '/src/StaticAnalysis/StaticAnalysisToolTypes.php',
         ],
         UseClassKeywordForClassNameResolutionRector::class => [
             // Keep the generated PHP code readable as a single string.
