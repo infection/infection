@@ -40,6 +40,8 @@ use function is_string;
 use Override;
 use PhpParser\Node;
 use PHPStan\Analyser\Scope;
+use PHPStan\Reflection\ParametersAcceptorSelector;
+use PHPStan\Reflection\ReflectionProvider;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 use Symfony\Component\Filesystem\Path;
@@ -51,6 +53,7 @@ final readonly class MissingPreviousExceptionRule implements Rule
 {
     public function __construct(
         private string $sourceDirectory,
+        private ReflectionProvider $reflectionProvider,
     ) {
     }
 
@@ -78,7 +81,7 @@ final readonly class MissingPreviousExceptionRule implements Rule
 
         $caught = $node->getAttribute(CaughtExceptionVisitor::ATTRIBUTE);
 
-        if (is_string($caught) && self::passesException($call, $caught)) {
+        if (is_string($caught) && $this->passesException($call, $caught, $scope)) {
             return [];
         }
 
@@ -89,25 +92,83 @@ final readonly class MissingPreviousExceptionRule implements Rule
         ];
     }
 
-    private static function passesException(Node\Expr\CallLike $call, string $caught): bool
+    private function passesException(Node\Expr\CallLike $call, string $caught, Scope $scope): bool
     {
-        if (
-            $call instanceof Node\Expr\MethodCall
-            && $call->var instanceof Node\Expr\Variable
-            && $call->var->name === $caught
-        ) {
+        $arguments = $call->getArgs();
+
+        foreach ($arguments as $argument) {
+            if ($argument->name?->name === 'previous') {
+                return self::isCaughtVariable($argument->value, $caught);
+            }
+        }
+
+        $position = $this->findPreviousPosition($call, $scope);
+
+        if ($position !== null) {
+            $previous = $arguments[$position] ?? null;
+
+            return $previous !== null
+                && $previous->name === null
+                && self::isCaughtVariable($previous->value, $caught);
+        }
+
+        // Factories may accept the cause under a different name or be called on the exception itself.
+        if ($call instanceof Node\Expr\MethodCall && self::isCaughtVariable($call->var, $caught)) {
             return true;
         }
 
-        foreach ($call->getArgs() as $argument) {
-            if (
-                $argument->value instanceof Node\Expr\Variable
-                && $argument->value->name === $caught
-            ) {
+        foreach ($arguments as $argument) {
+            if (self::isCaughtVariable($argument->value, $caught)) {
                 return true;
             }
         }
 
         return false;
+    }
+
+    private static function isCaughtVariable(Node\Expr $expression, string $caught): bool
+    {
+        return $expression instanceof Node\Expr\Variable && $expression->name === $caught;
+    }
+
+    private function findPreviousPosition(Node\Expr\CallLike $call, Scope $scope): ?int
+    {
+        $reflection = match (true) {
+            $call instanceof Node\Expr\New_ => $scope->getMethodReflection($scope->getType($call), '__construct'),
+            $call instanceof Node\Expr\StaticCall
+                && $call->class instanceof Node\Name
+                && $call->name instanceof Node\Identifier => $scope->getMethodReflection(
+                    $scope->resolveTypeByName($call->class),
+                    $call->name->name,
+                ),
+            $call instanceof Node\Expr\MethodCall
+                && $call->name instanceof Node\Identifier => $scope->getMethodReflection(
+                    $scope->getType($call->var),
+                    $call->name->name,
+                ),
+            $call instanceof Node\Expr\FuncCall
+                && $call->name instanceof Node\Name
+                && $this->reflectionProvider->hasFunction($call->name, $scope) => $this->reflectionProvider->getFunction($call->name, $scope),
+            default => null,
+        };
+
+        if ($reflection === null) {
+            return null;
+        }
+
+        $signature = ParametersAcceptorSelector::selectFromArgs(
+            $scope,
+            $call->getArgs(),
+            $reflection->getVariants(),
+            $reflection->getNamedArgumentsVariants(),
+        );
+
+        foreach ($signature->getParameters() as $position => $parameter) {
+            if ($parameter->getName() === 'previous') {
+                return $position;
+            }
+        }
+
+        return null;
     }
 }

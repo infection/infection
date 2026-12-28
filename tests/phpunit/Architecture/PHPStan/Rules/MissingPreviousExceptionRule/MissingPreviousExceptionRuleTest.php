@@ -70,6 +70,29 @@ final class MissingPreviousExceptionRuleTest extends RuleTestCase
         );
     }
 
+    public function test_it_checks_the_previous_argument_of_each_throw(): void
+    {
+        require_once __DIR__ . '/Fixtures/Source/arguments.php.fixture';
+
+        $message = 'Pass the caught exception as the previous exception.';
+
+        $this->analyse(
+            [__DIR__ . '/Fixtures/Source/arguments.php.fixture'],
+            [
+                [$message, 22],
+                [$message, 23],
+                [$message, 24],
+                [$message, 27],
+                [$message, 28],
+                [$message, 29],
+                [$message, 30],
+                [$message, 33],
+                [$message, 34],
+                [$message, 36],
+            ],
+        );
+    }
+
     public function test_it_ignores_throws_outside_the_source_directory(): void
     {
         $this->analyse([__DIR__ . '/Fixtures/outside.php.fixture'], []);
@@ -78,6 +101,6 @@ final class MissingPreviousExceptionRuleTest extends RuleTestCase
     #[Override]
     protected function getRule(): MissingPreviousExceptionRule
     {
-        return new MissingPreviousExceptionRule(__DIR__ . '/Fixtures/Source');
+        return new MissingPreviousExceptionRule(__DIR__ . '/Fixtures/Source', self::createReflectionProvider());
     }
 }
