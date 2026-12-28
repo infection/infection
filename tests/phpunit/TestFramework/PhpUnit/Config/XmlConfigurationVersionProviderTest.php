@@ -57,22 +57,20 @@ final class XmlConfigurationVersionProviderTest extends TestCase
 
     public static function configurationsProvider(): iterable
     {
-        // TODO: Read the schema version regardless of its prefix.
         yield 'alternate prefix for the XML Schema instance namespace' => [
             SafeDOMXPath::fromString(<<<'XML'
                 <phpunit xmlns:schema="http://www.w3.org/2001/XMLSchema-instance"
                          schema:noNamespaceSchemaLocation="https://schema.phpunit.de/9.3/phpunit.xsd"/>
                 XML),
-            false,
+            true,
         ];
 
-        // TODO: Ignore xsi bound to a different namespace.
         yield 'xsi prefix for an unrelated namespace' => [
             SafeDOMXPath::fromString(<<<'XML'
                 <phpunit xmlns:xsi="urn:example"
                          xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/9.3/phpunit.xsd"/>
                 XML),
-            true,
+            false,
         ];
 
         yield from take(self::legacyConfigurationsProvider())
@@ -100,6 +98,21 @@ final class XmlConfigurationVersionProviderTest extends TestCase
         $version = $this->versionProvider->provide($xPath);
 
         $this->assertSame($mainline, version_compare($version, '9.3', '>='));
+    }
+
+    public function test_it_returns_the_schema_location_as_declared(): void
+    {
+        $xPath = SafeDOMXPath::fromString(
+            <<<'XML'
+                <phpunit xmlns:schema="http://www.w3.org/2001/XMLSchema-instance"
+                         schema:noNamespaceSchemaLocation="./phpunit.xsd"/>
+                XML,
+        );
+        $expected = './phpunit.xsd';
+
+        $actual = XmlConfigurationVersionProvider::getSchemaURI($xPath->getElement('/phpunit'));
+
+        $this->assertSame($expected, $actual);
     }
 
     private static function legacyConfigurationsProvider(): iterable
