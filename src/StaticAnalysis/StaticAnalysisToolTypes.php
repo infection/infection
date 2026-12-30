@@ -49,6 +49,8 @@ final class StaticAnalysisToolTypes
 
     public const string MAGO = 'mago';
 
+    public const string PSALM = 'psalm';
+
     public const string DEBUG = 'debug';
 
     /**
@@ -57,6 +59,7 @@ final class StaticAnalysisToolTypes
     private static array $defaultTypes = [
         self::PHPSTAN,
         self::MAGO,
+        self::PSALM,
         self::DEBUG,
     ];
 

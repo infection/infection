@@ -195,6 +195,21 @@
                 }
             }
         },
+        "psalm": {
+            "type": "object",
+            "description": "Psalm additional settings.",
+            "additionalProperties": false,
+            "properties": {
+                "configDir": {
+                    "type": "string",
+                    "description": "Path to directory containing Psalm configuration file."
+                },
+                "customPath": {
+                    "type": "string",
+                    "description": "Custom path to Psalm executable."
+                }
+            }
+        },
         "ignoreMsiWithNoMutations": {
             "type": "boolean",
             "description": "Ignore MSI violations with zero mutations."
@@ -684,6 +699,7 @@
             "enum": [
                 "phpstan",
                 "mago",
+                "psalm",
                 "debug"
             ]
         },

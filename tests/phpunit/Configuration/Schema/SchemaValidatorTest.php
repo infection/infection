@@ -116,7 +116,7 @@ final class SchemaValidatorTest extends TestCase
             ),
             <<<'ERROR'
                 "/path/to/config" does not match the expected JSON schema:
-                 - [staticAnalysisTool] Does not have a value in the enumeration ["phpstan","mago","debug"]
+                 - [staticAnalysisTool] Does not have a value in the enumeration ["phpstan","mago","psalm","debug"]
                 ERROR,
         ];
 

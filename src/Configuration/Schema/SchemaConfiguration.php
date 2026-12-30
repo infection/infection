@@ -39,6 +39,7 @@ use Infection\Configuration\Entry\Logs;
 use Infection\Configuration\Entry\Mago;
 use Infection\Configuration\Entry\PhpStan;
 use Infection\Configuration\Entry\PhpUnit;
+use Infection\Configuration\Entry\Psalm;
 use Infection\Configuration\Entry\Source;
 use Infection\StaticAnalysis\StaticAnalysisToolTypes;
 use Infection\TestFramework\TestFrameworkTypes;
@@ -66,6 +67,7 @@ final readonly class SchemaConfiguration
         public PhpUnit $phpUnit,
         public PhpStan $phpStan,
         public Mago $mago,
+        public Psalm $psalm,
         public ?bool $ignoreMsiWithNoMutations,
         public ?float $minMsi,
         public ?float $minCoveredMsi,

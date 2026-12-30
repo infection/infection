@@ -615,7 +615,7 @@ count = 1
 [[issues]]
 file = "src/Configuration/Schema/SchemaConfigurationFactory.php"
 code = "less-specific-argument"
-message = 'Argument type mismatch for argument #14 of `Infection\Configuration\Schema\SchemaConfiguration::__construct`: expected `array<string, mixed>`, but provided type `array<array-key, mixed>` is less specific.'
+message = 'Argument type mismatch for argument #15 of `Infection\Configuration\Schema\SchemaConfiguration::__construct`: expected `array<string, mixed>`, but provided type `array<array-key, mixed>` is less specific.'
 count = 1
 
 [[issues]]
@@ -663,7 +663,7 @@ count = 20
 [[issues]]
 file = "src/Configuration/Schema/SchemaConfigurationFactory.php"
 code = "mixed-argument"
-message = 'Invalid argument type for argument #10 of `Infection\Configuration\Schema\SchemaConfiguration::__construct`: expected `float|null`, but found `mixed`.'
+message = 'Invalid argument type for argument #10 of `Infection\Configuration\Schema\SchemaConfiguration::__construct`: expected `bool|null`, but found `mixed`.'
 count = 1
 
 [[issues]]
@@ -675,31 +675,31 @@ count = 1
 [[issues]]
 file = "src/Configuration/Schema/SchemaConfigurationFactory.php"
 code = "mixed-argument"
-message = 'Invalid argument type for argument #12 of `Infection\Configuration\Schema\SchemaConfiguration::__construct`: expected `bool|null`, but found `mixed`.'
+message = 'Invalid argument type for argument #12 of `Infection\Configuration\Schema\SchemaConfiguration::__construct`: expected `float|null`, but found `mixed`.'
 count = 1
 
 [[issues]]
 file = "src/Configuration/Schema/SchemaConfigurationFactory.php"
 code = "mixed-argument"
-message = 'Invalid argument type for argument #13 of `Infection\Configuration\Schema\SchemaConfiguration::__construct`: expected `int|null`, but found `mixed`.'
+message = 'Invalid argument type for argument #13 of `Infection\Configuration\Schema\SchemaConfiguration::__construct`: expected `bool|null`, but found `mixed`.'
 count = 1
 
 [[issues]]
 file = "src/Configuration/Schema/SchemaConfigurationFactory.php"
 code = "mixed-argument"
-message = '''Invalid argument type for argument #22 of `Infection\Configuration\Schema\SchemaConfiguration::__construct`: expected `null|positive-int|string('max')`, but found `mixed`.'''
+message = 'Invalid argument type for argument #14 of `Infection\Configuration\Schema\SchemaConfiguration::__construct`: expected `int|null`, but found `mixed`.'
+count = 1
+
+[[issues]]
+file = "src/Configuration/Schema/SchemaConfigurationFactory.php"
+code = "mixed-argument"
+message = '''Invalid argument type for argument #23 of `Infection\Configuration\Schema\SchemaConfiguration::__construct`: expected `null|positive-int|string('max')`, but found `mixed`.'''
 count = 1
 
 [[issues]]
 file = "src/Configuration/Schema/SchemaConfigurationFactory.php"
 code = "mixed-argument"
 message = 'Invalid argument type for argument #8 of `Infection\Configuration\Entry\Logs::__construct`: expected `bool`, but found `nonnull`.'
-count = 1
-
-[[issues]]
-file = "src/Configuration/Schema/SchemaConfigurationFactory.php"
-code = "mixed-argument"
-message = 'Invalid argument type for argument #9 of `Infection\Configuration\Schema\SchemaConfiguration::__construct`: expected `bool|null`, but found `mixed`.'
 count = 1
 
 [[issues]]

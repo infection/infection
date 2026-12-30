@@ -44,6 +44,7 @@ use Infection\Configuration\Entry\Logs;
 use Infection\Configuration\Entry\Mago;
 use Infection\Configuration\Entry\PhpStan;
 use Infection\Configuration\Entry\PhpUnit;
+use Infection\Configuration\Entry\Psalm;
 use Infection\Configuration\Entry\StrykerConfig;
 use Infection\Configuration\ResolvedSource;
 use Infection\Configuration\SourceFilter\PlainFilter;
@@ -81,6 +82,7 @@ final class ConfigurationBuilder
         private PhpUnit $phpUnit,
         private PhpStan $phpStan,
         private Mago $mago,
+        private Psalm $psalm,
         private array $mutators,
         private string $testFramework,
         private ?string $bootstrap,
@@ -127,6 +129,7 @@ final class ConfigurationBuilder
             phpUnit: $configuration->phpUnit,
             phpStan: $configuration->phpStan,
             mago: $configuration->mago,
+            psalm: $configuration->psalm,
             mutators: $configuration->mutators,
             testFramework: $configuration->testFramework,
             bootstrap: $configuration->bootstrap,
@@ -175,6 +178,7 @@ final class ConfigurationBuilder
             phpUnit: new PhpUnit(null, null),
             phpStan: new PhpStan(null, null),
             mago: new Mago(null, null),
+            psalm: new Psalm(null, null),
             mutators: [],
             testFramework: TestFrameworkTypes::PHPUNIT,
             bootstrap: null,
@@ -239,6 +243,7 @@ final class ConfigurationBuilder
             phpUnit: new PhpUnit('config/phpunit', 'bin/phpunit'),
             phpStan: new PhpStan('config/phpstan', 'bin/phpstan'),
             mago: new Mago('config/mago', 'bin/mago'),
+            psalm: new Psalm('config/psalm', 'bin/psalm'),
             mutators: [
                 'Fake' => new IgnoreMutator(
                     new IgnoreConfig([]),
@@ -390,6 +395,14 @@ final class ConfigurationBuilder
     {
         $clone = clone $this;
         $clone->mago = $mago;
+
+        return $clone;
+    }
+
+    public function withPsalm(Psalm $psalm): self
+    {
+        $clone = clone $this;
+        $clone->psalm = $psalm;
 
         return $clone;
     }
@@ -668,6 +681,7 @@ final class ConfigurationBuilder
             phpUnit: $this->phpUnit,
             phpStan: $this->phpStan,
             mago: $this->mago,
+            psalm: $this->psalm,
             mutators: $this->mutators,
             testFramework: $this->testFramework,
             bootstrap: $this->bootstrap,
