@@ -40,7 +40,6 @@ use Infection\Metrics\Collector;
 use Infection\Metrics\MetricsCalculator;
 use Infection\Metrics\ResultsCollector;
 use Infection\Mutant\DetectionStatus;
-use Infection\Mutant\Mutant;
 use Infection\Mutant\MutantExecutionResult;
 use Infection\Mutator\Loop\For_;
 use Infection\Mutator\Regex\PregQuote;
@@ -98,7 +97,6 @@ trait CreateMetricsCalculator
 
         if ($withTestAttempt) {
             $history[] = self::createCompletedReporterProcess(
-                $mutant,
                 "\r\nPHPUnit \r\n",
                 'vendor/bin/phpunit',
                 "\nPHPUnit output \r\nnext line \n",
@@ -108,7 +106,6 @@ trait CreateMetricsCalculator
         }
 
         $history[] = self::createCompletedReporterProcess(
-            $mutant,
             'PHPStan',
             'vendor/bin/phpstan',
             'PHPStan output',
@@ -126,7 +123,6 @@ trait CreateMetricsCalculator
     }
 
     private static function createCompletedReporterProcess(
-        Mutant $mutant,
         string $framework,
         string $command,
         string $output,
@@ -143,7 +139,6 @@ trait CreateMetricsCalculator
             ],
         );
         $attempt = MutantProcessBuilder::withMinimalTestData()
-            ->withMutant($mutant)
             ->withProcess($process)
             ->withTestFrameworkName($framework)
             ->withDetectionStatusResolver(new FixedMutantProcessDetectionStatusResolver($status))

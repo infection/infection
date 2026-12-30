@@ -97,8 +97,10 @@ final class SharedCaseRemoval implements Mutator
     public function mutate(Node $node): iterable
     {
         $previousWasEmpty = false;
+        /** @var list<Node\Stmt\Case_> $originalCases */
+        $originalCases = $node->cases;
 
-        foreach ($node->cases as $i => $case) {
+        foreach ($originalCases as $i => $case) {
             if ($case->stmts === []) {
                 $previousWasEmpty = true;
                 $cases = $node->cases;

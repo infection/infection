@@ -55,7 +55,6 @@ use Infection\Mutant\DetectionStatus;
 use Infection\Mutant\MutantExecutionResult;
 use Infection\Mutator\FunctionSignature\ProtectedVisibility;
 use Infection\Mutator\FunctionSignature\PublicVisibility;
-use Infection\Mutator\Mutator;
 use Infection\Mutator\MutatorFactory;
 use Infection\Mutator\MutatorResolver;
 use Infection\Mutator\ProfileList;
@@ -63,7 +62,6 @@ use Infection\Mutator\Removal\MethodCallRemoval;
 use function ltrim;
 use function md5;
 use const PHP_EOL;
-use PhpParser\NodeAbstract;
 use function Safe\file_get_contents;
 use function Safe\preg_match;
 use function Safe\preg_split;
@@ -358,7 +356,6 @@ final readonly class StrykerHtmlReportBuilder
     {
         Assert::true(MutatorResolver::isValidMutator($mutatorClass), sprintf('Unknown mutator "%s"', $mutatorClass));
 
-        /** @var class-string<Mutator<NodeAbstract>> $mutatorClass */
         $mutatorClass = ProfileList::ALL_MUTATORS[$mutatorName] ?? $mutatorClass;
 
         $definition = $mutatorClass::getDefinition();

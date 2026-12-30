@@ -69,7 +69,6 @@ use PHPUnit\Framework\TestCase;
 use function Pipeline\take;
 use function Safe\json_decode;
 use stdClass;
-use Symfony\Component\Process\Process;
 
 #[CoversClass(DebugEventsDataProducer::class)]
 final class DebugEventsDataProducerTest extends TestCase
@@ -293,7 +292,7 @@ final class DebugEventsDataProducerTest extends TestCase
         $last = self::createConfiguredStub(
             MutantProcess::class,
             [
-                'getProcess' => Process::fromShellCommandline('vendor/bin/phpunit --configuration phpunit.xml'),
+                'getCommandLine' => 'vendor/bin/phpunit --configuration phpunit.xml',
                 'getWallTimeInSeconds' => 0.5,
                 'getFinishedAt' => 16.0,
             ],

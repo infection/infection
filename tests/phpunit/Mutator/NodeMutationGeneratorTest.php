@@ -128,6 +128,7 @@ final class NodeMutationGeneratorTest extends VisitorTestCase
             ->traverse($nodes)
         ;
 
+        /** @var array<string, Mutator<Node>> $mutatorsByName */
         $mutatorsByName = [
             ...$container->getConfiguration()->mutators,
             'ArrayItemRemoval' => new ArrayItemRemoval(

@@ -26,6 +26,7 @@ make test-benchmark
 ## Available Benchmarks
 
 - Mutation Generation Benchmark: [README.md][MutationGenerationBenchmarkReadme].
+- [Mutant execution and retained memory](../tests/benchmark/MutantExecution/README.md).
 - Tracing Benchmark: [README.md][TracingBenchmarkReadme].
 
 ## Using PHPBench

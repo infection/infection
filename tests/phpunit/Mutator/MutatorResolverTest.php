@@ -54,6 +54,7 @@ use Infection\Testing\SingletonContainer;
 use InvalidArgumentException;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use function sprintf;
 
@@ -558,19 +559,19 @@ final class MutatorResolverTest extends TestCase
         );
     }
 
-    public function test_it_can_prove_that_got_valid_mutator(): void
+    #[DataProvider('mutatorClassProvider')]
+    public function test_it_can_tell_if_a_class_is_a_valid_mutator(string $className, bool $expected): void
     {
-        $this->assertTrue(MutatorResolver::isValidMutator(Plus::class));
+        $this->assertSame($expected, MutatorResolver::isValidMutator($className));
     }
 
-    public function test_it_can_prove_that_got_not_existing_class(): void
+    public static function mutatorClassProvider(): iterable
     {
-        $this->assertFalse(MutatorResolver::isValidMutator('Unknwon\Mutator'));
-    }
+        yield 'mutator' => [Plus::class, true];
 
-    public function test_it_can_prove_that_got_class_which_not_implement_mutator_interface(): void
-    {
-        $this->assertFalse(MutatorResolver::isValidMutator(MutatorResolver::class));
+        yield 'non-existent class' => ['Unknwon\Mutator', false];
+
+        yield 'class which does not implement the mutator interface' => [MutatorResolver::class, false];
     }
 
     /**

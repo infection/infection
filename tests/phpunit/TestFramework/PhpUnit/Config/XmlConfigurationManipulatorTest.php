@@ -50,6 +50,7 @@ use InvalidArgumentException;
 use function libxml_clear_errors;
 use function libxml_get_errors;
 use function libxml_use_internal_errors;
+use function ltrim;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -1049,13 +1050,15 @@ final class XmlConfigurationManipulatorTest extends TestCase
         );
     }
 
-    /**
-     * require an external connection to download the XSD
-     */
     #[DataProvider('schemaProvider')]
     #[Group('integration')]
-    public function test_it_validates_xml_by_xsd(string $xsdSchema): void
+    public function test_it_validates_xml_by_xsd(string $phpUnitConfigDir, string $xsdSchema): void
     {
+        $configManipulator = new XmlConfigurationManipulator(
+            new PathReplacer(new Filesystem()),
+            $phpUnitConfigDir,
+        );
+
         $xPath = $this->createXPath(<<<XML
             <?xml version="1.0" encoding="UTF-8"?>
             <phpunit
@@ -1069,7 +1072,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
         );
 
         try {
-            $this->configManipulator->validate(
+            $configManipulator->validate(
                 '9.6',
                 '/path/to/phpunit.xml',
                 $xPath,
@@ -1103,13 +1106,15 @@ final class XmlConfigurationManipulatorTest extends TestCase
         }
     }
 
-    /**
-     * Might require an external connection to download the XSD
-     */
     #[DataProvider('schemaProvider')]
     #[Group('integration')]
-    public function test_it_passes_validation_by_xsd(string $xsdSchema): void
+    public function test_it_passes_validation_by_xsd(string $phpUnitConfigDir, string $xsdSchema): void
     {
+        $configManipulator = new XmlConfigurationManipulator(
+            new PathReplacer(new Filesystem()),
+            $phpUnitConfigDir,
+        );
+
         $xPath = $this->createXPath(<<<XML
             <?xml version="1.0" encoding="UTF-8"?>
             <phpunit
@@ -1122,7 +1127,7 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
         $this->expectNotToPerformAssertions();
 
-        $this->configManipulator->validate(
+        $configManipulator->validate(
             '9.6',
             '/path/to/phpunit.xml',
             $xPath,
@@ -1389,9 +1394,18 @@ final class XmlConfigurationManipulatorTest extends TestCase
 
     public static function schemaProvider(): iterable
     {
-        yield 'remote XSD' => ['https://raw.githubusercontent.com/sebastianbergmann/phpunit/7.4.0/phpunit.xsd'];
+        $projectDir = Path::canonicalize(__DIR__ . '/../../../../..');
 
-        yield 'local XSD' => ['./vendor/phpunit/phpunit/phpunit.xsd'];
+        // With a config directory, a URL mistaken for a path cannot be resolved.
+        yield 'XSD URL' => [
+            $projectDir,
+            'file:///' . ltrim($projectDir, '/') . '/vendor/phpunit/phpunit/phpunit.xsd',
+        ];
+
+        yield 'relative XSD path' => [
+            '',
+            './vendor/phpunit/phpunit/phpunit.xsd',
+        ];
     }
 
     public static function invalidSchemaProvider(): iterable

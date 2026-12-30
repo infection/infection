@@ -36,18 +36,15 @@ declare(strict_types=1);
 namespace Infection\Tests\Process;
 
 use Infection\Mutant\DetectionStatus;
-use Infection\Mutant\Mutant;
 use Infection\Process\MutantProcess;
 use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
 use Infection\Testing\TestFramework\Debug\FixedMutantProcessDetectionStatusResolver;
-use Infection\Tests\Mutant\MutantBuilder;
 use Symfony\Component\Process\Process;
 
 final class MutantProcessBuilder
 {
     private function __construct(
         private Process $process,
-        private Mutant $mutant,
         private string $testFrameworkName,
         private MutantProcessDetectionStatusResolver $detectionStatusResolver,
         private bool $includeErrorOutput,
@@ -58,7 +55,6 @@ final class MutantProcessBuilder
     {
         return new self(
             process: DryRunProcessBuilder::withMinimalTestData()->build(),
-            mutant: MutantBuilder::withMinimalTestData()->build(),
             testFrameworkName: 'DummyTestFramework',
             detectionStatusResolver: new FixedMutantProcessDetectionStatusResolver(DetectionStatus::ESCAPED),
             includeErrorOutput: false,
@@ -69,7 +65,6 @@ final class MutantProcessBuilder
     {
         return new self(
             process: DryRunProcessBuilder::withCompleteTestData()->build(),
-            mutant: MutantBuilder::withCompleteTestData()->build(),
             testFrameworkName: 'PHPUnit',
             detectionStatusResolver: new FixedMutantProcessDetectionStatusResolver(DetectionStatus::ESCAPED),
             includeErrorOutput: true,
@@ -80,14 +75,6 @@ final class MutantProcessBuilder
     {
         $clone = clone $this;
         $clone->process = $process;
-
-        return $clone;
-    }
-
-    public function withMutant(Mutant $mutant): self
-    {
-        $clone = clone $this;
-        $clone->mutant = $mutant;
 
         return $clone;
     }
@@ -120,7 +107,6 @@ final class MutantProcessBuilder
     {
         return new MutantProcess(
             process: $this->process,
-            mutant: $this->mutant,
             testFrameworkName: $this->testFrameworkName,
             detectionStatusResolver: $this->detectionStatusResolver,
             includeErrorOutput: $this->includeErrorOutput,

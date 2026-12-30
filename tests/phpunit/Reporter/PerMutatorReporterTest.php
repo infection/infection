@@ -121,7 +121,6 @@ final class PerMutatorReporterTest extends TestCase
         ;
 
         $escapingAttempt = self::createCompletedReporterProcess(
-            $mutant,
             'PHPUnit',
             'vendor/bin/phpunit',
             '',
@@ -129,7 +128,6 @@ final class PerMutatorReporterTest extends TestCase
             finishedAt: 13.0,
         );
         $staticAnalysisKill = self::createCompletedReporterProcess(
-            $mutant,
             'PHPStan',
             'vendor/bin/phpstan',
             '',
@@ -138,7 +136,6 @@ final class PerMutatorReporterTest extends TestCase
             status: DetectionStatus::KILLED_BY_STATIC_ANALYSIS,
         );
         $zeroTimeAttempt = self::createCompletedReporterProcess(
-            $mutant,
             'PHPUnit',
             'vendor/bin/phpunit',
             '',
@@ -147,7 +144,6 @@ final class PerMutatorReporterTest extends TestCase
             status: DetectionStatus::KILLED_BY_TESTS,
         );
         $pregQuoteTestKill = self::createCompletedReporterProcess(
-            $pregQuoteMutant,
             'PHPUnit',
             'vendor/bin/phpunit',
             '',

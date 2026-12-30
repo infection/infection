@@ -48,7 +48,7 @@ use Symfony\Component\Filesystem\Path;
 use Symfony\Component\Process\Process;
 
 /**
- * Smoke test to ensure the benchmark profile scripts somewhat work.
+ * Smoke test for the benchmark entry points.
  */
 #[Group('benchmark')]
 #[CoversNothing]
@@ -105,6 +105,18 @@ final class BenchmarkSmokeTest extends TestCase
                 1 mutation(s) generated.
 
                 STDOUT,
+        ];
+
+        yield 'MutantExecution' => [
+            [
+                Path::canonicalize(self::BENCHMARK_DIR . '/../../vendor/bin/phpbench'),
+                'run',
+                self::BENCHMARK_DIR . '/MutantExecution',
+                '--iterations=1',
+                '--report=mutant_memory',
+            ],
+            self::BENCHMARK_DIR . '/MutantExecution',
+            'Bytes/mutant',
         ];
 
         yield 'ParseGitDiff' => [

@@ -124,7 +124,7 @@ count = 1
 file = "src/Command/DescribeCommand.php"
 code = "mixed-assignment"
 message = "Assigning `mixed` type to a variable may lead to unexpected behavior."
-count = 3
+count = 2
 
 [[issues]]
 file = "src/Command/DescribeCommand.php"
@@ -1508,12 +1508,6 @@ count = 1
 
 [[issues]]
 file = "src/Mutator/MutatorFactory.php"
-code = "invalid-class-string-expression"
-message = "Expression of type `never` cannot be used as a class name."
-count = 1
-
-[[issues]]
-file = "src/Mutator/MutatorFactory.php"
 code = "invalid-type-cast"
 message = "Casting `mixed` to `array`."
 count = 1
@@ -1556,36 +1550,6 @@ count = 1
 
 [[issues]]
 file = "src/Mutator/MutatorResolver.php"
-code = "invalid-return-statement"
-message = 'Invalid return type for function `Infection\Mutator\MutatorResolver::resolve`: expected `array<class-string<Infection\Mutator\Mutator<PhpParser\Node>&Infection\Mutator\ConfigurableMutator<PhpParser\Node>>, array<array-key, mixed>>`, but found `array<string, array<array-key, string>>`.'
-count = 1
-
-[[issues]]
-file = "src/Mutator/MutatorResolver.php"
-code = "less-specific-argument"
-message = 'Argument type mismatch for argument #3 of `Infection\Mutator\MutatorResolver::registerFromClass`: expected `array<string, array<string, string>>`, but provided type `array<string, array<array-key, string>>` is less specific.'
-count = 2
-
-[[issues]]
-file = "src/Mutator/MutatorResolver.php"
-code = "less-specific-argument"
-message = 'Argument type mismatch for argument #3 of `Infection\Mutator\MutatorResolver::registerFromName`: expected `array<string, array<string, string>>`, but provided type `array<string, array<array-key, string>>` is less specific.'
-count = 1
-
-[[issues]]
-file = "src/Mutator/MutatorResolver.php"
-code = "less-specific-nested-argument-type"
-message = 'Argument type mismatch for argument #2 of `Infection\Mutator\MutatorResolver::registerFromClass`: expected `array<string, array<array-key, string>>|bool`, but provided type `array<string, array<array-key, mixed>>|bool` is less specific.'
-count = 2
-
-[[issues]]
-file = "src/Mutator/MutatorResolver.php"
-code = "less-specific-nested-argument-type"
-message = 'Argument type mismatch for argument #2 of `Infection\Mutator\MutatorResolver::registerFromClass`: expected `array<string, array<array-key, string>>|bool`, but provided type `array<string, mixed>|bool` is less specific.'
-count = 1
-
-[[issues]]
-file = "src/Mutator/MutatorResolver.php"
 code = "less-specific-return-statement"
 message = 'Returned type `array<array-key, mixed>` is less specific than the declared return type `array<string, array<array-key, mixed>>|bool` for function `Infection\Mutator\MutatorResolver::resolveSettings`.'
 count = 1
@@ -1607,12 +1571,6 @@ file = "src/Mutator/MutatorResolver.php"
 code = "mixed-assignment"
 message = "Assigning `mixed` type to a variable may lead to unexpected behavior."
 count = 1
-
-[[issues]]
-file = "src/Mutator/MutatorResolver.php"
-code = "reference-constraint-violation"
-message = "Invalid modification of by-reference parameter `$mutators`."
-count = 2
 
 [[issues]]
 file = "src/Mutator/NodeMutationGenerator.php"
@@ -1684,18 +1642,6 @@ count = 1
 file = "src/Mutator/Removal/ArrayItemRemovalConfig.php"
 code = "incompatible-parameter-type"
 message = '''Parameter `$settings` of `Infection\Mutator\Removal\ArrayItemRemovalConfig::__construct()` expects type `array{'limit'?: int|null, 'remove'?: null|string}` but parent `Infection\Mutator\MutatorConfig::__construct()` expects type `array<array-key, mixed>`'''
-count = 1
-
-[[issues]]
-file = "src/Mutator/Removal/SharedCaseRemoval.php"
-code = "invalid-operand"
-message = "Invalid type for left operand."
-count = 2
-
-[[issues]]
-file = "src/Mutator/Removal/SharedCaseRemoval.php"
-code = "mixed-array-index"
-message = 'Invalid index type `mixed` used in array assignment on `array<array-key, PhpParser\Node\Stmt\Case_>`.'
 count = 1
 
 [[issues]]
@@ -1952,18 +1898,6 @@ count = 1
 
 [[issues]]
 file = "src/PhpParser/Visitor/ExcludeIgnoredMutatorsVisitor.php"
-code = "invalid-argument"
-message = 'Invalid argument type for argument #1 of `Pipeline\Standard::map`: expected `(callable(): Generator<int, Generator<int, string, mixed, mixed>|string, mixed, mixed>|string)|(callable(Generator<int, string, mixed, mixed>|string): Generator<int, Generator<int, string, mixed, mixed>|string, mixed, mixed>|string)|null`, but found `(closure(string): Generator<int, string, mixed, mixed>)`.'
-count = 1
-
-[[issues]]
-file = "src/PhpParser/Visitor/ExcludeIgnoredMutatorsVisitor.php"
-code = "invalid-return-statement"
-message = 'Invalid return type for function `Infection\PhpParser\Visitor\ExcludeIgnoredMutatorsVisitor::findIgnoredMutators`: expected `list<string>`, but found `list<Generator<int, string, mixed, mixed>|string>`.'
-count = 1
-
-[[issues]]
-file = "src/PhpParser/Visitor/ExcludeIgnoredMutatorsVisitor.php"
 code = "mixed-return-statement"
 message = 'Could not infer a precise return type for function `Infection\PhpParser\Visitor\ExcludeIgnoredMutatorsVisitor::getIgnoredMutators`. Saw type `mixed`.'
 count = 1
@@ -2002,12 +1936,6 @@ count = 1
 file = "src/PhpParser/Visitor/FullyQualifiedClassNameManipulator.php"
 code = "mixed-return-statement"
 message = 'Could not infer a precise return type for function `Infection\PhpParser\Visitor\FullyQualifiedClassNameManipulator::getFqcn`. Saw type `mixed`.'
-count = 1
-
-[[issues]]
-file = "src/PhpParser/Visitor/FullyQualifiedClassNameManipulator.php"
-code = "non-existent-property"
-message = 'Property `$namespacedName` does not exist on interface `PhpParser\Node`.'
 count = 1
 
 [[issues]]
@@ -2243,24 +2171,6 @@ file = "src/Reporter/ShowMutationsReporter.php"
 code = "impossible-condition"
 message = "This condition (type `false`) will always evaluate to false."
 count = 1
-
-[[issues]]
-file = "src/Reporter/ShowMutationsReporter.php"
-code = "invalid-operand"
-message = "Invalid type for left operand."
-count = 1
-
-[[issues]]
-file = "src/Reporter/ShowMutationsReporter.php"
-code = "invalid-operand"
-message = "Invalid type for right operand."
-count = 1
-
-[[issues]]
-file = "src/Reporter/ShowMutationsReporter.php"
-code = "mixed-argument"
-message = "Invalid argument type for argument #2 of `sprintf`: expected `Stringable|null|scalar`, but found `mixed`."
-count = 2
 
 [[issues]]
 file = "src/Reporter/SummaryJsonReporter.php"
@@ -3644,12 +3554,6 @@ count = 1
 
 [[issues]]
 file = "tests/phpunit/Mutator/DefinitionTest.php"
-code = "possibly-invalid-argument"
-message = 'Possible argument type mismatch for argument #1 of `Infection\Mutator\MutatorFactory::create`: expected `array<class-string<Infection\Mutator\Mutator<PhpParser\Node>&Infection\Mutator\ConfigurableMutator<PhpParser\Node>>, array<array-key, mixed>>`, but possibly received `array<class-string, array{}>`.'
-count = 1
-
-[[issues]]
-file = "tests/phpunit/Mutator/DefinitionTest.php"
 code = "possibly-null-argument"
 message = 'Argument #4 of method `Infection\Mutator\Definition::__construct` is possibly `null`, but parameter type `string` does not accept it.'
 count = 1
@@ -3717,30 +3621,6 @@ count = 1
 [[issues]]
 file = "tests/phpunit/Mutator/MutatorFactoryTest.php"
 code = "possibly-invalid-argument"
-message = 'Possible argument type mismatch for argument #1 of `Infection\Mutator\MutatorFactory::create`: expected `array<class-string<Infection\Mutator\Mutator<PhpParser\Node>&Infection\Mutator\ConfigurableMutator<PhpParser\Node>>, array<array-key, mixed>>`, but possibly received `array<class-string, array{}>`.'
-count = 1
-
-[[issues]]
-file = "tests/phpunit/Mutator/MutatorFactoryTest.php"
-code = "possibly-invalid-argument"
-message = '''Possible argument type mismatch for argument #1 of `Infection\Mutator\MutatorFactory::create`: expected `array<class-string<Infection\Mutator\Mutator<PhpParser\Node>&Infection\Mutator\ConfigurableMutator<PhpParser\Node>>, array<array-key, mixed>>`, but possibly received `array{'Infection\Mutator\Arithmetic\Plus': array{'unknown': string('dunno')}}`.'''
-count = 1
-
-[[issues]]
-file = "tests/phpunit/Mutator/MutatorFactoryTest.php"
-code = "possibly-invalid-argument"
-message = '''Possible argument type mismatch for argument #1 of `Infection\Mutator\MutatorFactory::create`: expected `array<class-string<Infection\Mutator\Mutator<PhpParser\Node>&Infection\Mutator\ConfigurableMutator<PhpParser\Node>>, array<array-key, mixed>>`, but possibly received `array{'Infection\Mutator\Arithmetic\Plus': false}`.'''
-count = 1
-
-[[issues]]
-file = "tests/phpunit/Mutator/MutatorFactoryTest.php"
-code = "possibly-invalid-argument"
-message = '''Possible argument type mismatch for argument #1 of `Infection\Mutator\MutatorFactory::create`: expected `array<class-string<Infection\Mutator\Mutator<PhpParser\Node>&Infection\Mutator\ConfigurableMutator<PhpParser\Node>>, array<array-key, mixed>>`, but possibly received `array{'Unknown\Mutator': array{}}`.'''
-count = 1
-
-[[issues]]
-file = "tests/phpunit/Mutator/MutatorFactoryTest.php"
-code = "possibly-invalid-argument"
 message = 'Possible argument type mismatch for argument #3 of `Infection\Tests\Mutator\MutatorFactoryTest::createBoolNode`: expected `Infection\Reflection\ClassReflection`, but possibly received `Infection\Reflection\ClassReflection|PHPUnit\Framework\MockObject\MockObject`.'
 count = 1
 
@@ -3760,18 +3640,6 @@ count = 1
 file = "tests/phpunit/Mutator/MutatorResolverTest.php"
 code = "invalid-argument"
 message = 'Invalid argument type for argument #1 of `Infection\Mutator\MutatorResolver::resolve`: expected `array<string, bool|stdClass>`, but found `non-empty-array<string, array{}>`.'
-count = 1
-
-[[issues]]
-file = "tests/phpunit/Mutator/MutatorResolverTest.php"
-code = "invalid-array-index"
-message = '''Invalid index type `class-string('Infection\Mutator\Arithmetic\Plus')` used for array access on `array<class-string<Infection\Mutator\Mutator<PhpParser\Node>&Infection\Mutator\ConfigurableMutator<PhpParser\Node>>, array<array-key, mixed>>`.'''
-count = 6
-
-[[issues]]
-file = "tests/phpunit/Mutator/MutatorResolverTest.php"
-code = "invalid-array-index"
-message = '''Invalid index type `class-string('Infection\Mutator\Boolean\ArrayAll')|class-string('Infection\Mutator\Boolean\ArrayAny')|class-string('Infection\Mutator\Boolean\ArrayItem')|class-string('Infection\Mutator\Boolean\FalseValue')|class-string('Infection\Mutator\Boolean\InstanceOf_')|class-string('Infection\Mutator\Boolean\LogicalAnd')|class-string('Infection\Mutator\Boolean\LogicalAndAllSubExprNegation')|class-string('Infection\Mutator\Boolean\LogicalAndNegation')|class-string('Infection\Mutator\Boolean\LogicalAndSingleSubExprNegation')|class-string('Infection\Mutator\Boolean\LogicalLowerAnd')|class-string('Infection\Mutator\Boolean\LogicalLowerOr')|class-string('Infection\Mutator\Boolean\LogicalNot')|class-string('Infection\Mutator\Boolean\LogicalOr')|class-string('Infection\Mutator\Boolean\LogicalOrAllSubExprNegation')|class-string('Infection\Mutator\Boolean\LogicalOrNegation')|class-string('Infection\Mutator\Boolean\LogicalOrSingleSubExprNegation')|class-string('Infection\Mutator\Boolean\TrueValue')|class-string('Infection\Mutator\Boolean\Yield_')` used for array access on `array<class-string<Infection\Mutator\Mutator<PhpParser\Node>&Infection\Mutator\ConfigurableMutator<PhpParser\Node>>, array<array-key, mixed>>`.'''
 count = 1
 
 [[issues]]
@@ -3833,12 +3701,6 @@ file = "tests/phpunit/Mutator/MutatorRobustnessTest.php"
 code = "named-argument-not-allowed"
 message = 'Named arguments are not allowed for `PHPUnit\Framework\Exception::__construct`.'
 count = 2
-
-[[issues]]
-file = "tests/phpunit/Mutator/MutatorRobustnessTest.php"
-code = "possibly-invalid-argument"
-message = 'Possible argument type mismatch for argument #1 of `Infection\Mutator\MutatorFactory::create`: expected `array<class-string<Infection\Mutator\Mutator<PhpParser\Node>&Infection\Mutator\ConfigurableMutator<PhpParser\Node>>, array<array-key, mixed>>`, but possibly received `non-empty-array<class-string, array{}>`.'
-count = 1
 
 [[issues]]
 file = "tests/phpunit/Mutator/ProfileListProvider.php"

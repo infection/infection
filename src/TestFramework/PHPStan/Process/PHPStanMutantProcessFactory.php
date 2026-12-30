@@ -85,7 +85,6 @@ final readonly class PHPStanMutantProcessFactory implements LazyMutantProcessFac
 
         return new MutantProcess(
             $process,
-            $mutant,
             'PHPStan',
             $this->detectionStatusResolver,
             includeErrorOutput: true,

@@ -123,17 +123,20 @@ class SourceFileInfoProvider
 
         try {
             $realPath = $this->fileSystem->realPath($path);
-        } catch (IOException) {
+        } catch (IOException $exception) {
             $coverageFilePath = Path::canonicalize(
                 $this->coverageDir . DIRECTORY_SEPARATOR . $this->relativeCoverageFilePath,
             );
 
-            throw new InvalidCoverage(sprintf(
-                'Could not find the source file "%s" referred by "%s". Make sure the '
-                . 'coverage used is up to date',
-                $path,
-                $coverageFilePath,
-            ));
+            throw new InvalidCoverage(
+                sprintf(
+                    'Could not find the source file "%s" referred by "%s". Make sure the '
+                    . 'coverage used is up to date',
+                    $path,
+                    $coverageFilePath,
+                ),
+                previous: $exception,
+            );
         }
 
         return new SplFileInfo($realPath);

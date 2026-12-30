@@ -67,7 +67,7 @@ class MutantProcessContainer
     private int $nextEvaluationIndex = 0;
 
     /**
-     * @param non-empty-list<MutantProcessFactory> $factories
+     * @param array<int, MutantProcessFactory> $factories
      */
     private function __construct(
         private readonly Mutant $mutant,
@@ -170,6 +170,7 @@ class MutantProcessContainer
     private function evaluate(int $index): MutantProcess|self
     {
         $attempt = ($this->factories[$index])();
+        unset($this->factories[$index]);
         $this->nextEvaluationIndex = $index + 1;
 
         return $attempt;

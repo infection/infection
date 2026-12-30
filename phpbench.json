@@ -3,6 +3,22 @@
     "runner.bootstrap": "vendor/autoload.php",
     "runner.file_pattern": "*Bench.php",
     "report.generators": {
+        "mutant_memory": {
+            "generator": "component",
+            "components": [
+                {
+                    "component": "table_aggregate",
+                    "partition": ["variant_name"],
+                    "row": {
+                        "Output": "first(partition['variant_name'])",
+                        "Final (100)": "mean(partition[subject_name = 'bench100']['result_mem_final']) as memory",
+                        "Final (1000)": "mean(partition[subject_name = 'bench1000']['result_mem_final']) as memory",
+                        "Bytes/mutant": "format('%.0f', (mean(partition[subject_name = 'bench1000']['result_mem_final']) - mean(partition[subject_name = 'bench100']['result_mem_final'])) / 900)",
+                        "Peak": "max(partition['result_mem_peak']) as memory"
+                    }
+                }
+            ]
+        },
         "bar_chart_iteration": {
             "title": null,
             "description": null,

@@ -102,7 +102,7 @@ class MutantExecutionResult
         $timeIncludingQueueTime = $lastProcess->getFinishedAt() - $scheduledAt;
 
         return new self(
-            $lastProcess->getProcess()->getCommandLine(),
+            $lastProcess->getCommandLine(),
             $lastProcess->getResultOutput(),
             $detectionStatus,
             $mutant->getDiff(),

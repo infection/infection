@@ -202,6 +202,7 @@ use Infection\Mutator\Unwrap\UnwrapSubstr;
 use Infection\Mutator\Unwrap\UnwrapTrim;
 use Infection\Mutator\Unwrap\UnwrapUcFirst;
 use Infection\Mutator\Unwrap\UnwrapUcWords;
+use PhpParser\Node;
 
 /**
  * @internal
@@ -479,7 +480,7 @@ final class ProfileList
     ];
 
     /**
-     * @var array<string, class-string>
+     * @var array<string, class-string<Mutator<covariant Node>>>
      */
     public const array ALL_MUTATORS = [
         // Arithmetic

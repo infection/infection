@@ -207,7 +207,7 @@ abstract readonly class BaseTextFileReporter implements LineMutationTestingResul
 
         foreach ($history as $process) {
             $linesByMutantProcessAttempt[] = $this->getProcessLines(
-                $process->getProcess()->getCommandLine(),
+                $process->getCommandLine(),
                 $process->getResultOutput(),
                 self::getProcessLinesHeading($process),
             );

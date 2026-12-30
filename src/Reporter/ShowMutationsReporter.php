@@ -81,7 +81,7 @@ final class ShowMutationsReporter implements Reporter
     }
 
     /**
-     * @param MutantExecutionResult[] $executionResults
+     * @param list<MutantExecutionResult> $executionResults
      */
     private function showMutations(array $executionResults, string $headlinePrefix): void
     {

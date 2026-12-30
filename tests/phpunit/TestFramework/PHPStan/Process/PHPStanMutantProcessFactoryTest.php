@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace Infection\Tests\TestFramework\PHPStan\Process;
 
 use Infection\AbstractTestFramework\Coverage\TestLocation;
+use Infection\Mutant\DetectionStatus;
 use Infection\Mutation\Mutation;
 use Infection\Mutator\Loop\For_;
 use Infection\PhpParser\MutatedNode;
@@ -46,7 +47,9 @@ use Infection\TestFramework\Common\Process\ProcessFactory;
 use Infection\TestFramework\Contracts\Mutant\MutantProcessDetectionStatusResolver;
 use Infection\TestFramework\PHPStan\Process\PHPStanMutantProcessFactory;
 use Infection\Testing\MutatorName;
+use Infection\Testing\TestFramework\Debug\FixedMutantProcessDetectionStatusResolver;
 use Infection\Tests\Mutant\MutantBuilder;
+use Infection\Tests\TestingUtility\Mutant\InspectsMutantProcess;
 use PhpParser\Node;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -57,6 +60,8 @@ use Symfony\Component\Process\Process;
 #[CoversClass(PHPStanMutantProcessFactory::class)]
 final class PHPStanMutantProcessFactoryTest extends TestCase
 {
+    use InspectsMutantProcess;
+
     #[DataProvider('processModeProvider')]
     public function test_it_creates_a_process_with_timeout(bool $dryRun, string $expectedProcessClass): void
     {
@@ -149,7 +154,7 @@ final class PHPStanMutantProcessFactoryTest extends TestCase
 
         $mutantProcess = $factory->create($mutant);
 
-        $process = $mutantProcess->getProcess();
+        $process = self::getConfiguredProcess($mutantProcess);
 
         $this->assertSame(100.0, $process->getTimeout());
         $this->assertSame(['SHELL_VERBOSITY' => '0'], $process->getEnv());
@@ -157,7 +162,6 @@ final class PHPStanMutantProcessFactoryTest extends TestCase
         $expectedCommandLine = (new Process(['/usr/bin/php', '/path/to/phpstan']))->getCommandLine();
         $this->assertSame($expectedCommandLine, $process->getCommandLine());
 
-        $this->assertSame($mutant, $mutantProcess->getMutant());
         $this->assertFalse($mutantProcess->isTimedOut());
     }
 
@@ -260,12 +264,11 @@ final class PHPStanMutantProcessFactoryTest extends TestCase
 
         $mutantProcess = $factory->create($mutant);
 
-        $process = $mutantProcess->getProcess();
+        $process = self::getConfiguredProcess($mutantProcess);
 
         $this->assertSame(100.0, $process->getTimeout());
         $this->assertFalse($process->isStarted());
 
-        $this->assertSame($mutant, $mutantProcess->getMutant());
         $this->assertFalse($mutantProcess->isTimedOut());
     }
 
@@ -348,12 +351,11 @@ final class PHPStanMutantProcessFactoryTest extends TestCase
 
         $mutantProcess = $factory->create($mutant);
 
-        $process = $mutantProcess->getProcess();
+        $process = self::getConfiguredProcess($mutantProcess);
 
         $this->assertSame(100.0, $process->getTimeout());
         $this->assertFalse($process->isStarted());
 
-        $this->assertSame($mutant, $mutantProcess->getMutant());
         $this->assertFalse($mutantProcess->isTimedOut());
     }
 
@@ -378,7 +380,7 @@ final class PHPStanMutantProcessFactoryTest extends TestCase
         $factory = new PHPStanMutantProcessFactory(
             $processFactory,
             $this->createStub(Filesystem::class),
-            $this->createStub(MutantProcessDetectionStatusResolver::class),
+            new FixedMutantProcessDetectionStatusResolver(DetectionStatus::ESCAPED),
             '/path/to/phpstan-config-folder',
             '/path/to/phpstan',
             $this->createStub(CommandLineBuilder::class),
@@ -389,6 +391,7 @@ final class PHPStanMutantProcessFactoryTest extends TestCase
 
         $mutantProcess = $factory->create(MutantBuilder::withMinimalTestData()->build());
 
+        $mutantProcess->markAsFinished(1.0);
         $actual = $mutantProcess->getResultOutput();
 
         $this->assertSame($expected, $actual);
