@@ -37,8 +37,8 @@ namespace Infection\FileSystem\Finder;
 
 use function array_merge;
 use function explode;
-use function file_exists;
 use function getenv;
+use function is_file;
 use const PATH_SEPARATOR;
 use function sprintf;
 
@@ -68,7 +68,7 @@ final class NonExecutableFinder
             foreach ($probableNames as $name) {
                 $fileName = sprintf('%s/%s', $dir, $name);
 
-                if (file_exists($fileName)) {
+                if (is_file($fileName)) {
                     return $fileName;
                 }
             }
