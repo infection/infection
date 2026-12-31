@@ -105,6 +105,33 @@ final class MatchArmRemovalTest extends BaseMutatorTestCase
             ],
         ];
 
+        yield 'It removes match arm when two arms are defined' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    match ($x) {
+                        0 => false,
+                        1 => true,
+                    };
+                    PHP,
+            ),
+            [
+                self::wrapCodeInMethod(
+                    <<<'PHP'
+                        match ($x) {
+                            1 => true,
+                        };
+                        PHP,
+                ),
+                self::wrapCodeInMethod(
+                    <<<'PHP'
+                        match ($x) {
+                            0 => false,
+                        };
+                        PHP,
+                ),
+            ],
+        ];
+
         yield 'It does not remove one match arm' => [
             self::wrapCodeInMethod(
                 <<<'PHP'
@@ -113,6 +140,84 @@ final class MatchArmRemovalTest extends BaseMutatorTestCase
                     };
                     PHP,
             ),
+        ];
+
+        yield 'It does not remove single default match arm' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    match ($x) {
+                        default => false,
+                    };
+                    PHP,
+            ),
+        ];
+
+        yield 'It does not mutate empty match expression' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    match ($x) {
+                    };
+                    PHP,
+            ),
+        ];
+
+        yield 'It removes match arm condition when a single arm has two conditions' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    match ($x) {
+                        'cond1', 'cond2' => false,
+                    };
+                    PHP,
+            ),
+            [
+                self::wrapCodeInMethod(
+                    <<<'PHP'
+                        match ($x) {
+                            'cond2' => false,
+                        };
+                        PHP,
+                ),
+                self::wrapCodeInMethod(
+                    <<<'PHP'
+                        match ($x) {
+                            'cond1' => false,
+                        };
+                        PHP,
+                ),
+            ],
+        ];
+
+        yield 'It removes match arm condition when a single arm has three conditions' => [
+            self::wrapCodeInMethod(
+                <<<'PHP'
+                    match ($x) {
+                        'cond1', 'cond2', 'cond3' => false,
+                    };
+                    PHP,
+            ),
+            [
+                self::wrapCodeInMethod(
+                    <<<'PHP'
+                        match ($x) {
+                            'cond2', 'cond3' => false,
+                        };
+                        PHP,
+                ),
+                self::wrapCodeInMethod(
+                    <<<'PHP'
+                        match ($x) {
+                            'cond1', 'cond3' => false,
+                        };
+                        PHP,
+                ),
+                self::wrapCodeInMethod(
+                    <<<'PHP'
+                        match ($x) {
+                            'cond1', 'cond2' => false,
+                        };
+                        PHP,
+                ),
+            ],
         ];
 
         yield 'It removes match arm condition when more than one is defined' => [
